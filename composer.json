@@ -1,0 +1,94 @@
+{
+    "name": "fachrimardliana16/newasseta",
+    "description": "Aplikasi Manajemen Aset berbasis Laravel, Blade, dan Livewire.",
+    "type": "project",
+    "keywords": [
+        "laravel",
+        "livewire",
+        "blade",
+        "asset management",
+        "manajemen aset",
+        "inventory"
+    ],
+    "authors": [
+        {
+            "name": "Fachri Mardliana",
+            "email": "fachrimardliana16@gmail.com"
+        }
+    ],
+    "license": "MIT",
+    "require": {
+        "barryvdh/laravel-dompdf": "^3.1",
+        "guzzlehttp/guzzle": "^7.2",
+        "laravel/framework": "^10.10",
+        "laravel/sanctum": "^3.3",
+        "laravel/tinker": "^2.8",
+        "livewire/livewire": "^3.8",
+        "lorisleiva/laravel-actions": "^2.9",
+        "milon/barcode": "^12.0",
+        "php": "^8.2",
+        "spatie/laravel-activitylog": "^4.10",
+        "spatie/laravel-data": "^4.23",
+        "spatie/laravel-image-optimizer": "^1.8",
+        "spatie/laravel-medialibrary": "^11.17",
+        "spatie/laravel-permission": "^6.23",
+        "spatie/laravel-settings": "^3.4"
+    },
+    "require-dev": {
+        "barryvdh/laravel-debugbar": "^3.16",
+        "fakerphp/faker": "^1.24",
+        "larastan/larastan": "^2.11",
+        "laravel/pint": "^1.0",
+        "laravel/sail": "^1.18",
+        "mockery/mockery": "^1.4.4",
+        "nunomaduro/collision": "^7.0",
+        "phpunit/phpunit": "^10.1",
+        "spatie/laravel-ignition": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+        ],
+        "analyse": [
+            "phpstan analyse --memory-limit=1G"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-create-project-cmd": [
+            "@php artisan key:generate --ansi"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": []
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

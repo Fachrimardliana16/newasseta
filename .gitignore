@@ -1,0 +1,45 @@
+/.phpunit.cache
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/vendor
+.env
+.env.backup
+.env.production
+.env.public
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+auth.json
+npm-debug.log
+yarn-error.log
+/.fleet
+/.idea
+/.vscode
+
+# Runtime storage
+/storage/app/*
+!/storage/app/.gitignore
+/storage/media-library/*
+!/storage/media-library/.gitignore
+/storage/logs/*
+!/storage/logs/.gitignore
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/framework/testing/disks/*
+/storage/debugbar/
+
+# Documentation drafts
+/*.md
+!README.md
+!LICENSE.md
+
+# Build artifacts
+*.log
+.DS_Store
+.npmrc
+/public/css/.gitkeep
+/public/js/.gitkeep

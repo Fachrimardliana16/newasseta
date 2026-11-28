@@ -1,0 +1,190 @@
+<?php
+
+namespace App\Livewire\Assets;
+
+use App\Models\Asset;
+use App\Support\MasterOptions;
+use Illuminate\Database\Eloquent\Builder;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+#[Layout('layouts.app')]
+#[Title('Data Aset')]
+class AssetIndex extends Component
+{
+    use WithPagination;
+
+    #[Url]
+    public string $q = '';
+
+    #[Url]
+    public string $category = '';
+
+    #[Url]
+    public string $condition = '';
+
+    #[Url]
+    public string $status = '';
+
+    #[Url]
+    public string $holding = '';
+
+    #[Url]
+    public string $sort = 'name';
+
+    #[Url]
+    public string $direction = 'asc';
+
+    #[Url]
+    public int $perPage = 10;
+
+    #[Locked]
+    public ?string $deletingId = null;
+
+    #[Locked]
+    public ?string $deletingNumber = null;
+
+    public string $deletePassword = '';
+
+    public function updated(string $property): void
+    {
+        if ($property === 'perPage' && ! in_array($this->perPage, [10, 25, 50], true)) {
+            $this->perPage = 10;
+        }
+
+        if (in_array($property, ['q', 'category', 'condition', 'status', 'holding', 'perPage'], true)) {
+            $this->resetPage();
+        }
+    }
+
+    public function sortBy(string $column): void
+    {
+        if (! in_array($column, ['assets_number', 'name', 'purchase_date', 'price'], true)) {
+            return;
+        }
+
+        if ($this->sort === $column) {
+            $this->direction = $this->direction === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sort = $column;
+            $this->direction = 'asc';
+        }
+
+        $this->resetPage();
+    }
+
+    public function resetFilters(): void
+    {
+        $this->reset(['q', 'category', 'condition', 'status', 'holding']);
+        $this->resetPage();
+    }
+
+    public function requestDelete(string $id): void
+    {
+        abort_unless(auth()->user()?->can('delete_asset'), 403);
+
+        $asset = Asset::query()->findOrFail($id);
+
+        $this->deletingId = (string) $asset->getKey();
+        $this->deletingNumber = $asset->assets_number;
+        $this->deletePassword = '';
+        $this->resetValidation('deletePassword');
+    }
+
+    public function cancelDelete(): void
+    {
+        $this->reset('deletingId', 'deletingNumber', 'deletePassword');
+        $this->resetValidation('deletePassword');
+    }
+
+    public function confirmDelete(): void
+    {
+        abort_unless(auth()->user()?->can('delete_asset'), 403);
+
+        $this->validate(
+            ['deletePassword' => ['required', 'current_password']],
+            [
+                'deletePassword.required' => 'Password wajib diisi untuk menghapus aset.',
+                'deletePassword.current_password' => 'Password yang Anda masukkan salah.',
+            ],
+        );
+
+        if ($this->deletingId === null) {
+            return;
+        }
+
+        $asset = Asset::query()->findOrFail($this->deletingId);
+        $asset->forceFill(['deleted_by' => auth()->id()])->save();
+        $asset->delete();
+
+        $number = $asset->assets_number;
+
+        $this->cancelDelete();
+        $this->resetPage();
+
+        session()->flash('status', 'Aset '.$number.' berhasil dihapus.');
+    }
+
+    public function render()
+    {
+        $sort = in_array($this->sort, ['assets_number', 'name', 'purchase_date', 'price'], true) ? $this->sort : 'name';
+        $direction = $this->direction === 'desc' ? 'desc' : 'asc';
+        $perPage = in_array($this->perPage, [10, 25, 50], true) ? $this->perPage : 10;
+
+        $baseQuery = $this->filteredQuery();
+
+        $stats = (clone $baseQuery)
+            ->leftJoin('master_assets_status as stats_status', 'stats_status.id', '=', 'assets.status_id')
+            ->leftJoin('master_assets_condition as stats_condition', 'stats_condition.id', '=', 'assets.condition_id')
+            ->selectRaw(
+                'count(*) as total_assets,
+                sum(case when stats_status.is_active = 1 then 1 else 0 end) as active_assets,
+                sum(case when stats_condition.requires_attention = 1 then 1 else 0 end) as needs_attention,
+                coalesce(sum(assets.price), 0) as total_value',
+            )
+            ->first();
+
+        $assets = (clone $baseQuery)
+            ->with([
+                'categoryAsset',
+                'conditionAsset',
+                'assetsStatus',
+                'latestMutation.AssetsMutationemployee',
+                'latestMutation.AssetsMutationlocation',
+                'latestMutation.transactionStatus',
+            ])
+            ->orderBy($sort, $direction)
+            ->paginate($perPage);
+
+        return view('livewire.assets.asset-index', [
+            'assets' => $assets,
+            'categories' => MasterOptions::categories(),
+            'conditions' => MasterOptions::conditions(),
+            'statuses' => MasterOptions::statuses(),
+            'stats' => $stats,
+        ]);
+    }
+
+    private function filteredQuery(): Builder
+    {
+        return Asset::query()
+            ->search($this->q)
+            ->when($this->category !== '', fn (Builder $query) => $query->where('category_id', $this->category))
+            ->when($this->condition !== '', fn (Builder $query) => $query->where('condition_id', $this->condition))
+            ->when($this->status !== '', fn (Builder $query) => $query->where('status_id', $this->status))
+            ->when($this->holding === 'with_employee', fn (Builder $query) => $query
+                ->whereHas('latestMutation', fn (Builder $query) => $query
+                    ->whereHas('transactionStatus', fn (Builder $query) => $query->where('name', 'Transaksi Keluar'))))
+            ->when($this->holding === 'in_warehouse', fn (Builder $query) => $query
+                ->where(function (Builder $query) {
+                    $query->whereDoesntHave('latestMutation')
+                        ->orWhereHas('latestMutation', fn (Builder $query) => $query
+                            ->whereHas('transactionStatus', fn (Builder $query) => $query->where('name', 'Transaksi Masuk')));
+                }))
+            ->when($this->holding === 'never_mutated', fn (Builder $query) => $query->whereDoesntHave('latestMutation'));
+    }
+}

@@ -1,0 +1,313 @@
+<?php
+
+namespace Tests\Feature\NewUi;
+
+use App\Livewire\Assets\AssetIndex;
+use App\Livewire\Assets\AssetShow;
+use App\Models\Asset;
+use App\Models\AssetMutation;
+use App\Models\AssetTax;
+use App\Models\Employee;
+use App\Models\MasterAssetsCategory;
+use App\Models\MasterAssetsCondition;
+use App\Models\MasterAssetsLocation;
+use App\Models\MasterAssetsStatus;
+use App\Models\MasterAssetsSubLocation;
+use App\Models\MasterAssetsTransactionStatus;
+use App\Models\MasterTaxType;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\Concerns\GrantsAppPermissions;
+use Tests\TestCase;
+
+class AssetPagesTest extends TestCase
+{
+    use GrantsAppPermissions, RefreshDatabase;
+
+    private User $user;
+
+    private Asset $laptop;
+
+    private Asset $printer;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutVite();
+
+        $this->user = User::factory()->create();
+
+        $this->grantAppPermissions($this->user);
+
+        $category = MasterAssetsCategory::create([
+            'kode' => '3101',
+            'name' => 'Peralatan',
+            'users_id' => $this->user->id,
+        ]);
+
+        $condition = MasterAssetsCondition::create([
+            'name' => 'Baik',
+            'users_id' => $this->user->id,
+            'requires_attention' => false,
+        ]);
+
+        $status = MasterAssetsStatus::create([
+            'name' => 'Active',
+            'users_id' => $this->user->id,
+            'is_active' => true,
+        ]);
+
+        $this->laptop = Asset::create([
+            'assets_number' => 'AST-TEST-0001',
+            'name' => 'Laptop Uji',
+            'category_id' => $category->id,
+            'purchase_date' => '2025-01-10',
+            'condition_id' => $condition->id,
+            'price' => 10000000,
+            'funding_source' => 'RKA 2025',
+            'brand' => 'Lenovo',
+            'book_value' => '5000000',
+            'book_value_expiry' => '2030-01-10',
+            'status_id' => $status->id,
+            'users_id' => $this->user->id,
+        ]);
+
+        $this->printer = Asset::create([
+            'assets_number' => 'AST-TEST-0002',
+            'name' => 'Printer Uji',
+            'category_id' => $category->id,
+            'purchase_date' => '2025-02-10',
+            'condition_id' => $condition->id,
+            'price' => 2000000,
+            'funding_source' => 'RKA 2025',
+            'brand' => 'Canon',
+            'book_value' => '1000000',
+            'book_value_expiry' => '2030-02-10',
+            'status_id' => $status->id,
+            'users_id' => $this->user->id,
+        ]);
+    }
+
+    public function test_the_dashboard_renders_for_an_authenticated_user(): void
+    {
+        $this->actingAs($this->user)
+            ->get('/app')
+            ->assertOk()
+            ->assertSee('Dashboard')
+            ->assertSee('Total Aset');
+    }
+
+    public function test_the_asset_list_renders(): void
+    {
+        $this->actingAs($this->user)
+            ->get('/app/assets')
+            ->assertOk()
+            ->assertSee('Laptop Uji')
+            ->assertSee('Printer Uji')
+            ->assertSee('AST-TEST-0001');
+    }
+
+    public function test_the_asset_list_shows_summary_cards(): void
+    {
+        $this->actingAs($this->user)
+            ->get('/app/assets')
+            ->assertOk()
+            ->assertSee('Total Aset')
+            ->assertSee('Aset Aktif')
+            ->assertSee('Perlu Perhatian')
+            ->assertSee('Nilai Perolehan');
+    }
+
+    public function test_the_asset_list_clamps_invalid_sort_and_page_size_values(): void
+    {
+        $this->actingAs($this->user);
+
+        Livewire::test(AssetIndex::class)
+            ->set('sort', 'malicious_column')
+            ->set('direction', 'desc; drop table assets')
+            ->set('perPage', 100000)
+            ->assertOk()
+            ->assertSee('Laptop Uji');
+    }
+
+    public function test_the_asset_list_can_be_searched(): void
+    {
+        $this->actingAs($this->user);
+
+        Livewire::test(AssetIndex::class)
+            ->set('q', 'Print')
+            ->assertSee('Printer Uji')
+            ->assertDontSee('Laptop Uji');
+    }
+
+    public function test_summary_cards_follow_the_configured_flags_and_active_filters(): void
+    {
+        $attentionCondition = MasterAssetsCondition::create([
+            'name' => 'Perlu Dicek',
+            'users_id' => $this->user->id,
+            'requires_attention' => true,
+        ]);
+
+        $inactiveStatus = MasterAssetsStatus::create([
+            'name' => 'Disimpan',
+            'users_id' => $this->user->id,
+            'is_active' => false,
+        ]);
+
+        $activeStatus = MasterAssetsStatus::create([
+            'name' => 'Siap Pakai',
+            'users_id' => $this->user->id,
+            'is_active' => true,
+        ]);
+
+        $this->makeAsset('AST-TEST-0003', 'Meja Rusak', 5000000, $inactiveStatus, $attentionCondition);
+        $this->makeAsset('AST-TEST-0004', 'Kursi Kerja', 3000000, $activeStatus, $this->laptop->conditionAsset);
+
+        $component = Livewire::actingAs($this->user)->test(AssetIndex::class);
+        $stats = $component->viewData('stats');
+
+        $this->assertSame(4, (int) $stats->total_assets);
+        $this->assertSame(3, (int) $stats->active_assets);
+        $this->assertSame(1, (int) $stats->needs_attention);
+        $this->assertEquals(20000000, (float) $stats->total_value);
+
+        $component->set('q', 'Printer');
+        $stats = $component->viewData('stats');
+
+        $this->assertSame(1, (int) $stats->total_assets);
+        $this->assertSame(1, (int) $stats->active_assets);
+        $this->assertSame(0, (int) $stats->needs_attention);
+        $this->assertEquals(2000000, (float) $stats->total_value);
+        $this->assertSame(1, $component->viewData('assets')->total());
+    }
+
+    public function test_asset_detail_only_loads_and_paginates_the_active_tab(): void
+    {
+        $taxType = MasterTaxType::create([
+            'name' => 'PBB Uji',
+            'code' => 'PBB-UI',
+            'is_active' => true,
+        ]);
+
+        for ($index = 1; $index <= 12; $index++) {
+            AssetTax::create([
+                'asset_id' => $this->laptop->id,
+                'tax_type_id' => $taxType->id,
+                'tax_year' => 2020 + $index,
+                'tax_amount' => 100000,
+                'due_date' => now()->addDays($index)->toDateString(),
+                'payment_status' => 'pending',
+                'approval_status' => 'pending',
+            ]);
+        }
+
+        $component = Livewire::actingAs($this->user)->test(AssetShow::class, ['asset' => $this->laptop]);
+
+        $component
+            ->assertSet('tab', 'mutasi')
+            ->assertSet('tabCounts.pajak', 12)
+            ->assertSet('tabCounts.mutasi', 0);
+
+        $this->assertSame(0, $component->viewData('items')->total());
+
+        $component->call('setTab', 'pajak');
+
+        $items = $component->viewData('items');
+
+        $this->assertSame(12, $items->total());
+        $this->assertCount(10, $items->items());
+    }
+
+    public function test_the_asset_list_can_be_filtered_by_holding_status(): void
+    {
+        $location = MasterAssetsLocation::create([
+            'kode' => '01',
+            'name' => 'Lokasi Uji',
+            'users_id' => $this->user->id,
+        ]);
+
+        $subLocation = MasterAssetsSubLocation::create([
+            'name' => 'Sub Lokasi Uji',
+            'location_id' => $location->id,
+            'users_id' => $this->user->id,
+        ]);
+
+        $employee = Employee::create([
+            'name' => 'Pegawai Uji',
+            'users_id' => $this->user->id,
+        ]);
+
+        $keluar = MasterAssetsTransactionStatus::create([
+            'name' => 'Transaksi Keluar',
+            'users_id' => $this->user->id,
+        ]);
+
+        AssetMutation::create([
+            'mutations_number' => 'MUT-UI-0001',
+            'mutation_date' => '2026-11-26',
+            'assets_id' => $this->laptop->id,
+            'assets_number' => $this->laptop->assets_number,
+            'name' => $this->laptop->name,
+            'condition_id' => $this->laptop->condition_id,
+            'employees_id' => $employee->id,
+            'location_id' => $location->id,
+            'sub_location_id' => $subLocation->id,
+            'transaction_status_id' => $keluar->id,
+            'users_id' => $this->user->id,
+        ]);
+
+        $this->actingAs($this->user);
+
+        Livewire::test(AssetIndex::class)
+            ->set('holding', 'with_employee')
+            ->assertSee('Laptop Uji')
+            ->assertDontSee('Printer Uji');
+
+        Livewire::test(AssetIndex::class)
+            ->set('holding', 'never_mutated')
+            ->assertSee('Printer Uji')
+            ->assertDontSee('Laptop Uji');
+    }
+
+    public function test_the_asset_detail_page_renders(): void
+    {
+        $this->actingAs($this->user)
+            ->get(route('app.assets.show', $this->laptop))
+            ->assertOk()
+            ->assertSee('Laptop Uji')
+            ->assertSee('AST-TEST-0001')
+            ->assertSee('Mutasi (0)');
+    }
+
+    public function test_the_asset_detail_shows_a_missing_record_as_404(): void
+    {
+        $this->actingAs($this->user)
+            ->get('/app/assets/00000000-0000-0000-0000-000000000000')
+            ->assertNotFound();
+    }
+
+    private function makeAsset(
+        string $number,
+        string $name,
+        float $price,
+        MasterAssetsStatus $status,
+        ?MasterAssetsCondition $condition = null,
+    ): Asset {
+        return Asset::create([
+            'assets_number' => $number,
+            'name' => $name,
+            'category_id' => $this->laptop->category_id,
+            'purchase_date' => '2025-03-10',
+            'condition_id' => ($condition ?? $this->laptop->conditionAsset)->id,
+            'price' => $price,
+            'funding_source' => 'RKA 2025',
+            'brand' => 'Uji',
+            'book_value' => $price / 2,
+            'book_value_expiry' => '2030-03-10',
+            'status_id' => $status->id,
+            'users_id' => $this->user->id,
+        ]);
+    }
+}

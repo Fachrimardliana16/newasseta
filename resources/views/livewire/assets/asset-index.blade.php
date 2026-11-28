@@ -1,0 +1,348 @@
+<div x-data="{ filtersOpen: false }" class="space-y-5">
+    @php
+        $activeFilters = collect([$q, $category, $condition, $status, $holding])->filter(fn ($value) => trim((string) $value) !== '')->count();
+        $formatAssetValue = function (float|int $value): string {
+            if ($value >= 1_000_000_000_000) {
+                return 'Rp '.number_format($value / 1_000_000_000_000, 1, ',', '.').' T';
+            }
+
+            if ($value >= 1_000_000_000) {
+                return 'Rp '.number_format($value / 1_000_000_000, 1, ',', '.').' M';
+            }
+
+            if ($value >= 1_000_000) {
+                return 'Rp '.number_format($value / 1_000_000, 1, ',', '.').' jt';
+            }
+
+            return 'Rp '.number_format($value, 0, ',', '.');
+        };
+    @endphp
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Data Aset</h1>
+            <p class="mt-1 text-sm text-slate-500">Daftar aset beserta kondisi, status, dan pemegang saat ini.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <p class="mr-1 text-xs text-slate-400">{{ $assets->total() }} aset</p>
+            <button
+                type="button"
+                @click="filtersOpen = !filtersOpen"
+                :aria-expanded="filtersOpen.toString()"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+            >
+                <svg class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h18M6 12h12M10 19h4"/></svg>
+                Filter
+                @if ($activeFilters > 0)
+                    <span class="rounded-full bg-blue-900 px-1.5 py-0.5 text-[10px] font-semibold text-white">{{ $activeFilters }}</span>
+                @endif
+            </button>
+            @can('create_asset')
+            <a href="{{ route('app.assets.create') }}" wire:navigate.hover class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+                Tambah Aset
+            </a>
+            @endcan
+        </div>
+    </div>
+
+    @if ($activeFilters > 0)
+        <p class="-mt-1 text-xs text-slate-500">Ringkasan dan daftar mengikuti {{ $activeFilters }} filter aktif.</p>
+    @endif
+
+    <div class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+            <div class="flex items-center justify-between gap-1">
+                <p class="text-[9px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Total Aset</p>
+                <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-800 sm:flex">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
+                </span>
+            </div>
+            <p class="mt-1.5 text-lg font-semibold leading-tight tabular-nums text-slate-900 sm:mt-2 sm:text-2xl">{{ number_format((int) ($stats->total_assets ?? 0), 0, ',', '.') }}</p>
+            <p class="mt-0.5 text-[9px] leading-tight text-slate-500 sm:text-xs">{{ $activeFilters > 0 ? 'Aset sesuai filter' : 'Aset terdaftar' }}</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+            <div class="flex items-center justify-between gap-1">
+                <p class="text-[9px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Aset Aktif</p>
+                <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 sm:flex">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+            </div>
+            <p class="mt-1.5 text-lg font-semibold leading-tight tabular-nums text-emerald-700 sm:mt-2 sm:text-2xl">{{ number_format((int) ($stats->active_assets ?? 0), 0, ',', '.') }}</p>
+            <p class="mt-0.5 text-[9px] leading-tight text-slate-500 sm:text-xs">Status ditandai aktif</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+            <div class="flex items-center justify-between gap-1">
+                <p class="text-[9px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Perlu Perhatian</p>
+                <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700 sm:flex">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+                </span>
+            </div>
+            <p class="mt-1.5 text-lg font-semibold leading-tight tabular-nums text-amber-600 sm:mt-2 sm:text-2xl">{{ number_format((int) ($stats->needs_attention ?? 0), 0, ',', '.') }}</p>
+            <p class="mt-0.5 text-[9px] leading-tight text-slate-500 sm:text-xs">Kondisi butuh perhatian</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+            <div class="flex items-center justify-between gap-1">
+                <p class="text-[9px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Nilai Perolehan</p>
+                <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-800 sm:flex">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+            </div>
+            <p class="mt-1.5 break-words text-base font-semibold leading-tight tabular-nums text-slate-900 sm:mt-2 sm:text-2xl" title="Rp {{ number_format((float) ($stats->total_value ?? 0), 0, ',', '.') }}">{{ $formatAssetValue((float) ($stats->total_value ?? 0)) }}</p>
+            <p class="mt-0.5 text-[9px] leading-tight text-slate-500 sm:text-xs">Total harga {{ $activeFilters > 0 ? 'sesuai filter' : 'perolehan' }}</p>
+        </div>
+    </div>
+
+    <div x-cloak x-show="filtersOpen" x-transition class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="mb-3 flex items-center justify-between">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pencarian &amp; Filter</p>
+            <button type="button" @click="filtersOpen = false" class="text-xs font-medium text-slate-400 hover:text-slate-700">Tutup</button>
+        </div>
+        <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+            <div class="xl:col-span-2">
+                <label for="search" class="sr-only">Cari aset</label>
+                <div class="relative">
+                    <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                    <input
+                        id="search"
+                        type="search"
+                        wire:model.live.debounce.300ms="q"
+                        placeholder="Cari nomor aset, nama, atau merek…"
+                        class="block w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                    >
+                </div>
+            </div>
+
+            <select wire:model.live="category" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <option value="">Semua kategori</option>
+                @foreach ($categories as $item)
+                    <option value="{{ $item->id }}">{{ $item->name }}</option>
+                @endforeach
+            </select>
+
+            <select wire:model.live="condition" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <option value="">Semua kondisi</option>
+                @foreach ($conditions as $item)
+                    <option value="{{ $item->id }}">{{ $item->name }}</option>
+                @endforeach
+            </select>
+
+            <select wire:model.live="status" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <option value="">Semua status</option>
+                @foreach ($statuses as $item)
+                    <option value="{{ $item->id }}">{{ $item->name }}</option>
+                @endforeach
+            </select>
+
+            <select wire:model.live="holding" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <option value="">Semua kepemilikan</option>
+                <option value="with_employee">Dengan pegawai</option>
+                <option value="in_warehouse">Di gudang</option>
+                <option value="never_mutated">Belum dimutasi</option>
+            </select>
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <button type="button" wire:click="resetFilters" class="text-xs font-medium text-slate-500 hover:text-slate-800">
+                Reset filter
+            </button>
+            <div class="flex items-center gap-2 text-xs text-slate-500">
+                <span>Tampilkan</span>
+                <select wire:model.live="perPage" class="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs">
+                    @foreach ([10, 25, 50] as $size)
+                        <option value="{{ $size }}">{{ $size }}</option>
+                    @endforeach
+                </select>
+                <span>baris</span>
+            </div>
+        </div>
+    </div>
+
+    {{-- Mobile cards --}}
+    <div class="space-y-3 md:hidden">
+        @forelse ($assets as $asset)
+            @php
+                $mutation = $asset->latestMutation;
+                $holder = $mutation?->AssetsMutationemployee?->name
+                    ?? $mutation?->AssetsMutationlocation?->name
+                    ?? 'Di Gudang';
+                $conditionName = $asset->conditionAsset?->name;
+                $conditionAttention = (bool) $asset->conditionAsset?->requires_attention;
+                $conditionClass = ! $asset->conditionAsset
+                    ? 'bg-slate-100 text-slate-600'
+                    : ($conditionAttention ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700');
+                $conditionDot = ! $asset->conditionAsset
+                    ? 'bg-slate-400'
+                    : ($conditionAttention ? 'bg-amber-500' : 'bg-emerald-500');
+                $statusActive = (bool) $asset->assetsStatus?->is_active;
+                $statusClass = $statusActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600';
+                $statusDot = $statusActive ? 'bg-emerald-500' : 'bg-slate-400';
+            @endphp
+
+            <article wire:key="asset-mobile-{{ $asset->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex items-start gap-3">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <a href="{{ route('app.assets.show', $asset) }}" wire:navigate.hover class="block truncate text-sm font-semibold text-slate-900">{{ $asset->name }}</a>
+                        <p class="mt-0.5 truncate text-xs text-slate-500">{{ $asset->assets_number }}@if ($asset->brand) · {{ $asset->brand }} @endif</p>
+                        <div class="mt-2 flex flex-wrap gap-1.5">
+                            <span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-medium {{ $conditionClass }}"><span class="h-1.5 w-1.5 rounded-full {{ $conditionDot }}"></span>{{ $conditionName ?? '-' }}</span>
+                            <span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-medium {{ $statusClass }}"><span class="h-1.5 w-1.5 rounded-full {{ $statusDot }}"></span>{{ $asset->assetsStatus?->name ?? '-' }}</span>
+                        </div>
+                    </div>
+                    <p class="shrink-0 text-sm font-semibold tabular-nums text-slate-900">Rp {{ number_format((float) $asset->price, 0, ',', '.') }}</p>
+                </div>
+
+                <dl class="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-xs">
+                    <div class="min-w-0">
+                        <dt class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Kategori</dt>
+                        <dd class="mt-0.5 truncate text-slate-700">{{ $asset->categoryAsset?->name ?? '-' }}</dd>
+                    </div>
+                    <div class="min-w-0">
+                        <dt class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Pemegang</dt>
+                        <dd class="mt-0.5 truncate text-slate-700">{{ $holder }}</dd>
+                    </div>
+                </dl>
+
+                <div class="mt-3 flex gap-2">
+                    @can('view_asset')
+                        <a href="{{ route('app.assets.show', $asset) }}" wire:navigate.hover class="flex-1 rounded-xl bg-blue-50 px-3 py-2 text-center text-xs font-semibold text-blue-800">Detail</a>
+                    @endcan
+                    @can('update_asset')
+                        <a href="{{ route('app.assets.edit', $asset) }}" wire:navigate.hover class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600">Edit</a>
+                    @endcan
+                    @can('delete_asset')
+                        <button type="button" wire:click="requestDelete('{{ $asset->id }}')" class="rounded-xl border border-rose-200 px-3 py-2 text-xs font-medium text-rose-600">Hapus</button>
+                    @endcan
+                </div>
+            </article>
+        @empty
+            <div class="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
+                <p class="text-sm font-medium text-slate-900">Tidak ada aset</p>
+                <p class="mt-1 text-xs text-slate-500">Coba ubah kata kunci atau reset filter.</p>
+            </div>
+        @endforelse
+
+        @if ($assets->hasPages())
+            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <x-table-pagination :paginator="$assets" />
+            </div>
+        @endif
+    </div>
+
+    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+        <p class="border-b border-slate-100 px-4 py-2 text-[11px] text-slate-400 sm:hidden">Geser tabel ke samping untuk melihat kolom lainnya.</p>
+        <div class="relative w-full overflow-x-auto">
+            <table class="w-full min-w-[1040px] divide-y divide-slate-100 text-sm">
+                <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    <tr>
+                        <th class="py-3.5 pl-6 pr-5">
+                            <button type="button" wire:click="sortBy('assets_number')" class="inline-flex items-center gap-1 hover:text-slate-800">
+                                Aset
+                                @if ($sort === 'assets_number') <span class="text-blue-600">{{ $direction === 'asc' ? '↑' : '↓' }}</span> @endif
+                            </button>
+                        </th>
+                        <th class="px-5 py-3.5">Kategori</th>
+                        <th class="px-5 py-3.5">Kondisi</th>
+                        <th class="px-5 py-3.5">Status</th>
+                        <th class="px-5 py-3.5">Pemegang</th>
+                        <th class="px-5 py-3.5 text-right">
+                            <button type="button" wire:click="sortBy('price')" class="inline-flex items-center gap-1 hover:text-slate-800">
+                                Harga
+                                @if ($sort === 'price') <span class="text-blue-600">{{ $direction === 'asc' ? '↑' : '↓' }}</span> @endif
+                            </button>
+                        </th>
+                        <th class="py-3.5 pl-5 pr-6 text-right"><span class="sr-only">Aksi</span></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    @forelse ($assets as $asset)
+                        @php
+                            $mutation = $asset->latestMutation;
+                            $holder = $mutation?->AssetsMutationemployee?->name
+                                ?? $mutation?->AssetsMutationlocation?->name
+                                ?? 'Di Gudang';
+                            $conditionName = $asset->conditionAsset?->name;
+                            $conditionAttention = (bool) $asset->conditionAsset?->requires_attention;
+                            $conditionClass = ! $asset->conditionAsset
+                                ? 'bg-slate-100 text-slate-600'
+                                : ($conditionAttention ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700');
+                            $conditionDot = ! $asset->conditionAsset
+                                ? 'bg-slate-400'
+                                : ($conditionAttention ? 'bg-amber-500' : 'bg-emerald-500');
+                            $statusActive = (bool) $asset->assetsStatus?->is_active;
+                            $statusClass = $statusActive
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : 'bg-slate-100 text-slate-600';
+                            $statusDot = $statusActive
+                                ? 'bg-emerald-500'
+                                : 'bg-slate-400';
+                        @endphp
+                        <tr wire:key="asset-{{ $asset->id }}" class="group transition hover:bg-slate-50/60">
+                            <td class="py-4 pl-6 pr-5">
+                                <div class="flex items-center gap-3">
+                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100">
+                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <a href="{{ route('app.assets.show', $asset) }}" wire:navigate.hover class="block truncate text-sm font-semibold text-slate-900 transition group-hover:text-blue-700">{{ $asset->name }}</a>
+                                        <p class="mt-0.5 truncate text-xs text-slate-500">{{ $asset->assets_number }}@if ($asset->brand) · {{ $asset->brand }} @endif</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-5 py-4 align-middle text-sm text-slate-600">{{ $asset->categoryAsset?->name ?? '-' }}</td>
+                            <td class="px-5 py-4 align-middle">
+                                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium {{ $conditionClass }}">
+                                    <span class="h-1.5 w-1.5 rounded-full {{ $conditionDot }}"></span>
+                                    {{ $conditionName ?? '-' }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-4 align-middle">
+                                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium {{ $statusClass }}">
+                                    <span class="h-1.5 w-1.5 rounded-full {{ $statusDot }}"></span>
+                                    {{ $asset->assetsStatus?->name ?? '-' }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-4 align-middle text-sm text-slate-700">{{ $holder }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-right align-middle text-sm font-semibold tabular-nums text-slate-900">
+                                Rp {{ number_format((float) $asset->price, 0, ',', '.') }}
+                            </td>
+                            <td class="whitespace-nowrap py-4 pl-5 pr-6 text-right align-middle">
+                                <div class="flex items-center justify-end gap-1">
+                                    @can('view_asset')
+                                        <a href="{{ route('app.assets.show', $asset) }}" wire:navigate.hover title="Detail aset" aria-label="Detail aset" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-blue-700">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        </a>
+                                    @endcan
+                                    @can('update_asset')
+                                        <a href="{{ route('app.assets.edit', $asset) }}" wire:navigate.hover title="Edit aset" aria-label="Edit aset" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                        </a>
+                                    @endcan
+                                    @can('delete_asset')
+                                        <button type="button" wire:click="requestDelete('{{ $asset->id }}')" title="Hapus aset" aria-label="Hapus aset" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-rose-50 hover:text-rose-600">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                        </button>
+                                    @endcan
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="px-6 py-16 text-center">
+                                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                                </div>
+                                <p class="mt-3 text-sm font-medium text-slate-900">Tidak ada aset</p>
+                                <p class="mt-1 text-xs text-slate-500">Coba ubah kata kunci atau reset filter.</p>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        <x-table-pagination :paginator="$assets" />
+    </div>
+
+    @include('partials.confirm-delete-asset')
+</div>

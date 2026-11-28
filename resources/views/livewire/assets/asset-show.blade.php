@@ -1,0 +1,287 @@
+@php
+    $image = $this->asset->photoUrl();
+    $conditionName = $this->asset->conditionAsset?->name;
+    $conditionAttention = (bool) $this->asset->conditionAsset?->requires_attention;
+    $conditionClass = ! $this->asset->conditionAsset
+        ? 'bg-slate-100 text-slate-600'
+        : ($conditionAttention ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700');
+    $statusClass = $this->asset->assetsStatus?->is_active
+        ? 'bg-emerald-50 text-emerald-700'
+        : 'bg-slate-100 text-slate-600';
+    $mutationType = $latestMutation?->transactionStatus?->name;
+    $holder = $latestMutation?->AssetsMutationemployee?->name
+        ?? $latestMutation?->AssetsMutationlocation?->name
+        ?? 'Di Gudang';
+@endphp
+
+<div class="space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <a href="{{ route('app.assets.index') }}" wire:navigate class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Kembali ke Data Aset
+        </a>
+        <div class="flex flex-wrap gap-2">
+            @can('update_asset')
+                <a href="{{ route('app.assets.edit', $this->asset) }}" wire:navigate class="rounded-lg bg-blue-900 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800">
+                    Edit Aset
+                </a>
+            @endcan
+            @can('delete_asset')
+                <button type="button" wire:click="requestDelete" class="rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50">
+                    Hapus
+                </button>
+            @endcan
+            <a href="{{ route('export.asset-profile', $this->asset->id) }}" target="_blank" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                Cetak Profil
+            </a>
+            <a href="{{ route('asset.print-barcode', $this->asset->id) }}" target="_blank" class="rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800">
+                Cetak QR
+            </a>
+        </div>
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div class="flex flex-wrap items-start gap-5">
+            <div class="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                @if ($image)
+                    <img src="{{ $image }}" alt="{{ $this->asset->name }}" class="h-full w-full object-cover">
+                @else
+                    <svg class="h-10 w-10 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.6-4.6a2 2 0 012.8 0L16 16m-2-2l1.6-1.6a2 2 0 012.8 0L20 14M4 6h16v12H4z"/></svg>
+                @endif
+            </div>
+
+            <div class="min-w-0 flex-1">
+                <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">{{ $this->asset->assets_number }}</p>
+                <h1 class="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{{ $this->asset->name }}</h1>
+                <p class="mt-1 text-sm text-slate-500">
+                    {{ $this->asset->categoryAsset?->name ?? '-' }}
+                    @if ($this->asset->brand) · {{ $this->asset->brand }} @endif
+                </p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <span class="rounded-full px-2.5 py-1 text-[11px] font-medium {{ $conditionClass }}">{{ $conditionName ?? 'Kondisi -' }}</span>
+                    <span class="rounded-full px-2.5 py-1 text-[11px] font-medium {{ $statusClass }}">{{ $this->asset->assetsStatus?->name ?? 'Status -' }}</span>
+                    <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">{{ $holder }}</span>
+                    @if ($mutationType)
+                        <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-medium text-indigo-700">{{ $mutationType }}</span>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        <dl class="mt-6 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+                <dt class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Tanggal Pembelian</dt>
+                <dd class="mt-1 text-sm font-medium text-slate-900">{{ $this->asset->purchase_date?->format('d M Y') ?? '-' }}</dd>
+            </div>
+            <div>
+                <dt class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Harga</dt>
+                <dd class="mt-1 text-sm font-medium text-slate-900">Rp {{ number_format((float) $this->asset->price, 0, ',', '.') }}</dd>
+            </div>
+            <div>
+                <dt class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Nilai Buku</dt>
+                <dd class="mt-1 text-sm font-medium text-slate-900">Rp {{ number_format((float) $this->asset->book_value, 0, ',', '.') }}</dd>
+            </div>
+            <div>
+                <dt class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Akhir Nilai Buku</dt>
+                <dd class="mt-1 text-sm font-medium text-slate-900">{{ $this->asset->book_value_expiry?->format('d M Y') ?? '-' }}</dd>
+            </div>
+            <div>
+                <dt class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Sumber Dana</dt>
+                <dd class="mt-1 text-sm text-slate-700">{{ $this->asset->funding_source ?? '-' }}</dd>
+            </div>
+            <div>
+                <dt class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Status Transaksi</dt>
+                <dd class="mt-1 text-sm text-slate-700">{{ $this->asset->AssetTransactionStatus?->name ?? '-' }}</dd>
+            </div>
+            <div>
+                <dt class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Dibuat Oleh</dt>
+                <dd class="mt-1 text-sm text-slate-700">{{ $this->asset->creator?->username ?? '-' }}</dd>
+            </div>
+            <div>
+                <dt class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Terakhir Diubah</dt>
+                <dd class="mt-1 text-sm text-slate-700">{{ $this->asset->updated_at?->format('d M Y H:i') ?? '-' }}</dd>
+            </div>
+        </dl>
+
+        @if ($this->asset->desc)
+            <p class="mt-5 border-t border-slate-100 pt-4 text-sm text-slate-600">{{ $this->asset->desc }}</p>
+        @endif
+    </section>
+
+    @if ($latestMutation)
+        <section class="rounded-2xl border border-slate-200 bg-slate-900 p-5 text-slate-100 shadow-sm sm:p-6">
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-slate-400">Mutasi Terakhir</p>
+            <div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                    <p class="text-[11px] uppercase tracking-wide text-slate-500">Jenis</p>
+                    <p class="mt-1 text-sm font-medium">{{ $mutationType ?? '-' }}</p>
+                </div>
+                <div>
+                    <p class="text-[11px] uppercase tracking-wide text-slate-500">Tanggal</p>
+                    <p class="mt-1 text-sm font-medium">{{ $latestMutation->mutation_date?->format('d M Y') ?? '-' }}</p>
+                </div>
+                <div>
+                    <p class="text-[11px] uppercase tracking-wide text-slate-500">Pemegang</p>
+                    <p class="mt-1 text-sm font-medium">{{ $latestMutation->AssetsMutationemployee?->name ?? '-' }}</p>
+                </div>
+                <div>
+                    <p class="text-[11px] uppercase tracking-wide text-slate-500">Lokasi</p>
+                    <p class="mt-1 text-sm font-medium">
+                        {{ $latestMutation->AssetsMutationlocation?->name ?? '-' }}
+                        @if ($latestMutation->AssetsMutationsubLocation?->name)
+                            / {{ $latestMutation->AssetsMutationsubLocation->name }}
+                        @endif
+                    </p>
+                </div>
+            </div>
+        </section>
+    @endif
+
+    <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex flex-wrap gap-1 border-b border-slate-200 px-3 pt-3" role="tablist" aria-label="Riwayat aset">
+            @foreach ([
+                'mutasi' => 'Mutasi',
+                'monitoring' => 'Monitoring',
+                'pemeliharaan' => 'Pemeliharaan',
+                'penghapusan' => 'Penghapusan',
+                'pajak' => 'Pajak',
+            ] as $key => $label)
+                <button
+                    type="button"
+                    wire:click="setTab('{{ $key }}')"
+                    role="tab"
+                    aria-selected="{{ $tab === $key ? 'true' : 'false' }}"
+                    class="-mb-px rounded-t-lg border-b-2 px-3 py-2 text-xs font-medium {{ $tab === $key ? 'border-teal-500 text-teal-700' : 'border-transparent text-slate-500 hover:text-slate-800' }}"
+                >
+                    {{ $label }} ({{ $tabCounts[$key] ?? 0 }})
+                </button>
+            @endforeach
+        </div>
+
+        @if ($tab === 'mutasi')
+        <div class="relative w-full overflow-x-auto">
+            <table class="w-full min-w-[760px] divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    <tr><th class="whitespace-nowrap px-5 py-3.5">Tanggal</th><th class="whitespace-nowrap px-5 py-3.5">Jenis</th><th class="whitespace-nowrap px-5 py-3.5">Pegawai</th><th class="whitespace-nowrap px-5 py-3.5">Lokasi</th><th class="whitespace-nowrap px-5 py-3.5">Kondisi</th><th class="whitespace-nowrap px-5 py-3.5">Nomor</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse ($items as $mutation)
+                        <tr>
+                            <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ $mutation->mutation_date?->format('d/m/Y') ?? '-' }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-slate-700">{{ $mutation->transactionStatus?->name ?? '-' }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ $mutation->AssetsMutationemployee?->name ?? '-' }}</td>
+                            <td class="px-5 py-4 text-slate-600">
+                                {{ $mutation->AssetsMutationlocation?->name ?? '-' }}
+                                @if ($mutation->AssetsMutationsubLocation?->name)
+                                    / {{ $mutation->AssetsMutationsubLocation->name }}
+                                @endif
+                            </td>
+                            <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ $mutation->MutationCondition?->name ?? '-' }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-xs text-slate-500">{{ $mutation->mutations_number }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="px-4 py-10 text-center text-sm text-slate-500">Belum ada mutasi.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+            <x-table-pagination :paginator="$items" />
+        </div>
+        @elseif ($tab === 'monitoring')
+        <div class="relative w-full overflow-x-auto">
+            <table class="w-full min-w-[760px] divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    <tr><th class="whitespace-nowrap px-5 py-3.5">Tanggal</th><th class="whitespace-nowrap px-5 py-3.5">Kondisi Lama</th><th class="whitespace-nowrap px-5 py-3.5">Kondisi Baru</th><th class="whitespace-nowrap px-5 py-3.5">Oleh</th><th class="whitespace-nowrap px-5 py-3.5">Catatan</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse ($items as $item)
+                        <tr>
+                            <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ $item->monitoring_date ? \Illuminate\Support\Carbon::parse($item->monitoring_date)->format('d/m/Y') : '-' }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ $item->MonitoringoldCondition?->name ?? '-' }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-slate-700">{{ $item->MonitoringNewCondition?->name ?? '-' }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ $item->user?->name ?? '-' }}</td>
+                            <td class="px-5 py-4 text-slate-600">{{ $item->desc ?? '-' }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="px-4 py-10 text-center text-sm text-slate-500">Belum ada monitoring.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+            <x-table-pagination :paginator="$items" />
+        </div>
+        @elseif ($tab === 'pemeliharaan')
+        <div class="relative w-full overflow-x-auto">
+            <table class="w-full min-w-[760px] divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    <tr><th class="whitespace-nowrap px-5 py-3.5">Tanggal</th><th class="whitespace-nowrap px-5 py-3.5">Jenis</th><th class="whitespace-nowrap px-5 py-3.5">Lokasi Service</th><th class="whitespace-nowrap px-5 py-3.5 text-right">Biaya</th><th class="whitespace-nowrap px-5 py-3.5">Catatan</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse ($items as $item)
+                        <tr>
+                            <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ $item->maintenance_date ? \Illuminate\Support\Carbon::parse($item->maintenance_date)->format('d/m/Y') : '-' }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-slate-700">{{ $item->service_type }}</td>
+                            <td class="px-5 py-4 text-slate-600">{{ $item->location_service }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-right tabular-nums text-slate-700">Rp {{ number_format((float) $item->service_cost, 0, ',', '.') }}</td>
+                            <td class="px-5 py-4 text-slate-600">{{ $item->desc ?? '-' }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="px-4 py-10 text-center text-sm text-slate-500">Belum ada pemeliharaan.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+            <x-table-pagination :paginator="$items" />
+        </div>
+        @elseif ($tab === 'penghapusan')
+        <div class="relative w-full overflow-x-auto">
+            <table class="w-full min-w-[760px] divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    <tr><th class="whitespace-nowrap px-5 py-3.5">Tanggal</th><th class="whitespace-nowrap px-5 py-3.5">Nomor</th><th class="whitespace-nowrap px-5 py-3.5">Proses</th><th class="whitespace-nowrap px-5 py-3.5 text-right">Nilai</th><th class="whitespace-nowrap px-5 py-3.5">Alasan</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse ($items as $item)
+                        <tr>
+                            <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ $item->disposal_date ? \Illuminate\Support\Carbon::parse($item->disposal_date)->format('d/m/Y') : '-' }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-xs text-slate-500">{{ $item->disposals_number }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-slate-700">{{ ucwords($item->disposal_process) }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-right tabular-nums text-slate-700">Rp {{ number_format((float) $item->disposal_value, 0, ',', '.') }}</td>
+                            <td class="px-5 py-4 text-slate-600">{{ $item->disposal_reason }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="px-4 py-10 text-center text-sm text-slate-500">Belum ada penghapusan.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+            <x-table-pagination :paginator="$items" />
+        </div>
+        @elseif ($tab === 'pajak')
+        <div class="relative w-full overflow-x-auto">
+            <table class="w-full min-w-[760px] divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    <tr><th class="whitespace-nowrap px-5 py-3.5">Jenis</th><th class="whitespace-nowrap px-5 py-3.5">Tahun</th><th class="whitespace-nowrap px-5 py-3.5 text-right">Nominal</th><th class="whitespace-nowrap px-5 py-3.5 text-right">Denda</th><th class="whitespace-nowrap px-5 py-3.5">Jatuh Tempo</th><th class="whitespace-nowrap px-5 py-3.5">Status</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse ($items as $tax)
+                        <tr>
+                            <td class="px-5 py-4 text-slate-700">{{ $tax->taxType?->name ?? '-' }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ $tax->tax_year }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-right tabular-nums text-slate-700">Rp {{ number_format((float) $tax->tax_amount, 0, ',', '.') }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-right tabular-nums text-slate-700">Rp {{ number_format((float) $tax->penalty_amount, 0, ',', '.') }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ $tax->due_date?->format('d/m/Y') ?? '-' }}</td>
+                            <td class="whitespace-nowrap px-5 py-4">
+                                <span class="rounded-full px-2.5 py-1 text-[11px] font-medium
+                                    {{ $tax->payment_status === 'paid' ? 'bg-emerald-50 text-emerald-700' : ($tax->payment_status === 'overdue' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700') }}">
+                                    {{ ucfirst($tax->payment_status) }}
+                                </span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="px-4 py-10 text-center text-sm text-slate-500">Belum ada pajak.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+            <x-table-pagination :paginator="$items" />
+        </div>
+        @endif
+    </section>
+
+    @include('partials.confirm-delete-asset')
+</div>

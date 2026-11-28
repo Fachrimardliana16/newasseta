@@ -1,0 +1,244 @@
+@php
+    $identity = $config['identity'] ?? [
+        'label' => $config['identity_label'] ?? 'Data',
+        'title' => $config['mobile_title'] ?? ($config['columns'][0]['key'] ?? ''),
+        'subtitle' => $config['mobile_subtitle'] ?? null,
+        'subtitle_format' => 'text',
+        'route_key' => $config['asset_key'] ?? null,
+    ];
+
+    $identityKeys = array_values(array_filter([$identity['title'] ?? null, $identity['subtitle'] ?? null]));
+    $displayColumns = array_values(array_filter(
+        $config['columns'],
+        fn (array $column): bool => ! in_array($column['key'] ?? null, $identityKeys, true),
+    ));
+    $badgeColumn = collect($displayColumns)->first(fn (array $column): bool => ($column['format'] ?? null) === 'badge');
+    $mobileCompactColumns = array_values(array_filter(
+        $displayColumns,
+        fn (array $column): bool => ! ($column['full_width'] ?? false) && (! $badgeColumn || $column['key'] !== $badgeColumn['key']),
+    ));
+    $mobileFullColumns = array_values(array_filter(
+        $displayColumns,
+        fn (array $column): bool => ($column['full_width'] ?? false) && (! $badgeColumn || $column['key'] !== $badgeColumn['key']),
+    ));
+    $activeFilters = (trim($q) !== '' ? 1 : 0) + ($statusFilter !== '' ? 1 : 0);
+@endphp
+
+<div x-data="{ filtersOpen: false }" class="space-y-5">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="min-w-0">
+            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">{{ $config['title'] }}</h1>
+            <p class="mt-1 max-w-2xl text-sm text-slate-500">{{ $config['description'] ?? 'Daftar data terbaru.' }}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            @if (! empty($config['scan_route']) && auth()->user()?->can('create_'.$config['permission']))
+                <a href="{{ route($config['scan_route']) }}" wire:navigate.hover class="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-sm font-semibold text-blue-800 shadow-sm transition hover:bg-blue-100">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.5h4.5v4.5h-4.5zM15.75 4.5h4.5v4.5h-4.5zM3.75 15h4.5v4.5h-4.5zM15.75 15h4.5v4.5h-4.5zM12 4.5v3M4.5 12h3M12 16.5v3M16.5 12h3"/></svg>
+                    Scan QR
+                </a>
+            @endif
+            <p class="mr-1 text-xs text-slate-400">{{ $records->total() }} data</p>
+            <button
+                type="button"
+                @click="filtersOpen = !filtersOpen"
+                :aria-expanded="filtersOpen.toString()"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+            >
+                <svg class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                Cari
+                @if ($activeFilters > 0)
+                    <span class="rounded-full bg-blue-900 px-1.5 py-0.5 text-[10px] font-semibold text-white">{{ $activeFilters }}</span>
+                @endif
+            </button>
+            @if (! empty($config['create_route']) && auth()->user()?->can('create_'.$config['permission']))
+                <a href="{{ route($config['create_route']) }}" wire:navigate.hover class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+                    Tambah
+                </a>
+            @endif
+        </div>
+    </div>
+
+    <div x-cloak x-show="filtersOpen" x-transition class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="mb-3 flex items-center justify-between">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pencarian</p>
+            <button type="button" @click="filtersOpen = false" class="text-xs font-medium text-slate-400 hover:text-slate-700">Tutup</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            <div class="relative min-w-0 flex-1">
+                <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                <input
+                    type="search"
+                    wire:model.live.debounce.300ms="q"
+                    placeholder="{{ $config['search_placeholder'] ?? 'Cari data…' }}"
+                    class="block w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                >
+            </div>
+            @if (! empty($config['status_filter_options']))
+                <select wire:model.live="statusFilter" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    <option value="">Semua status</option>
+                    @foreach ($config['status_filter_options'] as $statusValue => $statusLabel)
+                        <option value="{{ $statusValue }}">{{ $statusLabel }}</option>
+                    @endforeach
+                </select>
+            @endif
+            <button type="button" wire:click="resetFilters" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                Reset
+            </button>
+            <div class="flex items-center gap-2 text-xs text-slate-500">
+                <span>Tampilkan</span>
+                <select wire:model.live="perPage" class="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs">
+                    @foreach ([10, 25, 50] as $size)
+                        <option value="{{ $size }}">{{ $size }}</option>
+                    @endforeach
+                </select>
+                <span>baris</span>
+            </div>
+        </div>
+    </div>
+
+    {{-- Mobile cards --}}
+    <div class="space-y-3 md:hidden">
+        @forelse ($records as $record)
+            @php
+                $identityTitle = data_get($record, $identity['title'] ?? '');
+                $identitySubtitle = ! empty($identity['subtitle']) ? data_get($record, $identity['subtitle']) : null;
+                $assetId = ! empty($identity['route_key']) ? data_get($record, $identity['route_key']) : null;
+                $identityUrl = $assetId && auth()->user()?->can('view_asset')
+                    ? route('app.assets.show', $assetId)
+                    : (! empty($identity['detail_route']) ? route($identity['detail_route'], $record) : null);
+                $badgeValue = $badgeColumn ? data_get($record, $badgeColumn['key']) : null;
+            @endphp
+
+            <article wire:key="record-mobile-{{ $record->getKey() }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-sm font-semibold text-slate-900">
+                            @if ($identityUrl)
+                                <a href="{{ $identityUrl }}" wire:navigate.hover class="transition hover:text-blue-700">{{ $identityTitle ?: '-' }}</a>
+                            @else
+                                {{ $identityTitle ?: '-' }}
+                            @endif
+                        </p>
+                        @if ($identitySubtitle)
+                            <p class="mt-1 truncate text-[11px] {{ ($identity['subtitle_format'] ?? 'text') === 'code' ? 'font-mono text-slate-400' : 'text-slate-500' }}">{{ $identitySubtitle }}</p>
+                        @endif
+                    </div>
+
+                    @if ($badgeColumn)
+                        <x-record-cell :record="$record" :column="$badgeColumn" class="shrink-0" />
+                    @endif
+                </div>
+
+                <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5 border-t border-slate-100 pt-3 text-xs">
+                    @foreach ($mobileCompactColumns as $column)
+                        <div class="min-w-0">
+                            <dt class="text-[10px] font-medium uppercase tracking-wide text-slate-400">{{ $column['label'] }}</dt>
+                            <dd class="mt-1 text-slate-700">
+                                <x-record-cell :record="$record" :column="$column" />
+                            </dd>
+                        </div>
+                    @endforeach
+
+                    @foreach ($mobileFullColumns as $column)
+                        <div class="col-span-2 min-w-0">
+                            <dt class="text-[10px] font-medium uppercase tracking-wide text-slate-400">{{ $column['label'] }}</dt>
+                            <dd class="mt-1 text-slate-700">
+                                <x-record-cell :record="$record" :column="$column" />
+                            </dd>
+                        </div>
+                    @endforeach
+                </dl>
+
+                <x-record-actions :record="$record" :config="$config" mobile />
+            </article>
+        @empty
+            <div class="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
+                <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+                </div>
+                <p class="mt-3 text-sm font-medium text-slate-900">Belum ada data</p>
+                <p class="mt-1 text-xs text-slate-500">Data akan muncul di sini setelah ditambahkan.</p>
+            </div>
+        @endforelse
+
+        @if ($records->hasPages())
+            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <x-table-pagination :paginator="$records" />
+            </div>
+        @endif
+    </div>
+
+    {{-- Desktop table --}}
+    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+        <div class="relative w-full overflow-x-auto">
+            <table class="w-full divide-y divide-slate-200 text-sm" style="min-width: {{ $config['table_min_width'] ?? 960 }}px">
+                <caption class="sr-only">{{ $config['title'] }}</caption>
+                <thead class="bg-slate-50/90 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    <tr>
+                        <th scope="col" class="whitespace-nowrap py-3 pl-5 pr-3">{{ $identity['label'] ?? 'Data' }}</th>
+                        @foreach ($displayColumns as $column)
+                            <th scope="col" class="whitespace-nowrap px-3 py-3 {{ ($column['align'] ?? 'left') === 'right' ? 'text-right' : 'text-left' }}">{{ $column['label'] }}</th>
+                        @endforeach
+                        <th scope="col" class="py-3 pl-3 pr-5 text-right"><span class="sr-only">Aksi</span></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse ($records as $record)
+                        @php
+                            $identityTitle = data_get($record, $identity['title'] ?? '');
+                            $identitySubtitle = ! empty($identity['subtitle']) ? data_get($record, $identity['subtitle']) : null;
+                            $assetId = ! empty($identity['route_key']) ? data_get($record, $identity['route_key']) : null;
+                            $identityUrl = $assetId && auth()->user()?->can('view_asset')
+                    ? route('app.assets.show', $assetId)
+                    : (! empty($identity['detail_route']) ? route($identity['detail_route'], $record) : null);
+                        @endphp
+
+                        <tr wire:key="record-{{ $record->getKey() }}" class="group transition hover:bg-slate-50/70">
+                            <td class="w-[26%] min-w-[220px] py-4 pl-5 pr-3 align-middle">
+                                <div class="min-w-0">
+                                    <p class="truncate text-sm font-semibold text-slate-900" title="{{ $identityTitle }}">
+                                        @if ($identityUrl)
+                                            <a href="{{ $identityUrl }}" wire:navigate.hover class="transition group-hover:text-blue-700">{{ $identityTitle ?: '-' }}</a>
+                                        @else
+                                            {{ $identityTitle ?: '-' }}
+                                        @endif
+                                    </p>
+                                    @if ($identitySubtitle)
+                                        <p class="mt-1 truncate text-[11px] {{ ($identity['subtitle_format'] ?? 'text') === 'code' ? 'font-mono text-slate-400' : 'text-slate-500' }}" title="{{ $identitySubtitle }}">{{ $identitySubtitle }}</p>
+                                    @endif
+                                </div>
+                            </td>
+
+                            @foreach ($displayColumns as $column)
+                                <td class="px-3 py-4 align-middle {{ ($column['align'] ?? 'left') === 'right' ? 'text-right' : 'text-left' }}">
+                                    <x-record-cell :record="$record" :column="$column" class="max-w-[220px]" />
+                                </td>
+                            @endforeach
+
+                            <td class="w-[1%] whitespace-nowrap py-4 pl-3 pr-5 text-right align-middle">
+                                <x-record-actions :record="$record" :config="$config" />
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="{{ count($displayColumns) + 2 }}" class="px-6 py-16 text-center">
+                                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                                </div>
+                                <p class="mt-3 text-sm font-medium text-slate-900">Belum ada data</p>
+                                <p class="mt-1 text-xs text-slate-500">Data akan muncul di sini setelah ditambahkan.</p>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <x-table-pagination :paginator="$records" />
+    </div>
+
+    @if (! empty($config['delete_requires_password']))
+        @include('partials.confirm-delete-request')
+    @endif
+</div>

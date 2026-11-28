@@ -1,0 +1,170 @@
+<?php
+
+namespace App\Livewire\Records;
+
+use App\Models\AssetRequests;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\Title;
+
+#[Layout('layouts.app')]
+#[Title('Permintaan Barang')]
+class AssetRequestsIndex extends RecordIndex
+{
+    #[Locked]
+    public ?string $deletingId = null;
+
+    #[Locked]
+    public ?string $deletingNumber = null;
+
+    public string $deletePassword = '';
+
+    public function delete(string $id): void
+    {
+        $this->requestDelete($id);
+    }
+
+    public function requestDelete(string $id): void
+    {
+        abort_unless(auth()->user()?->can('delete_asset::requests'), 403);
+
+        $request = AssetRequests::query()->findOrFail($id);
+
+        if ($request->purchases()->exists()) {
+            session()->flash('error', 'Permintaan tidak bisa dihapus karena sudah memiliki data pembelian.');
+
+            return;
+        }
+
+        $this->deletingId = (string) $request->getKey();
+        $this->deletingNumber = $request->document_number;
+        $this->deletePassword = '';
+        $this->resetValidation('deletePassword');
+    }
+
+    public function cancelDelete(): void
+    {
+        $this->reset('deletingId', 'deletingNumber', 'deletePassword');
+        $this->resetValidation('deletePassword');
+    }
+
+    public function confirmDelete(): void
+    {
+        abort_unless(auth()->user()?->can('delete_asset::requests'), 403);
+
+        $this->validate(
+            ['deletePassword' => ['required', 'current_password']],
+            [
+                'deletePassword.required' => 'Password wajib diisi untuk menghapus permintaan.',
+                'deletePassword.current_password' => 'Password yang Anda masukkan salah.',
+            ],
+        );
+
+        if ($this->deletingId === null) {
+            return;
+        }
+
+        $request = AssetRequests::query()->findOrFail($this->deletingId);
+
+        if ($request->purchases()->exists()) {
+            $this->cancelDelete();
+            session()->flash('error', 'Permintaan tidak bisa dihapus karena sudah memiliki data pembelian.');
+
+            return;
+        }
+
+        if (! in_array($request->purchase_status, ['pending', 'cancelled'], true)) {
+            $this->cancelDelete();
+            session()->flash('error', 'Permintaan yang sedang diproses tidak dapat dihapus.');
+
+            return;
+        }
+
+        $docs = $request->docs;
+        $number = $request->document_number;
+
+        $request->forceFill(['deleted_by' => auth()->id()])->saveQuietly();
+        $request->delete();
+
+        if ($docs) {
+            Storage::disk('local')->delete($docs);
+            Storage::disk('public')->delete($docs);
+        }
+
+        activity('request')
+            ->causedBy(auth()->user())
+            ->withProperties(['document_number' => $number])
+            ->event('deleted')
+            ->log('Permintaan dihapus');
+
+        $this->cancelDelete();
+        session()->flash('status', 'Permintaan '.$number.' berhasil dihapus.');
+    }
+
+    protected function config(): array
+    {
+        return [
+            'title' => 'Permintaan Barang',
+            'description' => 'Daftar permintaan barang beserta status pembeliannya.',
+            'model' => AssetRequests::class,
+            'scope_to_user' => true,
+            'permission' => 'asset::requests',
+            'with' => ['department', 'requestedBy'],
+            'with_count' => ['purchases'],
+            'search' => ['document_number', 'desc'],
+            'search_scope' => 'searchText',
+            'search_placeholder' => 'Cari nomor permintaan atau keterangan…',
+            'status_filter_field' => 'purchase_status',
+            'status_filter_options' => [
+                'pending' => 'Belum Dibeli',
+                'in_progress' => 'Dibeli Sebagian',
+                'purchased' => 'Sudah Dibeli',
+                'cancelled' => 'Dibatalkan',
+            ],
+            'create_route' => 'app.requests.create',
+            'edit_route' => 'app.requests.edit',
+            'edit_allowed_statuses' => ['pending'],
+            'delete_allowed_statuses' => ['pending', 'cancelled'],
+            'approval_route' => 'app.requests.approve',
+            'approval_permission' => 'approve_asset::requests',
+            'approval_allowed_statuses' => ['pending', 'in_progress'],
+            'detail_route' => 'app.requests.show',
+            'delete' => true,
+            'delete_method' => 'requestDelete',
+            'delete_requires_password' => true,
+            'sort' => 'date',
+            'table_min_width' => 1040,
+            'mobile_title' => 'document_number',
+            'mobile_subtitle' => 'requestedBy.name',
+            'identity' => [
+                'detail_route' => 'app.requests.show',
+                'label' => 'Permintaan',
+                'title' => 'document_number',
+                'subtitle' => 'requestedBy.name',
+                'subtitle_format' => 'text',
+            ],
+            'columns' => [
+                ['key' => 'document_number', 'label' => 'Nomor', 'width' => '140px'],
+                ['key' => 'date', 'label' => 'Tanggal', 'format' => 'date', 'width' => '105px'],
+                ['key' => 'department.name', 'label' => 'Bagian', 'width' => '160px'],
+                ['key' => 'requestedBy.name', 'label' => 'Pemohon'],
+                ['key' => 'total_items', 'label' => 'Jenis', 'width' => '60px'],
+                ['key' => 'purchases_count', 'label' => 'Progres', 'format' => 'progress', 'secondary_key' => 'total_quantity'],
+                ['key' => 'status_request', 'label' => 'Persetujuan', 'format' => 'approval'],
+                [
+                    'key' => 'purchase_status',
+                    'label' => 'Status',
+                    'format' => 'badge',
+                    'labels' => [
+                        'pending' => 'Belum Dibeli',
+                        'in_progress' => 'Dibeli Sebagian',
+                        'purchased' => 'Sudah Dibeli',
+                        'cancelled' => 'Dibatalkan',
+                    ],
+                    'width' => '130px',
+                ],
+            ],
+        ];
+    }
+}

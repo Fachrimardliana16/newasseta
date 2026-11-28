@@ -1,0 +1,256 @@
+<div class="mx-auto max-w-5xl space-y-6">
+    <div>
+        <a href="{{ route('app.requests.index') }}" wire:navigate class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Kembali ke Permintaan Barang
+        </a>
+        <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{{ $title }}</h1>
+        <p class="mt-1 text-sm text-slate-500">{{ $recordId ? 'Perbarui data permintaan dan daftar barang.' : 'Lengkapi data permohonan dan daftar barang yang diminta.' }}</p>
+    </div>
+
+    <form wire:submit="save" class="space-y-5">
+        @error('request')
+            <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ $message }}</div>
+        @enderror
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex items-start gap-3 border-b border-slate-100 pb-4">
+                <span class="mt-0.5 h-8 w-1 shrink-0 rounded-full bg-blue-900"></span>
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Informasi Permintaan</h2>
+                    <p class="text-xs text-slate-500">Nomor dokumen dan tanggal pengajuan.</p>
+                </div>
+            </div>
+
+            <div class="mt-5 grid gap-4 sm:grid-cols-3">
+                <div>
+                    <label for="document_number" class="block text-sm font-medium text-slate-700">Nomor DBP <span class="text-rose-500">*</span></label>
+                    <input id="document_number" type="text" wire:model="form.document_number" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    @error('form.document_number') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label for="date" class="block text-sm font-medium text-slate-700">Tanggal Permintaan <span class="text-rose-500">*</span></label>
+                    <input id="date" type="date" wire:model="form.date" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    @error('form.date') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label for="request_origin_type" class="block text-sm font-medium text-slate-700">Asal Permintaan <span class="text-rose-500">*</span></label>
+                    <select id="request_origin_type" wire:model.live="form.request_origin_type" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        <option value="pusat">Kantor Pusat</option>
+                        <option value="cabang">Cabang &amp; Unit</option>
+                    </select>
+                    @error('form.request_origin_type') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                </div>
+            </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex items-start gap-3 border-b border-slate-100 pb-4">
+                <span class="mt-0.5 h-8 w-1 shrink-0 rounded-full bg-blue-900"></span>
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Asal Pemohon</h2>
+                    <p class="text-xs text-slate-500">Bagian, cabang, dan pegawai yang mengajukan.</p>
+                </div>
+            </div>
+
+            @if ($form['request_origin_type'] === 'pusat')
+                <div class="mt-5 grid gap-4 sm:grid-cols-3">
+                    <div>
+                        <label for="department_id" class="block text-sm font-medium text-slate-700">Bagian / Departemen <span class="text-rose-500">*</span></label>
+                        <select id="department_id" wire:model.live="form.department_id" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            <option value="">Pilih bagian…</option>
+                            @foreach ($departments as $department)
+                                <option value="{{ $department->id }}">{{ $department->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('form.department_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="sub_department_id" class="block text-sm font-medium text-slate-700">Sub Bagian</label>
+                        <select id="sub_department_id" wire:model.live="form.sub_department_id" @disabled(! $form['department_id']) class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-50">
+                            <option value="">-</option>
+                            @foreach ($subDepartments as $subDepartment)
+                                <option value="{{ $subDepartment->id }}">{{ $subDepartment->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('form.sub_department_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="requested_by_pusat" class="block text-sm font-medium text-slate-700">Pemohon <span class="text-rose-500">*</span></label>
+                        <select id="requested_by_pusat" wire:model="form.requested_by_pusat" @disabled(! $form['department_id']) class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-50">
+                            <option value="">Pilih pemohon…</option>
+                            @foreach ($employeesPusat as $employeeId => $employeeName)
+                                <option value="{{ $employeeId }}">{{ $employeeName }}</option>
+                            @endforeach
+                        </select>
+                        @error('form.requested_by_pusat') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            @else
+                <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="cabang_unit_id" class="block text-sm font-medium text-slate-700">Cabang &amp; Unit <span class="text-rose-500">*</span></label>
+                        <select id="cabang_unit_id" wire:model.live="form.cabang_unit_id" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            <option value="">Pilih cabang / unit…</option>
+                            @foreach ($cabangUnits as $cabang)
+                                <option value="{{ $cabang->id }}">{{ $cabang->nama }}</option>
+                            @endforeach
+                        </select>
+                        @error('form.cabang_unit_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="requested_by_cabang" class="block text-sm font-medium text-slate-700">Pemohon <span class="text-rose-500">*</span></label>
+                        <select id="requested_by_cabang" wire:model="form.requested_by_cabang" @disabled(! $form['cabang_unit_id']) class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-50">
+                            <option value="">Pilih pemohon…</option>
+                            @foreach ($employeesCabang as $employeeId => $employeeName)
+                                <option value="{{ $employeeId }}">{{ $employeeName }}</option>
+                            @endforeach
+                        </select>
+                        @error('form.requested_by_cabang') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            @endif
+
+            <div class="mt-4">
+                <label for="desc" class="block text-sm font-medium text-slate-700">Keterangan Umum</label>
+                <textarea id="desc" rows="2" wire:model="form.desc" placeholder="Contoh: Masuk RKA 2026 / Pengalihan RKA 2026" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"></textarea>
+                @error('form.desc') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+            </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div class="flex items-start gap-3">
+                    <span class="mt-0.5 h-8 w-1 shrink-0 rounded-full bg-blue-900"></span>
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900">Daftar Barang</h2>
+                        <p class="text-xs text-slate-500">Tambahkan satu atau lebih barang yang diminta.</p>
+                    </div>
+                </div>
+                <button type="button" wire:click="addItem" class="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 transition hover:bg-blue-100">
+                    + Tambah Barang
+                </button>
+            </div>
+
+            @error('items') <p class="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">{{ $message }}</p> @enderror
+
+            <div class="mt-4 space-y-4">
+                @foreach ($items as $index => $item)
+                    <div wire:key="request-item-{{ $index }}" class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Barang {{ $index + 1 }}</p>
+                            @if (count($items) > 1)
+                                <button type="button" wire:click="removeItem({{ $index }})" class="text-xs font-medium text-rose-600 hover:underline">Hapus</button>
+                            @endif
+                        </div>
+
+                        <div class="mt-3 grid gap-3 sm:grid-cols-3">
+                            <div>
+                                <label for="item-{{ $index }}-name" class="block text-xs font-medium text-slate-600">Nama Barang</label>
+                                <input id="item-{{ $index }}-name" type="text" wire:model="items.{{ $index }}.asset_name" placeholder="Contoh: Laptop Dell Latitude" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                @error('items.'.$index.'.asset_name') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="item-{{ $index }}-category" class="block text-xs font-medium text-slate-600">Kategori</label>
+                                <select id="item-{{ $index }}-category" wire:model="items.{{ $index }}.category_id" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                    <option value="">Pilih…</option>
+                                    @foreach ($categories as $category)
+                                        <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('items.'.$index.'.category_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="item-{{ $index }}-quantity" class="block text-xs font-medium text-slate-600">Jumlah</label>
+                                <input id="item-{{ $index }}-quantity" type="number" min="1" max="100" wire:model="items.{{ $index }}.quantity" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                @error('items.'.$index.'.quantity') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                            </div>
+                            <div class="sm:col-span-3">
+                                <label for="item-{{ $index }}-purpose" class="block text-xs font-medium text-slate-600">Keperluan</label>
+                                <input id="item-{{ $index }}-purpose" type="text" wire:model="items.{{ $index }}.purpose" placeholder="Contoh: Untuk staff baru" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                @error('items.'.$index.'.purpose') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="item-{{ $index }}-location" class="block text-xs font-medium text-slate-600">Lokasi</label>
+                                <select id="item-{{ $index }}-location" wire:model.live="items.{{ $index }}.location_id" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                    <option value="">Pilih lokasi…</option>
+                                    @foreach ($locations as $location)
+                                        <option value="{{ $location->id }}">{{ $location->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('items.'.$index.'.location_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="item-{{ $index }}-sublocation" class="block text-xs font-medium text-slate-600">Sub Lokasi</label>
+                                <select id="item-{{ $index }}-sublocation" wire:model="items.{{ $index }}.sub_location_id" @disabled(empty($item['location_id'])) class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-100">
+                                    <option value="">-</option>
+                                    @foreach ($subLocations->where('location_id', $item['location_id']) as $subLocation)
+                                        <option value="{{ $subLocation->id }}">{{ $subLocation->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('items.'.$index.'.sub_location_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="item-{{ $index }}-notes" class="block text-xs font-medium text-slate-600">Catatan</label>
+                                <input id="item-{{ $index }}-notes" type="text" wire:model="items.{{ $index }}.notes" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                @error('items.'.$index.'.notes') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-4 border-t border-slate-100 pt-4 text-sm">
+                <p class="text-slate-500">Total jenis: <span class="font-semibold text-slate-900">{{ count($items) }}</span></p>
+                <p class="text-slate-500">Total unit: <span class="font-semibold text-slate-900">{{ array_sum(array_map(fn ($item) => (int) ($item['quantity'] ?? 0), $items)) }}</span></p>
+                <p class="text-slate-400">Maksimal 20 jenis dan 250 unit.</p>
+            </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div class="flex items-start gap-3">
+                    <span class="mt-0.5 h-8 w-1 shrink-0 rounded-full bg-blue-900"></span>
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900">Persetujuan &amp; Lampiran</h2>
+                        <p class="text-xs text-slate-500">Persetujuan dikelola terpisah dari form edit agar tidak berubah saat data diperbarui.</p>
+                    </div>
+                </div>
+                @if ($requestModel && auth()->user()?->can('approve_asset::requests'))
+                    <a href="{{ route('app.requests.approve', $requestModel) }}" wire:navigate class="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-100">Kelola Persetujuan</a>
+                @endif
+            </div>
+
+            <div class="mt-4 rounded-xl border px-4 py-3 text-sm {{ $requestModel?->status_request ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-700' }}">
+                @if (! $requestModel)
+                    Persetujuan dapat dilengkapi setelah permintaan disimpan.
+                @elseif ($requestModel->status_request)
+                    Seluruh persetujuan sudah lengkap. Permintaan siap diproses di Pembelian Barang.
+                @else
+                    Persetujuan belum lengkap. Lengkapi melalui tombol Kelola Persetujuan.
+                @endif
+            </div>
+
+            <div class="mt-5">
+                <label for="docs" class="block text-sm font-medium text-slate-700">Bukti Lampiran</label>
+                <input id="docs" type="file" wire:model="docs" accept=".pdf,image/jpeg,image/png,image/webp" class="mt-1.5 block w-full cursor-pointer rounded-xl border border-slate-300 bg-white text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200">
+                @if ($existingDocs)
+                    <a href="{{ route('app.requests.document', $requestModel) }}" target="_blank" class="mt-1.5 inline-block text-xs font-medium text-blue-700 hover:underline">Lihat lampiran saat ini</a>
+                @endif
+                <p class="mt-1.5 text-xs text-slate-500">PDF atau gambar, maksimal 5 MB. Lampiran disimpan privat.</p>
+                <div wire:loading wire:target="docs" class="mt-1 text-xs font-medium text-blue-700">Mengunggah…</div>
+                @error('docs') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+            </div>
+        </section>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+            <a href="{{ route('app.requests.index') }}" wire:navigate class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50">
+                Batal
+            </a>
+            <button type="submit" wire:loading.attr="disabled" class="rounded-xl bg-blue-900 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60">
+                <span wire:loading.remove wire:target="save">Simpan Permintaan</span>
+                <span wire:loading wire:target="save">Menyimpan…</span>
+            </button>
+        </div>
+    </form>
+</div>

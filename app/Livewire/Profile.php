@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Livewire;
+
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+use Livewire\WithFileUploads;
+
+#[Layout('layouts.app')]
+#[Title('Profil Saya')]
+class Profile extends Component
+{
+    use WithFileUploads;
+
+    /** @var array<string, mixed> */
+    public array $form = [];
+
+    public $photo = null;
+
+    public string $currentPassword = '';
+
+    public string $newPassword = '';
+
+    public string $newPasswordConfirmation = '';
+
+    public string $profileMessage = '';
+
+    public string $passwordMessage = '';
+
+    public string $profileMessageType = 'success';
+
+    public string $passwordMessageType = 'success';
+
+    public function mount(): void
+    {
+        $user = auth()->user();
+
+        $this->form = [
+            'firstname' => $user->firstname,
+            'lastname' => $user->lastname,
+            'username' => $user->username,
+            'email' => $user->email,
+        ];
+    }
+
+    public function saveProfile(): void
+    {
+        $user = auth()->user();
+
+        $validated = $this->validate([
+            'form.firstname' => ['required', 'string', 'max:100'],
+            'form.lastname' => ['nullable', 'string', 'max:100'],
+            'form.username' => ['required', 'string', 'max:100', Rule::unique('users', 'username')->ignore($user->id)],
+            'form.email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'photo' => ['nullable', 'image', 'max:2048'],
+        ]);
+
+        $user->update($validated['form']);
+
+        if ($this->photo) {
+            $user->clearMediaCollection('avatars');
+            $user->addMedia($this->photo->getRealPath())
+                ->usingFileName($this->photo->getClientOriginalName())
+                ->toMediaCollection('avatars');
+        }
+
+        $this->photo = null;
+        $this->profileMessage = 'Profil berhasil diperbarui.';
+        $this->profileMessageType = 'success';
+    }
+
+    public function savePassword(): void
+    {
+        $user = auth()->user();
+
+        $this->validate([
+            'currentPassword' => ['required', 'string'],
+            'newPassword' => ['required', 'string', 'min:8', 'same:newPasswordConfirmation'],
+        ], [], [
+            'currentPassword' => 'password saat ini',
+            'newPassword' => 'password baru',
+        ]);
+
+        if (! Hash::check($this->currentPassword, $user->password)) {
+            $this->addError('currentPassword', 'Password saat ini tidak sesuai.');
+            $this->passwordMessageType = 'error';
+            $this->passwordMessage = 'Password gagal diubah.';
+
+            return;
+        }
+
+        $user->update(['password' => $this->newPassword]);
+
+        $this->currentPassword = '';
+        $this->newPassword = '';
+        $this->newPasswordConfirmation = '';
+        $this->passwordMessage = 'Password berhasil diubah.';
+        $this->passwordMessageType = 'success';
+    }
+
+    public function render()
+    {
+        return view('livewire.profile', [
+            'user' => auth()->user(),
+            'avatarUrl' => auth()->user()?->getFirstMediaUrl('avatars', 'thumb'),
+        ]);
+    }
+}

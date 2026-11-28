@@ -1,0 +1,11 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app/Actions
+        - app/Data
+        - app/Livewire
+        - app/Services
+    level: 5
+    treatPhpDocTypesAsCertain: false

@@ -1,0 +1,264 @@
+<?php
+
+use App\Http\Controllers\AssetBarcodeController;
+use App\Http\Controllers\AssetDisposalDocumentController;
+use App\Http\Controllers\AssetPhotoController;
+use App\Http\Controllers\AssetPurchasePhotoController;
+use App\Http\Controllers\AssetRequestDocumentController;
+use App\Http\Controllers\ExportPdfController;
+use App\Http\Controllers\MaintenanceInvoiceController;
+use App\Http\Controllers\MutationDocumentController;
+use App\Http\Controllers\PurchaseInvoiceController;
+use App\Http\Middleware\EnsureAdminAccess;
+use App\Http\Middleware\EnsureAppAuthenticated;
+use App\Livewire\Admin\ActivityLogsIndex;
+use App\Livewire\Admin\CabangUnitsIndex;
+use App\Livewire\Admin\Dashboard as AdminDashboard;
+use App\Livewire\Admin\DepartmentsIndex;
+use App\Livewire\Admin\EmployeeForm;
+use App\Livewire\Admin\EmployeesIndex;
+use App\Livewire\Admin\ExceptionsIndex;
+use App\Livewire\Admin\GeneralSettingsPage;
+use App\Livewire\Admin\MailSettingsPage;
+use App\Livewire\Admin\PositionsIndex;
+use App\Livewire\Admin\RoleForm;
+use App\Livewire\Admin\RolesIndex;
+use App\Livewire\Admin\SubDepartmentsIndex;
+use App\Livewire\Admin\UserForm;
+use App\Livewire\Admin\UsersIndex;
+use App\Livewire\Assets\AssetForm;
+use App\Livewire\Assets\AssetIndex;
+use App\Livewire\Assets\AssetShow;
+use App\Livewire\Auth\ForgotPassword;
+use App\Livewire\Auth\Login;
+use App\Livewire\Auth\ResetPassword;
+use App\Livewire\Auth\VerifyEmailNotice;
+use App\Livewire\Dashboard;
+use App\Livewire\MasterData\MasterCategoriesIndex;
+use App\Livewire\MasterData\MasterConditionsIndex;
+use App\Livewire\MasterData\MasterLocationsIndex;
+use App\Livewire\MasterData\MasterStatusesIndex;
+use App\Livewire\MasterData\MasterSubLocationsIndex;
+use App\Livewire\MasterData\MasterTaxTypesIndex;
+use App\Livewire\Operations\AtkItemsIndex;
+use App\Livewire\Operations\ObReportsIndex;
+use App\Livewire\Profile;
+use App\Livewire\Purchases\PurchaseProcess;
+use App\Livewire\Records\AssetDisposalForm;
+use App\Livewire\Records\AssetDisposalsIndex;
+use App\Livewire\Records\AssetMaintenanceForm;
+use App\Livewire\Records\AssetMaintenancesIndex;
+use App\Livewire\Records\AssetMonitoringForm;
+use App\Livewire\Records\AssetMonitoringsIndex;
+use App\Livewire\Records\AssetMutationForm;
+use App\Livewire\Records\AssetMutationsIndex;
+use App\Livewire\Records\AssetPurchasesIndex;
+use App\Livewire\Records\AssetRequestForm;
+use App\Livewire\Records\AssetRequestShow;
+use App\Livewire\Records\AssetRequestsIndex;
+use App\Livewire\Records\AssetTaxesIndex;
+use App\Livewire\Records\AssetTaxForm;
+use App\Livewire\Records\MonitoringScanner;
+use App\Livewire\Records\RequestApproval;
+use App\Livewire\Records\TaxPayForm;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider and all of them will
+| be assigned to the "web" middleware group. Make something great!
+|
+*/
+
+Route::get('/', function () {
+    return redirect()->route(Auth::check() ? 'app.dashboard' : 'app.login');
+})->name('home');
+
+// Asset Routes
+Route::middleware(['auth'])->group(function () {
+    // Print barcode/QR stiker
+    Route::get('/asset/{id}/print-barcode', [AssetBarcodeController::class, 'printBarcode'])
+        ->name('asset.print-barcode');
+
+    // Print barcode massal
+    Route::get('/asset/print-barcode-bulk', [AssetBarcodeController::class, 'printBarcodeBulk'])
+        ->name('asset.print-barcode-bulk');
+
+    // Print Purchase Invoice
+    Route::get('/purchase/invoice/{record}', [PurchaseInvoiceController::class, 'printInvoice'])
+        ->name('purchase.invoice');
+
+    // Print Mutation Serah Terima Document
+    Route::get('/assets/cetak-serah-terima/{id}', [MutationDocumentController::class, 'cetakSerahTerima'])
+        ->name('assets.cetak-serah-terima');
+
+    // Print Asset Disposal SK Document
+    Route::get('/disposal/cetak-sk/{id}', [AssetDisposalDocumentController::class, 'cetakSKPenghapusan'])
+        ->name('disposal.cetak-sk');
+
+    // Print Maintenance Invoice/Kwitansi
+    Route::get('/maintenance/invoice/{id}', [MaintenanceInvoiceController::class, 'printInvoice'])
+        ->name('maintenance.invoice');
+    Route::get('/maintenance/invoice/{id}/download', [MaintenanceInvoiceController::class, 'downloadInvoice'])
+        ->name('maintenance.invoice.download');
+
+    // Export PDF Routes
+    Route::get('/export/asset-requests', [ExportPdfController::class, 'assetRequests'])
+        ->name('export.asset-requests');
+    Route::get('/export/asset-purchase', [ExportPdfController::class, 'assetPurchase'])
+        ->name('export.asset-purchase');
+    Route::get('/export/asset', [ExportPdfController::class, 'asset'])
+        ->name('export.asset');
+    Route::get('/export/asset-monitoring', [ExportPdfController::class, 'assetMonitoring'])
+        ->name('export.asset-monitoring');
+    Route::get('/export/asset-mutation', [ExportPdfController::class, 'assetMutation'])
+        ->name('export.asset-mutation');
+    Route::get('/export/asset-maintenance', [ExportPdfController::class, 'assetMaintenance'])
+        ->name('export.asset-maintenance');
+    Route::get('/export/asset-disposal', [ExportPdfController::class, 'assetDisposal'])
+        ->name('export.asset-disposal');
+    Route::get('/export/asset-tax', [ExportPdfController::class, 'assetTax'])
+        ->name('export.asset-tax');
+    Route::get('/export/asset-profile/{id}', [ExportPdfController::class, 'assetProfile'])
+        ->name('export.asset-profile');
+});
+
+// QR Code Scan Route - redirect ke monitoring (dengan login required)
+Route::get('/asset/scan/{id}', [AssetBarcodeController::class, 'scanRedirect'])
+    ->name('asset.scan');
+
+// Email verification links sent by the new Blade UI.
+Route::get('/email/verify/{id}/{hash}', function (Request $request, string $id, string $hash) {
+    $user = User::query()->findOrFail($id);
+
+    abort_unless(hash_equals(sha1($user->getEmailForVerification()), $hash), 403);
+
+    if (! $user->hasVerifiedEmail()) {
+        $user->markEmailAsVerified();
+    }
+
+    return redirect()
+        ->route(Auth::check() ? 'app.dashboard' : 'app.login')
+        ->with('status', 'Email berhasil diverifikasi.');
+})->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+
+Route::get('/app/email/verify', VerifyEmailNotice::class)
+    ->middleware(EnsureAppAuthenticated::class)
+    ->name('verification.notice');
+
+Route::post('/email/verification-notification', function (Request $request) {
+    $request->user()?->sendEmailVerificationNotification();
+
+    return back()->with('status', 'Tautan verifikasi baru sudah dikirim.');
+})->middleware([EnsureAppAuthenticated::class, 'throttle:6,1'])->name('verification.send');
+
+/*
+|--------------------------------------------------------------------------
+| New Blade + Livewire UI (/app and /app/admin)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('app')->group(function () {
+    Route::get('forgot-password', ForgotPassword::class)->name('password.request');
+    Route::get('reset-password/{token}', ResetPassword::class)->name('password.reset');
+});
+
+Route::prefix('app')->name('app.')->group(function () {
+    Route::get('login', Login::class)->name('login');
+
+    Route::post('logout', function (Request $request) {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('app.login');
+    })->middleware(EnsureAppAuthenticated::class)->name('logout');
+
+    Route::middleware([EnsureAppAuthenticated::class, 'verified'])->group(function () {
+        Route::get('/', Dashboard::class)->name('dashboard');
+        Route::get('profile', Profile::class)->name('profile');
+
+        Route::get('ob-reports', ObReportsIndex::class)->name('ob-reports');
+        Route::get('atk', AtkItemsIndex::class)->name('atk');
+
+        Route::get('assets', AssetIndex::class)->middleware('can:view_any_asset')->name('assets.index');
+        Route::get('assets/create', AssetForm::class)->middleware('can:create_asset')->name('assets.create');
+        Route::get('assets/{asset}/edit', AssetForm::class)->middleware('can:update_asset')->name('assets.edit');
+        Route::get('assets/{asset}/photo', AssetPhotoController::class)->middleware('can:view_asset')->name('assets.photo');
+        Route::get('assets/{asset}', AssetShow::class)->middleware('can:view_asset')->name('assets.show');
+
+        Route::get('requests', AssetRequestsIndex::class)->middleware('can:view_any_asset::requests')->name('requests.index');
+        Route::get('requests/create', AssetRequestForm::class)->middleware('can:create_asset::requests')->name('requests.create');
+        Route::get('requests/{assetRequest}', AssetRequestShow::class)->middleware('can:view_asset::requests')->name('requests.show');
+        Route::get('requests/{assetRequest}/document', AssetRequestDocumentController::class)->middleware('can:view_asset::requests')->name('requests.document');
+        Route::get('requests/{assetRequest}/approve', RequestApproval::class)->middleware('can:approve_asset::requests')->name('requests.approve');
+        Route::get('requests/{record}/edit', AssetRequestForm::class)->middleware('can:update_asset::requests')->name('requests.edit');
+        Route::get('purchases', AssetPurchasesIndex::class)->middleware('can:view_any_asset::purchase')->name('purchases.index');
+        Route::get('purchases/{purchase}/photo', AssetPurchasePhotoController::class)->middleware('can:view_asset::purchase')->name('purchases.photo');
+        Route::get('purchases/{request}/process', PurchaseProcess::class)->middleware('can:create_asset::purchase')->name('purchases.process');
+
+        Route::get('mutations', AssetMutationsIndex::class)->middleware('can:view_any_asset::mutation')->name('mutations.index');
+        Route::get('mutations/create', AssetMutationForm::class)->middleware('can:create_asset::mutation')->name('mutations.create');
+        Route::get('mutations/{record}/edit', AssetMutationForm::class)->middleware('can:update_asset::mutation')->name('mutations.edit');
+
+        Route::get('monitorings', AssetMonitoringsIndex::class)->middleware('can:view_any_asset::monitoring')->name('monitorings.index');
+        Route::get('monitorings/scan', MonitoringScanner::class)->middleware('can:create_asset::monitoring')->name('monitorings.scan');
+        Route::get('monitorings/create', AssetMonitoringForm::class)->middleware('can:create_asset::monitoring')->name('monitorings.create');
+        Route::get('monitorings/{record}/edit', AssetMonitoringForm::class)->middleware('can:update_asset::monitoring')->name('monitorings.edit');
+
+        Route::get('maintenances', AssetMaintenancesIndex::class)->middleware('can:view_any_asset::maintenance')->name('maintenances.index');
+        Route::get('maintenances/create', AssetMaintenanceForm::class)->middleware('can:create_asset::maintenance')->name('maintenances.create');
+        Route::get('maintenances/{record}/edit', AssetMaintenanceForm::class)->middleware('can:update_asset::maintenance')->name('maintenances.edit');
+
+        Route::get('disposals', AssetDisposalsIndex::class)->middleware('can:view_any_asset::disposal')->name('disposals.index');
+        Route::get('disposals/create', AssetDisposalForm::class)->middleware('can:create_asset::disposal')->name('disposals.create');
+        Route::get('disposals/{record}/edit', AssetDisposalForm::class)->middleware('can:update_asset::disposal')->name('disposals.edit');
+
+        Route::get('taxes', AssetTaxesIndex::class)->middleware('can:view_any_asset::tax')->name('taxes.index');
+        Route::get('taxes/create', AssetTaxForm::class)->middleware('can:create_asset::tax')->name('taxes.create');
+        Route::get('taxes/{record}/edit', AssetTaxForm::class)->middleware('can:update_asset::tax')->name('taxes.edit');
+        Route::get('taxes/{tax}/pay', TaxPayForm::class)->middleware('can:update_asset::tax')->name('taxes.pay');
+
+        Route::prefix('master')->name('master.')->group(function () {
+            Route::get('categories', MasterCategoriesIndex::class)->middleware('can:view_any_master::assets::category')->name('categories');
+            Route::get('conditions', MasterConditionsIndex::class)->middleware('can:view_any_master::assets::condition')->name('conditions');
+            Route::get('statuses', MasterStatusesIndex::class)->middleware('can:view_any_master::assets::status')->name('statuses');
+            Route::get('locations', MasterLocationsIndex::class)->middleware('can:view_any_master::assets::location')->name('locations');
+            Route::get('sub-locations', MasterSubLocationsIndex::class)->middleware('can:view_any_master::assets::sub::location')->name('sub-locations');
+            Route::get('tax-types', MasterTaxTypesIndex::class)->middleware('can:view_any_master::tax::type')->name('tax-types');
+        });
+
+        Route::prefix('admin')->name('admin.')->middleware(EnsureAdminAccess::class)->group(function () {
+            Route::get('/', AdminDashboard::class)->name('dashboard');
+
+            Route::get('users', UsersIndex::class)->middleware('can:view_any_user')->name('users.index');
+            Route::get('users/create', UserForm::class)->middleware('can:create_user')->name('users.create');
+            Route::get('users/{user}/edit', UserForm::class)->middleware('can:update_user')->name('users.edit');
+
+            Route::get('roles', RolesIndex::class)->middleware('can:view_any_shield::role')->name('roles.index');
+            Route::get('roles/create', RoleForm::class)->middleware('can:create_shield::role')->name('roles.create');
+            Route::get('roles/{role}/edit', RoleForm::class)->middleware('can:update_shield::role')->name('roles.edit');
+
+            Route::get('employees', EmployeesIndex::class)->middleware('can:view_any_employee')->name('employees.index');
+            Route::get('employees/create', EmployeeForm::class)->middleware('can:create_employee')->name('employees.create');
+            Route::get('employees/{employee}/edit', EmployeeForm::class)->middleware('can:update_employee')->name('employees.edit');
+
+            Route::get('departments', DepartmentsIndex::class)->middleware('can:view_any_master::departments')->name('departments.index');
+            Route::get('sub-departments', SubDepartmentsIndex::class)->middleware('can:view_any_master::sub::departments')->name('sub-departments.index');
+            Route::get('positions', PositionsIndex::class)->middleware('can:view_any_master::employee::position')->name('positions.index');
+            Route::get('cabang-units', CabangUnitsIndex::class)->middleware('can:view_any_master::cabang::unit')->name('cabang-units.index');
+
+            Route::get('settings/general', GeneralSettingsPage::class)->middleware('can:page_ManageGeneral')->name('settings.general');
+            Route::get('settings/mail', MailSettingsPage::class)->middleware('can:page_ManageMail')->name('settings.mail');
+            Route::get('activity-logs', ActivityLogsIndex::class)->middleware('can:view_any_activity')->name('activity-logs.index');
+            Route::get('exceptions', ExceptionsIndex::class)->middleware('can:view_any_exception')->name('exceptions.index');
+            Route::get('monitoring', MonitoringScanner::class)->middleware('can:page_MonitoringAsetScanner')->name('monitoring');
+        });
+    });
+});

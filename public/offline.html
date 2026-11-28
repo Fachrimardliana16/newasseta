@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1e3a8a">
+    <title>Tidak Ada Koneksi — Asseta</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <style>
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: #f8fafc;
+            color: #0f172a;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        .card {
+            width: 100%;
+            max-width: 380px;
+            padding: 32px 24px;
+            border: 1px solid #e2e8f0;
+            border-radius: 24px;
+            background: #fff;
+            box-shadow: 0 20px 40px -24px rgba(15, 23, 42, .25);
+            text-align: center;
+        }
+        .mark {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 20px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #0b2a6b, #1e3a8a);
+            color: #fff;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        h1 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
+        p { margin: 10px 0 0; color: #64748b; font-size: 14px; line-height: 1.6; }
+        button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 12px 16px;
+            border: 0;
+            border-radius: 12px;
+            background: #1e3a8a;
+            color: #fff;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover { background: #172554; }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <div class="mark">A</div>
+        <h1>Tidak ada koneksi</h1>
+        <p>Asseta membutuhkan koneksi internet untuk mengambil data terbaru. Periksa jaringan Anda lalu coba lagi.</p>
+        <button type="button" onclick="window.location.reload()">Coba Lagi</button>
+    </main>
+</body>
+</html>
