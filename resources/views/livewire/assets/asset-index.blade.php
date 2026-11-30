@@ -157,6 +157,18 @@
         </div>
     </div>
 
+    @if ($selected !== [])
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3">
+            <p class="text-sm font-medium text-blue-900">{{ count($selected) }} aset dipilih</p>
+            <div class="flex items-center gap-2">
+                <button type="button" wire:click="clearSelection" class="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800 transition hover:bg-blue-50">Batal pilih</button>
+                @can('delete_asset')
+                    <button type="button" wire:click="requestBulkDelete" class="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700">Hapus terpilih</button>
+                @endcan
+            </div>
+        </div>
+    @endif
+
     {{-- Mobile cards --}}
     <div class="space-y-3 md:hidden">
         @forelse ($assets as $asset)
@@ -180,6 +192,7 @@
 
             <article wire:key="asset-mobile-{{ $asset->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start gap-3">
+                    <input type="checkbox" value="{{ $asset->id }}" wire:model.live="selected" aria-label="Pilih aset {{ $asset->name }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
                     </span>
@@ -234,10 +247,11 @@
     <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
         <p class="border-b border-slate-100 px-4 py-2 text-[11px] text-slate-400 sm:hidden">Geser tabel ke samping untuk melihat kolom lainnya.</p>
         <div class="relative w-full overflow-x-auto">
-            <table class="w-full min-w-[1040px] divide-y divide-slate-100 text-sm">
+            <table class="w-full min-w-[1080px] divide-y divide-slate-100 text-sm">
                 <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                     <tr>
-                        <th class="py-3.5 pl-6 pr-5">
+                        <th class="w-10 py-3.5 pl-4 pr-1"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage && count($selected) === count($pageIds)) title="Pilih semua di halaman ini" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500"></th>
+                        <th class="py-3.5 pl-2 pr-5">
                             <button type="button" wire:click="sortBy('assets_number')" class="inline-flex items-center gap-1 hover:text-slate-800">
                                 Aset
                                 @if ($sort === 'assets_number') <span class="text-blue-600">{{ $direction === 'asc' ? '↑' : '↓' }}</span> @endif
@@ -280,7 +294,10 @@
                                 : 'bg-slate-400';
                         @endphp
                         <tr wire:key="asset-{{ $asset->id }}" class="group transition hover:bg-slate-50/60">
-                            <td class="py-4 pl-6 pr-5">
+                            <td class="py-4 pl-4 pr-1">
+                                <input type="checkbox" value="{{ $asset->id }}" wire:model.live="selected" aria-label="Pilih aset {{ $asset->name }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
+                            </td>
+                            <td class="py-4 pl-2 pr-5">
                                 <div class="flex items-center gap-3">
                                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100">
                                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
@@ -330,7 +347,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-6 py-16 text-center">
+                            <td colspan="8" class="px-6 py-16 text-center">
                                 <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
                                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
                                 </div>
@@ -345,4 +362,5 @@
     </div>
 
     @include('partials.confirm-delete-asset')
+    @include('partials.confirm-bulk-delete-asset')
 </div>

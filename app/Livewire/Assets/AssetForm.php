@@ -2,11 +2,16 @@
 
 namespace App\Livewire\Assets;
 
+use App\Actions\RecordAssetMutationAction;
+use App\Data\RecordAssetMutationData;
 use App\Models\Asset;
+use App\Models\AssetMutation;
 use App\Support\MasterOptions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -26,9 +31,14 @@ class AssetForm extends Component
 
     public $photo = null;
 
+    public bool $advancedPlacement = false;
+
     public function mount(?Asset $asset = null): void
     {
-        $this->asset = $asset;
+        // Livewire may resolve an empty model for the optional parameter on the
+        // create route. Only an existing row means this is an edit form.
+        $this->asset = $asset?->exists ? $asset : null;
+        $asset = $this->asset;
 
         $this->form = [
             'assets_number' => $asset?->assets_number ?? '',
@@ -43,14 +53,39 @@ class AssetForm extends Component
             'book_value' => $asset?->book_value ?? '',
             'book_value_expiry' => $asset?->book_value_expiry?->format('Y-m-d') ?? now()->addYears(5)->toDateString(),
             'desc' => $asset?->desc ?? '',
+            'location_id' => '',
+            'sub_location_id' => '',
+            'employees_id' => '',
         ];
+        $this->advancedPlacement = false;
+    }
+
+    public function updated(string $property): void
+    {
+        if ($property === 'advancedPlacement' && ! $this->advancedPlacement) {
+            $this->form['location_id'] = '';
+            $this->form['sub_location_id'] = '';
+            $this->form['employees_id'] = '';
+            $this->resetValidation([
+                'form.location_id',
+                'form.sub_location_id',
+                'form.employees_id',
+            ]);
+
+            return;
+        }
+
+        if ($property === 'form.location_id') {
+            $this->form['sub_location_id'] = '';
+            $this->resetValidation('form.sub_location_id');
+        }
     }
 
     public function save()
     {
         abort_unless(auth()->user()?->can($this->asset ? 'update_asset' : 'create_asset'), 403);
 
-        $validated = $this->validate([
+        $rules = [
             'form.assets_number' => [
                 'required',
                 'string',
@@ -68,7 +103,25 @@ class AssetForm extends Component
             'form.book_value' => ['required', 'numeric', 'min:0'],
             'form.book_value_expiry' => ['required', 'date', 'after_or_equal:form.purchase_date'],
             'form.desc' => ['nullable', 'string', 'max:2000'],
-            'photo' => ['nullable', 'image', 'max:2048'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ];
+
+        if ($this->advancedPlacement) {
+            $rules['form.location_id'] = ['required', 'uuid', 'exists:master_assets_locations,id'];
+            $rules['form.sub_location_id'] = [
+                'required',
+                'uuid',
+                Rule::exists('master_assets_sub_locations', 'id')
+                    ->where(fn ($query) => $query->where('location_id', $this->form['location_id'] ?? null)),
+            ];
+            $rules['form.employees_id'] = ['required', 'uuid', 'exists:employees,id'];
+        }
+
+        $validated = $this->validate($rules, [
+            'form.location_id.required' => 'Lokasi wajib dipilih jika penempatan awal diaktifkan.',
+            'form.sub_location_id.required' => 'Sub lokasi wajib dipilih jika penempatan awal diaktifkan.',
+            'form.sub_location_id.exists' => 'Sub lokasi tidak sesuai dengan lokasi yang dipilih.',
+            'form.employees_id.required' => 'Penanggung jawab wajib dipilih jika penempatan awal diaktifkan.',
         ]);
 
         $data = $validated['form'];
@@ -101,7 +154,10 @@ class AssetForm extends Component
 
                 $data['created_by'] = auth()->id();
 
-                return Asset::create($data);
+                $asset = Asset::create($data);
+                $this->placeInitially($asset);
+
+                return $asset;
             });
         } catch (Throwable $exception) {
             if ($newPhoto !== null) {
@@ -134,7 +190,58 @@ class AssetForm extends Component
             'categories' => MasterOptions::categories(),
             'conditions' => MasterOptions::conditions(),
             'statuses' => MasterOptions::statuses(),
+            'locations' => MasterOptions::locations(),
+            'subLocations' => MasterOptions::subLocations(),
+            'employees' => MasterOptions::employees(),
             'title' => $this->asset ? 'Edit Aset' : 'Tambah Aset',
         ]);
+    }
+
+    /**
+     * Place a newly created asset by recording its first outgoing mutation.
+     * This keeps the mutation history consistent while removing the extra
+     * manual mutation step for assets added directly at their location.
+     */
+    private function placeInitially(Asset $asset): void
+    {
+        if (! $this->advancedPlacement) {
+            return;
+        }
+
+        $locationId = $this->form['location_id'] ?? null;
+
+        if (! is_string($locationId) || $locationId === '') {
+            return;
+        }
+
+        $transactionStatusId = RecordAssetMutationAction::resolveTransactionStatusId(false);
+
+        if (! $transactionStatusId) {
+            throw ValidationException::withMessages([
+                'form.location_id' => 'Master status transaksi belum lengkap (Transaksi Keluar).',
+            ]);
+        }
+
+        RecordAssetMutationAction::run(new RecordAssetMutationData(
+            assetId: (string) $asset->getKey(),
+            mutationsNumber: $this->initialMutationNumber(),
+            mutationDate: now()->toDateString(),
+            transactionStatusId: $transactionStatusId,
+            employeesId: (string) $this->form['employees_id'],
+            locationId: $locationId,
+            subLocationId: (string) $this->form['sub_location_id'],
+            conditionId: $asset->condition_id,
+            desc: 'Penempatan awal saat penambahan aset.',
+            userId: auth()->id(),
+        ));
+    }
+
+    private function initialMutationNumber(): string
+    {
+        do {
+            $number = 'MUT-AWAL-'.now()->format('YmdHis').'-'.Str::upper(Str::random(5));
+        } while (AssetMutation::query()->where('mutations_number', $number)->exists());
+
+        return $number;
     }
 }

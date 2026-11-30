@@ -34,6 +34,32 @@ class AdminRolePermissionsSeeder extends Seeder
         $superAdmin = Role::findOrCreate(config('app.super_admin_role', 'super_admin'), 'web');
         $superAdmin->syncPermissions(Permission::all());
 
+        $staffAdminNames = [];
+        $staffAdminResources = [
+            'asset',
+            'asset::requests',
+            'asset::purchase',
+            'asset::mutation',
+            'asset::monitoring',
+            'asset::maintenance',
+            'asset::disposal',
+            'asset::tax',
+            'facility_care',
+            'atk',
+        ];
+
+        foreach ($staffAdminResources as $resource) {
+            foreach (['view', 'view_any', 'create', 'update', 'delete', 'delete_any'] as $action) {
+                $staffAdminNames[] = $action.'_'.$resource;
+            }
+        }
+
+        Role::findOrCreate('staff_administrasi', 'web')
+            ->syncPermissions(Permission::whereIn('name', $staffAdminNames)->get());
+
+        Role::findOrCreate('staff_ob', 'web')
+            ->syncPermissions(Permission::whereIn('name', ['view_any_facility_care'])->get());
+
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $this->command?->info('Admin role synced with '.count($permissions).' permissions.');

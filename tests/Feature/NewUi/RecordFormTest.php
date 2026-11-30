@@ -21,6 +21,8 @@ use App\Models\AssetDisposal;
 use App\Models\AssetMaintenance;
 use App\Models\AssetMonitoring;
 use App\Models\AssetMutation;
+use App\Models\AssetPurchase;
+use App\Models\AssetRequests;
 use App\Models\AssetTax;
 use App\Models\Employee;
 use App\Models\MasterAssetsCategory;
@@ -461,8 +463,8 @@ class RecordFormTest extends TestCase
             ->call('save')
             ->assertHasNoErrors();
 
-        $created = \App\Models\Asset::query()->where('brand', 'Lenovo ThinkPad')->firstOrFail();
-        $purchase = \App\Models\AssetPurchase::query()->where('brand', 'Lenovo ThinkPad')->firstOrFail();
+        $created = Asset::query()->where('brand', 'Lenovo ThinkPad')->firstOrFail();
+        $purchase = AssetPurchase::query()->where('brand', 'Lenovo ThinkPad')->firstOrFail();
 
         $this->assertNotNull($created->img);
         Storage::disk('local')->assertExists($created->img);
@@ -560,7 +562,7 @@ class RecordFormTest extends TestCase
             ->call('save')
             ->assertHasNoErrors();
 
-        $request = \App\Models\AssetRequests::query()->where('document_number', 'PR-TEST-0001')->firstOrFail();
+        $request = AssetRequests::query()->where('document_number', 'PR-TEST-0001')->firstOrFail();
 
         $this->assertSame(1, $request->total_items);
         $this->assertSame(2, $request->total_quantity);
@@ -587,7 +589,7 @@ class RecordFormTest extends TestCase
             ->call('save')
             ->assertHasNoErrors();
 
-        $request = \App\Models\AssetRequests::query()->where('document_number', 'PR-FLOW-0001')->firstOrFail();
+        $request = AssetRequests::query()->where('document_number', 'PR-FLOW-0001')->firstOrFail();
 
         $this->assertSame('pending', $request->purchase_status);
         $this->assertFalse($request->status_request);
@@ -740,6 +742,31 @@ class RecordFormTest extends TestCase
         Storage::disk('local')->assertMissing('request-docs/form.pdf');
     }
 
+    public function test_requests_can_be_bulk_deleted_with_password(): void
+    {
+        $request = $this->makeRequest();
+
+        Livewire::actingAs($this->user)
+            ->test(AssetRequestsIndex::class)
+            ->set('selected', [$request->id])
+            ->call('requestBulkDelete')
+            ->set('bulkPassword', 'wrong-password')
+            ->call('confirmBulkDelete')
+            ->assertHasErrors('bulkPassword');
+
+        $this->assertDatabaseHas('assets_requests', ['id' => $request->id]);
+
+        Livewire::actingAs($this->user)
+            ->test(AssetRequestsIndex::class)
+            ->set('selected', [$request->id])
+            ->call('requestBulkDelete')
+            ->set('bulkPassword', 'password')
+            ->call('confirmBulkDelete')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseMissing('assets_requests', ['id' => $request->id]);
+    }
+
     public function test_a_request_can_be_updated_with_items(): void
     {
         $request = $this->makeRequest();
@@ -764,9 +791,9 @@ class RecordFormTest extends TestCase
         $this->assertSame('Printer Baru', $request->items->firstWhere('asset_name', 'Printer Baru')?->asset_name);
     }
 
-    private function makeRequest(): \App\Models\AssetRequests
+    private function makeRequest(): AssetRequests
     {
-        $request = \App\Models\AssetRequests::create([
+        $request = AssetRequests::create([
             'document_number' => 'PR-EXISTING-0001',
             'date' => '2026-01-01',
             'request_origin_type' => 'pusat',

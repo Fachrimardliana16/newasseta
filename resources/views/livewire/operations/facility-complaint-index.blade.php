@@ -1,0 +1,136 @@
+@php
+    $statusMeta = [
+        'pending' => ['label' => 'Menunggu', 'classes' => 'bg-amber-50 text-amber-700 ring-amber-200'],
+        'in_progress' => ['label' => 'Dikerjakan', 'classes' => 'bg-blue-50 text-blue-700 ring-blue-200'],
+        'completed' => ['label' => 'Selesai', 'classes' => 'bg-emerald-50 text-emerald-700 ring-emerald-200'],
+    ];
+@endphp
+
+<div class="mx-auto max-w-[1400px] space-y-5">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="flex min-w-0 items-start gap-3">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-700 text-white shadow-sm">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+            </span>
+            <div class="min-w-0">
+                <a href="{{ route('app.ob-reports') }}" wire:navigate class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    Kembali ke Laporan Fasility Care
+                </a>
+                <h1 class="mt-1 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Pengaduan Fasilitas</h1>
+                <p class="mt-0.5 text-sm text-slate-500">Catat kerusakan, kebocoran, atau keluhan fasilitas. Pengaduan akan masuk ke daftar Laporan Fasility Care.</p>
+            </div>
+        </div>
+    </div>
+
+    @if ($flashMessage !== '')
+        <div class="rounded-xl border px-4 py-3 text-sm {{ $flashType === 'error' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700' }}">{{ $flashMessage }}</div>
+    @endif
+
+    <div class="grid gap-5 xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)] xl:items-start">
+        <section class="xl:sticky xl:top-24">
+            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div class="border-b border-slate-100 px-5 py-4">
+                    <h2 class="text-sm font-semibold text-slate-900">Form Pengaduan</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Contoh: WC mampet, pintu rusak, AC tidak dingin, atau fasilitas lain.</p>
+                </div>
+
+                <form wire:submit="save" class="space-y-4 px-5 py-5">
+                    <div>
+                        <label for="complaint-location" class="mb-1.5 block text-sm font-medium text-slate-700">Lokasi <span class="text-rose-500">*</span></label>
+                        <input id="complaint-location" type="text" wire:model="form.location" placeholder="Contoh: Gedung A, lantai 2, ruang rapat" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20">
+                        @error('form.location') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="complaint-category" class="mb-1.5 block text-sm font-medium text-slate-700">Kategori <span class="text-rose-500">*</span></label>
+                        <select id="complaint-category" wire:model="form.category" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20">
+                            @foreach ($categories as $value => $label)
+                                <option value="{{ $value }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        @error('form.category') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="complaint-title" class="mb-1.5 block text-sm font-medium text-slate-700">Judul Pengaduan <span class="text-rose-500">*</span></label>
+                        <input id="complaint-title" type="text" wire:model="form.task" placeholder="Contoh: Pintu ruang rapat rusak" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20">
+                        @error('form.task') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="complaint-description" class="mb-1.5 block text-sm font-medium text-slate-700">Keterangan</label>
+                        <textarea id="complaint-description" rows="4" wire:model="form.description" placeholder="Jelaskan kondisi dan dampaknya…" class="block w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"></textarea>
+                        @error('form.description') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="complaint-photo" class="mb-1.5 block text-sm font-medium text-slate-700">Foto Kondisi</label>
+                        @if ($photo)
+                            <div class="mb-2 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2">
+                                <img src="{{ $photo->temporaryUrl() }}" alt="Pratinjau foto" class="h-14 w-14 rounded-lg object-cover">
+                                <span class="min-w-0 flex-1 truncate text-xs text-slate-600">{{ $photo->getClientOriginalName() }}</span>
+                                <button type="button" wire:click="$set('photo', null)" class="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-rose-600" aria-label="Hapus foto">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                            </div>
+                        @endif
+                        <input id="complaint-photo" type="file" wire:model="photo" accept="image/jpeg,image/png,image/webp" class="block w-full cursor-pointer rounded-xl border border-slate-300 bg-white text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200">
+                        <p class="mt-1.5 text-xs text-slate-500">JPG, PNG, atau WebP. Maksimal 4 MB.</p>
+                        <div wire:loading wire:target="photo" class="mt-1 text-xs font-medium text-rose-700">Mengunggah…</div>
+                        @error('photo') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                        Pelapor otomatis: <span class="font-semibold text-slate-800">{{ auth()->user()?->name }}</span>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
+                        <button type="button" wire:click="resetForm" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Reset</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="save,photo" class="inline-flex items-center gap-1.5 rounded-xl bg-rose-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-800 disabled:cursor-wait disabled:opacity-60">
+                            <svg wire:loading.remove wire:target="save" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                            <span wire:loading.remove wire:target="save">Kirim Pengaduan</span>
+                            <span wire:loading wire:target="save">Menyimpan…</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Pengaduan Terbaru</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Lima pengaduan terakhir yang masuk.</p>
+                </div>
+                <a href="{{ route('app.ob-reports', ['type' => 'complaint']) }}" wire:navigate class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Lihat Semua</a>
+            </div>
+
+            <div class="divide-y divide-slate-100">
+                @forelse ($recentComplaints as $complaint)
+                    @php $meta = $statusMeta[$complaint->status] ?? ['label' => $complaint->status, 'classes' => 'bg-slate-100 text-slate-600 ring-slate-200']; @endphp
+                    <article class="flex items-start gap-3 px-5 py-4">
+                        <span class="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-700">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="truncate text-sm font-semibold text-slate-900">{{ $complaint->task }}</h3>
+                                <span class="rounded-full px-1.5 py-0.5 text-[10px] font-semibold ring-1 ring-inset {{ $meta['classes'] }}">{{ $meta['label'] }}</span>
+                            </div>
+                            <p class="mt-0.5 text-xs text-slate-500">{{ $complaint->location }} · {{ $complaint->report_date?->translatedFormat('d M Y') }} · {{ $complaint->officer_name }}</p>
+                            @if ($complaint->category)
+                                <p class="mt-1 text-[11px] font-medium text-rose-700">{{ $categories[$complaint->category] ?? $complaint->category }}</p>
+                            @endif
+                        </div>
+                    </article>
+                @empty
+                    <div class="px-5 py-12 text-center">
+                        <p class="text-sm font-semibold text-slate-700">Belum ada pengaduan</p>
+                        <p class="mt-1 text-xs text-slate-500">Pengaduan yang dikirim akan muncul di sini.</p>
+                    </div>
+                @endforelse
+            </div>
+        </section>
+    </div>
+</div>

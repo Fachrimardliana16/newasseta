@@ -19,6 +19,8 @@ class ObWorkReport extends Model
         'task',
         'description',
         'status',
+        'report_type',
+        'category',
         'photo',
         'users_id',
     ];

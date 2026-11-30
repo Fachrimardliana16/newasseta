@@ -184,7 +184,10 @@ class Asset extends Model
      */
     public function latestMutation(): HasOne
     {
-        return $this->hasOne(AssetMutation::class, 'assets_id')->latestOfMany();
+        return $this->hasOne(AssetMutation::class, 'assets_id')->ofMany([
+            'mutation_date' => 'max',
+            'created_at' => 'max',
+        ]);
     }
 
     public function assetDisposals(): HasMany

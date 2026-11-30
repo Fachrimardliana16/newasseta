@@ -10,7 +10,7 @@ class EnsureAdminAccess
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user()?->hasAnyRole(['super_admin', 'admin']), 403);
+        abort_unless($request->user()?->hasRole('super_admin'), 403);
 
         return $next($request);
     }

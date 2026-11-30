@@ -31,6 +31,7 @@ class GeneralSettingsPage extends Component
         $this->form = [
             'brand_name' => $settings->brand_name,
             'site_active' => $settings->site_active ? '1' : '0',
+            'atk_low_stock_threshold' => $settings->atk_low_stock_threshold,
             'site_theme' => [
                 'primary' => $theme['primary'] ?? 'rgb(19, 83, 196)',
                 'secondary' => $theme['secondary'] ?? 'rgb(255, 137, 84)',
@@ -51,6 +52,7 @@ class GeneralSettingsPage extends Component
             'adminPassword' => ['required', 'current_password'],
             'form.brand_name' => ['required', 'string', 'max:255'],
             'form.site_active' => ['required', 'in:0,1'],
+            'form.atk_low_stock_threshold' => ['required', 'integer', 'min:0', 'max:1000000'],
             'form.site_theme.primary' => ['nullable', 'string', 'max:50'],
             'form.site_theme.secondary' => ['nullable', 'string', 'max:50'],
             'form.site_theme.gray' => ['nullable', 'string', 'max:50'],
@@ -64,6 +66,7 @@ class GeneralSettingsPage extends Component
         $settings->fill([
             'brand_name' => $validated['form']['brand_name'],
             'site_active' => $validated['form']['site_active'] === '1',
+            'atk_low_stock_threshold' => (int) $validated['form']['atk_low_stock_threshold'],
             'site_theme' => array_filter($validated['form']['site_theme'] ?? [], fn ($value) => $value !== null && $value !== ''),
         ]);
         $settings->save();
@@ -71,6 +74,7 @@ class GeneralSettingsPage extends Component
         AdminActivity::log('updated', 'Pengaturan umum diperbarui', null, [
             'brand_name' => $settings->brand_name,
             'site_active' => $settings->site_active,
+            'atk_low_stock_threshold' => $settings->atk_low_stock_threshold,
         ]);
 
         $this->adminPassword = '';

@@ -59,6 +59,20 @@
         </div>
     </div>
 
+    @if ($bulkAvailable && count($selected) > 0)
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+            <span><strong>{{ count($selected) }}</strong> data dipilih</span>
+            <div class="flex items-center gap-2">
+                <button type="button" wire:click="clearSelection" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">Batal pilih</button>
+                @if ($bulkEnabled)
+                    <button type="button" wire:click="bulkDelete" wire:confirm="Hapus semua data yang dipilih?" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Hapus terpilih</button>
+                @else
+                    <button type="button" wire:click="requestBulkDelete" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Hapus terpilih</button>
+                @endif
+            </div>
+        </div>
+    @endif
+
     <div x-cloak x-show="filtersOpen" x-transition class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div class="mb-3 flex items-center justify-between">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pencarian</p>
@@ -112,6 +126,9 @@
 
             <article wire:key="record-mobile-{{ $record->getKey() }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start justify-between gap-3">
+                    @if ($bulkAvailable)
+                        <input type="checkbox" wire:model.live="selected" value="{{ $record->getKey() }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih data {{ $record->getKey() }}">
+                    @endif
                     <div class="min-w-0 flex-1">
                         <p class="truncate text-sm font-semibold text-slate-900">
                             @if ($identityUrl)
@@ -176,9 +193,26 @@
                 <caption class="sr-only">{{ $config['title'] }}</caption>
                 <thead class="bg-slate-50/90 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                     <tr>
-                        <th scope="col" class="whitespace-nowrap py-3 pl-5 pr-3">{{ $identity['label'] ?? 'Data' }}</th>
+                        @if ($bulkAvailable)
+                            <th scope="col" class="w-10 py-3 pl-5 pr-2">
+                                <input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua data di halaman ini">
+                            </th>
+                        @endif
+                        <th scope="col" class="whitespace-nowrap py-3 {{ $bulkAvailable ? 'pl-2' : 'pl-5' }} pr-3">
+                            @if (isset($sortable[$identity['title'] ?? '']))
+                                <button type="button" wire:click="sortBy('{{ $identity['title'] }}')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">{{ $identity['label'] ?? 'Data' }} @if ($sort === $identity['title'])<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button>
+                            @else
+                                {{ $identity['label'] ?? 'Data' }}
+                            @endif
+                        </th>
                         @foreach ($displayColumns as $column)
-                            <th scope="col" class="whitespace-nowrap px-3 py-3 {{ ($column['align'] ?? 'left') === 'right' ? 'text-right' : 'text-left' }}">{{ $column['label'] }}</th>
+                            <th scope="col" class="whitespace-nowrap px-3 py-3 {{ ($column['align'] ?? 'left') === 'right' ? 'text-right' : 'text-left' }}">
+                                @if (isset($sortable[$column['key'] ?? '']))
+                                    <button type="button" wire:click="sortBy('{{ $column['key'] }}')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">{{ $column['label'] }} @if ($sort === $column['key'])<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button>
+                                @else
+                                    {{ $column['label'] }}
+                                @endif
+                            </th>
                         @endforeach
                         <th scope="col" class="py-3 pl-3 pr-5 text-right"><span class="sr-only">Aksi</span></th>
                     </tr>
@@ -195,7 +229,12 @@
                         @endphp
 
                         <tr wire:key="record-{{ $record->getKey() }}" class="group transition hover:bg-slate-50/70">
-                            <td class="w-[26%] min-w-[220px] py-4 pl-5 pr-3 align-middle">
+                            @if ($bulkAvailable)
+                                <td class="py-4 pl-5 pr-2 align-middle">
+                                    <input type="checkbox" wire:model.live="selected" value="{{ $record->getKey() }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih data {{ $record->getKey() }}">
+                                </td>
+                            @endif
+                            <td class="w-[26%] min-w-[220px] py-4 {{ $bulkAvailable ? 'pl-2' : 'pl-5' }} pr-3 align-middle">
                                 <div class="min-w-0">
                                     <p class="truncate text-sm font-semibold text-slate-900" title="{{ $identityTitle }}">
                                         @if ($identityUrl)
@@ -222,7 +261,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ count($displayColumns) + 2 }}" class="px-6 py-16 text-center">
+                            <td colspan="{{ count($displayColumns) + 2 + ($bulkAvailable ? 1 : 0) }}" class="px-6 py-16 text-center">
                                 <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
                                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
                                 </div>
@@ -240,5 +279,6 @@
 
     @if (! empty($config['delete_requires_password']))
         @include('partials.confirm-delete-request')
+        @include('partials.confirm-bulk-delete-records')
     @endif
 </div>

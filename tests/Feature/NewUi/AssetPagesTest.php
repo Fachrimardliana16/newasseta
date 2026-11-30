@@ -106,7 +106,8 @@ class AssetPagesTest extends TestCase
             ->assertOk()
             ->assertSee('Laptop Uji')
             ->assertSee('Printer Uji')
-            ->assertSee('AST-TEST-0001');
+            ->assertSee('AST-TEST-0001')
+            ->assertDontSee('Cetak Inventaris');
     }
 
     public function test_the_asset_list_shows_summary_cards(): void

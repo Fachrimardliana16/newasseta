@@ -65,7 +65,7 @@
                 ],
             ],
             [
-                'label' => 'Asset',
+                'label' => 'Aset',
                 'items' => [
                     ['label' => 'Data Aset', 'route' => 'app.assets.index', 'active' => 'app.assets.*', 'icon' => 'assets', 'permission' => 'view_any_asset'],
                     ['label' => 'Permintaan Barang', 'route' => 'app.requests.index', 'active' => 'app.requests.*', 'icon' => 'requests', 'permission' => 'view_any_asset::requests'],
@@ -78,7 +78,16 @@
                 ],
             ],
             [
-                'label' => 'Master Aset',
+                'label' => 'Operasional',
+                'items' => [
+                    ['label' => 'Laporan Fasility Care', 'route' => 'app.ob-reports', 'active' => 'app.ob-reports', 'icon' => 'ob', 'permission' => 'view_any_facility_care'],
+                    ['label' => 'Pengaduan Fasilitas', 'route' => 'app.facility-complaints', 'active' => 'app.facility-complaints', 'icon' => 'exception', 'permission' => 'view_any_facility_care'],
+                    ['label' => 'Pengelolaan ATK', 'route' => 'app.atk', 'active' => 'app.atk', 'icon' => 'atk', 'permission' => 'view_any_atk'],
+                    ['label' => 'Stock ATK', 'route' => 'app.atk.stock', 'active' => 'app.atk.stock', 'icon' => 'atk', 'permission' => 'view_any_atk'],
+                ],
+            ],
+            [
+                'label' => 'Master',
                 'items' => [
                     ['label' => 'Kategori', 'route' => 'app.master.categories', 'active' => 'app.master.categories', 'icon' => 'categories', 'permission' => 'view_any_master::assets::category'],
                     ['label' => 'Kondisi', 'route' => 'app.master.conditions', 'active' => 'app.master.conditions', 'icon' => 'conditions', 'permission' => 'view_any_master::assets::condition'],
@@ -88,19 +97,12 @@
                     ['label' => 'Jenis Pajak', 'route' => 'app.master.tax-types', 'active' => 'app.master.tax-types', 'icon' => 'taxtypes', 'permission' => 'view_any_master::tax::type'],
                 ],
             ],
-            [
-                'label' => 'Operasional',
-                'items' => [
-                    ['label' => 'Laporan OB', 'route' => 'app.ob-reports', 'active' => 'app.ob-reports', 'icon' => 'ob'],
-                    ['label' => 'Pengelolaan ATK', 'route' => 'app.atk', 'active' => 'app.atk', 'icon' => 'atk'],
-                ],
-            ],
         ];
 
         $currentUser = auth()->user();
         $permissionNames = $currentUser?->getAllPermissions()->pluck('name')->all() ?? [];
         $isAdminArea = request()->routeIs('app.admin.*');
-        $canAccessAdminPanel = $currentUser?->hasAnyRole(['super_admin', 'admin']) ?? false;
+        $canAccessAdminPanel = $currentUser?->hasRole('super_admin') ?? false;
 
         if ($canAccessAdminPanel) {
             $navGroups[] = [
@@ -116,12 +118,6 @@
                 'label' => 'Ringkasan',
                 'items' => [
                     ['label' => 'Dashboard Admin', 'route' => 'app.admin.dashboard', 'active' => 'app.admin.dashboard', 'icon' => 'dashboard'],
-                ],
-            ],
-            [
-                'label' => 'Asset',
-                'items' => [
-                    ['label' => 'Monitoring Barang', 'route' => 'app.admin.monitoring', 'active' => 'app.admin.monitoring', 'icon' => 'scan', 'permission' => 'page_MonitoringAsetScanner'],
                 ],
             ],
             [

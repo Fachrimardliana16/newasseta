@@ -4,6 +4,7 @@ namespace App\Livewire\Operations;
 
 use App\Models\ObWorkReport;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -12,11 +13,25 @@ use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
-#[Title('Laporan Pekerjaan OB')]
+#[Title('Laporan Fasility Care')]
 class ObReportsIndex extends Component
 {
     use WithFileUploads;
     use WithPagination;
+
+    public const REPORT_TYPES = [
+        'task' => 'Pekerjaan',
+        'complaint' => 'Pengaduan',
+    ];
+
+    public const CATEGORIES = [
+        'kebersihan' => 'Kebersihan',
+        'pemeliharaan' => 'Pemeliharaan',
+        'konsumsi' => 'Konsumsi',
+        'keamanan' => 'Keamanan',
+        'administrasi' => 'Administrasi',
+        'lainnya' => 'Lainnya',
+    ];
 
     #[Url]
     public string $q = '';
@@ -24,7 +39,19 @@ class ObReportsIndex extends Component
     #[Url]
     public string $status = '';
 
-    public bool $showModal = false;
+    #[Url]
+    public string $type = '';
+
+    #[Url]
+    public string $category = '';
+
+    #[Url]
+    public string $sort = 'report_date';
+
+    #[Url]
+    public string $direction = 'desc';
+
+    public bool $formOpen = false;
 
     public ?string $editingId = null;
 
@@ -39,6 +66,14 @@ class ObReportsIndex extends Component
 
     public string $flashType = 'success';
 
+    /** @var array<int, string> */
+    public array $selected = [];
+
+    public bool $selectPage = false;
+
+    /** @var array<int, string> */
+    public array $pageIds = [];
+
     public function mount(): void
     {
         $this->resetForm();
@@ -46,16 +81,72 @@ class ObReportsIndex extends Component
 
     public function updated(string $property): void
     {
-        if (in_array($property, ['q', 'status'], true)) {
+        if (in_array($property, ['q', 'status', 'type', 'category', 'sort', 'direction'], true)) {
+            $this->clearSelection();
             $this->resetPage();
         }
+    }
+
+    public function toggleSelectPage(): void
+    {
+        $this->selectPage = ! $this->selectPage;
+        $this->selected = $this->selectPage ? $this->pageIds : [];
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selected = [];
+        $this->selectPage = false;
+    }
+
+    public function bulkDelete(): void
+    {
+        abort_unless(auth()->user()?->can('delete_facility_care'), 403);
+        abort_if($this->selected === [], 403);
+
+        $deleted = 0;
+
+        foreach (ObWorkReport::query()->whereIn('id', $this->selected)->get() as $report) {
+            if ($report->photo) {
+                Storage::disk('public')->delete($report->photo);
+            }
+
+            if ($this->editingId === $report->id) {
+                $this->cancelForm();
+            }
+
+            $report->delete();
+            $deleted++;
+        }
+
+        $this->clearSelection();
+
+        $this->flashType = 'success';
+        $this->flashMessage = $deleted.' laporan berhasil dihapus.';
+    }
+
+    public function sortBy(string $column): void
+    {
+        if (! in_array($column, ['report_date', 'officer_name', 'task', 'location', 'status'], true)) {
+            return;
+        }
+
+        if ($this->sort === $column) {
+            $this->direction = $this->direction === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sort = $column;
+            $this->direction = 'asc';
+        }
+
+        $this->resetPage();
     }
 
     public function openCreate(): void
     {
         $this->resetForm();
         $this->flashMessage = '';
-        $this->showModal = true;
+        $this->formOpen = true;
+        $this->dispatch('facility-form-opened');
     }
 
     public function openEdit(string $id): void
@@ -72,16 +163,19 @@ class ObReportsIndex extends Component
             'task' => $report->task,
             'description' => $report->description ?? '',
             'status' => $report->status,
+            'report_type' => $report->report_type ?? 'task',
+            'category' => $report->category ?? '',
         ];
         $this->flashMessage = '';
-        $this->showModal = true;
+        $this->formOpen = true;
+        $this->dispatch('facility-form-opened');
     }
 
-    public function closeModal(): void
+    public function cancelForm(): void
     {
-        $this->showModal = false;
         $this->resetValidation();
         $this->resetForm();
+        $this->formOpen = false;
     }
 
     public function save(): void
@@ -93,14 +187,22 @@ class ObReportsIndex extends Component
             'form.task' => ['required', 'string', 'max:255'],
             'form.description' => ['nullable', 'string', 'max:2000'],
             'form.status' => ['required', 'in:pending,in_progress,completed'],
+            'form.report_type' => ['required', Rule::in(array_keys(self::REPORT_TYPES))],
+            'form.category' => ['nullable', Rule::in(array_keys(self::CATEGORIES))],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
 
         $data = $validated['form'];
         $data['description'] = $data['description'] ?: null;
+        $data['category'] = $data['category'] ?: null;
         $data['users_id'] = auth()->id();
 
         $isEditing = $this->editingId !== null;
+
+        if (! $isEditing) {
+            $data['officer_name'] = auth()->user()?->name ?? $data['officer_name'];
+        }
+
         $report = $isEditing
             ? ObWorkReport::query()->findOrFail($this->editingId)
             : new ObWorkReport;
@@ -117,7 +219,9 @@ class ObReportsIndex extends Component
 
         $this->flashType = 'success';
         $this->flashMessage = $isEditing ? 'Laporan berhasil diperbarui.' : 'Laporan berhasil ditambahkan.';
-        $this->closeModal();
+        $this->resetValidation();
+        $this->resetForm();
+        $this->formOpen = false;
     }
 
     public function delete(string $id): void
@@ -129,19 +233,25 @@ class ObReportsIndex extends Component
         }
 
         $report->delete();
+
+        if ($this->editingId === $id) {
+            $this->cancelForm();
+        }
+
         $this->flashType = 'success';
         $this->flashMessage = 'Laporan berhasil dihapus.';
     }
 
     public function resetFilters(): void
     {
-        $this->reset(['q', 'status']);
+        $this->reset(['q', 'status', 'type', 'category']);
+        $this->clearSelection();
         $this->resetPage();
     }
 
     public function render()
     {
-        $reports = ObWorkReport::query()
+        $query = ObWorkReport::query()
             ->when($this->q !== '', function ($query) {
                 $term = '%'.$this->q.'%';
                 $query->where(fn ($query) => $query
@@ -151,12 +261,23 @@ class ObReportsIndex extends Component
                     ->orWhere('description', 'like', $term));
             })
             ->when($this->status !== '', fn ($query) => $query->where('status', $this->status))
-            ->orderByDesc('report_date')
+            ->when($this->type !== '', fn ($query) => $query->where('report_type', $this->type))
+            ->when($this->category !== '', fn ($query) => $query->where('category', $this->category));
+
+        $sort = in_array($this->sort, ['report_date', 'officer_name', 'task', 'location', 'status'], true) ? $this->sort : 'report_date';
+        $direction = in_array($this->direction, ['asc', 'desc'], true) ? $this->direction : 'desc';
+
+        $reports = $query
+            ->orderBy($sort, $direction)
             ->orderByDesc('created_at')
             ->paginate(10);
 
+        $this->pageIds = $reports->getCollection()->map(fn ($report): string => (string) $report->id)->all();
+
         return view('livewire.operations.ob-reports-index', [
             'reports' => $reports,
+            'reportTypes' => self::REPORT_TYPES,
+            'categories' => self::CATEGORIES,
         ]);
     }
 
@@ -172,6 +293,8 @@ class ObReportsIndex extends Component
             'task' => '',
             'description' => '',
             'status' => 'pending',
+            'report_type' => 'task',
+            'category' => 'kebersihan',
         ];
     }
 }

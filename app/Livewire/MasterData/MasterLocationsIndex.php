@@ -20,6 +20,7 @@ class MasterLocationsIndex extends MasterDataIndex
             'order' => 'name',
             'mobile_title' => 'name',
             'mobile_subtitle' => 'kode',
+            'inventory_filter' => 'location',
             'columns' => [
                 ['key' => 'kode', 'label' => 'Kode'],
                 ['key' => 'name', 'label' => 'Nama'],

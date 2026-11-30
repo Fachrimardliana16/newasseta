@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\AssetBarcodeController;
 use App\Http\Controllers\AssetDisposalDocumentController;
+use App\Http\Controllers\AssetInventoryReportController;
 use App\Http\Controllers\AssetPhotoController;
 use App\Http\Controllers\AssetPurchasePhotoController;
 use App\Http\Controllers\AssetRequestDocumentController;
+use App\Http\Controllers\AtkUsagePhotoController;
 use App\Http\Controllers\ExportPdfController;
 use App\Http\Controllers\MaintenanceInvoiceController;
 use App\Http\Controllers\MutationDocumentController;
@@ -41,6 +43,8 @@ use App\Livewire\MasterData\MasterStatusesIndex;
 use App\Livewire\MasterData\MasterSubLocationsIndex;
 use App\Livewire\MasterData\MasterTaxTypesIndex;
 use App\Livewire\Operations\AtkItemsIndex;
+use App\Livewire\Operations\AtkRestockIndex;
+use App\Livewire\Operations\FacilityComplaintIndex;
 use App\Livewire\Operations\ObReportsIndex;
 use App\Livewire\Profile;
 use App\Livewire\Purchases\PurchaseProcess;
@@ -184,10 +188,15 @@ Route::prefix('app')->name('app.')->group(function () {
         Route::get('/', Dashboard::class)->name('dashboard');
         Route::get('profile', Profile::class)->name('profile');
 
-        Route::get('ob-reports', ObReportsIndex::class)->name('ob-reports');
-        Route::get('atk', AtkItemsIndex::class)->name('atk');
+        Route::get('ob-reports', ObReportsIndex::class)->middleware('can:view_any_facility_care')->name('ob-reports');
+        Route::get('facility-complaints', FacilityComplaintIndex::class)->middleware('can:view_any_facility_care')->name('facility-complaints');
+        Route::get('atk', AtkItemsIndex::class)->middleware('can:view_any_atk')->name('atk');
+        Route::get('atk/stock', AtkRestockIndex::class)->middleware('can:view_any_atk')->name('atk.stock');
+        Route::redirect('atk/restock', '/app/atk/stock')->middleware('can:view_any_atk')->name('atk.restock.legacy');
+        Route::get('atk/usage/{movement}/photo', AtkUsagePhotoController::class)->middleware('can:view_any_atk')->name('atk.usage-photo');
 
         Route::get('assets', AssetIndex::class)->middleware('can:view_any_asset')->name('assets.index');
+        Route::get('assets/inventory', AssetInventoryReportController::class)->middleware('can:view_any_asset')->name('assets.inventory');
         Route::get('assets/create', AssetForm::class)->middleware('can:create_asset')->name('assets.create');
         Route::get('assets/{asset}/edit', AssetForm::class)->middleware('can:update_asset')->name('assets.edit');
         Route::get('assets/{asset}/photo', AssetPhotoController::class)->middleware('can:view_asset')->name('assets.photo');
@@ -258,7 +267,6 @@ Route::prefix('app')->name('app.')->group(function () {
             Route::get('settings/mail', MailSettingsPage::class)->middleware('can:page_ManageMail')->name('settings.mail');
             Route::get('activity-logs', ActivityLogsIndex::class)->middleware('can:view_any_activity')->name('activity-logs.index');
             Route::get('exceptions', ExceptionsIndex::class)->middleware('can:view_any_exception')->name('exceptions.index');
-            Route::get('monitoring', MonitoringScanner::class)->middleware('can:page_MonitoringAsetScanner')->name('monitoring');
         });
     });
 });

@@ -46,6 +46,12 @@
                     </select>
                     @error('form.site_active') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
+                <div>
+                    <label for="atk-low-stock-threshold" class="mb-1.5 block text-sm font-medium text-slate-700">Ambang Notifikasi Stok ATK</label>
+                    <input id="atk-low-stock-threshold" type="number" min="0" max="1000000" wire:model="form.atk_low_stock_threshold" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    <p class="mt-1.5 text-xs text-slate-500">Dashboard menampilkan notifikasi jika stok ATK berada pada atau di bawah angka ini. Stok minimum per barang tetap diprioritaskan.</p>
+                    @error('form.atk_low_stock_threshold') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                </div>
             </div>
         </section>
 

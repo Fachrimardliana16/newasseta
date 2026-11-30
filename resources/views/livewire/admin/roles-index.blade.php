@@ -23,6 +23,16 @@
         <div class="rounded-xl border px-4 py-3 text-sm {{ $flashType === 'error' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700' }}">{{ $flashMessage }}</div>
     @endif
 
+    @if ($canManageRoles && count($selected) > 0)
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+            <span><strong>{{ count($selected) }}</strong> role dipilih</span>
+            <div class="flex items-center gap-2">
+                <button type="button" wire:click="clearSelection" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">Batal pilih</button>
+                <button type="button" wire:click="bulkDelete" wire:confirm="Hapus semua role yang dipilih?" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Hapus terpilih</button>
+            </div>
+        </div>
+    @endif
+
     <div x-cloak x-show="filtersOpen" x-transition.origin.top class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div class="relative">
             <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
@@ -35,16 +45,22 @@
             <table class="w-full min-w-[760px] table-fixed text-left text-sm">
                 <thead class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                     <tr>
-                        <th scope="col" class="px-4 py-3">Role</th>
-                        <th scope="col" class="w-[130px] px-4 py-3">Guard</th>
-                        <th scope="col" class="w-[145px] px-4 py-3">Permission</th>
-                        <th scope="col" class="w-[110px] px-4 py-3">Pengguna</th>
+                        @if ($canManageRoles)
+                            <th class="w-10 px-4 py-3"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua role di halaman ini"></th>
+                        @endif
+                        <th scope="col" class="px-4 py-3"><button type="button" wire:click="sortBy('name')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Role @if ($sort === 'name')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
+                        <th scope="col" class="w-[130px] px-4 py-3"><button type="button" wire:click="sortBy('guard_name')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Guard @if ($sort === 'guard_name')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
+                        <th scope="col" class="w-[145px] px-4 py-3"><button type="button" wire:click="sortBy('permissions_count')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Permission @if ($sort === 'permissions_count')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
+                        <th scope="col" class="w-[110px] px-4 py-3"><button type="button" wire:click="sortBy('users_count')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Pengguna @if ($sort === 'users_count')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                         <th scope="col" class="w-[110px] px-4 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($roles as $role)
                         <tr wire:key="admin-role-{{ $role->id }}" class="transition hover:bg-slate-50/70">
+                            @if ($canManageRoles)
+                                <td class="px-4 py-3 align-top"><input type="checkbox" wire:model.live="selected" value="{{ $role->id }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih role {{ $role->name }}"></td>
+                            @endif
                             <td class="px-4 py-3 align-top">
                                 <div class="flex items-center gap-2">
                                     <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-800">
@@ -78,7 +94,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="px-4 py-14 text-center text-sm text-slate-500">Tidak ada role yang cocok.</td></tr>
+                        <tr><td colspan="{{ $canManageRoles ? 6 : 5 }}" class="px-4 py-14 text-center text-sm text-slate-500">Tidak ada role yang cocok.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -92,9 +108,14 @@
         @forelse ($roles as $role)
             <article wire:key="admin-role-mobile-{{ $role->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
+                    <div class="flex min-w-0 items-start gap-2">
+                        @if ($canManageRoles)
+                            <input type="checkbox" wire:model.live="selected" value="{{ $role->id }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih role {{ $role->name }}">
+                        @endif
+                        <div class="min-w-0">
                         <h2 class="truncate text-sm font-semibold text-slate-900">{{ $roleLabel($role->name) }}</h2>
                         <p class="mt-0.5 text-xs text-slate-500">{{ $role->guard_name }} · {{ $role->users_count }} pengguna</p>
+                        </div>
                     </div>
                     <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">{{ $role->permissions_count }} izin</span>
                 </div>

@@ -37,6 +37,7 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
         'lastname',
         'password',
         'email_verified_at',
+        'last_login_at',
     ];
 
     /**
@@ -56,6 +57,7 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'last_login_at' => 'datetime',
         'password' => 'hashed',
     ];
 

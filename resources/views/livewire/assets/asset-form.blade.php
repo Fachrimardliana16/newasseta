@@ -84,6 +84,76 @@
             </div>
         </section>
 
+        @if (! $this->asset)
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 text-violet-700">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+                        </span>
+                        <div>
+                            <h2 class="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
+                                Penempatan Awal
+                                <span class="rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-700">Advance</span>
+                            </h2>
+                            <p class="text-xs text-slate-500">Opsional. Tempatkan aset langsung tanpa membuat mutasi manual.</p>
+                        </div>
+                    </div>
+
+                    <label class="inline-flex shrink-0 cursor-pointer select-none items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                        <span class="text-xs font-semibold {{ $advancedPlacement ? 'text-blue-700' : 'text-slate-500' }}">{{ $advancedPlacement ? 'Aktif' : 'Nonaktif' }}</span>
+                        <input type="checkbox" wire:model.live="advancedPlacement" class="peer sr-only">
+                        <span class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-slate-200 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition after:content-[''] peer-checked:bg-blue-700 peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-500"></span>
+                    </label>
+                </div>
+
+                @if (! $advancedPlacement)
+                    <div class="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3">
+                        <p class="text-xs leading-relaxed text-slate-500">Aset akan disimpan sebagai <strong class="text-slate-700">stok gudang</strong>. Aktifkan toggle di atas jika aset sudah memiliki lokasi dan penanggung jawab.</p>
+                    </div>
+                @else
+                    <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="location_id" class="block text-sm font-medium text-slate-700">Lokasi <span class="text-rose-500">*</span></label>
+                            <select id="location_id" wire:model.live="form.location_id" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                <option value="">Pilih lokasi…</option>
+                                @foreach ($locations as $location)
+                                    <option value="{{ $location->id }}">{{ $location->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('form.location_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label for="sub_location_id" class="block text-sm font-medium text-slate-700">Sub Lokasi <span class="text-rose-500">*</span></label>
+                            <select id="sub_location_id" wire:model="form.sub_location_id" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" @disabled(($form['location_id'] ?? '') === '')>
+                                <option value="">Pilih sub lokasi…</option>
+                                @foreach ($subLocations->filter(fn ($sub) => ($form['location_id'] ?? '') === '' || $sub->location_id === $form['location_id']) as $subLocation)
+                                    <option value="{{ $subLocation->id }}">{{ $subLocation->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('form.sub_location_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="employees_id" class="block text-sm font-medium text-slate-700">Penanggung Jawab / Pemegang <span class="text-rose-500">*</span></label>
+                            <select id="employees_id" wire:model="form.employees_id" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" @disabled(($form['location_id'] ?? '') === '')>
+                                <option value="">Pilih penanggung jawab…</option>
+                                @foreach ($employees as $employee)
+                                    <option value="{{ $employee->id }}">{{ $employee->name }}{{ $employee->position ? ' — '.$employee->position->name : '' }}</option>
+                                @endforeach
+                            </select>
+                            @error('form.employees_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        </div>
+
+                        <p class="sm:col-span-2 rounded-xl bg-violet-50 px-3 py-2.5 text-xs leading-relaxed text-violet-800">
+                            Jika lokasi diisi, sistem otomatis mencatat <strong>mutasi awal dari gudang ke lokasi</strong> yang dipilih. Lokasi dan sub lokasi langsung tampil di daftar inventaris.
+                        </p>
+                    </div>
+                @endif
+            </section>
+        @endif
+
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
@@ -169,9 +239,20 @@
                         @endif
                     </div>
                     <div class="min-w-0 flex-1">
-                        <label for="photo" class="block text-sm font-medium text-slate-700">Foto Aset</label>
-                        <input id="photo" type="file" wire:model="photo" accept="image/jpeg,image/png,image/webp" class="mt-1.5 block w-full cursor-pointer rounded-xl border border-slate-300 bg-white text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200">
-                        <p class="mt-1.5 text-xs text-slate-500">JPG, PNG, atau WebP. Maksimal 2 MB.</p>
+                        <label class="block text-sm font-medium text-slate-700">Foto Aset</label>
+                        <div class="mt-1.5 flex flex-wrap gap-2">
+                            <input id="photo-camera" type="file" wire:model="photo" accept="image/*" capture="environment" class="sr-only">
+                            <label for="photo-camera" class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-blue-900 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-800">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/></svg>
+                                Ambil Foto
+                            </label>
+                            <input id="photo" type="file" wire:model="photo" accept="image/jpeg,image/png,image/webp" class="sr-only">
+                            <label for="photo" class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                                Unggah File
+                            </label>
+                        </div>
+                        <p class="mt-1.5 text-xs text-slate-500">Di ponsel, tombol <strong>Ambil Foto</strong> langsung membuka kamera. JPG, PNG, atau WebP. Maksimal 5 MB.</p>
                         <div wire:loading wire:target="photo" class="mt-1 text-xs font-medium text-blue-700">Mengunggah…</div>
                         @error('photo') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>

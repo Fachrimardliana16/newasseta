@@ -7,6 +7,31 @@
         <p class="text-xs text-slate-400">{{ now()->translatedFormat('l, d F Y') }}</p>
     </div>
 
+    @if ($canAtk && $lowStockCount > 0)
+        <section class="rounded-2xl border border-amber-200 bg-amber-50 p-4 shadow-sm sm:p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="flex min-w-0 items-start gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+                    </span>
+                    <div class="min-w-0">
+                        <h2 class="text-sm font-semibold text-amber-950">Stok ATK Menipis</h2>
+                        <p class="mt-0.5 text-xs leading-relaxed text-amber-800">{{ number_format($lowStockCount, 0, ',', '.') }} barang berada pada atau di bawah ambang notifikasi {{ number_format($atkLowStockThreshold, 0, ',', '.') }} (atau stok minimum barang). Segera lakukan penambahan stok.</p>
+                    </div>
+                </div>
+                <a href="{{ route('app.atk', ['low' => 1]) }}" wire:navigate class="rounded-xl bg-amber-900 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-800">Lihat ATK</a>
+            </div>
+            <div class="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                @foreach ($lowStockItems as $item)
+                    <div class="flex items-center justify-between gap-2 rounded-xl bg-white/70 px-3 py-2 text-xs ring-1 ring-inset ring-amber-200/70">
+                        <span class="min-w-0 truncate font-medium text-amber-950">{{ $item->name }}</span>
+                        <span class="shrink-0 font-semibold tabular-nums text-amber-800">{{ number_format($item->stock, 0, ',', '.') }} {{ $item->unit }}</span>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     @if (! $canAssets && ! $canTaxes && ! $canMutations)
         <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-10 text-center">
             <p class="text-sm font-semibold text-slate-700">Belum ada modul yang dapat diringkas</p>

@@ -3,6 +3,8 @@
 namespace Tests\Feature\NewUi;
 
 use App\Livewire\Operations\AtkItemsIndex;
+use App\Livewire\Operations\AtkRestockIndex;
+use App\Livewire\Operations\FacilityComplaintIndex;
 use App\Livewire\Operations\ObReportsIndex;
 use App\Models\AtkItem;
 use App\Models\AtkStockMovement;
@@ -12,11 +14,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Tests\Concerns\GrantsAppPermissions;
 use Tests\TestCase;
 
 class OperationsPagesTest extends TestCase
 {
-    use RefreshDatabase;
+    use GrantsAppPermissions, RefreshDatabase;
 
     private User $user;
 
@@ -27,6 +30,7 @@ class OperationsPagesTest extends TestCase
         $this->withoutVite();
 
         $this->user = User::factory()->create();
+        $this->grantAppPermissions($this->user);
         $this->actingAs($this->user);
     }
 
@@ -43,7 +47,7 @@ class OperationsPagesTest extends TestCase
 
         $this->get('/app/ob-reports')
             ->assertOk()
-            ->assertSee('Laporan Pekerjaan OB')
+            ->assertSee('Laporan Fasility Care')
             ->assertSee('Membersihkan lobi')
             ->assertSee('Budi OB');
     }
@@ -60,12 +64,13 @@ class OperationsPagesTest extends TestCase
             ->set('form.status', 'in_progress')
             ->call('save')
             ->assertHasNoErrors()
-            ->assertSet('showModal', false);
+            ->assertSet('formOpen', false);
 
         $report = ObWorkReport::query()->where('task', 'Menyapu ruang server')->firstOrFail();
 
         $this->assertSame('in_progress', $report->status);
         $this->assertSame($this->user->id, $report->users_id);
+        $this->assertSame($this->user->name, $report->officer_name);
 
         Livewire::test(ObReportsIndex::class)
             ->call('openEdit', $report->id)
@@ -150,7 +155,42 @@ class OperationsPagesTest extends TestCase
         ]);
     }
 
-    public function test_atk_stock_in_and_out_are_recorded(): void
+    public function test_atk_usage_records_stock_out(): void
+    {
+        Storage::fake('local');
+
+        $item = AtkItem::query()->create([
+            'name' => 'Map Plastik',
+            'unit' => 'pcs',
+            'stock' => 10,
+            'min_stock' => 2,
+            'price' => 2500,
+            'users_id' => $this->user->id,
+        ]);
+
+        Livewire::test(AtkItemsIndex::class)
+            ->call('openUsage', $item->id)
+            ->set('usageForm.quantity', 4)
+            ->set('usageForm.recipient_name', 'Rina')
+            ->set('usageForm.movement_date', now()->toDateString())
+            ->set('usageForm.notes', 'Dipakai rapat')
+            ->set('usagePhoto', UploadedFile::fake()->image('bukti.jpg', 640, 480))
+            ->call('saveUsage')
+            ->assertHasNoErrors()
+            ->assertSet('usageOpen', false);
+
+        $this->assertSame(6, $item->fresh()->stock);
+
+        $movement = AtkStockMovement::query()->where('atk_item_id', $item->id)->firstOrFail();
+
+        $this->assertSame(4, $movement->quantity);
+        $this->assertSame('Rina', $movement->recipient_name);
+        $this->assertNotNull($movement->photo);
+        $this->assertSame($this->user->id, $movement->users_id);
+        Storage::disk('local')->assertExists($movement->photo);
+    }
+
+    public function test_atk_usage_requires_recipient_and_verification_photo(): void
     {
         $item = AtkItem::query()->create([
             'name' => 'Map Plastik',
@@ -162,36 +202,55 @@ class OperationsPagesTest extends TestCase
         ]);
 
         Livewire::test(AtkItemsIndex::class)
-            ->call('openStock', $item->id)
-            ->set('stockForm.type', 'out')
-            ->set('stockForm.quantity', 4)
-            ->set('stockForm.movement_date', now()->toDateString())
-            ->set('stockForm.notes', 'Dipakai rapat')
-            ->call('saveStock')
-            ->assertHasNoErrors()
-            ->assertSet('showStockModal', false);
+            ->call('openUsage', $item->id)
+            ->set('usageForm.quantity', 1)
+            ->set('usageForm.movement_date', now()->toDateString())
+            ->call('saveUsage')
+            ->assertHasErrors(['usageForm.recipient_name', 'usagePhoto']);
 
-        $this->assertSame(6, $item->fresh()->stock);
-        $this->assertDatabaseHas('atk_stock_movements', [
-            'atk_item_id' => $item->id,
-            'type' => 'out',
-            'quantity' => 4,
-            'notes' => 'Dipakai rapat',
+        $this->assertSame(10, $item->fresh()->stock);
+    }
+
+    public function test_atk_stock_records_stock_in(): void
+    {
+        $item = AtkItem::query()->create([
+            'name' => 'Map Plastik',
+            'unit' => 'pcs',
+            'stock' => 10,
+            'min_stock' => 2,
+            'price' => 2500,
+            'users_id' => $this->user->id,
         ]);
 
-        Livewire::test(AtkItemsIndex::class)
-            ->call('openStock', $item->id)
-            ->set('stockForm.type', 'in')
-            ->set('stockForm.quantity', 5)
-            ->set('stockForm.movement_date', now()->toDateString())
-            ->call('saveStock')
+        Livewire::test(AtkRestockIndex::class)
+            ->set('form.atk_item_id', $item->id)
+            ->set('form.quantity', 5)
+            ->set('form.movement_date', now()->toDateString())
+            ->set('form.notes', 'Pembelian rutin')
+            ->call('save')
             ->assertHasNoErrors();
 
-        $this->assertSame(11, $item->fresh()->stock);
+        $this->assertSame(15, $item->fresh()->stock);
+        $this->assertDatabaseHas('atk_stock_movements', [
+            'atk_item_id' => $item->id,
+            'type' => 'in',
+            'quantity' => 5,
+            'notes' => 'Pembelian rutin',
+        ]);
+    }
+
+    public function test_atk_restock_page_renders(): void
+    {
+        $this->get('/app/atk/stock')
+            ->assertOk()
+            ->assertSee('Stock ATK')
+            ->assertSee('Riwayat Stock');
     }
 
     public function test_atk_stock_out_cannot_exceed_available_stock(): void
     {
+        Storage::fake('local');
+
         $item = AtkItem::query()->create([
             'name' => 'Stapler',
             'unit' => 'pcs',
@@ -202,15 +261,144 @@ class OperationsPagesTest extends TestCase
         ]);
 
         Livewire::test(AtkItemsIndex::class)
-            ->call('openStock', $item->id)
-            ->set('stockForm.type', 'out')
-            ->set('stockForm.quantity', 99)
-            ->set('stockForm.movement_date', now()->toDateString())
-            ->call('saveStock')
-            ->assertHasErrors('stockForm.quantity');
+            ->call('openUsage', $item->id)
+            ->set('usageForm.quantity', 99)
+            ->set('usageForm.recipient_name', 'Rina')
+            ->set('usageForm.movement_date', now()->toDateString())
+            ->set('usagePhoto', UploadedFile::fake()->image('bukti.jpg', 640, 480))
+            ->call('saveUsage')
+            ->assertHasErrors('usageForm.quantity');
 
         $this->assertSame(2, $item->fresh()->stock);
         $this->assertSame(0, AtkStockMovement::query()->where('atk_item_id', $item->id)->count());
+    }
+
+    public function test_stock_page_opens_the_usage_report_from_a_query_parameter(): void
+    {
+        $this->get('/app/atk/stock?report=1')
+            ->assertOk()
+            ->assertSee('Laporan Pengambilan ATK');
+    }
+
+    public function test_atk_stock_usage_report_renders_in_modal(): void
+    {
+        $item = AtkItem::query()->create([
+            'name' => 'Map Plastik',
+            'unit' => 'pcs',
+            'stock' => 10,
+            'min_stock' => 2,
+            'price' => 2500,
+            'users_id' => $this->user->id,
+        ]);
+
+        AtkStockMovement::query()->create([
+            'atk_item_id' => $item->id,
+            'type' => 'out',
+            'quantity' => 2,
+            'recipient_name' => 'Rina',
+            'movement_date' => now()->toDateString(),
+            'users_id' => $this->user->id,
+        ]);
+
+        Livewire::test(AtkRestockIndex::class)
+            ->call('openReport')
+            ->assertSet('reportOpen', true)
+            ->assertSee('Laporan Pengambilan ATK')
+            ->assertSee('Rina')
+            ->assertSee('Map Plastik');
+    }
+
+    public function test_atk_usage_verification_photo_is_served_to_authenticated_users(): void
+    {
+        Storage::fake('local');
+
+        $item = AtkItem::query()->create([
+            'name' => 'Map Plastik',
+            'unit' => 'pcs',
+            'stock' => 10,
+            'min_stock' => 2,
+            'price' => 2500,
+            'users_id' => $this->user->id,
+        ]);
+
+        Storage::disk('local')->put('atk-usage-photos/bukti.jpg', 'fake-image');
+
+        $movement = AtkStockMovement::query()->create([
+            'atk_item_id' => $item->id,
+            'type' => 'out',
+            'quantity' => 1,
+            'recipient_name' => 'Rina',
+            'movement_date' => now()->toDateString(),
+            'photo' => 'atk-usage-photos/bukti.jpg',
+            'users_id' => $this->user->id,
+        ]);
+
+        $this->get(route('app.atk.usage-photo', $movement))->assertOk();
+    }
+
+    public function test_atk_usage_report_filters_by_date(): void
+    {
+        $item = AtkItem::query()->create([
+            'name' => 'Map Plastik',
+            'unit' => 'pcs',
+            'stock' => 10,
+            'min_stock' => 2,
+            'price' => 2500,
+            'users_id' => $this->user->id,
+        ]);
+
+        AtkStockMovement::query()->create([
+            'atk_item_id' => $item->id,
+            'type' => 'out',
+            'quantity' => 1,
+            'recipient_name' => 'Pengambil Lama',
+            'movement_date' => now()->subMonth()->toDateString(),
+            'users_id' => $this->user->id,
+        ]);
+
+        AtkStockMovement::query()->create([
+            'atk_item_id' => $item->id,
+            'type' => 'out',
+            'quantity' => 1,
+            'recipient_name' => 'Pengambil Baru',
+            'movement_date' => now()->toDateString(),
+            'users_id' => $this->user->id,
+        ]);
+
+        Livewire::test(AtkRestockIndex::class)
+            ->call('openReport')
+            ->set('reportFrom', now()->toDateString())
+            ->set('reportTo', now()->toDateString())
+            ->assertSee('Pengambil Baru')
+            ->assertDontSee('Pengambil Lama');
+    }
+
+    public function test_facility_complaint_is_created_and_appears_in_facility_care_list(): void
+    {
+        $this->get('/app/facility-complaints')
+            ->assertOk()
+            ->assertSee('Pengaduan Fasilitas');
+
+        Livewire::test(FacilityComplaintIndex::class)
+            ->set('form.location', 'Gedung A, lantai 2')
+            ->set('form.category', 'pemeliharaan')
+            ->set('form.task', 'Pintu ruang rapat rusak')
+            ->set('form.description', 'Pintu tidak bisa dikunci.')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('app.ob-reports', ['type' => 'complaint']));
+
+        $this->assertDatabaseHas('ob_work_reports', [
+            'report_type' => 'complaint',
+            'category' => 'pemeliharaan',
+            'task' => 'Pintu ruang rapat rusak',
+            'officer_name' => $this->user->name,
+        ]);
+
+        $this->get('/app/ob-reports?type=complaint')
+            ->assertOk()
+            ->assertSee('Pintu ruang rapat rusak')
+            ->assertSee('Pengaduan');
     }
 
     public function test_atk_low_stock_filter_only_shows_low_items(): void
@@ -233,9 +421,71 @@ class OperationsPagesTest extends TestCase
             'users_id' => $this->user->id,
         ]);
 
-        Livewire::test(AtkItemsIndex::class)
+        $component = Livewire::test(AtkItemsIndex::class)
             ->set('low', '1')
-            ->assertSee('Spidol Kering')
-            ->assertDontSee('Buku Agenda');
+            ->assertSee('Spidol Kering');
+
+        $items = $component->viewData('items');
+
+        $this->assertTrue($items->contains(fn (AtkItem $item): bool => $item->name === 'Spidol Kering'));
+        $this->assertFalse($items->contains(fn (AtkItem $item): bool => $item->name === 'Buku Agenda'));
+    }
+
+    public function test_ob_reports_can_be_bulk_deleted(): void
+    {
+        $first = ObWorkReport::query()->create([
+            'report_date' => now()->toDateString(),
+            'officer_name' => 'Budi OB',
+            'location' => 'Lantai 1',
+            'task' => 'Membersihkan lobi',
+            'status' => 'completed',
+            'users_id' => $this->user->id,
+        ]);
+
+        $second = ObWorkReport::query()->create([
+            'report_date' => now()->toDateString(),
+            'officer_name' => 'Siti OB',
+            'location' => 'Lantai 2',
+            'task' => 'Membersihkan koridor',
+            'status' => 'pending',
+            'users_id' => $this->user->id,
+        ]);
+
+        Livewire::test(ObReportsIndex::class)
+            ->set('selected', [$first->id, $second->id])
+            ->call('bulkDelete')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseMissing('ob_work_reports', ['id' => $first->id]);
+        $this->assertDatabaseMissing('ob_work_reports', ['id' => $second->id]);
+    }
+
+    public function test_atk_items_can_be_bulk_deleted(): void
+    {
+        $first = AtkItem::query()->create([
+            'name' => 'Pulpen Uji',
+            'unit' => 'pcs',
+            'stock' => 2,
+            'min_stock' => 1,
+            'price' => 3000,
+            'users_id' => $this->user->id,
+        ]);
+
+        $second = AtkItem::query()->create([
+            'name' => 'Map Uji',
+            'unit' => 'pcs',
+            'stock' => 1,
+            'min_stock' => 1,
+            'price' => 5000,
+            'users_id' => $this->user->id,
+        ]);
+
+        Livewire::test(AtkItemsIndex::class)
+            ->set('selected', [$first->id, $second->id])
+            ->call('bulkDelete')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseMissing('atk_items', ['id' => $first->id]);
+        $this->assertDatabaseMissing('atk_items', ['id' => $second->id]);
     }
 }

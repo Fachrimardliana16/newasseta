@@ -51,6 +51,7 @@ html[data-theme="dark"] [class~="bg-slate-50/70"],
 html[data-theme="dark"] [class~="bg-slate-50/80"],
 html[data-theme="dark"] [class~="bg-slate-50/90"] { background-color: #111c30; }
 html[data-theme="dark"] .bg-slate-100 { background-color: #1e293b; }
+html[data-theme="dark"] .bg-slate-200 { background-color: #334155; }
 
 html[data-theme="dark"] .text-slate-900 { color: #f8fafc; }
 html[data-theme="dark"] .text-slate-800 { color: #e2e8f0; }
@@ -70,6 +71,8 @@ html[data-theme="dark"] .text-rose-600 { color: #fda4af; }
 html[data-theme="dark"] .text-rose-700 { color: #fda4af; }
 html[data-theme="dark"] .text-indigo-700 { color: #a5b4fc; }
 html[data-theme="dark"] .text-indigo-800 { color: #c7d2fe; }
+html[data-theme="dark"] .text-violet-700 { color: #c4b5fd; }
+html[data-theme="dark"] .text-violet-800 { color: #ddd6fe; }
 
 html[data-theme="dark"] .border-slate-100,
 html[data-theme="dark"] .border-slate-200,
@@ -91,6 +94,7 @@ html[data-theme="dark"] [class~="bg-amber-50"] { background-color: rgba(245, 158
 html[data-theme="dark"] [class~="bg-rose-50"] { background-color: rgba(244, 63, 94, 0.14); }
 html[data-theme="dark"] [class~="bg-blue-50"] { background-color: rgba(59, 130, 246, 0.15); }
 html[data-theme="dark"] [class~="bg-indigo-50"] { background-color: rgba(99, 102, 241, 0.16); }
+html[data-theme="dark"] [class~="bg-violet-50"] { background-color: rgba(139, 92, 246, 0.16); }
 
 html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
 html[data-theme="dark"] select,

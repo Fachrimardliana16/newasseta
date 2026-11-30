@@ -1,4 +1,4 @@
-<div class="space-y-5" x-data="{ filtersOpen: {{ $filtersActive > 0 ? 'true' : 'false' }} }">
+<div class="space-y-5" x-data="{ filtersOpen: true }">
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
             <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-700">Activities</p>
@@ -13,6 +13,22 @@
             @endif
         </button>
     </div>
+
+    @if ($flashMessage !== '')
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ $flashMessage }}</div>
+    @endif
+
+    @if ($searched && count($selected) > 0)
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+            <span><strong>{{ count($selected) }}</strong> log dipilih</span>
+            <div class="flex items-center gap-2">
+                <button type="button" wire:click="clearSelection" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">Batal pilih</button>
+                @can('delete_activity')
+                    <button type="button" wire:click="bulkDelete" wire:confirm="Hapus semua log yang dipilih?" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Hapus terpilih</button>
+                @endcan
+            </div>
+        </div>
+    @endif
 
     <div x-cloak x-show="filtersOpen" x-transition.origin.top class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -39,11 +55,13 @@
                 </select>
             </div>
             <div>
-                <label for="activity-date" class="mb-1.5 block text-xs font-semibold text-slate-600">Tanggal</label>
+                <label for="activity-date" class="mb-1.5 block text-xs font-semibold text-slate-600">Tanggal <span class="text-rose-500">*</span></label>
                 <div class="flex gap-2">
                     <input id="activity-date" type="date" wire:model.live="date" class="block min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                    <button type="button" wire:click="resetFilters" class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Reset</button>
+                    <button type="button" wire:click="search" class="rounded-xl bg-blue-900 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800">Tampilkan</button>
                 </div>
+                @error('date') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                <button type="button" wire:click="resetFilters" class="mt-2 text-xs font-semibold text-slate-500 hover:text-slate-800">Reset filter</button>
             </div>
             <div class="sm:col-span-2 lg:col-span-5">
                 <label for="activity-subject" class="mb-1.5 block text-xs font-semibold text-slate-600">Subjek</label>
@@ -57,23 +75,30 @@
         </div>
     </div>
 
+    @if ($searched)
     <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
         <div class="relative w-full overflow-x-auto">
             <table class="w-full min-w-[950px] table-fixed text-left text-sm">
                 <thead class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                     <tr>
-                        <th scope="col" class="w-[110px] px-4 py-3">Jenis</th>
-                        <th scope="col" class="w-[100px] px-4 py-3">Event</th>
-                        <th scope="col" class="px-4 py-3">Deskripsi</th>
+                        @can('delete_activity')
+                            <th class="w-10 px-4 py-3"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua log di halaman ini"></th>
+                        @endcan
+                        <th scope="col" class="w-[110px] px-4 py-3"><button type="button" wire:click="sortBy('log_name')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Jenis @if ($sort === 'log_name')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
+                        <th scope="col" class="w-[100px] px-4 py-3"><button type="button" wire:click="sortBy('event')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Event @if ($sort === 'event')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
+                        <th scope="col" class="px-4 py-3"><button type="button" wire:click="sortBy('description')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Deskripsi @if ($sort === 'description')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                         <th scope="col" class="w-[190px] px-4 py-3">Subjek</th>
                         <th scope="col" class="w-[130px] px-4 py-3">Pelaku</th>
-                        <th scope="col" class="w-[145px] px-4 py-3">Waktu</th>
+                        <th scope="col" class="w-[145px] px-4 py-3"><button type="button" wire:click="sortBy('created_at')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Waktu @if ($sort === 'created_at')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                         <th scope="col" class="w-[70px] px-4 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($activities as $activity)
                         <tr wire:key="activity-{{ $activity->id }}" class="transition hover:bg-slate-50/70">
+                            @can('delete_activity')
+                                <td class="px-4 py-3 align-top"><input type="checkbox" wire:model.live="selected" value="{{ $activity->id }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih log {{ $activity->id }}"></td>
+                            @endcan
                             <td class="px-4 py-3 align-top"><span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">{{ ucwords($activity->log_name ?? '-') }}</span></td>
                             <td class="px-4 py-3 align-top text-xs font-medium text-slate-600">{{ ucwords($activity->event ?? '-') }}</td>
                             <td class="px-4 py-3 align-top text-slate-700"><span class="line-clamp-2">{{ $activity->description }}</span></td>
@@ -87,7 +112,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="px-4 py-14 text-center text-sm text-slate-500">Tidak ada aktivitas yang cocok.</td></tr>
+                        <tr><td colspan="{{ auth()->user()?->can('delete_activity') ? 8 : 7 }}" class="px-4 py-14 text-center text-sm text-slate-500">Tidak ada aktivitas yang cocok.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -101,9 +126,14 @@
         @forelse ($activities as $activity)
             <article wire:key="activity-mobile-{{ $activity->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
+                    <div class="flex min-w-0 items-start gap-2">
+                        @can('delete_activity')
+                            <input type="checkbox" wire:model.live="selected" value="{{ $activity->id }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih log {{ $activity->id }}">
+                        @endcan
+                        <div class="min-w-0">
                         <p class="line-clamp-2 text-sm font-semibold text-slate-900">{{ $activity->description }}</p>
                         <p class="mt-1 text-[11px] text-slate-500">{{ $activity->causer?->name ?? 'Sistem' }} · {{ $activity->created_at?->format('d/m/Y H:i') }}</p>
+                        </div>
                     </div>
                     <span class="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">{{ ucwords($activity->log_name ?? '-') }}</span>
                 </div>
@@ -119,6 +149,16 @@
             <x-table-pagination :paginator="$activities" />
         @endif
     </div>
+
+    @else
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center shadow-sm">
+            <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3.75 18.75V6.75A1.5 1.5 0 015.25 5.25h13.5a1.5 1.5 0 011.5 1.5v12a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5zM3.75 9.75h16.5"/></svg>
+            </span>
+            <p class="mt-3 text-sm font-semibold text-slate-800">Pilih tanggal terlebih dahulu</p>
+            <p class="mt-1 text-xs text-slate-500">Log aktivitas tidak dimuat otomatis agar halaman tetap ringan. Isi tanggal pada form di atas, lalu klik <strong>Tampilkan</strong>.</p>
+        </div>
+    @endif
 
     @if ($viewing)
         @php $properties = $viewing->properties; @endphp

@@ -8,7 +8,9 @@ use App\Livewire\MasterData\MasterStatusesIndex;
 use App\Livewire\MasterData\MasterTaxTypesIndex;
 use App\Models\MasterAssetsCategory;
 use App\Models\MasterAssetsCondition;
+use App\Models\MasterAssetsLocation;
 use App\Models\MasterAssetsStatus;
+use App\Models\MasterAssetsSubLocation;
 use App\Models\MasterTaxType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -49,6 +51,33 @@ class MasterDataPagesTest extends TestCase
                 ->get(route($route))
                 ->assertOk();
         }
+    }
+
+    public function test_location_pages_offer_inventory_print_actions(): void
+    {
+        $location = MasterAssetsLocation::create([
+            'kode' => 'PRINT',
+            'name' => 'Lokasi Cetak',
+            'users_id' => $this->user->id,
+        ]);
+
+        MasterAssetsSubLocation::create([
+            'name' => 'Sub Cetak',
+            'location_id' => $location->id,
+            'users_id' => $this->user->id,
+        ]);
+
+        $this->actingAs($this->user)
+            ->get(route('app.master.locations'))
+            ->assertOk()
+            ->assertSee('Cetak Inventaris')
+            ->assertSee('assets/inventory');
+
+        $this->actingAs($this->user)
+            ->get(route('app.master.sub-locations'))
+            ->assertOk()
+            ->assertSee('Cetak Inventaris')
+            ->assertSee('assets/inventory');
     }
 
     public function test_a_category_can_be_created_edited_and_deleted(): void
@@ -110,6 +139,26 @@ class MasterDataPagesTest extends TestCase
             ->set('q', 'Furnitur')
             ->assertSee('Furnitur')
             ->assertDontSee('Elektronik');
+    }
+
+    public function test_master_data_supports_sorting_and_bulk_delete(): void
+    {
+        MasterAssetsCategory::create(['kode' => '9001', 'name' => 'Zeta', 'users_id' => $this->user->id]);
+        MasterAssetsCategory::create(['kode' => '9002', 'name' => 'Alpha', 'users_id' => $this->user->id]);
+
+        $component = Livewire::actingAs($this->user)
+            ->test(MasterCategoriesIndex::class)
+            ->call('sortBy', 'name');
+
+        $records = $component->viewData('records');
+
+        $this->assertSame('Alpha', $records->first()->name);
+
+        $component
+            ->call('toggleSelectPage')
+            ->call('bulkDelete');
+
+        $this->assertDatabaseCount('master_assets_category', 0);
     }
 
     public function test_status_and_condition_kpi_flags_can_be_changed(): void

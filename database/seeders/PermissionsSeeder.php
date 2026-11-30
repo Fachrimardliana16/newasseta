@@ -42,6 +42,8 @@ class PermissionsSeeder extends Seeder
             'shield::role',
             'activity',
             'exception',
+            'facility_care',
+            'atk',
         ];
 
         foreach ($resources as $resource) {

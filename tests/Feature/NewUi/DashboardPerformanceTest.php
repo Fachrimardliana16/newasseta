@@ -4,7 +4,9 @@ namespace Tests\Feature\NewUi;
 
 use App\Livewire\Admin\Dashboard as AdminDashboard;
 use App\Livewire\Dashboard;
+use App\Models\AtkItem;
 use App\Models\User;
+use App\Settings\GeneralSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -81,6 +83,42 @@ class DashboardPerformanceTest extends TestCase
         fwrite(STDERR, "\nadmin dashboard queries: {$queries}\n");
 
         $this->assertLessThanOrEqual(10, $queries);
+    }
+
+    public function test_user_dashboard_shows_low_stock_atk_alert(): void
+    {
+        AtkItem::query()->create([
+            'name' => 'Kertas HVS',
+            'unit' => 'rim',
+            'stock' => 3,
+            'min_stock' => 0,
+            'price' => 50000,
+            'users_id' => $this->user->id,
+        ]);
+
+        Livewire::test(Dashboard::class)
+            ->assertSee('Stok ATK Menipis')
+            ->assertSee('Kertas HVS');
+    }
+
+    public function test_atk_low_stock_notification_threshold_is_configurable(): void
+    {
+        $settings = app(GeneralSettings::class);
+        $settings->atk_low_stock_threshold = 10;
+        $settings->save();
+
+        AtkItem::query()->create([
+            'name' => 'Map Folio',
+            'unit' => 'pcs',
+            'stock' => 7,
+            'min_stock' => 0,
+            'price' => 10000,
+            'users_id' => $this->user->id,
+        ]);
+
+        Livewire::test(Dashboard::class)
+            ->assertSee('Stok ATK Menipis')
+            ->assertSee('Map Folio');
     }
 
     public function test_user_dashboard_is_permission_aware(): void

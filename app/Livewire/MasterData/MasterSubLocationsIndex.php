@@ -22,6 +22,7 @@ class MasterSubLocationsIndex extends MasterDataIndex
             'order' => 'name',
             'mobile_title' => 'name',
             'mobile_subtitle' => 'Locations.name',
+            'inventory_filter' => 'sub_location',
             'columns' => [
                 ['key' => 'name', 'label' => 'Nama'],
                 ['key' => 'Locations.name', 'label' => 'Lokasi'],

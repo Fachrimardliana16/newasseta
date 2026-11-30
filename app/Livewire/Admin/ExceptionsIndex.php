@@ -22,6 +22,20 @@ class ExceptionsIndex extends Component
     #[Url]
     public string $method = '';
 
+    #[Url]
+    public string $sort = 'created_at';
+
+    #[Url]
+    public string $direction = 'desc';
+
+    /** @var array<int, string> */
+    public array $selected = [];
+
+    public bool $selectPage = false;
+
+    /** @var array<int, string> */
+    public array $pageIds = [];
+
     public ?AppException $viewing = null;
 
     public string $flashMessage = '';
@@ -35,9 +49,57 @@ class ExceptionsIndex extends Component
 
     public function updated(string $property): void
     {
-        if (in_array($property, ['q', 'method'], true)) {
+        if (in_array($property, ['q', 'method', 'sort', 'direction'], true)) {
             $this->resetPage();
         }
+    }
+
+    public function sortBy(string $column): void
+    {
+        if (! array_key_exists($column, $this->sortableColumns())) {
+            return;
+        }
+
+        if ($this->sort === $column) {
+            $this->direction = $this->direction === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sort = $column;
+            $this->direction = 'asc';
+        }
+
+        $this->resetPage();
+    }
+
+    public function toggleSelectPage(): void
+    {
+        $this->selectPage = ! $this->selectPage;
+        $this->selected = $this->selectPage ? $this->pageIds : [];
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selected = [];
+        $this->selectPage = false;
+    }
+
+    public function bulkDelete(): void
+    {
+        abort_unless(auth()->user()?->can('delete_exception'), 403);
+        abort_if($this->selected === [], 403);
+
+        $exceptions = AppException::query()->whereIn('id', $this->selected)->get();
+
+        foreach ($exceptions as $exception) {
+            AdminActivity::log('deleted', 'Exception dihapus (massal)', null, [
+                'type' => $exception->type,
+                'path' => $exception->path,
+            ]);
+            $exception->delete();
+        }
+
+        $this->clearSelection();
+        $this->flashType = 'success';
+        $this->flashMessage = $exceptions->count().' exception dihapus.';
     }
 
     public function openView(int $id): void
@@ -74,6 +136,9 @@ class ExceptionsIndex extends Component
 
     public function render()
     {
+        $sort = array_key_exists($this->sort, $this->sortableColumns()) ? $this->sort : 'created_at';
+        $direction = in_array($this->direction, ['asc', 'desc'], true) ? $this->direction : 'desc';
+
         $exceptions = AppException::query()
             ->when($this->q !== '', function ($query) {
                 $term = '%'.$this->q.'%';
@@ -84,8 +149,10 @@ class ExceptionsIndex extends Component
                     ->orWhere('ip', 'like', $term));
             })
             ->when($this->method !== '', fn ($query) => $query->where('method', $this->method))
-            ->latest('created_at')
+            ->orderBy($sort, $direction)
             ->paginate(15);
+
+        $this->pageIds = $exceptions->getCollection()->pluck('id')->map(fn ($id): string => (string) $id)->all();
 
         $filtersActive = collect([$this->q, $this->method])->filter(fn ($value) => $value !== '')->count();
 
@@ -93,6 +160,22 @@ class ExceptionsIndex extends Component
             'exceptions' => $exceptions,
             'filtersActive' => $filtersActive,
             'methods' => AppException::query()->distinct()->orderBy('method')->pluck('method'),
+            'sortable' => $this->sortableColumns(),
         ]);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function sortableColumns(): array
+    {
+        return [
+            'method' => 'Method',
+            'path' => 'Path',
+            'type' => 'Tipe',
+            'code' => 'Kode',
+            'ip' => 'IP',
+            'created_at' => 'Waktu',
+        ];
     }
 }

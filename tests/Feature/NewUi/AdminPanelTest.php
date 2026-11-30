@@ -6,12 +6,14 @@ use App\Livewire\Admin\ActivityLogsIndex;
 use App\Livewire\Admin\DepartmentsIndex;
 use App\Livewire\Admin\EmployeeForm;
 use App\Livewire\Admin\ExceptionsIndex;
+use App\Livewire\Admin\GeneralSettingsPage;
 use App\Livewire\Admin\RoleForm;
 use App\Livewire\Admin\UserForm;
 use App\Models\ExceptionRecord as AppException;
 use App\Models\MasterDepartments;
 use App\Models\MasterEmployeePosition;
 use App\Models\User;
+use App\Settings\GeneralSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -92,7 +94,6 @@ class AdminPanelTest extends TestCase
             '/app/admin/settings/mail' => 'Pengaturan Mail',
             '/app/admin/activity-logs' => 'Log Aktivitas',
             '/app/admin/exceptions' => 'Exception',
-            '/app/admin/monitoring' => 'Scan & Monitoring Aset',
         ];
 
         foreach ($pages as $uri => $expected) {
@@ -100,6 +101,22 @@ class AdminPanelTest extends TestCase
                 ->assertOk()
                 ->assertSee($expected);
         }
+    }
+
+    public function test_users_page_shows_dynamic_role_tabs_cards_and_last_login(): void
+    {
+        $role = Role::findOrCreate('staff_ob', 'web');
+
+        $user = User::factory()->create([
+            'last_login_at' => now()->subHour(),
+        ]);
+        $user->assignRole($role);
+
+        $this->get('/app/admin/users')
+            ->assertOk()
+            ->assertSee('Total Pengguna')
+            ->assertSee('Login Terakhir')
+            ->assertSee('Staff Ob');
     }
 
     public function test_admin_can_create_a_role_with_permissions(): void
@@ -339,6 +356,34 @@ class AdminPanelTest extends TestCase
         $this->assertNotNull($user->fresh()->email_verified_at);
     }
 
+    public function test_general_settings_can_update_atk_low_stock_threshold(): void
+    {
+        Livewire::test(GeneralSettingsPage::class)
+            ->set('form.atk_low_stock_threshold', 8)
+            ->set('adminPassword', 'password')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame(8, app(GeneralSettings::class)->atk_low_stock_threshold);
+    }
+
+    public function test_activity_logs_require_a_date_before_loading(): void
+    {
+        Activity::query()->create([
+            'log_name' => 'test',
+            'description' => 'Aktivitas rahasia',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        Livewire::test(ActivityLogsIndex::class)
+            ->assertSee('Pilih tanggal terlebih dahulu')
+            ->assertDontSee('Aktivitas rahasia')
+            ->set('date', now()->toDateString())
+            ->call('search')
+            ->assertSee('Aktivitas rahasia');
+    }
+
     public function test_exception_detail_modal_can_be_opened(): void
     {
         $exception = AppException::query()->create([
@@ -385,6 +430,7 @@ class AdminPanelTest extends TestCase
             'general.brand_logoHeight' => '3rem',
             'general.site_active' => true,
             'general.site_favicon' => null,
+            'general.atk_low_stock_threshold' => 5,
             'general.site_theme' => [
                 'primary' => 'rgb(19, 83, 196)',
                 'secondary' => 'rgb(255, 137, 84)',

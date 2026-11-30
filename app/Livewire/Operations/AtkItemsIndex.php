@@ -2,20 +2,26 @@
 
 namespace App\Livewire\Operations;
 
+use App\Actions\RecordAtkStockMovementAction;
 use App\Models\AtkItem;
 use App\Models\AtkStockMovement;
-use Illuminate\Support\Facades\DB;
+use App\Settings\GeneralSettings;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Throwable;
 
 #[Layout('layouts.app')]
 #[Title('Pengelolaan ATK')]
 class AtkItemsIndex extends Component
 {
+    use WithFileUploads;
     use WithPagination;
 
     #[Url]
@@ -27,6 +33,12 @@ class AtkItemsIndex extends Component
     #[Url]
     public string $low = '';
 
+    #[Url]
+    public string $sort = 'name';
+
+    #[Url]
+    public string $direction = 'asc';
+
     public bool $showModal = false;
 
     public ?string $editingId = null;
@@ -34,32 +46,92 @@ class AtkItemsIndex extends Component
     /** @var array<string, mixed> */
     public array $form = [];
 
-    public bool $showStockModal = false;
-
-    public ?string $stockItemId = null;
-
-    public string $stockItemName = '';
-
-    public int $stockItemStock = 0;
+    public bool $usageOpen = false;
 
     /** @var array<string, mixed> */
-    public array $stockForm = [];
+    public array $usageForm = [];
+
+    public $usagePhoto = null;
 
     public string $flashMessage = '';
 
     public string $flashType = 'success';
 
+    /** @var array<int, string> */
+    public array $selected = [];
+
+    public bool $selectPage = false;
+
+    /** @var array<int, string> */
+    public array $pageIds = [];
+
     public function mount(): void
     {
         $this->resetItemForm();
-        $this->resetStockForm();
+        $this->resetUsageForm();
     }
 
     public function updated(string $property): void
     {
-        if (in_array($property, ['q', 'category', 'low'], true)) {
+        if (in_array($property, ['q', 'category', 'low', 'sort', 'direction'], true)) {
+            $this->clearSelection();
             $this->resetPage();
         }
+    }
+
+    public function toggleSelectPage(): void
+    {
+        $this->selectPage = ! $this->selectPage;
+        $this->selected = $this->selectPage ? $this->pageIds : [];
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selected = [];
+        $this->selectPage = false;
+    }
+
+    public function bulkDelete(): void
+    {
+        abort_unless(auth()->user()?->can('delete_atk'), 403);
+        abort_if($this->selected === [], 403);
+
+        $deleted = 0;
+
+        foreach (AtkItem::query()->whereIn('id', $this->selected)->get() as $item) {
+            if (($this->usageForm['atk_item_id'] ?? null) === $item->id) {
+                $this->cancelUsage();
+            }
+
+            $item->movements()
+                ->whereNotNull('photo')
+                ->pluck('photo')
+                ->each(fn (string $photo) => Storage::disk('local')->delete($photo));
+
+            $item->delete();
+            $deleted++;
+        }
+
+        $this->clearSelection();
+
+        $this->flashType = 'success';
+        $this->flashMessage = $deleted.' barang ATK dan riwayat stoknya berhasil dihapus.';
+    }
+
+    public function sortBy(string $column): void
+    {
+        if (! in_array($column, ['name', 'category', 'stock', 'price'], true)) {
+            return;
+        }
+
+        if ($this->sort === $column) {
+            $this->direction = $this->direction === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sort = $column;
+            $this->direction = 'asc';
+        }
+
+        $this->resetPage();
     }
 
     public function openCreate(): void
@@ -142,81 +214,91 @@ class AtkItemsIndex extends Component
     public function delete(string $id): void
     {
         $item = AtkItem::query()->findOrFail($id);
+
+        $item->movements()
+            ->whereNotNull('photo')
+            ->pluck('photo')
+            ->each(fn (string $photo) => Storage::disk('local')->delete($photo));
+
         $item->delete();
+
+        if (($this->usageForm['atk_item_id'] ?? null) === $id) {
+            $this->cancelUsage();
+        }
 
         $this->flashType = 'success';
         $this->flashMessage = 'Barang ATK dan riwayat stoknya berhasil dihapus.';
     }
 
-    public function openStock(string $id): void
+    public function openUsage(?string $id = null): void
     {
-        $item = AtkItem::query()->findOrFail($id);
-
-        $this->stockItemId = $item->id;
-        $this->stockItemName = $item->name;
-        $this->stockItemStock = (int) $item->stock;
-        $this->resetStockForm();
         $this->resetValidation();
-        $this->showStockModal = true;
-    }
+        $this->flashMessage = '';
 
-    public function closeStockModal(): void
-    {
-        $this->showStockModal = false;
-        $this->stockItemId = null;
-        $this->stockItemName = '';
-        $this->stockItemStock = 0;
-        $this->resetStockForm();
-        $this->resetValidation();
-    }
-
-    public function saveStock(): void
-    {
-        if (! $this->stockItemId) {
-            return;
+        if ($id !== null) {
+            $this->usageForm['atk_item_id'] = $id;
         }
 
+        $this->usageOpen = true;
+        $this->dispatch('atk-usage-opened');
+    }
+
+    public function cancelUsage(): void
+    {
+        $this->resetValidation();
+        $this->resetUsageForm();
+        $this->usageOpen = false;
+    }
+
+    public function saveUsage(): void
+    {
         $validated = $this->validate([
-            'stockForm.type' => ['required', 'in:in,out'],
-            'stockForm.quantity' => ['required', 'integer', 'min:1', 'max:1000000'],
-            'stockForm.movement_date' => ['required', 'date', 'before_or_equal:today'],
-            'stockForm.notes' => ['nullable', 'string', 'max:1000'],
+            'usageForm.atk_item_id' => ['required', 'uuid', Rule::exists('atk_items', 'id')],
+            'usageForm.quantity' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'usageForm.recipient_name' => ['required', 'string', 'max:255'],
+            'usageForm.movement_date' => ['required', 'date', 'before_or_equal:today'],
+            'usageForm.notes' => ['nullable', 'string', 'max:1000'],
+            'usagePhoto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
-        $movement = $validated['stockForm'];
-        $item = null;
+        $storedPhoto = $this->usagePhoto->store('atk-usage-photos', 'local');
 
-        DB::transaction(function () use ($movement, &$item) {
-            $item = AtkItem::query()->lockForUpdate()->findOrFail($this->stockItemId);
+        if (! is_string($storedPhoto) || $storedPhoto === '') {
+            $this->addError('usagePhoto', 'Foto verifikasi gagal disimpan. Silakan coba lagi.');
 
-            if ($movement['type'] === 'out' && (int) $movement['quantity'] > (int) $item->stock) {
-                $this->addError('stockForm.quantity', 'Jumlah keluar melebihi stok tersedia ('.$item->stock.' '.$item->unit.').');
-
-                return;
-            }
-
-            $item->stock = $movement['type'] === 'in'
-                ? (int) $item->stock + (int) $movement['quantity']
-                : (int) $item->stock - (int) $movement['quantity'];
-            $item->save();
-
-            AtkStockMovement::query()->create([
-                'atk_item_id' => $item->id,
-                'type' => $movement['type'],
-                'quantity' => (int) $movement['quantity'],
-                'movement_date' => $movement['movement_date'],
-                'notes' => $movement['notes'] ?: null,
-                'users_id' => auth()->id(),
-            ]);
-        });
-
-        if ($this->getErrorBag()->has('stockForm.quantity')) {
             return;
         }
 
+        try {
+            $movement = RecordAtkStockMovementAction::run(
+                itemId: $validated['usageForm']['atk_item_id'],
+                type: 'out',
+                quantity: (int) $validated['usageForm']['quantity'],
+                movementDate: $validated['usageForm']['movement_date'],
+                recipientName: $validated['usageForm']['recipient_name'],
+                notes: $validated['usageForm']['notes'] ?: null,
+                photo: $storedPhoto,
+                userId: auth()->id(),
+            );
+        } catch (ValidationException $exception) {
+            Storage::disk('local')->delete($storedPhoto);
+
+            foreach ($exception->errors() as $messages) {
+                $this->addError('usageForm.quantity', $messages[0]);
+            }
+
+            return;
+        } catch (Throwable $exception) {
+            Storage::disk('local')->delete($storedPhoto);
+
+            throw $exception;
+        }
+
+        $name = $movement->item?->name ?? 'Barang ATK';
+
         $this->flashType = 'success';
-        $this->flashMessage = 'Stok '.$item->name.' berhasil '.($movement['type'] === 'in' ? 'ditambah' : 'dikurangi').'.';
-        $this->closeStockModal();
+        $this->flashMessage = 'Pengambilan '.$name.' berhasil dicatat.';
+        $this->cancelUsage();
     }
 
     public function resetFilters(): void
@@ -227,7 +309,9 @@ class AtkItemsIndex extends Component
 
     public function render()
     {
-        $items = AtkItem::query()
+        $lowStockThreshold = (int) app(GeneralSettings::class)->atk_low_stock_threshold;
+
+        $query = AtkItem::query()
             ->when($this->q !== '', function ($query) {
                 $term = '%'.$this->q.'%';
                 $query->where(fn ($query) => $query
@@ -236,9 +320,14 @@ class AtkItemsIndex extends Component
                     ->orWhere('notes', 'like', $term));
             })
             ->when($this->category !== '', fn ($query) => $query->where('category', $this->category))
-            ->when($this->low === '1', fn ($query) => $query->whereColumn('stock', '<=', 'min_stock'))
-            ->orderBy('name')
-            ->paginate(10);
+            ->when($this->low === '1', fn ($query) => $query->lowStock($lowStockThreshold));
+
+        $sort = in_array($this->sort, ['name', 'category', 'stock', 'price'], true) ? $this->sort : 'name';
+        $direction = in_array($this->direction, ['asc', 'desc'], true) ? $this->direction : 'asc';
+
+        $items = $query->orderBy($sort, $direction)->paginate(10);
+
+        $this->pageIds = $items->getCollection()->map(fn ($item): string => (string) $item->id)->all();
 
         $editingMovements = $this->editingId
             ? AtkStockMovement::query()
@@ -257,9 +346,15 @@ class AtkItemsIndex extends Component
             ->orderBy('category')
             ->pluck('category');
 
+        $itemOptions = AtkItem::query()
+            ->orderBy('name')
+            ->get(['id', 'name', 'unit', 'stock', 'min_stock']);
+
+        $selectedUsageItem = $itemOptions->firstWhere('id', $this->usageForm['atk_item_id'] ?? null);
+
         $stats = [
             'items' => AtkItem::query()->count(),
-            'low' => AtkItem::query()->whereColumn('stock', '<=', 'min_stock')->count(),
+            'low' => AtkItem::query()->lowStock($lowStockThreshold)->count(),
             'value' => (float) AtkItem::query()->selectRaw('COALESCE(SUM(stock * price), 0) as total')->value('total'),
         ];
 
@@ -268,6 +363,9 @@ class AtkItemsIndex extends Component
             'categories' => $categories,
             'stats' => $stats,
             'editingMovements' => $editingMovements,
+            'itemOptions' => $itemOptions,
+            'selectedUsageItem' => $selectedUsageItem,
+            'lowStockThreshold' => $lowStockThreshold,
         ]);
     }
 
@@ -285,13 +383,15 @@ class AtkItemsIndex extends Component
         ];
     }
 
-    private function resetStockForm(): void
+    private function resetUsageForm(): void
     {
-        $this->stockForm = [
-            'type' => 'in',
+        $this->usageForm = [
+            'atk_item_id' => '',
             'quantity' => 1,
+            'recipient_name' => '',
             'movement_date' => now()->toDateString(),
             'notes' => '',
         ];
+        $this->usagePhoto = null;
     }
 }

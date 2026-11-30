@@ -34,7 +34,8 @@ class AppAuthenticationTest extends TestCase
     {
         $this->get('/app/login')
             ->assertOk()
-            ->assertSee('Masuk ke Asseta');
+            ->assertSee('Masuk ke Asseta')
+            ->assertSee('Username');
     }
 
     public function test_login_page_has_password_toggle_forgot_password_and_admin_registration_note(): void
@@ -121,31 +122,51 @@ class AppAuthenticationTest extends TestCase
     public function test_a_user_can_log_in(): void
     {
         $user = User::factory()->create([
+            'username' => 'admin-login',
             'email' => 'admin@example.com',
             'password' => 'password',
         ]);
 
         Livewire::test(Login::class)
-            ->set('email', 'admin@example.com')
+            ->set('username', 'admin-login')
             ->set('password', 'password')
             ->call('login')
             ->assertRedirect(route('app.dashboard'));
 
         $this->assertAuthenticatedAs($user);
+        $this->assertNotNull($user->fresh()->last_login_at);
+    }
+
+    public function test_login_uses_username_instead_of_email(): void
+    {
+        User::factory()->create([
+            'username' => 'login-username',
+            'email' => 'login-email@example.com',
+            'password' => 'password',
+        ]);
+
+        Livewire::test(Login::class)
+            ->set('username', 'login-email@example.com')
+            ->set('password', 'password')
+            ->call('login')
+            ->assertHasErrors(['username']);
+
+        $this->assertGuest();
     }
 
     public function test_invalid_credentials_are_rejected(): void
     {
         User::factory()->create([
+            'username' => 'admin-login',
             'email' => 'admin@example.com',
             'password' => 'password',
         ]);
 
         Livewire::test(Login::class)
-            ->set('email', 'admin@example.com')
+            ->set('username', 'admin-login')
             ->set('password', 'wrong-password')
             ->call('login')
-            ->assertHasErrors(['email']);
+            ->assertHasErrors(['username']);
 
         $this->assertGuest();
     }

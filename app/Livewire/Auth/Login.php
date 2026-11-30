@@ -14,7 +14,7 @@ use Livewire\Component;
 #[Title('Masuk — Asseta')]
 class Login extends Component
 {
-    public string $email = '';
+    public string $username = '';
 
     public string $password = '';
 
@@ -30,15 +30,15 @@ class Login extends Component
     public function login()
     {
         $credentials = $this->validate([
-            'email' => ['required', 'string', 'email'],
+            'username' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
         ]);
 
-        $throttleKey = 'app-login:'.Str::transliterate(Str::lower($this->email).'|'.request()->ip());
+        $throttleKey = 'app-login:'.Str::transliterate(Str::lower($this->username).'|'.request()->ip());
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             throw ValidationException::withMessages([
-                'email' => 'Terlalu banyak percobaan. Coba lagi dalam '.RateLimiter::availableIn($throttleKey).' detik.',
+                'username' => 'Terlalu banyak percobaan. Coba lagi dalam '.RateLimiter::availableIn($throttleKey).' detik.',
             ]);
         }
 
@@ -46,12 +46,21 @@ class Login extends Component
             RateLimiter::hit($throttleKey, 60);
 
             throw ValidationException::withMessages([
-                'email' => 'Email atau password salah.',
+                'username' => 'Username atau password salah.',
             ]);
         }
 
         RateLimiter::clear($throttleKey);
         session()->regenerate();
+
+        $user = Auth::user();
+        $user?->forceFill(['last_login_at' => now()])->saveQuietly();
+
+        if ($user?->hasRole('staff_ob') && ! $user->hasAnyRole(['super_admin', 'admin', 'staff_administrasi'])) {
+            session()->forget('url.intended');
+
+            return redirect()->route('app.ob-reports');
+        }
 
         return redirect()->intended(route('app.dashboard'));
     }

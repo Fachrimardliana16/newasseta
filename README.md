@@ -11,7 +11,10 @@ Repositori ini berisi UI aplikasi di `/app` dan panel administrasi di `/app/admi
 - Permintaan barang dengan approval lima tahap.
 - Pembelian barang dari permintaan; aset hasil pembelian langsung masuk Data Aset.
 - Mutasi, monitoring (termasuk scanner QR), pemeliharaan, penghapusan, dan pajak aset.
-- Laporan OB dan pengelolaan ATK.
+- Laporan Fasility Care untuk pekerjaan rutin dan pengaduan fasilitas.
+- Pengambilan ATK dengan foto verifikasi barang dan pengambil, halaman Stock ATK, laporan pengambilan dalam modal dengan filter tanggal dan analisa, serta notifikasi stok menipis di dashboard (ambang dapat diatur di Pengaturan Umum).
+- Cetak/unduh daftar inventaris per lokasi dan sub lokasi (Word `.docx`) dari halaman master Lokasi dan Sub Lokasi.
+- Penempatan awal aset langsung dari form tambah aset tanpa mutasi manual.
 - Manajemen pengguna, role/permission, pegawai, struktur organisasi, pengaturan, activity log, dan exception log.
 - Tema terang/gelap, tampilan mobile, dan konfigurasi PWA.
 
@@ -53,7 +56,27 @@ npm run dev
 
 ## Akun awal
 
-Seeder membuat akun `superadmin` dengan password awal `superadmin`. **Segera ganti password setelah login pertama** dan jangan gunakan kredensial default di production.
+Login menggunakan **username** (bagian sebelum `@` pada email), bukan email. Email tetap wajib tersimpan di profil pengguna.
+
+Seeder pengguna mengikuti data pengguna aktif saat ini. Semua akun memakai password awal `pdam891706` dan sudah terverifikasi. **Segera ganti password setelah login pertama** dan jangan gunakan kredensial default di production.
+
+| Username | Nama | Role |
+| --- | --- | --- |
+| `aulia` | Aulia Alfi Ma'ruf | super_admin |
+| `fachri` | Fachri | super_admin |
+| `kholiq` | Muhamad Manshur Kholiq | super_admin |
+| `kusumo` | Kusumo Satrio Utomo | admin |
+| `yuniset` | Yuni Setyowati | admin |
+| `rofid` | Rofid Alwan | staff_administrasi |
+| `tuti` | Sugi Astuti | staff_administrasi |
+| `tyan` | Tyan | staff_administrasi |
+| `yadi` | Yadi | staff_ob |
+| `soleh` | Soleh | staff_ob |
+| `sinur` | Sinur | staff_ob |
+
+Email memakai pola `<username>@pdampurbalingga.co.id`.
+
+Seeder default hanya mengisi data referensi: role/permission, pengguna, pegawai, bagian, sub bagian, jabatan, cabang & unit, kategori, kondisi, status, status transaksi, lokasi, sub lokasi, jenis pajak, serta pengaturan umum dan mail. Data demo/transaksional tidak dijalankan oleh `db:seed`.
 
 ## Struktur utama
 

@@ -30,6 +30,18 @@
         <div class="rounded-xl border px-4 py-3 text-sm {{ $flashType === 'error' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700' }}">{{ $flashMessage }}</div>
     @endif
 
+    @if (count($selected) > 0)
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+            <span><strong>{{ count($selected) }}</strong> exception dipilih</span>
+            <div class="flex items-center gap-2">
+                <button type="button" wire:click="clearSelection" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">Batal pilih</button>
+                @can('delete_exception')
+                    <button type="button" wire:click="bulkDelete" wire:confirm="Hapus semua exception yang dipilih?" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Hapus terpilih</button>
+                @endcan
+            </div>
+        </div>
+    @endif
+
     <div x-cloak x-show="filtersOpen" x-transition.origin.top class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px_auto]">
             <div>
@@ -54,18 +66,24 @@
             <table class="w-full min-w-[950px] table-fixed text-left text-sm">
                 <thead class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                     <tr>
-                        <th scope="col" class="w-[90px] px-4 py-3">Method</th>
-                        <th scope="col" class="w-[190px] px-4 py-3">Path</th>
-                        <th scope="col" class="px-4 py-3">Tipe</th>
-                        <th scope="col" class="w-[85px] px-4 py-3">Kode</th>
-                        <th scope="col" class="w-[125px] px-4 py-3">IP</th>
-                        <th scope="col" class="w-[145px] px-4 py-3">Waktu</th>
+                        @can('delete_exception')
+                            <th class="w-10 px-4 py-3"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua exception di halaman ini"></th>
+                        @endcan
+                        <th scope="col" class="w-[90px] px-4 py-3"><button type="button" wire:click="sortBy('method')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Method @if ($sort === 'method')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
+                        <th scope="col" class="w-[190px] px-4 py-3"><button type="button" wire:click="sortBy('path')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Path @if ($sort === 'path')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
+                        <th scope="col" class="px-4 py-3"><button type="button" wire:click="sortBy('type')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Tipe @if ($sort === 'type')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
+                        <th scope="col" class="w-[85px] px-4 py-3"><button type="button" wire:click="sortBy('code')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Kode @if ($sort === 'code')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
+                        <th scope="col" class="w-[125px] px-4 py-3"><button type="button" wire:click="sortBy('ip')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">IP @if ($sort === 'ip')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
+                        <th scope="col" class="w-[145px] px-4 py-3"><button type="button" wire:click="sortBy('created_at')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Waktu @if ($sort === 'created_at')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                         <th scope="col" class="w-[105px] px-4 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($exceptions as $exception)
                         <tr wire:key="exception-{{ $exception->id }}" class="transition hover:bg-slate-50/70">
+                            @can('delete_exception')
+                                <td class="px-4 py-3 align-top"><input type="checkbox" wire:model.live="selected" value="{{ $exception->id }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih exception {{ $exception->id }}"></td>
+                            @endcan
                             <td class="px-4 py-3 align-top">
                                 <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset {{ $exception->method === 'GET' ? 'bg-blue-50 text-blue-700 ring-blue-200' : ($exception->method === 'POST' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-amber-200') }}">{{ $exception->method }}</span>
                             </td>
@@ -88,7 +106,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="px-4 py-14 text-center text-sm text-slate-500">Tidak ada exception yang cocok.</td></tr>
+                        <tr><td colspan="{{ auth()->user()?->can('delete_exception') ? 8 : 7 }}" class="px-4 py-14 text-center text-sm text-slate-500">Tidak ada exception yang cocok.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -102,9 +120,14 @@
         @forelse ($exceptions as $exception)
             <article wire:key="exception-mobile-{{ $exception->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
+                    <div class="flex min-w-0 items-start gap-2">
+                        @can('delete_exception')
+                            <input type="checkbox" wire:model.live="selected" value="{{ $exception->id }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih exception {{ $exception->id }}">
+                        @endcan
+                        <div class="min-w-0">
                         <p class="truncate font-mono text-xs font-semibold text-slate-900">{{ $exception->path }}</p>
                         <p class="mt-1 line-clamp-2 text-xs text-slate-500">{{ class_basename($exception->type) }} · {{ $exception->code }}</p>
+                        </div>
                     </div>
                     <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">{{ $exception->method }}</span>
                 </div>

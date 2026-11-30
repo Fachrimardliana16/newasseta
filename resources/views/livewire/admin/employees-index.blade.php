@@ -26,6 +26,18 @@
         <div class="rounded-xl border px-4 py-3 text-sm {{ $flashType === 'error' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700' }}">{{ $flashMessage }}</div>
     @endif
 
+    @if (count($selected) > 0)
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+            <span><strong>{{ count($selected) }}</strong> pegawai dipilih</span>
+            <div class="flex items-center gap-2">
+                <button type="button" wire:click="clearSelection" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">Batal pilih</button>
+                @can('delete_employee')
+                    <button type="button" wire:click="bulkDelete" wire:confirm="Hapus semua pegawai yang dipilih?" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Hapus terpilih</button>
+                @endcan
+            </div>
+        </div>
+    @endif
+
     <div x-cloak x-show="filtersOpen" x-transition.origin.top class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             <div class="sm:col-span-2 lg:col-span-1">
@@ -78,9 +90,12 @@
             <table class="w-full min-w-[1100px] table-fixed text-left text-sm">
                 <thead class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                     <tr>
-                        <th scope="col" class="w-[105px] px-4 py-3">NIPPAM</th>
-                        <th scope="col" class="w-[170px] px-4 py-3">Nama</th>
-                        <th scope="col" class="w-[110px] px-4 py-3">Lokasi</th>
+                        @can('delete_employee')
+                            <th class="w-10 px-4 py-3"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua pegawai di halaman ini"></th>
+                        @endcan
+                        <th scope="col" class="w-[105px] px-4 py-3"><button type="button" wire:click="sortBy('nippam')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">NIPPAM @if ($sort === 'nippam')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
+                        <th scope="col" class="w-[170px] px-4 py-3"><button type="button" wire:click="sortBy('name')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Nama @if ($sort === 'name')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
+                        <th scope="col" class="w-[110px] px-4 py-3"><button type="button" wire:click="sortBy('work_location_type')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Lokasi @if ($sort === 'work_location_type')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                         <th scope="col" class="w-[150px] px-4 py-3">Bagian</th>
                         <th scope="col" class="w-[140px] px-4 py-3">Jabatan</th>
                         <th scope="col" class="w-[150px] px-4 py-3">Unit / Cabang</th>
@@ -91,6 +106,9 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($employees as $employee)
                         <tr wire:key="admin-employee-{{ $employee->id }}" class="transition hover:bg-slate-50/70">
+                            @can('delete_employee')
+                                <td class="px-4 py-3 align-top"><input type="checkbox" wire:model.live="selected" value="{{ $employee->id }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih pegawai {{ $employee->name }}"></td>
+                            @endcan
                             <td class="px-4 py-3 align-top font-mono text-xs text-slate-500">{{ $employee->nippam }}</td>
                             <td class="px-4 py-3 align-top">
                                 <p class="truncate font-medium text-slate-900" title="{{ $employee->name }}">{{ $employee->name }}</p>
@@ -139,7 +157,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="8" class="px-4 py-14 text-center text-sm text-slate-500">Tidak ada pegawai yang cocok.</td></tr>
+                        <tr><td colspan="{{ auth()->user()?->can('delete_employee') ? 9 : 8 }}" class="px-4 py-14 text-center text-sm text-slate-500">Tidak ada pegawai yang cocok.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -153,9 +171,14 @@
         @forelse ($employees as $employee)
             <article wire:key="admin-employee-mobile-{{ $employee->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
+                    <div class="flex min-w-0 items-start gap-2">
+                        @can('delete_employee')
+                            <input type="checkbox" wire:model.live="selected" value="{{ $employee->id }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih pegawai {{ $employee->name }}">
+                        @endcan
+                        <div class="min-w-0">
                         <h2 class="truncate text-sm font-semibold text-slate-900">{{ $employee->name }}</h2>
                         <p class="mt-0.5 font-mono text-[11px] text-slate-500">{{ $employee->nippam }}</p>
+                        </div>
                     </div>
                     @if ($employee->work_location_type === 'cabang')
                         <span class="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">Cabang</span>

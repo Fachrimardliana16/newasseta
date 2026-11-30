@@ -6,9 +6,13 @@ use App\Livewire\Assets\AssetForm;
 use App\Livewire\Assets\AssetIndex;
 use App\Livewire\Assets\AssetShow;
 use App\Models\Asset;
+use App\Models\Employee;
 use App\Models\MasterAssetsCategory;
 use App\Models\MasterAssetsCondition;
+use App\Models\MasterAssetsLocation;
 use App\Models\MasterAssetsStatus;
+use App\Models\MasterAssetsSubLocation;
+use App\Models\MasterAssetsTransactionStatus;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -91,6 +95,115 @@ class AssetCrudTest extends TestCase
         $this->assertSame('Laptop Baru', $asset->name);
         $this->assertSame($this->user->id, $asset->users_id);
         $this->assertSame($this->user->id, $asset->created_by);
+    }
+
+    public function test_asset_can_be_created_with_initial_location_placement(): void
+    {
+        $location = MasterAssetsLocation::create([
+            'kode' => 'LOC-IT',
+            'name' => 'Kantor Pusat',
+            'users_id' => $this->user->id,
+        ]);
+
+        $subLocation = MasterAssetsSubLocation::create([
+            'name' => 'Ruang IT',
+            'location_id' => $location->id,
+            'users_id' => $this->user->id,
+        ]);
+
+        $employee = Employee::create(['name' => 'Petugas IT']);
+
+        $outgoing = MasterAssetsTransactionStatus::create([
+            'name' => 'Transaksi Keluar',
+            'users_id' => $this->user->id,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class)
+            ->set('form.assets_number', 'AST-PLACED-0001')
+            ->set('form.name', 'Laptop Ditempatkan')
+            ->set('form.category_id', $this->category->id)
+            ->set('form.status_id', $this->status->id)
+            ->set('form.condition_id', $this->condition->id)
+            ->set('form.purchase_date', '2026-01-15')
+            ->set('form.price', '9000000')
+            ->set('form.funding_source', 'RKA 2026')
+            ->set('form.brand', 'Lenovo')
+            ->set('form.book_value', '7000000')
+            ->set('form.book_value_expiry', '2031-01-15')
+            ->set('advancedPlacement', true)
+            ->set('form.location_id', $location->id)
+            ->set('form.sub_location_id', $subLocation->id)
+            ->set('form.employees_id', $employee->id)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $asset = Asset::query()->where('assets_number', 'AST-PLACED-0001')->firstOrFail();
+
+        $this->assertDatabaseHas('assets_mutation', [
+            'assets_id' => $asset->id,
+            'location_id' => $location->id,
+            'sub_location_id' => $subLocation->id,
+            'employees_id' => $employee->id,
+            'transaction_status_id' => $outgoing->id,
+        ]);
+        $this->assertSame($outgoing->id, $asset->fresh()->transaction_status_id);
+        $this->assertSame('Ruang IT', $asset->fresh()->latestMutation?->AssetsMutationsubLocation?->name);
+    }
+
+    public function test_initial_placement_requires_sub_location_and_responsible_employee(): void
+    {
+        $location = MasterAssetsLocation::create([
+            'kode' => 'LOC-VALID',
+            'name' => 'Kantor Validasi',
+            'users_id' => $this->user->id,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class)
+            ->set('form.assets_number', 'AST-PLACED-0002')
+            ->set('form.name', 'Aset Validasi')
+            ->set('form.category_id', $this->category->id)
+            ->set('form.status_id', $this->status->id)
+            ->set('form.condition_id', $this->condition->id)
+            ->set('form.purchase_date', '2026-01-15')
+            ->set('form.price', '1000000')
+            ->set('form.funding_source', 'RKA 2026')
+            ->set('form.brand', 'Acer')
+            ->set('form.book_value', '800000')
+            ->set('form.book_value_expiry', '2031-01-15')
+            ->set('advancedPlacement', true)
+            ->set('form.location_id', $location->id)
+            ->call('save')
+            ->assertHasErrors(['form.sub_location_id', 'form.employees_id']);
+    }
+
+    public function test_initial_placement_is_off_by_default_and_resets_when_disabled(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class)
+            ->assertSet('advancedPlacement', false)
+            ->assertDontSee('Pilih sub lokasi…');
+
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class)
+            ->set('advancedPlacement', true)
+            ->set('form.location_id', 'some-location')
+            ->set('form.sub_location_id', 'some-sub-location')
+            ->set('form.employees_id', 'some-employee')
+            ->set('advancedPlacement', false)
+            ->assertSet('form.location_id', '')
+            ->assertSet('form.sub_location_id', '')
+            ->assertSet('form.employees_id', '');
+    }
+
+    public function test_asset_create_page_offers_direct_camera_capture(): void
+    {
+        $this->actingAs($this->user)
+            ->get(route('app.assets.create'))
+            ->assertOk()
+            ->assertSee('capture="environment"', false)
+            ->assertSee('Ambil Foto');
     }
 
     public function test_asset_number_must_be_unique_and_required_fields_are_validated(): void
@@ -242,5 +355,33 @@ class AssetCrudTest extends TestCase
             'status_id' => $this->status->id,
             'users_id' => $this->user->id,
         ], $overrides));
+    }
+
+    public function test_assets_can_be_bulk_deleted_with_the_current_password(): void
+    {
+        $first = $this->makeAsset();
+        $second = $this->makeAsset();
+
+        Livewire::actingAs($this->user)
+            ->test(AssetIndex::class)
+            ->set('selected', [$first->id, $second->id])
+            ->call('requestBulkDelete')
+            ->set('bulkPassword', 'wrong-password')
+            ->call('confirmBulkDelete')
+            ->assertHasErrors('bulkPassword');
+
+        $this->assertNotSoftDeleted('assets', ['id' => $first->id]);
+        $this->assertNotSoftDeleted('assets', ['id' => $second->id]);
+
+        Livewire::actingAs($this->user)
+            ->test(AssetIndex::class)
+            ->set('selected', [$first->id, $second->id])
+            ->call('requestBulkDelete')
+            ->set('bulkPassword', 'password')
+            ->call('confirmBulkDelete')
+            ->assertHasNoErrors();
+
+        $this->assertSoftDeleted('assets', ['id' => $first->id]);
+        $this->assertSoftDeleted('assets', ['id' => $second->id]);
     }
 }

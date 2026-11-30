@@ -36,6 +36,12 @@ trait GrantsAppPermissions
             }
         }
 
+        foreach (['facility_care', 'atk'] as $resource) {
+            foreach ($actions as $action) {
+                $permissions[] = $action.'_'.$resource;
+            }
+        }
+
         foreach ([
             'assets::category',
             'assets::condition',

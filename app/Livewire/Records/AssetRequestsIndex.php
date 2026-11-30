@@ -102,6 +102,35 @@ class AssetRequestsIndex extends RecordIndex
         session()->flash('status', 'Permintaan '.$number.' berhasil dihapus.');
     }
 
+    protected function deleteForBulk($record): bool
+    {
+        if ($record->purchases()->exists()) {
+            return false;
+        }
+
+        if (! in_array($record->purchase_status, ['pending', 'cancelled'], true)) {
+            return false;
+        }
+
+        $docs = $record->docs;
+
+        $record->forceFill(['deleted_by' => auth()->id()])->saveQuietly();
+        $record->delete();
+
+        if ($docs) {
+            Storage::disk('local')->delete($docs);
+            Storage::disk('public')->delete($docs);
+        }
+
+        activity('request')
+            ->causedBy(auth()->user())
+            ->withProperties(['document_number' => $record->document_number])
+            ->event('deleted')
+            ->log('Permintaan dihapus');
+
+        return true;
+    }
+
     protected function config(): array
     {
         return [

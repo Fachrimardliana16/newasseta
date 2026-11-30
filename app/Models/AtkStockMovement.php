@@ -15,8 +15,10 @@ class AtkStockMovement extends Model
         'atk_item_id',
         'type',
         'quantity',
+        'recipient_name',
         'movement_date',
         'notes',
+        'photo',
         'users_id',
     ];
 

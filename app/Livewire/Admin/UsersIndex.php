@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Models\User;
 use App\Support\AdminActivity;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
@@ -11,6 +12,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Spatie\Permission\Models\Role;
 
 #[Layout('layouts.app')]
 #[Title('Manajemen Pengguna')]
@@ -23,6 +25,19 @@ class UsersIndex extends Component
 
     #[Url]
     public string $tab = 'all';
+
+    #[Url]
+    public string $sort = 'username';
+
+    #[Url]
+    public string $direction = 'asc';
+
+    public array $selected = [];
+
+    public bool $selectPage = false;
+
+    /** @var array<int, string> */
+    public array $pageIds = [];
 
     public string $flashMessage = '';
 
@@ -38,6 +53,81 @@ class UsersIndex extends Component
         if (in_array($property, ['q', 'tab'], true)) {
             $this->resetPage();
         }
+
+        if ($property === 'tab' && $this->tab !== 'all' && ! $this->availableRoles()->contains('name', $this->tab)) {
+            $this->tab = 'all';
+        }
+
+        if ($property === 'sort' && ! array_key_exists($this->sort, $this->sortableColumns())) {
+            $this->sort = 'username';
+        }
+
+        if ($property === 'direction' && ! in_array($this->direction, ['asc', 'desc'], true)) {
+            $this->direction = 'asc';
+        }
+    }
+
+    public function sortBy(string $column): void
+    {
+        if (! array_key_exists($column, $this->sortableColumns())) {
+            return;
+        }
+
+        if ($this->sort === $column) {
+            $this->direction = $this->direction === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sort = $column;
+            $this->direction = 'asc';
+        }
+
+        $this->resetPage();
+    }
+
+    public function toggleSelectPage(): void
+    {
+        $this->selectPage = ! $this->selectPage;
+        $this->selected = $this->selectPage ? $this->pageIds : [];
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selected = [];
+        $this->selectPage = false;
+    }
+
+    public function bulkDelete(): void
+    {
+        $actor = auth()->user();
+        abort_unless($actor?->can('delete_user'), 403);
+        abort_if($this->selected === [], 403);
+
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach (User::query()->with('roles')->whereIn('id', $this->selected)->get() as $user) {
+            if ($user->id === $actor->id || ($user->hasRole('super_admin') && ! $actor->isSuperAdmin())) {
+                $skipped++;
+
+                continue;
+            }
+
+            try {
+                DB::transaction(fn () => $user->delete());
+                AdminActivity::log('deleted', 'Pengguna dihapus (massal)', $user, [
+                    'username' => $user->username,
+                    'email' => $user->email,
+                    'roles' => $user->getRoleNames()->all(),
+                ]);
+                $deleted++;
+            } catch (\Throwable) {
+                $skipped++;
+            }
+        }
+
+        $this->clearSelection();
+
+        $this->flashType = $skipped > 0 ? 'error' : 'success';
+        $this->flashMessage = $deleted.' pengguna dihapus'.($skipped > 0 ? ', '.$skipped.' dilewati.' : '.');
     }
 
     public function verifyEmail(string $id): void
@@ -93,21 +183,30 @@ class UsersIndex extends Component
     {
         $actor = auth()->user();
 
-        $users = User::query()
+        $base = User::query()
             ->with(['roles', 'employee', 'media'])
             ->whereKeyNot($actor->getKey())
             ->when(! $actor->isSuperAdmin(), fn ($query) => $query->whereDoesntHave(
                 'roles',
                 fn ($query) => $query->where('name', config('app.super_admin_role', 'super_admin')),
-            ))
-            ->when($this->tab === 'admin', fn ($query) => $query->whereHas(
-                'roles',
-                fn ($query) => $query->where('name', 'admin'),
-            ))
-            ->when($this->tab === 'superadmin' && $actor->isSuperAdmin(), fn ($query) => $query->whereHas(
-                'roles',
-                fn ($query) => $query->where('name', config('app.super_admin_role', 'super_admin')),
-            ))
+            ));
+
+        $roles = $this->availableRoles();
+        $roleCounts = $roles->mapWithKeys(fn (Role $role): array => [
+            $role->name => (clone $base)->whereHas('roles', fn ($query) => $query->where('name', $role->name))->count(),
+        ]);
+
+        $stats = [
+            'total' => (clone $base)->count(),
+            'verified' => (clone $base)->whereNotNull('email_verified_at')->count(),
+            'unverified' => (clone $base)->whereNull('email_verified_at')->count(),
+        ];
+
+        $sort = array_key_exists($this->sort, $this->sortableColumns()) ? $this->sort : 'username';
+        $direction = in_array($this->direction, ['asc', 'desc'], true) ? $this->direction : 'asc';
+
+        $users = $base
+            ->when($this->tab !== 'all', fn ($query) => $query->whereHas('roles', fn ($query) => $query->where('name', $this->tab)))
             ->when($this->q !== '', function ($query) {
                 $term = '%'.$this->q.'%';
                 $query->where(fn ($query) => $query
@@ -117,13 +216,46 @@ class UsersIndex extends Component
                     ->orWhere('lastname', 'like', $term)
                     ->orWhereHas('employee', fn ($query) => $query->where('name', 'like', $term)));
             })
-            ->orderBy('username')
+            ->orderBy($sort, $direction)
             ->paginate(10);
+
+        $this->pageIds = $users->getCollection()->pluck('id')->map(fn ($id): string => (string) $id)->all();
 
         return view('livewire.admin.users-index', [
             'users' => $users,
             'isSuperAdmin' => $actor->isSuperAdmin(),
             'roleLabel' => fn (?string $name) => $name ? Str::headline($name) : '-',
+            'roleTabs' => $roles,
+            'roleCounts' => $roleCounts,
+            'stats' => $stats,
+            'sortable' => $this->sortableColumns(),
         ]);
+    }
+
+    /**
+     * @return Collection<int, Role>
+     */
+    private function availableRoles(): Collection
+    {
+        return Role::query()
+            ->withCount('users')
+            ->when(! auth()->user()?->isSuperAdmin(), fn ($query) => $query->where('name', '!=', config('app.super_admin_role', 'super_admin')))
+            ->orderBy('name')
+            ->get()
+            ->filter(fn (Role $role): bool => $role->users_count > 0)
+            ->values();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function sortableColumns(): array
+    {
+        return [
+            'username' => 'Pengguna',
+            'email' => 'Email',
+            'last_login_at' => 'Login Terakhir',
+            'email_verified_at' => 'Email Verified',
+        ];
     }
 }

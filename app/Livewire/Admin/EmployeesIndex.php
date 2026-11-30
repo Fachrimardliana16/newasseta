@@ -35,6 +35,20 @@ class EmployeesIndex extends Component
     #[Url]
     public string $cabang = '';
 
+    #[Url]
+    public string $sort = 'name';
+
+    #[Url]
+    public string $direction = 'asc';
+
+    /** @var array<int, string> */
+    public array $selected = [];
+
+    public bool $selectPage = false;
+
+    /** @var array<int, string> */
+    public array $pageIds = [];
+
     public ?Employee $viewing = null;
 
     public string $flashMessage = '';
@@ -48,9 +62,60 @@ class EmployeesIndex extends Component
 
     public function updated(string $property): void
     {
-        if (in_array($property, ['q', 'location', 'department', 'position', 'cabang'], true)) {
+        if (in_array($property, ['q', 'location', 'department', 'position', 'cabang', 'sort', 'direction'], true)) {
             $this->resetPage();
         }
+    }
+
+    public function sortBy(string $column): void
+    {
+        if (! array_key_exists($column, $this->sortableColumns())) {
+            return;
+        }
+
+        if ($this->sort === $column) {
+            $this->direction = $this->direction === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sort = $column;
+            $this->direction = 'asc';
+        }
+
+        $this->resetPage();
+    }
+
+    public function toggleSelectPage(): void
+    {
+        $this->selectPage = ! $this->selectPage;
+        $this->selected = $this->selectPage ? $this->pageIds : [];
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selected = [];
+        $this->selectPage = false;
+    }
+
+    public function bulkDelete(): void
+    {
+        abort_unless(auth()->user()?->can('delete_employee'), 403);
+        abort_if($this->selected === [], 403);
+
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach (Employee::query()->whereIn('id', $this->selected)->get() as $employee) {
+            try {
+                $employee->delete();
+                AdminActivity::log('deleted', 'Pegawai dihapus (massal)', $employee, ['nippam' => $employee->nippam, 'name' => $employee->name]);
+                $deleted++;
+            } catch (QueryException) {
+                $skipped++;
+            }
+        }
+
+        $this->clearSelection();
+        $this->flashType = $skipped > 0 ? 'error' : 'success';
+        $this->flashMessage = $deleted.' pegawai dihapus'.($skipped > 0 ? ', '.$skipped.' dilewati.' : '.');
     }
 
     public function openView(string $id): void
@@ -90,6 +155,9 @@ class EmployeesIndex extends Component
 
     public function render()
     {
+        $sort = array_key_exists($this->sort, $this->sortableColumns()) ? $this->sort : 'name';
+        $direction = in_array($this->direction, ['asc', 'desc'], true) ? $this->direction : 'asc';
+
         $employees = Employee::query()
             ->with(['department', 'subDepartment', 'position', 'cabangUnit', 'user'])
             ->when($this->q !== '', function ($query) {
@@ -106,8 +174,12 @@ class EmployeesIndex extends Component
             ->when($this->department !== '', fn ($query) => $query->where('departments_id', $this->department))
             ->when($this->position !== '', fn ($query) => $query->where('employee_position_id', $this->position))
             ->when($this->cabang !== '', fn ($query) => $query->where('cabang_unit_id', $this->cabang))
-            ->orderBy('name')
+            ->orderBy($sort, $direction)
             ->paginate(10);
+
+        $this->pageIds = $employees->getCollection()
+            ->map(fn (Employee $employee): string => (string) $employee->getKey())
+            ->all();
 
         $filtersActive = collect([$this->q, $this->location, $this->department, $this->position, $this->cabang])
             ->filter(fn ($value) => $value !== '')
@@ -119,6 +191,20 @@ class EmployeesIndex extends Component
             'departments' => MasterDepartments::query()->orderBy('name')->pluck('name', 'id'),
             'positions' => MasterEmployeePosition::query()->orderBy('name')->pluck('name', 'id'),
             'cabangs' => MasterCabangUnit::query()->orderBy('nama')->pluck('nama', 'id'),
+            'sortable' => $this->sortableColumns(),
         ]);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function sortableColumns(): array
+    {
+        return [
+            'nippam' => 'NIPPAM',
+            'name' => 'Nama',
+            'email' => 'Email',
+            'work_location_type' => 'Lokasi',
+        ];
     }
 }

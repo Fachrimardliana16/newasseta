@@ -50,6 +50,18 @@ class AssetIndex extends Component
 
     public string $deletePassword = '';
 
+    /** @var array<int, string> */
+    public array $selected = [];
+
+    public bool $selectPage = false;
+
+    /** @var array<int, string> */
+    public array $pageIds = [];
+
+    public bool $bulkOpen = false;
+
+    public string $bulkPassword = '';
+
     public function updated(string $property): void
     {
         if ($property === 'perPage' && ! in_array($this->perPage, [10, 25, 50], true)) {
@@ -57,8 +69,65 @@ class AssetIndex extends Component
         }
 
         if (in_array($property, ['q', 'category', 'condition', 'status', 'holding', 'perPage'], true)) {
+            $this->clearSelection();
             $this->resetPage();
         }
+    }
+
+    public function toggleSelectPage(): void
+    {
+        $this->selectPage = ! $this->selectPage;
+        $this->selected = $this->selectPage ? $this->pageIds : [];
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selected = [];
+        $this->selectPage = false;
+    }
+
+    public function requestBulkDelete(): void
+    {
+        abort_unless(auth()->user()?->can('delete_asset'), 403);
+        abort_if($this->selected === [], 403);
+
+        $this->bulkPassword = '';
+        $this->bulkOpen = true;
+        $this->resetValidation('bulkPassword');
+    }
+
+    public function cancelBulkDelete(): void
+    {
+        $this->bulkOpen = false;
+        $this->bulkPassword = '';
+        $this->resetValidation('bulkPassword');
+    }
+
+    public function confirmBulkDelete(): void
+    {
+        abort_unless(auth()->user()?->can('delete_asset'), 403);
+
+        $this->validate(
+            ['bulkPassword' => ['required', 'current_password']],
+            [
+                'bulkPassword.required' => 'Password wajib diisi untuk menghapus aset.',
+                'bulkPassword.current_password' => 'Password yang Anda masukkan salah.',
+            ],
+        );
+
+        $deleted = 0;
+
+        foreach (Asset::query()->whereIn('id', $this->selected)->get() as $asset) {
+            $asset->forceFill(['deleted_by' => auth()->id()])->save();
+            $asset->delete();
+            $deleted++;
+        }
+
+        $this->cancelBulkDelete();
+        $this->clearSelection();
+        $this->resetPage();
+
+        session()->flash('status', $deleted.' aset berhasil dihapus.');
     }
 
     public function sortBy(string $column): void
@@ -74,12 +143,14 @@ class AssetIndex extends Component
             $this->direction = 'asc';
         }
 
+        $this->clearSelection();
         $this->resetPage();
     }
 
     public function resetFilters(): void
     {
         $this->reset(['q', 'category', 'condition', 'status', 'holding']);
+        $this->clearSelection();
         $this->resetPage();
     }
 
@@ -159,6 +230,8 @@ class AssetIndex extends Component
             ])
             ->orderBy($sort, $direction)
             ->paginate($perPage);
+
+        $this->pageIds = $assets->getCollection()->map(fn ($asset): string => (string) $asset->getKey())->all();
 
         return view('livewire.assets.asset-index', [
             'assets' => $assets,

@@ -16,6 +16,20 @@ abstract class MasterDataIndex extends Component
     #[Url]
     public string $q = '';
 
+    #[Url]
+    public string $sort = '';
+
+    #[Url]
+    public string $direction = 'asc';
+
+    /** @var array<int, string> */
+    public array $selected = [];
+
+    public bool $selectPage = false;
+
+    /** @var array<int, string> */
+    public array $pageIds = [];
+
     public bool $showModal = false;
 
     public ?string $editingId = null;
@@ -38,9 +52,63 @@ abstract class MasterDataIndex extends Component
 
     public function updated(string $property): void
     {
-        if ($property === 'q') {
+        if (in_array($property, ['q', 'sort', 'direction'], true)) {
             $this->resetPage();
         }
+    }
+
+    public function sortBy(string $column): void
+    {
+        $columns = array_keys($this->sortableColumns());
+
+        if (! in_array($column, $columns, true)) {
+            return;
+        }
+
+        if ($this->sort === $column) {
+            $this->direction = $this->direction === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sort = $column;
+            $this->direction = 'asc';
+        }
+
+        $this->resetPage();
+    }
+
+    public function toggleSelectPage(): void
+    {
+        $this->selectPage = ! $this->selectPage;
+        $this->selected = $this->selectPage ? $this->pageIds : [];
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selected = [];
+        $this->selectPage = false;
+    }
+
+    public function bulkDelete(): void
+    {
+        abort_unless(auth()->user()?->can('delete_'.$this->config()['permission']), 403);
+        abort_if($this->selected === [], 403);
+
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($this->model()::query()->whereIn('id', $this->selected)->get() as $record) {
+            try {
+                $record->delete();
+                $deleted++;
+            } catch (QueryException) {
+                $skipped++;
+            }
+        }
+
+        MasterOptions::forget();
+        $this->clearSelection();
+
+        $this->flashType = $skipped > 0 ? 'error' : 'success';
+        $this->flashMessage = $deleted.' data dihapus'.($skipped > 0 ? ', '.$skipped.' dilewati karena masih digunakan.' : '.');
     }
 
     public function openCreate(): void
@@ -163,7 +231,8 @@ abstract class MasterDataIndex extends Component
 
     public function resetFilters(): void
     {
-        $this->reset('q');
+        $this->reset('q', 'sort', 'direction');
+        $this->clearSelection();
         $this->resetPage();
     }
 
@@ -189,7 +258,17 @@ abstract class MasterDataIndex extends Component
             }
         }
 
-        $records = $query->orderBy($config['order'] ?? 'name')->paginate(10);
+        $sortable = $this->sortableColumns();
+        $sort = array_key_exists($this->sort, $sortable) ? $this->sort : '';
+        $direction = in_array($this->direction, ['asc', 'desc'], true) ? $this->direction : 'asc';
+
+        $records = $sort !== ''
+            ? $query->orderBy($sort, $direction)->paginate(10)
+            : $query->orderBy($config['order'] ?? 'name')->paginate(10);
+
+        $this->pageIds = $records->getCollection()
+            ->map(fn ($record): string => (string) $record->getKey())
+            ->all();
 
         $selectOptions = [];
 
@@ -219,7 +298,26 @@ abstract class MasterDataIndex extends Component
             'records' => $records,
             'selectOptions' => $selectOptions,
             'title' => $config['title'],
+            'sortable' => $sortable,
         ]);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function sortableColumns(): array
+    {
+        $sortable = [];
+
+        foreach ($this->fields() as $field) {
+            $key = $field['key'] ?? null;
+
+            if (is_string($key) && ! str_contains($key, '.')) {
+                $sortable[$key] = $field['label'] ?? $key;
+            }
+        }
+
+        return $sortable;
     }
 
     protected function model(): string

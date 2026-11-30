@@ -2,7 +2,7 @@
     $rupiah = fn ($value) => 'Rp '.number_format((float) $value, 0, ',', '.');
 @endphp
 
-<div class="mx-auto max-w-7xl space-y-5" x-data="{ filtersOpen: {{ $q !== '' || $category !== '' || $low !== '' ? 'true' : 'false' }} }">
+<div class="mx-auto max-w-[1500px] space-y-5" x-data="{ filtersOpen: {{ $q !== '' || $category !== '' || $low !== '' ? 'true' : 'false' }} }" @atk-usage-opened.window="$nextTick(() => document.getElementById('atk-usage-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))">
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="flex min-w-0 items-start gap-3">
             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-900 text-white shadow-sm">
@@ -12,15 +12,15 @@
             </span>
             <div class="min-w-0">
                 <h1 class="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Pengelolaan ATK</h1>
-                <p class="mt-0.5 text-sm text-slate-500">Kelola persediaan alat tulis kantor, pantau stok minimum, dan catat barang masuk/keluar.</p>
+                <p class="mt-0.5 text-sm text-slate-500">Catat pengambilan ATK, pantau stok minimum, dan kelola persediaan.</p>
             </div>
         </div>
 
-        <div class="flex w-full items-center gap-2 sm:w-auto">
+        <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
             <button
                 type="button"
                 @click="filtersOpen = !filtersOpen"
-                class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 sm:flex-none"
+                class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 sm:w-auto"
                 :aria-expanded="filtersOpen.toString()"
             >
                 <svg class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z"/></svg>
@@ -29,13 +29,17 @@
                     <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-900 px-1.5 text-[10px] font-bold text-white">!</span>
                 @endif
             </button>
+            <a href="{{ route('app.atk.stock') }}" wire:navigate class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-semibold text-emerald-700 shadow-sm transition hover:bg-emerald-100 sm:w-auto">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m0 0l-6.75-6.75M12 19.5l6.75-6.75"/></svg>
+                Stock
+            </a>
             <button
                 type="button"
-                wire:click="openCreate"
-                class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-900 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 sm:flex-none"
+                wire:click="openUsage"
+                class="col-span-2 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-blue-900 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 sm:col-span-1 sm:w-auto"
             >
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                Barang
+                Ambil ATK
             </button>
         </div>
     </div>
@@ -59,7 +63,7 @@
                 </span>
             </div>
             <p class="mt-1.5 text-lg font-semibold leading-tight tabular-nums {{ $stats['low'] > 0 ? 'text-amber-600' : 'text-slate-900' }} sm:mt-2 sm:text-2xl">{{ number_format($stats['low'], 0, ',', '.') }}</p>
-            <p class="mt-0.5 text-[9px] leading-tight text-slate-500 sm:text-xs">Di bawah minimum</p>
+            <p class="mt-0.5 text-[9px] leading-tight text-slate-500 sm:text-xs">Di bawah ambang</p>
         </div>
         <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
             <div class="flex items-center justify-between gap-1">
@@ -80,175 +84,301 @@
         </div>
     @endif
 
-    <div x-cloak x-show="filtersOpen" x-transition.origin.top class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_190px_190px_auto] sm:items-end">
-            <div>
-                <label for="atk-search" class="mb-1.5 block text-xs font-semibold text-slate-600">Cari</label>
-                <div class="relative">
-                    <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
-                    <input id="atk-search" type="search" wire:model.live.debounce.300ms="q" placeholder="Nama barang atau catatan…" class="block w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+    <div class="grid gap-5 xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)] xl:items-start">
+        <section id="atk-usage-form" class="{{ $usageOpen ? '' : 'hidden' }} xl:sticky xl:top-24 xl:block scroll-mt-24">
+            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900">Pengambilan ATK</h2>
+                        <p class="mt-0.5 text-xs text-slate-500">Catat barang yang diambil dari persediaan.</p>
+                    </div>
+                    <button type="button" wire:click="cancelUsage" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 xl:hidden" aria-label="Tutup form">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
                 </div>
-            </div>
-            <div>
-                <label for="atk-category" class="mb-1.5 block text-xs font-semibold text-slate-600">Kategori</label>
-                <select id="atk-category" wire:model.live="category" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                    <option value="">Semua kategori</option>
-                    @foreach ($categories as $option)
-                        <option value="{{ $option }}">{{ $option }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <label for="atk-low" class="mb-1.5 block text-xs font-semibold text-slate-600">Kondisi Stok</label>
-                <select id="atk-low" wire:model.live="low" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                    <option value="">Semua stok</option>
-                    <option value="1">Stok menipis</option>
-                </select>
-            </div>
-            <button type="button" wire:click="resetFilters" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992V4.356M2.985 19.644v-4.992h4.992m0 0a8.25 8.25 0 0013.803-3.66m-18.56 1.008a8.25 8.25 0 0113.803-3.66"/></svg>
-                Reset
-            </button>
-        </div>
-    </div>
 
-    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
-        <div class="relative w-full overflow-x-auto">
-            <table class="w-full min-w-[900px] table-fixed text-left text-sm">
-                <thead class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                    <tr>
-                        <th scope="col" class="px-4 py-3">Barang</th>
-                        <th scope="col" class="w-[140px] px-4 py-3">Kategori</th>
-                        <th scope="col" class="w-[150px] px-4 py-3">Stok</th>
-                        <th scope="col" class="w-[125px] px-4 py-3">Harga</th>
-                        <th scope="col" class="w-[135px] px-4 py-3">Nilai</th>
-                        <th scope="col" class="w-[115px] px-4 py-3">Status</th>
-                        <th scope="col" class="w-[125px] px-4 py-3 text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @forelse ($items as $item)
-                        <tr wire:key="atk-desktop-{{ $item->id }}" class="transition hover:bg-slate-50/70">
-                            <td class="px-4 py-3 align-top">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl {{ $item->is_low_stock ? 'bg-amber-50 text-amber-700' : 'bg-blue-50 text-blue-800' }}">
-                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m16.5 0l-1.006-3.018A2.25 2.25 0 0017.111 3H6.889a2.25 2.25 0 00-2.133 1.482L3.75 7.5m16.5 0H3.75"/></svg>
-                                    </span>
-                                    <div class="min-w-0">
-                                        <p class="truncate font-medium text-slate-900" title="{{ $item->name }}">{{ $item->name }}</p>
-                                        @if ($item->notes)
-                                            <p class="mt-0.5 line-clamp-1 text-xs text-slate-500" title="{{ $item->notes }}">{{ $item->notes }}</p>
-                                        @endif
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="px-4 py-3 align-top">
-                                <span class="block truncate text-slate-600">{{ $item->category ?: '—' }}</span>
-                            </td>
-                            <td class="px-4 py-3 align-top">
-                                <span class="font-semibold tabular-nums {{ $item->is_low_stock ? 'text-amber-700' : 'text-slate-900' }}">{{ number_format($item->stock, 0, ',', '.') }}</span>
-                                <span class="text-xs text-slate-400">/ min {{ number_format($item->min_stock, 0, ',', '.') }} {{ $item->unit }}</span>
-                            </td>
-                            <td class="px-4 py-3 align-top tabular-nums text-slate-600">{{ $rupiah($item->price) }}</td>
-                            <td class="px-4 py-3 align-top font-medium tabular-nums text-slate-800">{{ $rupiah((float) $item->stock * (float) $item->price) }}</td>
-                            <td class="px-4 py-3 align-top">
-                                @if ($item->is_low_stock)
-                                    <span class="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">Menipis</span>
-                                @else
-                                    <span class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">Aman</span>
-                                @endif
-                            </td>
-                            <td class="px-4 py-3 align-top">
-                                <div class="flex items-center justify-end gap-1">
-                                    <button type="button" wire:click="openStock('{{ $item->id }}')" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-700" title="Catat stok masuk/keluar" aria-label="Catat stok {{ $item->name }}">
-                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
-                                    </button>
-                                    <button type="button" wire:click="openEdit('{{ $item->id }}')" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-blue-50 hover:text-blue-700" title="Ubah barang" aria-label="Ubah barang {{ $item->name }}">
-                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/></svg>
-                                    </button>
-                                    <button type="button" wire:click="delete('{{ $item->id }}')" wire:confirm="Hapus barang ini beserta seluruh riwayat stoknya?" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus barang" aria-label="Hapus barang {{ $item->name }}">
-                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916"/></svg>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="px-4 py-14 text-center">
-                                <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-                                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m16.5 0l-1.006-3.018A2.25 2.25 0 0017.111 3H6.889a2.25 2.25 0 00-2.133 1.482L3.75 7.5m16.5 0H3.75"/></svg>
-                                </span>
-                                <p class="mt-3 text-sm font-semibold text-slate-700">Belum ada barang ATK</p>
-                                <p class="mt-1 text-xs text-slate-500">Tambahkan barang untuk mulai memantau persediaan.</p>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        @if ($items->hasPages())
-            <div class="border-t border-slate-100 px-4 py-3">
-                <x-table-pagination :paginator="$items" />
-            </div>
-        @endif
-    </div>
+                <form wire:submit="saveUsage" class="space-y-4 px-5 py-5">
+                    <div>
+                        <label for="usage-item" class="mb-1.5 block text-sm font-medium text-slate-700">Barang <span class="text-rose-500">*</span></label>
+                        <select id="usage-item" wire:model.live="usageForm.atk_item_id" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            <option value="">Pilih barang…</option>
+                            @foreach ($itemOptions as $option)
+                                <option value="{{ $option->id }}">{{ $option->name }} — stok {{ number_format($option->stock, 0, ',', '.') }} {{ $option->unit }}</option>
+                            @endforeach
+                        </select>
+                        @error('usageForm.atk_item_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
 
-    <div class="space-y-3 md:hidden">
-        @forelse ($items as $item)
-            <article wire:key="atk-mobile-{{ $item->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <div class="flex items-start justify-between gap-2">
-                    <div class="flex min-w-0 items-center gap-2.5">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $item->is_low_stock ? 'bg-amber-50 text-amber-700' : 'bg-blue-50 text-blue-800' }}">
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m16.5 0l-1.006-3.018A2.25 2.25 0 0017.111 3H6.889a2.25 2.25 0 00-2.133 1.482L3.75 7.5m16.5 0H3.75"/></svg>
-                        </span>
-                        <div class="min-w-0">
-                            <h2 class="truncate text-sm font-semibold text-slate-900">{{ $item->name }}</h2>
-                            <p class="mt-0.5 truncate text-xs text-slate-500">{{ $item->category ?: 'Tanpa kategori' }}</p>
+                    @if ($selectedUsageItem)
+                        <div class="rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-2.5 text-xs text-blue-900">
+                            <div class="flex items-center justify-between gap-2">
+                                <span>Stok tersedia</span>
+                                <span class="font-semibold tabular-nums">{{ number_format($selectedUsageItem->stock, 0, ',', '.') }} {{ $selectedUsageItem->unit }}</span>
+                            </div>
+                            @if ($selectedUsageItem->isLowStock($lowStockThreshold))
+                                <p class="mt-1 font-medium text-amber-700">Stok sudah menipis.</p>
+                            @endif
+                        </div>
+                    @endif
+
+                    <div>
+                        <label for="usage-recipient" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Pengambil <span class="text-rose-500">*</span></label>
+                        <input id="usage-recipient" type="text" wire:model="usageForm.recipient_name" placeholder="Nama orang yang mengambil ATK" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        @error('usageForm.recipient_name') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+                        <div>
+                            <label for="usage-quantity" class="mb-1.5 block text-sm font-medium text-slate-700">Jumlah <span class="text-rose-500">*</span></label>
+                            <input id="usage-quantity" type="number" min="1" max="{{ $selectedUsageItem?->stock ?? 1000000 }}" wire:model="usageForm.quantity" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            @error('usageForm.quantity') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="usage-date" class="mb-1.5 block text-sm font-medium text-slate-700">Tanggal <span class="text-rose-500">*</span></label>
+                            <input id="usage-date" type="date" wire:model="usageForm.movement_date" max="{{ now()->toDateString() }}" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            @error('usageForm.movement_date') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                         </div>
                     </div>
-                    @if ($item->is_low_stock)
-                        <span class="inline-flex shrink-0 items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">Menipis</span>
-                    @else
-                        <span class="inline-flex shrink-0 items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">Aman</span>
-                    @endif
-                </div>
 
-                <div class="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-xs">
                     <div>
-                        <p class="text-slate-500">Stok tersedia</p>
-                        <p class="mt-0.5 font-semibold tabular-nums {{ $item->is_low_stock ? 'text-amber-700' : 'text-slate-900' }}">{{ number_format($item->stock, 0, ',', '.') }} {{ $item->unit }}</p>
-                        <p class="text-[10px] text-slate-400">Min. {{ number_format($item->min_stock, 0, ',', '.') }}</p>
+                        <label for="usage-photo" class="mb-1.5 block text-sm font-medium text-slate-700">Foto Verifikasi <span class="text-rose-500">*</span></label>
+                        @if ($usagePhoto)
+                            <div class="mb-2 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2">
+                                <img src="{{ $usagePhoto->temporaryUrl() }}" alt="Pratinjau foto verifikasi" class="h-14 w-14 rounded-lg object-cover">
+                                <span class="min-w-0 flex-1 truncate text-xs text-slate-600">{{ $usagePhoto->getClientOriginalName() }}</span>
+                                <button type="button" wire:click="$set('usagePhoto', null)" class="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-rose-600" aria-label="Hapus foto">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                            </div>
+                        @endif
+                        <input id="usage-photo" type="file" wire:model="usagePhoto" accept="image/jpeg,image/png,image/webp" capture="environment" class="block w-full cursor-pointer rounded-xl border border-slate-300 bg-white text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200">
+                        <p class="mt-1.5 text-xs text-slate-500">Wajib: foto barang bersama orang yang mengambil. Maksimal 5 MB.</p>
+                        <div wire:loading wire:target="usagePhoto" class="mt-1 text-xs font-medium text-blue-700">Mengunggah…</div>
+                        @error('usagePhoto') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
-                    <div>
-                        <p class="text-slate-500">Nilai persediaan</p>
-                        <p class="mt-0.5 truncate font-semibold tabular-nums text-slate-900">{{ $rupiah((float) $item->stock * (float) $item->price) }}</p>
-                        <p class="text-[10px] text-slate-400">{{ $rupiah($item->price) }} / {{ $item->unit }}</p>
-                    </div>
-                </div>
 
-                <div class="mt-3 flex items-center justify-end gap-1 border-t border-slate-100 pt-3">
-                    <button type="button" wire:click="openStock('{{ $item->id }}')" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50">
-                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
-                        Stok
-                    </button>
-                    <button type="button" wire:click="openEdit('{{ $item->id }}')" class="rounded-lg p-2 text-slate-500 transition hover:bg-blue-50 hover:text-blue-700" aria-label="Ubah barang {{ $item->name }}">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/></svg>
-                    </button>
-                    <button type="button" wire:click="delete('{{ $item->id }}')" wire:confirm="Hapus barang ini beserta seluruh riwayat stoknya?" class="rounded-lg p-2 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" aria-label="Hapus barang {{ $item->name }}">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916"/></svg>
-                    </button>
-                </div>
-            </article>
-        @empty
-            <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
-                <p class="text-sm font-semibold text-slate-700">Belum ada barang ATK</p>
-                <p class="mt-1 text-xs text-slate-500">Tambahkan barang untuk mulai memantau persediaan.</p>
+                    <div>
+                        <label for="usage-notes" class="mb-1.5 block text-sm font-medium text-slate-700">Catatan</label>
+                        <textarea id="usage-notes" rows="2" wire:model="usageForm.notes" placeholder="Contoh: Untuk rapat bagian umum" class="block w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"></textarea>
+                        @error('usageForm.notes') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
+                        <button type="button" wire:click="cancelUsage" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Batal</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="saveUsage" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60">
+                            <svg wire:loading.remove wire:target="saveUsage" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                            <span wire:loading.remove wire:target="saveUsage">Simpan Pengambilan</span>
+                            <span wire:loading wire:target="saveUsage">Menyimpan…</span>
+                        </button>
+                    </div>
+                </form>
             </div>
-        @endforelse
+        </section>
 
-        @if ($items->hasPages())
-            <x-table-pagination :paginator="$items" />
-        @endif
+        <div class="min-w-0 space-y-4">
+            <div x-cloak x-show="filtersOpen" x-transition.origin.top class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_190px_190px_auto] sm:items-end">
+                    <div>
+                        <label for="atk-search" class="mb-1.5 block text-xs font-semibold text-slate-600">Cari</label>
+                        <div class="relative">
+                            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                            <input id="atk-search" type="search" wire:model.live.debounce.300ms="q" placeholder="Nama barang atau catatan…" class="block w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="atk-category" class="mb-1.5 block text-xs font-semibold text-slate-600">Kategori</label>
+                        <select id="atk-category" wire:model.live="category" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            <option value="">Semua kategori</option>
+                            @foreach ($categories as $option)
+                                <option value="{{ $option }}">{{ $option }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="atk-low" class="mb-1.5 block text-xs font-semibold text-slate-600">Kondisi Stok</label>
+                        <select id="atk-low" wire:model.live="low" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            <option value="">Semua stok</option>
+                            <option value="1">Stok menipis</option>
+                        </select>
+                    </div>
+                    <button type="button" wire:click="resetFilters" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992V4.356M2.985 19.644v-4.992h4.992m0 0a8.25 8.25 0 0013.803-3.66m-18.56 1.008a8.25 8.25 0 0113.803-3.66"/></svg>
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Daftar ATK</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Ambang notifikasi: stok minimum barang atau {{ number_format($lowStockThreshold, 0, ',', '.') }} unit.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('app.atk.stock', ['report' => 1]) }}" wire:navigate class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+                        Laporan
+                    </a>
+                    <button type="button" wire:click="openCreate" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                        Barang
+                    </button>
+                </div>
+            </div>
+
+            @if ($selected !== [])
+                <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3">
+                    <p class="text-sm font-medium text-blue-900">{{ count($selected) }} barang dipilih</p>
+                    <div class="flex items-center gap-2">
+                        <button type="button" wire:click="clearSelection" class="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800 transition hover:bg-blue-50">Batal pilih</button>
+                        @can('delete_atk')
+                            <button type="button" wire:click="bulkDelete" wire:confirm="Hapus {{ count($selected) }} barang ATK terpilih beserta riwayat stoknya?" class="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700">Hapus terpilih</button>
+                        @endcan
+                    </div>
+                </div>
+            @endif
+
+            <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+                <div class="relative w-full overflow-x-auto">
+                    <table class="w-full min-w-[760px] table-fixed text-left text-sm">
+                        <thead class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                            <tr>
+                                <th scope="col" class="w-10 px-3 py-3"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage && count($selected) === count($pageIds)) title="Pilih semua di halaman ini" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500"></th>
+                                <th scope="col" class="px-4 py-3"><button type="button" wire:click="sortBy('name')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Barang @if ($sort === 'name')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
+                                <th scope="col" class="w-[110px] px-4 py-3"><button type="button" wire:click="sortBy('stock')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Stok @if ($sort === 'stock')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
+                                <th scope="col" class="w-[105px] px-4 py-3"><button type="button" wire:click="sortBy('price')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Harga @if ($sort === 'price')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
+                                <th scope="col" class="w-[105px] px-4 py-3">Nilai</th>
+                                <th scope="col" class="w-[90px] px-4 py-3">Status</th>
+                                <th scope="col" class="w-[125px] px-4 py-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse ($items as $item)
+                                @php $isLow = $item->isLowStock($lowStockThreshold); @endphp
+                                <tr wire:key="atk-desktop-{{ $item->id }}" class="transition hover:bg-slate-50/70">
+                                    <td class="px-3 py-3 align-top">
+                                        <input type="checkbox" value="{{ $item->id }}" wire:model.live="selected" aria-label="Pilih {{ $item->name }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
+                                    </td>
+                                    <td class="px-4 py-3 align-top">
+                                        <div class="flex items-center gap-2.5">
+                                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl {{ $isLow ? 'bg-amber-50 text-amber-700' : 'bg-blue-50 text-blue-800' }}">
+                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m16.5 0l-1.006-3.018A2.25 2.25 0 0017.111 3H6.889a2.25 2.25 0 00-2.133 1.482L3.75 7.5m16.5 0H3.75"/></svg>
+                                            </span>
+                                            <div class="min-w-0">
+                                                <p class="truncate font-medium text-slate-900" title="{{ $item->name }}">{{ $item->name }}</p>
+                                                <p class="mt-0.5 line-clamp-1 text-xs text-slate-500" title="{{ $item->category ?: 'Tanpa kategori' }}">{{ $item->category ?: 'Tanpa kategori' }}@if ($item->notes) · {{ $item->notes }}@endif</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-3 align-top">
+                                        <span class="font-semibold tabular-nums {{ $isLow ? 'text-amber-700' : 'text-slate-900' }}">{{ number_format($item->stock, 0, ',', '.') }}</span>
+                                        <span class="text-xs text-slate-400">/ min {{ number_format($item->min_stock, 0, ',', '.') }} {{ $item->unit }}</span>
+                                    </td>
+                                    <td class="whitespace-nowrap px-4 py-3 align-top tabular-nums text-slate-600">{{ $rupiah($item->price) }}</td>
+                                    <td class="whitespace-nowrap px-4 py-3 align-top font-medium tabular-nums text-slate-800">{{ $rupiah((float) $item->stock * (float) $item->price) }}</td>
+                                    <td class="px-4 py-3 align-top">
+                                        @if ($isLow)
+                                            <span class="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">Menipis</span>
+                                        @else
+                                            <span class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">Aman</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-3 align-top">
+                                        <div class="flex items-center justify-end gap-1">
+                                            <button type="button" wire:click="openUsage('{{ $item->id }}')" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-blue-50 hover:text-blue-700" title="Ambil ATK" aria-label="Ambil {{ $item->name }}">
+                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                            </button>
+                                            <button type="button" wire:click="openEdit('{{ $item->id }}')" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-blue-50 hover:text-blue-700" title="Ubah barang" aria-label="Ubah barang {{ $item->name }}">
+                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/></svg>
+                                            </button>
+                                            <button type="button" wire:click="delete('{{ $item->id }}')" wire:confirm="Hapus barang ini beserta seluruh riwayat stoknya?" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus barang" aria-label="Hapus barang {{ $item->name }}">
+                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916"/></svg>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="7" class="px-4 py-14 text-center">
+                                        <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m16.5 0l-1.006-3.018A2.25 2.25 0 0017.111 3H6.889a2.25 2.25 0 00-2.133 1.482L3.75 7.5m16.5 0H3.75"/></svg>
+                                        </span>
+                                        <p class="mt-3 text-sm font-semibold text-slate-700">Belum ada barang ATK</p>
+                                        <p class="mt-1 text-xs text-slate-500">Tambahkan barang untuk mulai memantau persediaan.</p>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                @if ($items->hasPages())
+                    <div class="border-t border-slate-100 px-4 py-3">
+                        <x-table-pagination :paginator="$items" />
+                    </div>
+                @endif
+            </div>
+
+            <div class="space-y-3 md:hidden">
+                @forelse ($items as $item)
+                    @php $isLow = $item->isLowStock($lowStockThreshold); @endphp
+                    <article wire:key="atk-mobile-{{ $item->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex min-w-0 items-center gap-2.5">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $isLow ? 'bg-amber-50 text-amber-700' : 'bg-blue-50 text-blue-800' }}">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m16.5 0l-1.006-3.018A2.25 2.25 0 0017.111 3H6.889a2.25 2.25 0 00-2.133 1.482L3.75 7.5m16.5 0H3.75"/></svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <h2 class="truncate text-sm font-semibold text-slate-900">{{ $item->name }}</h2>
+                                    <p class="mt-0.5 truncate text-xs text-slate-500">{{ $item->category ?: 'Tanpa kategori' }}</p>
+                                </div>
+                            </div>
+                            <div class="flex shrink-0 items-center gap-2">
+                                <input type="checkbox" value="{{ $item->id }}" wire:model.live="selected" aria-label="Pilih {{ $item->name }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
+                                @if ($isLow)
+                                    <span class="inline-flex shrink-0 items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">Menipis</span>
+                                @else
+                                    <span class="inline-flex shrink-0 items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">Aman</span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-xs">
+                            <div>
+                                <p class="text-slate-500">Stok tersedia</p>
+                                <p class="mt-0.5 font-semibold tabular-nums {{ $isLow ? 'text-amber-700' : 'text-slate-900' }}">{{ number_format($item->stock, 0, ',', '.') }} {{ $item->unit }}</p>
+                                <p class="text-[10px] text-slate-400">Min. {{ number_format($item->min_stock, 0, ',', '.') }}</p>
+                            </div>
+                            <div>
+                                <p class="text-slate-500">Nilai persediaan</p>
+                                <p class="mt-0.5 truncate font-semibold tabular-nums text-slate-900">{{ $rupiah((float) $item->stock * (float) $item->price) }}</p>
+                                <p class="text-[10px] text-slate-400">{{ $rupiah($item->price) }} / {{ $item->unit }}</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 flex items-center justify-end gap-1 border-t border-slate-100 pt-3">
+                            <button type="button" wire:click="openUsage('{{ $item->id }}')" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-50">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                Ambil
+                            </button>
+                            <button type="button" wire:click="openEdit('{{ $item->id }}')" class="rounded-lg p-2 text-slate-500 transition hover:bg-blue-50 hover:text-blue-700" aria-label="Ubah barang {{ $item->name }}">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/></svg>
+                            </button>
+                            <button type="button" wire:click="delete('{{ $item->id }}')" wire:confirm="Hapus barang ini beserta seluruh riwayat stoknya?" class="rounded-lg p-2 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" aria-label="Hapus barang {{ $item->name }}">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916"/></svg>
+                            </button>
+                        </div>
+                    </article>
+                @empty
+                    <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
+                        <p class="text-sm font-semibold text-slate-700">Belum ada barang ATK</p>
+                        <p class="mt-1 text-xs text-slate-500">Tambahkan barang untuk mulai memantau persediaan.</p>
+                    </div>
+                @endforelse
+
+                @if ($items->hasPages())
+                    <x-table-pagination :paginator="$items" />
+                @endif
+            </div>
+        </div>
     </div>
 
     @if ($showModal)
@@ -291,7 +421,7 @@
                                 <label for="atk-stock" class="mb-1.5 block text-sm font-medium text-slate-700">Stok {{ $editingId ? 'Saat Ini' : 'Awal' }}</label>
                                 <input id="atk-stock" type="number" min="0" wire:model="form.stock" @disabled($editingId) class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500">
                                 @if ($editingId)
-                                    <p class="mt-1.5 text-xs text-slate-500">Ubah stok lewat tombol <span class="font-semibold">Stok</span> agar tercatat di riwayat.</p>
+                                    <p class="mt-1.5 text-xs text-slate-500">Gunakan halaman <a href="{{ route('app.atk.stock') }}" wire:navigate class="font-semibold text-blue-700 hover:underline">Stock</a> untuk menambah stok.</p>
                                 @endif
                                 @error('form.stock') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                             </div>
@@ -342,78 +472,6 @@
                             <svg wire:loading.remove wire:target="saveItem" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                             <span wire:loading.remove wire:target="saveItem">Simpan</span>
                             <span wire:loading wire:target="saveItem">Menyimpan…</span>
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    @endif
-
-    @if ($showStockModal)
-        <div
-            class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-0 backdrop-blur-sm sm:items-center sm:p-4"
-            wire:click="closeStockModal"
-            x-data
-            @keydown.escape.window="$wire.closeStockModal()"
-        >
-            <div class="flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-2xl" wire:click.stop>
-                <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
-                    <div>
-                        <h2 class="text-base font-semibold text-slate-900">Catat Stok</h2>
-                        <p class="mt-0.5 truncate text-xs text-slate-500">{{ $stockItemName }}</p>
-                    </div>
-                    <button type="button" wire:click="closeStockModal" class="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
-                </div>
-
-                <form wire:submit="saveStock" class="space-y-4 px-5 py-5">
-                    <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-                        <span class="text-xs font-medium text-slate-500">Stok saat ini</span>
-                        <span class="text-lg font-semibold tabular-nums text-slate-900">{{ number_format($stockItemStock, 0, ',', '.') }}</span>
-                    </div>
-
-                    <div>
-                        <span class="mb-1.5 block text-sm font-medium text-slate-700">Jenis Transaksi <span class="text-rose-500">*</span></span>
-                        <div class="grid grid-cols-2 gap-2">
-                            <label class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition {{ $stockForm['type'] === 'in' ? 'border-emerald-300 bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">
-                                <input type="radio" value="in" wire:model.live="stockForm.type" class="sr-only">
-                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19.5v-15m0 0l-6.75 6.75M12 4.5l6.75 6.75"/></svg>
-                                Stok Masuk
-                            </label>
-                            <label class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition {{ $stockForm['type'] === 'out' ? 'border-rose-300 bg-rose-50 text-rose-700 ring-1 ring-rose-200' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">
-                                <input type="radio" value="out" wire:model.live="stockForm.type" class="sr-only">
-                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m0 0l6.75-6.75M12 19.5l-6.75-6.75"/></svg>
-                                Stok Keluar
-                            </label>
-                        </div>
-                        @error('stockForm.type') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label for="stock-quantity" class="mb-1.5 block text-sm font-medium text-slate-700">Jumlah <span class="text-rose-500">*</span></label>
-                            <input id="stock-quantity" type="number" min="1" wire:model="stockForm.quantity" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                            @error('stockForm.quantity') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="stock-date" class="mb-1.5 block text-sm font-medium text-slate-700">Tanggal <span class="text-rose-500">*</span></label>
-                            <input id="stock-date" type="date" wire:model="stockForm.movement_date" max="{{ now()->toDateString() }}" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                            @error('stockForm.movement_date') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="stock-notes" class="mb-1.5 block text-sm font-medium text-slate-700">Catatan</label>
-                        <textarea id="stock-notes" rows="2" wire:model="stockForm.notes" placeholder="Contoh: Pembelian rutin bulan November" class="block w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"></textarea>
-                        @error('stockForm.notes') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div class="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
-                        <button type="button" wire:click="closeStockModal" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Batal</button>
-                        <button type="submit" wire:loading.attr="disabled" wire:target="saveStock" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60">
-                            <span wire:loading.remove wire:target="saveStock">Simpan</span>
-                            <span wire:loading wire:target="saveStock">Menyimpan…</span>
                         </button>
                     </div>
                 </form>
