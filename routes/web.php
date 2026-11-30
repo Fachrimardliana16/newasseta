@@ -8,8 +8,11 @@ use App\Http\Controllers\AssetPurchasePhotoController;
 use App\Http\Controllers\AssetRequestDocumentController;
 use App\Http\Controllers\AtkUsagePhotoController;
 use App\Http\Controllers\ExportPdfController;
+use App\Http\Controllers\Fuel\FuelReportController;
+use App\Http\Controllers\Fuel\FuelVehicleImportTemplateController;
 use App\Http\Controllers\MaintenanceInvoiceController;
 use App\Http\Controllers\MutationDocumentController;
+use App\Http\Controllers\PettyCash\PettyCashReportController;
 use App\Http\Controllers\PurchaseInvoiceController;
 use App\Http\Middleware\EnsureAdminAccess;
 use App\Http\Middleware\EnsureAppAuthenticated;
@@ -37,6 +40,21 @@ use App\Livewire\Auth\Login;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Auth\VerifyEmailNotice;
 use App\Livewire\Dashboard;
+use App\Livewire\Fuel\ArchivedTransactionsIndex;
+use App\Livewire\Fuel\BalanceForm;
+use App\Livewire\Fuel\BalanceShow;
+use App\Livewire\Fuel\BalancesIndex;
+use App\Livewire\Fuel\CompanySettingsPage;
+use App\Livewire\Fuel\MasterFuelsIndex;
+use App\Livewire\Fuel\MasterFuelTypesIndex;
+use App\Livewire\Fuel\MasterVehicleTypesIndex;
+use App\Livewire\Fuel\SignaturesIndex;
+use App\Livewire\Fuel\TransactionForm;
+use App\Livewire\Fuel\TransactionShow;
+use App\Livewire\Fuel\TransactionsIndex;
+use App\Livewire\Fuel\VehicleForm;
+use App\Livewire\Fuel\VehicleShow;
+use App\Livewire\Fuel\VehiclesIndex;
 use App\Livewire\MasterData\MasterCategoriesIndex;
 use App\Livewire\MasterData\MasterConditionsIndex;
 use App\Livewire\MasterData\MasterLocationsIndex;
@@ -47,6 +65,13 @@ use App\Livewire\Operations\AtkItemsIndex;
 use App\Livewire\Operations\AtkRestockIndex;
 use App\Livewire\Operations\FacilityComplaintIndex;
 use App\Livewire\Operations\ObReportsIndex;
+use App\Livewire\PettyCash\ArchivedExpensesIndex as PettyCashArchivedExpensesIndex;
+use App\Livewire\PettyCash\DepositForm as PettyCashDepositForm;
+use App\Livewire\PettyCash\DepositsIndex as PettyCashDepositsIndex;
+use App\Livewire\PettyCash\ExpenseForm as PettyCashExpenseForm;
+use App\Livewire\PettyCash\ExpenseShow as PettyCashExpenseShow;
+use App\Livewire\PettyCash\ExpensesIndex as PettyCashExpensesIndex;
+use App\Livewire\PettyCash\MasterCategoriesIndex as PettyCashCategoriesIndex;
 use App\Livewire\Profile;
 use App\Livewire\Purchases\PurchaseProcess;
 use App\Livewire\Records\AssetDisposalForm;
@@ -203,6 +228,73 @@ Route::prefix('app')->name('app.')->group(function () {
         Route::get('assets/{asset}/edit', AssetForm::class)->middleware('can:update_asset')->name('assets.edit');
         Route::get('assets/{asset}/photo', AssetPhotoController::class)->middleware('can:view_asset')->name('assets.photo');
         Route::get('assets/{asset}', AssetShow::class)->middleware('can:view_asset')->name('assets.show');
+
+        Route::prefix('fuel')->name('fuel.')->group(function () {
+            Route::get('/', fn () => redirect()->route('app.dashboard', ['tab' => 'bbm']))
+                ->middleware('can:view_any_fuel')
+                ->name('dashboard');
+
+            Route::get('balances', BalancesIndex::class)->middleware('can:view_any_fuel::balance')->name('balances.index');
+            Route::get('balances/create', BalanceForm::class)->middleware('can:create_fuel::balance')->name('balances.create');
+            Route::get('balances/{balance}/edit', BalanceForm::class)->middleware('can:update_fuel::balance')->name('balances.edit');
+            Route::get('balances/{balance}', BalanceShow::class)->middleware('can:view_fuel::balance')->name('balances.show');
+
+            Route::get('transactions', TransactionsIndex::class)->middleware('can:view_any_fuel::transaction')->name('transactions.index');
+            Route::get('transactions/archive', ArchivedTransactionsIndex::class)->middleware('can:view_any_fuel::transaction')->name('transactions.archive');
+            Route::get('transactions/create', TransactionForm::class)->middleware('can:create_fuel::transaction')->name('transactions.create');
+            Route::get('transactions/{transaction}/edit', TransactionForm::class)->middleware('can:update_fuel::transaction')->name('transactions.edit');
+            Route::get('transactions/{transaction}', TransactionShow::class)->middleware('can:view_fuel::transaction')->name('transactions.show');
+
+            Route::get('vehicles', VehiclesIndex::class)->middleware('can:view_any_fuel::vehicle')->name('vehicles.index');
+            Route::get('vehicles/create', VehicleForm::class)->middleware('can:create_fuel::vehicle')->name('vehicles.create');
+            Route::get('vehicles/import-template', FuelVehicleImportTemplateController::class)->middleware('can:view_any_fuel::vehicle')->name('vehicles.import-template');
+            Route::get('vehicles/{vehicle}/edit', VehicleForm::class)->middleware('can:update_fuel::vehicle')->name('vehicles.edit');
+            Route::get('vehicles/{vehicle}', VehicleShow::class)->middleware('can:view_fuel::vehicle')->name('vehicles.show');
+
+            Route::get('settings', CompanySettingsPage::class)->middleware('can:view_any_fuel::company')->name('settings');
+            Route::get('signatures', SignaturesIndex::class)->middleware('can:view_any_fuel::signature')->name('signatures.index');
+
+            Route::prefix('master')->name('master.')->group(function () {
+                Route::get('vehicle-types', MasterVehicleTypesIndex::class)->middleware('can:view_any_fuel::vehicle::type')->name('vehicle-types');
+                Route::get('fuel-types', MasterFuelTypesIndex::class)->middleware('can:view_any_fuel::type')->name('fuel-types');
+                Route::get('fuels', MasterFuelsIndex::class)->middleware('can:view_any_fuel')->name('fuels');
+            });
+
+            Route::prefix('reports')->name('reports.')->group(function () {
+                Route::get('transactions', [FuelReportController::class, 'transactions'])->middleware('can:view_any_fuel::transaction')->name('transactions');
+                Route::get('cash-book', [FuelReportController::class, 'cashBook'])->middleware('can:view_any_fuel::transaction')->name('cash-book');
+                Route::get('balances', [FuelReportController::class, 'balances'])->middleware('can:view_any_fuel::balance')->name('balances');
+                Route::get('balance-summary', [FuelReportController::class, 'balanceSummary'])->middleware('can:view_any_fuel::balance')->name('balance-summary');
+                Route::get('transactions/{transaction}/pdf', [FuelReportController::class, 'transactionDetail'])->middleware('can:view_fuel::transaction')->name('transaction-detail');
+                Route::get('vehicles/{vehicle}/pdf', [FuelReportController::class, 'vehicleTransactions'])->middleware('can:view_fuel::vehicle')->name('vehicle-transactions');
+                Route::get('balances/{balance}/letter', [FuelReportController::class, 'fuelRequestLetter'])->middleware('can:view_fuel::balance')->name('fuel-request-letter');
+            });
+        });
+
+        Route::prefix('petty-cash')->name('petty-cash.')->group(function () {
+            Route::get('/', fn () => redirect()->route('app.dashboard', ['tab' => 'kas-kecil']))
+                ->middleware('can:view_any_petty_cash')
+                ->name('dashboard');
+
+            Route::get('deposits', PettyCashDepositsIndex::class)->middleware('can:view_any_petty_cash::deposit')->name('deposits.index');
+            Route::get('deposits/create', PettyCashDepositForm::class)->middleware('can:create_petty_cash::deposit')->name('deposits.create');
+            Route::get('deposits/{deposit}/edit', PettyCashDepositForm::class)->middleware('can:update_petty_cash::deposit')->name('deposits.edit');
+
+            Route::get('expenses', PettyCashExpensesIndex::class)->middleware('can:view_any_petty_cash::expense')->name('expenses.index');
+            Route::get('expenses/archive', PettyCashArchivedExpensesIndex::class)->middleware('can:view_any_petty_cash::expense')->name('expenses.archive');
+            Route::get('expenses/create', PettyCashExpenseForm::class)->middleware('can:create_petty_cash::expense')->name('expenses.create');
+            Route::get('expenses/{expense}/edit', PettyCashExpenseForm::class)->middleware('can:update_petty_cash::expense')->name('expenses.edit');
+            Route::get('expenses/{expense}', PettyCashExpenseShow::class)->middleware('can:view_petty_cash::expense')->name('expenses.show');
+
+            Route::get('categories', PettyCashCategoriesIndex::class)->middleware('can:view_any_petty_cash::category')->name('categories');
+
+            Route::prefix('reports')->name('reports.')->group(function () {
+                Route::get('cash-book', [PettyCashReportController::class, 'cashBook'])->middleware('can:view_any_petty_cash')->name('cash-book');
+                Route::get('deposits', [PettyCashReportController::class, 'deposits'])->middleware('can:view_any_petty_cash::deposit')->name('deposits');
+                Route::get('expenses', [PettyCashReportController::class, 'expenses'])->middleware('can:view_any_petty_cash::expense')->name('expenses');
+                Route::get('expenses/{expense}/pdf', [PettyCashReportController::class, 'expenseDetail'])->middleware('can:view_petty_cash::expense')->name('expense-detail');
+            });
+        });
 
         Route::get('requests', AssetRequestsIndex::class)->middleware('can:view_any_asset::requests')->name('requests.index');
         Route::get('requests/create', AssetRequestForm::class)->middleware('can:create_asset::requests')->name('requests.create');

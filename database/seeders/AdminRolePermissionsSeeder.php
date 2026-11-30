@@ -46,6 +46,16 @@ class AdminRolePermissionsSeeder extends Seeder
             'asset::tax',
             'facility_care',
             'atk',
+            'fuel',
+            'fuel::balance',
+            'fuel::transaction',
+            'fuel::vehicle',
+            'fuel::vehicle::type',
+            'fuel::type',
+            'petty_cash',
+            'petty_cash::deposit',
+            'petty_cash::expense',
+            'petty_cash::category',
         ];
 
         foreach ($staffAdminResources as $resource) {

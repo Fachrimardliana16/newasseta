@@ -44,6 +44,18 @@ class PermissionsSeeder extends Seeder
             'exception',
             'facility_care',
             'atk',
+            'fuel',
+            'fuel::balance',
+            'fuel::transaction',
+            'fuel::vehicle',
+            'fuel::vehicle::type',
+            'fuel::type',
+            'fuel::company',
+            'fuel::signature',
+            'petty_cash',
+            'petty_cash::deposit',
+            'petty_cash::expense',
+            'petty_cash::category',
         ];
 
         foreach ($resources as $resource) {

@@ -104,6 +104,10 @@
                                         <span class="h-1.5 w-1.5 rounded-full {{ $value ? 'bg-emerald-500' : 'bg-slate-400' }}"></span>
                                         {{ $value ? 'Ya' : 'Tidak' }}
                                     </span>
+                                @elseif (($column['format'] ?? null) === 'money')
+                                    Rp {{ number_format((float) $value, 0, ',', '.') }}
+                                @elseif (($column['format'] ?? null) === 'date')
+                                    {{ $value ? \Illuminate\Support\Carbon::parse($value)->translatedFormat('d M Y') : '-' }}
                                 @else
                                     {{ $value ?? '-' }}
                                 @endif
@@ -187,6 +191,10 @@
                                             <span class="h-1.5 w-1.5 rounded-full {{ $value ? 'bg-emerald-500' : 'bg-slate-400' }}"></span>
                                             {{ $value ? 'Ya' : 'Tidak' }}
                                         </span>
+                                    @elseif (($column['format'] ?? null) === 'money')
+                                        Rp {{ number_format((float) $value, 0, ',', '.') }}
+                                    @elseif (($column['format'] ?? null) === 'date')
+                                        {{ $value ? \Illuminate\Support\Carbon::parse($value)->translatedFormat('d M Y') : '-' }}
                                     @else
                                         {{ $value ?? '-' }}
                                     @endif

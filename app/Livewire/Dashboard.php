@@ -10,18 +10,41 @@ use App\Settings\GeneralSettings;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
 #[Title('Dashboard')]
 class Dashboard extends Component
 {
+    #[Url]
+    public string $tab = 'aset';
+
     public function mount(): void
     {
         $user = auth()->user();
 
         if ($user?->hasRole('staff_ob') && ! $user->hasAnyRole(['super_admin', 'admin', 'staff_administrasi'])) {
             $this->redirectRoute('app.ob-reports', navigate: true);
+        }
+    }
+
+    public function setTab(string $tab): void
+    {
+        $user = auth()->user();
+        $canAssetTab = $user?->canAny([
+            'view_any_asset',
+            'view_any_asset::tax',
+            'view_any_asset::mutation',
+            'view_any_atk',
+        ]) ?? false;
+        $canFuelTab = $user?->can('view_any_fuel') ?? false;
+        $canPettyCashTab = $user?->can('view_any_petty_cash') ?? false;
+
+        if (($tab === 'aset' && $canAssetTab)
+            || ($tab === 'bbm' && $canFuelTab)
+            || ($tab === 'kas-kecil' && $canPettyCashTab)) {
+            $this->tab = $tab;
         }
     }
 
@@ -34,6 +57,24 @@ class Dashboard extends Component
         $canTaxes = in_array('view_any_asset::tax', $permissions, true);
         $canMutations = in_array('view_any_asset::mutation', $permissions, true);
         $canAtk = in_array('view_any_atk', $permissions, true);
+        $canFuel = in_array('view_any_fuel', $permissions, true);
+        $canPettyCash = in_array('view_any_petty_cash', $permissions, true);
+
+        $tabs = [];
+
+        if ($canAssets || $canTaxes || $canMutations || $canAtk) {
+            $tabs['aset'] = 'Aset';
+        }
+
+        if ($canFuel) {
+            $tabs['bbm'] = 'BBM';
+        }
+
+        if ($canPettyCash) {
+            $tabs['kas-kecil'] = 'Kas Kecil';
+        }
+
+        $tab = array_key_exists($this->tab, $tabs) ? $this->tab : (array_key_first($tabs) ?? 'aset');
 
         $atkLowStockThreshold = (int) app(GeneralSettings::class)->atk_low_stock_threshold;
 
@@ -114,6 +155,10 @@ class Dashboard extends Component
             'canTaxes' => $canTaxes,
             'canMutations' => $canMutations,
             'canAtk' => $canAtk,
+            'canFuel' => $canFuel,
+            'canPettyCash' => $canPettyCash,
+            'tabs' => $tabs,
+            'tab' => $tab,
             'atkLowStockThreshold' => $atkLowStockThreshold,
         ]);
     }

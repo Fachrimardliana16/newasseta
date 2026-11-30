@@ -4,6 +4,7 @@ namespace App\Livewire\MasterData;
 
 use App\Support\AdminActivity;
 use App\Support\MasterOptions;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -96,6 +97,12 @@ abstract class MasterDataIndex extends Component
         $skipped = 0;
 
         foreach ($this->model()::query()->whereIn('id', $this->selected)->get() as $record) {
+            if ($this->deletionBlocked($record) !== null) {
+                $skipped++;
+
+                continue;
+            }
+
             try {
                 $record->delete();
                 $deleted++;
@@ -214,6 +221,14 @@ abstract class MasterDataIndex extends Component
 
         try {
             $record = $this->model()::query()->findOrFail($id);
+
+            if (($blocked = $this->deletionBlocked($record)) !== null) {
+                $this->flashType = 'error';
+                $this->flashMessage = $blocked;
+
+                return;
+            }
+
             $snapshot = $record->only(array_map(fn (array $field) => $field['key'], $this->fields()));
             $record->delete();
 
@@ -302,6 +317,11 @@ abstract class MasterDataIndex extends Component
         ]);
     }
 
+    protected function deletionBlocked(Model $record): ?string
+    {
+        return null;
+    }
+
     /**
      * @return array<string, string>
      */
@@ -351,6 +371,10 @@ abstract class MasterDataIndex extends Component
 
         if (isset($field['max'])) {
             $rules[] = 'max:'.$field['max'];
+        }
+
+        if (isset($field['min']) && $type === 'number') {
+            $rules[] = 'min:'.$field['min'];
         }
 
         if ($type === 'textarea') {

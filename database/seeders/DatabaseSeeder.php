@@ -31,6 +31,8 @@ class DatabaseSeeder extends Seeder
             AssetLocationSeeder::class,
             AssetSubLocationSeeder::class,
             TaxTypeSeeder::class,
+            FuelMasterSeeder::class,
+            PettyCashCategorySeeder::class,
         ]);
     }
 }
