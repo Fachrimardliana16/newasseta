@@ -1,0 +1,23 @@
+{
+  "_vendor-ei1pUmwy.js": {
+    "file": "assets/vendor-ei1pUmwy.js"
+  },
+  "resources/css/app-ui.css": {
+    "file": "assets/app-ui-AeU-rRL5.css",
+    "src": "resources/css/app-ui.css",
+    "isEntry": true
+  },
+  "resources/css/app.css": {
+    "file": "assets/app--nhUowiQ.css",
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-CD4QqncI.js",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "_vendor-ei1pUmwy.js"
+    ]
+  }
+}

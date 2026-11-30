@@ -57,6 +57,8 @@ jalankan `php artisan migrate --seed`. MySQL tetap direkomendasikan untuk produc
 
 Buka `http://127.0.0.1:8000`. Root akan diarahkan ke `/app/login`.
 
+Aset hasil build Vite disertakan di `public/build` agar aplikasi bisa langsung dijalankan di server tanpa Node.js. Jika CSS/JS diubah, jalankan `npm run build` lagi.
+
 Untuk pengembangan frontend:
 
 ```bash
