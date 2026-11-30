@@ -12,6 +12,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (DB::getDriverName() !== 'mysql') {
+            return;
+        }
+
         // Cek apakah foreign key exists sebelum di-drop
         $foreignKeys = DB::select("
             SELECT CONSTRAINT_NAME 
@@ -42,6 +46,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (DB::getDriverName() !== 'mysql') {
+            return;
+        }
+
         Schema::table('assets_requests', function (Blueprint $table) {
             // Kembalikan ke users
             $table->dropForeign(['requested_by']);

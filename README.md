@@ -24,7 +24,7 @@ Repositori ini berisi UI aplikasi di `/app` dan panel administrasi di `/app/admi
 - Laravel 10
 - Livewire 3
 - Tailwind CSS 3
-- MySQL 5.7+
+- MySQL 5.7+ / 8.x, atau SQLite 3
 - Spatie Permission, Activitylog, Media Library, Settings
 - milon/barcode dan DomPDF
 
@@ -45,6 +45,15 @@ Sesuaikan koneksi database di `.env`, lalu:
 php artisan migrate --seed
 php artisan serve
 ```
+
+Untuk SQLite, buat file database lalu set:
+
+```dotenv
+DB_CONNECTION=sqlite
+DB_DATABASE=/path/absolut/ke/database.sqlite
+```
+
+jalankan `php artisan migrate --seed`. MySQL tetap direkomendasikan untuk production.
 
 Buka `http://127.0.0.1:8000`. Root akan diarahkan ke `/app/login`.
 

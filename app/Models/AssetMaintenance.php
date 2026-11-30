@@ -14,6 +14,10 @@ class AssetMaintenance extends Model
 
     protected $table = 'assets_maintenance';
 
+    protected $casts = [
+        'service_cost' => 'decimal:2',
+    ];
+
     protected $fillable = [
         'maintenance_date',
         'location_service',

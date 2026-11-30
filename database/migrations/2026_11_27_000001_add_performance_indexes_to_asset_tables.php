@@ -9,6 +9,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (DB::getDriverName() !== 'mysql') {
+            return;
+        }
+
         $this->addIndex('assets', ['assets_number'], 'idx_assets_number_lookup');
         $this->addIndex('assets', ['name'], 'idx_assets_name_lookup');
         $this->addIndex('assets', ['brand'], 'idx_assets_brand_lookup');
@@ -28,6 +32,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (DB::getDriverName() !== 'mysql') {
+            return;
+        }
+
         foreach ([
             ['assets', 'idx_assets_number_lookup'],
             ['assets', 'idx_assets_name_lookup'],

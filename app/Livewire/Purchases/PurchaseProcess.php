@@ -61,10 +61,11 @@ class PurchaseProcess extends Component
             return;
         }
 
-        $defaultCondition = MasterAssetsCondition::query()
+        $conditions = MasterAssetsCondition::query()
             ->whereIn('name', ['Baru', 'Baik'])
-            ->orderByRaw("field(name, 'Baru', 'Baik')")
-            ->value('id');
+            ->pluck('id', 'name');
+
+        $defaultCondition = $conditions['Baru'] ?? $conditions['Baik'] ?? null;
 
         $defaultStatus = MasterAssetsStatus::query()
             ->where('is_active', true)

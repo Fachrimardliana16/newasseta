@@ -15,7 +15,7 @@ return new class extends Migration
             });
         }
 
-        if (Schema::hasTable('asset_purchases') && $this->hasForeignKey('asset_purchases', 'fk_asset_purchases_request_item')) {
+        if (DB::getDriverName() === 'mysql' && Schema::hasTable('asset_purchases') && $this->hasForeignKey('asset_purchases', 'fk_asset_purchases_request_item')) {
             Schema::table('asset_purchases', function (Blueprint $table) {
                 $table->dropForeign('fk_asset_purchases_request_item');
             });
@@ -31,7 +31,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (Schema::hasTable('asset_purchases') && $this->hasForeignKey('asset_purchases', 'fk_asset_purchases_request_item')) {
+        if (DB::getDriverName() === 'mysql' && Schema::hasTable('asset_purchases') && $this->hasForeignKey('asset_purchases', 'fk_asset_purchases_request_item')) {
             Schema::table('asset_purchases', function (Blueprint $table) {
                 $table->dropForeign('fk_asset_purchases_request_item');
             });
@@ -53,6 +53,12 @@ return new class extends Migration
 
     private function hasIndex(string $table, string $index): bool
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return collect(DB::select("PRAGMA index_list('".$table."')"))
+                ->pluck('name')
+                ->contains($index);
+        }
+
         return collect(DB::select('SHOW INDEX FROM `'.$table.'`'))
             ->pluck('Key_name')
             ->contains($index);
@@ -60,6 +66,10 @@ return new class extends Migration
 
     private function hasForeignKey(string $table, string $constraint): bool
     {
+        if (DB::getDriverName() !== 'mysql') {
+            return false;
+        }
+
         return DB::table('information_schema.TABLE_CONSTRAINTS')
             ->where('CONSTRAINT_SCHEMA', DB::getDatabaseName())
             ->where('TABLE_NAME', $table)

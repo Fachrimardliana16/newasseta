@@ -20,7 +20,7 @@ return new class extends Migration
             $table->text('disposal_reason');
             $table->decimal('disposal_value', 15, 2);
             $table->text('disposal_process');
-            $table->uuid('employee_id');
+            $table->uuid('employee_id')->nullable();
             $table->text('disposal_notes')->nullable();
             $table->string('docs')->nullable();
             $table->timestamps();

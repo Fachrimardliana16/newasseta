@@ -21,6 +21,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (DB::getDriverName() !== 'mysql') {
+            return;
+        }
+
         // Add indexes to assets table for better query performance
         Schema::table('assets', function (Blueprint $table) {
             if (!$this->indexExists('assets', 'idx_assets_condition')) {
@@ -101,6 +105,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (DB::getDriverName() !== 'mysql') {
+            return;
+        }
+
         Schema::table('assets', function (Blueprint $table) {
             if ($this->indexExists('assets', 'idx_assets_condition')) {
                 $table->dropIndex('idx_assets_condition');

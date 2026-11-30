@@ -31,8 +31,12 @@ return new class extends Migration
         }
 
         if (Schema::hasTable('asset_purchases')) {
+            $yearExpression = DB::getDriverName() === 'sqlite'
+                ? "strftime('%Y', purchase_date)"
+                : 'YEAR(purchase_date)';
+
             $years = DB::table('asset_purchases')
-                ->selectRaw('YEAR(purchase_date) as year, COUNT(DISTINCT assetrequest_id) as total')
+                ->selectRaw($yearExpression.' as year, COUNT(DISTINCT assetrequest_id) as total')
                 ->whereNotNull('purchase_date')
                 ->groupBy('year')
                 ->get();
