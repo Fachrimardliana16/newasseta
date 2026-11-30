@@ -9,6 +9,7 @@ use App\Models\MasterEmployeePosition;
 use App\Models\MasterSubDepartments;
 use App\Models\User;
 use App\Support\AdminActivity;
+use App\Support\MasterOptions;
 use Illuminate\Database\QueryException;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -260,6 +261,8 @@ class EmployeeForm extends Component
             array_intersect_key($employee->getChanges(), array_flip(['nippam', 'name', 'work_location_type', 'departments_id', 'sub_department_id', 'cabang_unit_id', 'employee_position_id', 'users_id'])),
         );
 
+        MasterOptions::forget();
+
         $this->redirectRoute('app.admin.employees.index', navigate: true);
     }
 
@@ -273,6 +276,8 @@ class EmployeeForm extends Component
                 $this->employee->delete();
                 AdminActivity::log('deleted', 'Pegawai dihapus', $this->employee, $snapshot);
             }
+
+            MasterOptions::forget();
 
             $this->redirectRoute('app.admin.employees.index', navigate: true);
         } catch (QueryException) {

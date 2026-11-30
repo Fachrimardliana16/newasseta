@@ -24,6 +24,10 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <p class="mr-1 text-xs text-slate-400">{{ $assets->total() }} aset</p>
+            <a href="{{ route('app.assets.map') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">
+                <svg class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20.25l6-2.25 5.25 2.25V6L15 3.75 9 6 3.75 3.75V18L9 20.25zm0 0V6m6 12V3.75"/></svg>
+                Peta Aset
+            </a>
             <button
                 type="button"
                 @click="filtersOpen = !filtersOpen"

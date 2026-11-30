@@ -13,6 +13,7 @@ use App\Models\MasterAssetsLocation;
 use App\Models\MasterAssetsStatus;
 use App\Models\MasterAssetsSubLocation;
 use App\Models\MasterAssetsTransactionStatus;
+use App\Models\MasterTaxType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -97,6 +98,136 @@ class AssetCrudTest extends TestCase
         $this->assertSame($this->user->id, $asset->created_by);
     }
 
+    public function test_asset_can_be_created_with_map_coordinates(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class)
+            ->set('form.assets_number', 'AST-MAP-0001')
+            ->set('form.name', 'Aset Dengan Peta')
+            ->set('form.category_id', $this->category->id)
+            ->set('form.status_id', $this->status->id)
+            ->set('form.condition_id', $this->condition->id)
+            ->set('form.purchase_date', '2026-01-15')
+            ->set('form.price', '3000000')
+            ->set('form.funding_source', 'RKA 2026')
+            ->set('form.brand', 'Uji')
+            ->set('form.book_value', '2500000')
+            ->set('form.book_value_expiry', '2031-01-15')
+            ->set('mapPickerEnabled', true)
+            ->set('form.latitude', '-7.3881234')
+            ->set('form.longitude', '109.3634567')
+            ->set('form.map_address', 'Gedung A, Lantai 2')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $asset = Asset::query()->where('assets_number', 'AST-MAP-0001')->firstOrFail();
+
+        $this->assertSame(-7.3881234, $asset->latitude);
+        $this->assertSame(109.3634567, $asset->longitude);
+        $this->assertSame('Gedung A, Lantai 2', $asset->map_address);
+    }
+
+    public function test_map_picker_is_off_by_default_and_clears_when_disabled(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class)
+            ->assertSet('mapPickerEnabled', false)
+            ->set('mapPickerEnabled', true)
+            ->set('form.latitude', '-7.3881234')
+            ->set('form.longitude', '109.3634567')
+            ->set('form.map_address', 'Gedung A')
+            ->set('mapPickerEnabled', false)
+            ->assertSet('form.latitude', '')
+            ->assertSet('form.longitude', '')
+            ->assertSet('form.map_address', '');
+    }
+
+    public function test_map_coordinates_must_be_complete_and_valid(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class)
+            ->set('mapPickerEnabled', true)
+            ->set('form.latitude', '91')
+            ->set('form.longitude', '109.36')
+            ->call('save')
+            ->assertHasErrors(['form.latitude']);
+    }
+
+    public function test_asset_creation_shows_and_saves_taxes_for_taxed_category(): void
+    {
+        $taxType = MasterTaxType::create([
+            'name' => 'PBB Uji',
+            'code' => 'PBB-UJI',
+            'asset_category_id' => $this->category->id,
+            'period_type' => 'yearly',
+            'has_penalty' => true,
+            'penalty_percentage' => 2,
+            'penalty_type' => 'percentage',
+            'penalty_period' => 'monthly',
+            'reminder_days' => 30,
+            'is_active' => true,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class)
+            ->set('form.category_id', $this->category->id)
+            ->assertSee('PBB Uji')
+            ->set('form.assets_number', 'AST-TAX-0001')
+            ->set('form.name', 'Aset Berpajak')
+            ->set('form.status_id', $this->status->id)
+            ->set('form.condition_id', $this->condition->id)
+            ->set('form.purchase_date', '2026-01-15')
+            ->set('form.price', '10000000')
+            ->set('form.funding_source', 'RKA 2026')
+            ->set('form.brand', 'Toyota')
+            ->set('form.book_value', '8000000')
+            ->set('form.book_value_expiry', '2031-01-15')
+            ->set('taxes.0.tax_amount', '1500000')
+            ->set('taxes.0.due_date', '2027-01-15')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $asset = Asset::query()->where('assets_number', 'AST-TAX-0001')->firstOrFail();
+
+        $this->assertDatabaseHas('asset_taxes', [
+            'asset_id' => $asset->id,
+            'tax_type_id' => $taxType->id,
+            'tax_year' => 2027,
+            'tax_amount' => 1500000,
+            'payment_status' => 'pending',
+            'approval_status' => 'pending',
+        ]);
+    }
+
+    public function test_asset_tax_form_requires_amount_and_due_date_when_enabled(): void
+    {
+        MasterTaxType::create([
+            'name' => 'Pajak Wajib Uji',
+            'code' => 'TAX-REQ',
+            'asset_category_id' => $this->category->id,
+            'period_type' => 'yearly',
+            'is_active' => true,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class)
+            ->set('form.category_id', $this->category->id)
+            ->assertSee('Pajak Wajib Uji')
+            ->set('form.assets_number', 'AST-TAX-0002')
+            ->set('form.name', 'Aset Validasi Pajak')
+            ->set('form.status_id', $this->status->id)
+            ->set('form.condition_id', $this->condition->id)
+            ->set('form.purchase_date', '2026-01-15')
+            ->set('form.price', '1000000')
+            ->set('form.funding_source', 'RKA 2026')
+            ->set('form.brand', 'Uji')
+            ->set('form.book_value', '800000')
+            ->set('form.book_value_expiry', '2031-01-15')
+            ->set('taxes.0.due_date', '')
+            ->call('save')
+            ->assertHasErrors(['taxes.0.tax_amount', 'taxes.0.due_date']);
+    }
+
     public function test_asset_can_be_created_with_initial_location_placement(): void
     {
         $location = MasterAssetsLocation::create([
@@ -178,6 +309,18 @@ class AssetCrudTest extends TestCase
             ->assertHasErrors(['form.sub_location_id', 'form.employees_id']);
     }
 
+    public function test_initial_placement_lists_all_active_employees(): void
+    {
+        Employee::create(['name' => 'Pegawai Pilihan Satu']);
+        Employee::create(['name' => 'Pegawai Pilihan Dua']);
+
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class)
+            ->set('advancedPlacement', true)
+            ->assertSee('Pegawai Pilihan Satu')
+            ->assertSee('Pegawai Pilihan Dua');
+    }
+
     public function test_initial_placement_is_off_by_default_and_resets_when_disabled(): void
     {
         Livewire::actingAs($this->user)
@@ -203,6 +346,7 @@ class AssetCrudTest extends TestCase
             ->get(route('app.assets.create'))
             ->assertOk()
             ->assertSee('capture="environment"', false)
+            ->assertSee('wire:model.live="form.category_id"', false)
             ->assertSee('Ambil Foto');
     }
 

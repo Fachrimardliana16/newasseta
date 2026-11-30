@@ -7,6 +7,7 @@ use App\Models\MasterCabangUnit;
 use App\Models\MasterDepartments;
 use App\Models\MasterEmployeePosition;
 use App\Support\AdminActivity;
+use App\Support\MasterOptions;
 use Illuminate\Database\QueryException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -140,6 +141,7 @@ class EmployeesIndex extends Component
             $employee->delete();
             AdminActivity::log('deleted', 'Pegawai dihapus', $employee, $snapshot);
             $this->flashType = 'success';
+            MasterOptions::forget();
             $this->flashMessage = 'Pegawai berhasil dihapus.';
         } catch (QueryException) {
             $this->flashType = 'error';

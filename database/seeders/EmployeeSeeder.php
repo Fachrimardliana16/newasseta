@@ -6,6 +6,7 @@ use App\Models\Employee;
 use App\Models\MasterDepartments;
 use App\Models\MasterSubDepartments;
 use App\Models\MasterEmployeePosition;
+use App\Support\MasterOptions;
 use Illuminate\Database\Seeder;
 
 class EmployeeSeeder extends Seeder
@@ -506,5 +507,7 @@ class EmployeeSeeder extends Seeder
                 $employee
             );
         }
+
+        MasterOptions::forget();
     }
 }

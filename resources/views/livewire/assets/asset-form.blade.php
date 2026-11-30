@@ -37,7 +37,7 @@
 
                 <div class="sm:col-span-2">
                     <label for="category_id" class="block text-sm font-medium text-slate-700">Kategori Aset <span class="text-rose-500">*</span></label>
-                    <select id="category_id" wire:model="form.category_id" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    <select id="category_id" wire:model.live="form.category_id" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                         <option value="">Pilih kategori…</option>
                         @foreach ($categories as $category)
                             <option value="{{ $category->id }}">{{ $category->name }}</option>
@@ -154,6 +154,61 @@
             </section>
         @endif
 
+<section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
+                <div class="flex items-center gap-2">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+                    </span>
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900">Lokasi Peta</h2>
+                        <p class="text-xs text-slate-500">Aktifkan hanya jika aset perlu ditampilkan pada Peta Aset.</p>
+                    </div>
+                </div>
+
+                <label class="inline-flex shrink-0 cursor-pointer select-none items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                    <span class="text-xs font-semibold {{ $mapPickerEnabled ? 'text-blue-700' : 'text-slate-500' }}">{{ $mapPickerEnabled ? 'Aktif' : 'Nonaktif' }}</span>
+                    <input type="checkbox" wire:model.live="mapPickerEnabled" class="peer sr-only">
+                    <span class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-slate-200 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition after:content-[''] peer-checked:bg-blue-700 peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-500"></span>
+                </label>
+            </div>
+
+            @if (! $mapPickerEnabled)
+                <div class="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3">
+                    <p class="text-xs leading-relaxed text-slate-500">Aset ini tidak akan ditampilkan di halaman <strong class="text-slate-700">Peta Aset</strong>. Aktifkan toggle di atas jika ingin menyimpan titik koordinat.</p>
+                </div>
+            @else
+                <div class="mt-5" x-data x-init="window.initAssetMapPicker($el, @js($form['latitude'] ?? null), @js($form['longitude'] ?? null), $wire)">
+                    <div wire:ignore class="overflow-hidden rounded-2xl border border-slate-200">
+                        <div data-map-picker class="h-64 w-full bg-slate-100 sm:h-72"></div>
+                    </div>
+
+                    <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-xs text-slate-500">Klik sekali pada peta untuk menaruh pin. Klik titik lain untuk memindahkan pin.</p>
+                        <button type="button" @click="window.clearAssetMapPicker($el, $wire)" class="text-xs font-medium text-rose-600 hover:underline">Hapus pin</button>
+                    </div>
+
+                    <div class="mt-4 grid gap-4 sm:grid-cols-3">
+                        <div>
+                            <label for="asset-latitude" class="block text-xs font-medium text-slate-600">Latitude</label>
+                            <input id="asset-latitude" type="text" wire:model="form.latitude" readonly placeholder="Belum dipilih" class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-600 shadow-sm outline-none">
+                            @error('form.latitude') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="asset-longitude" class="block text-xs font-medium text-slate-600">Longitude</label>
+                            <input id="asset-longitude" type="text" wire:model="form.longitude" readonly placeholder="Belum dipilih" class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-600 shadow-sm outline-none">
+                            @error('form.longitude') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="asset-map-address" class="block text-xs font-medium text-slate-600">Alamat / Patokan</label>
+                            <input id="asset-map-address" type="text" wire:model="form.map_address" placeholder="Contoh: Gedung A, lantai 2" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            @error('form.map_address') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                </div>
+            @endif
+        </section>
+
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
@@ -209,6 +264,60 @@
                 </div>
             </div>
         </section>
+
+        @if (! $this->asset && $taxes !== [])
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14.25l6-6m4.5-3.493V21.75l-3.75-1.5-3.75 1.5-3.75-1.5-3.75 1.5V4.757c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0c1.1.128 1.907 1.077 1.907 2.185zM9.75 9h.008v.008H9.75V9zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm4.125 4.5h.008v.008h-.008V13.5zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
+                    </span>
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900">Pajak Aset</h2>
+                        <p class="text-xs text-slate-500">Kategori ini memiliki kewajiban pajak. Isi nominal dan jatuh tempo; hilangkan centang jika pajak tidak berlaku.</p>
+                    </div>
+                </div>
+
+                <div class="mt-5 space-y-3">
+                    @foreach ($taxes as $index => $tax)
+                        <div wire:key="asset-tax-{{ $tax['tax_type_id'] }}" class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                            <label class="flex cursor-pointer items-start gap-2.5">
+                                <input type="checkbox" wire:model.live="taxes.{{ $index }}.enabled" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
+                                <span class="min-w-0">
+                                    <span class="block text-sm font-semibold text-slate-900">{{ $tax['name'] }}</span>
+                                    <span class="mt-0.5 block text-[11px] text-slate-500">
+                                        {{ $tax['code'] ? $tax['code'].' · ' : '' }}{{ $tax['period_label'] }}
+                                    </span>
+                                </span>
+                            </label>
+
+                            @if ($tax['enabled'])
+                                <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                                    <div>
+                                        <label for="asset-tax-amount-{{ $index }}" class="block text-xs font-medium text-slate-600">Nilai Pajak <span class="text-rose-500">*</span></label>
+                                        <div class="relative mt-1">
+                                            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">Rp</span>
+                                            <input id="asset-tax-amount-{{ $index }}" type="number" step="any" min="0.01" wire:model="taxes.{{ $index }}.tax_amount" class="block w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                        </div>
+                                        @error('taxes.'.$index.'.tax_amount') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                                    </div>
+                                    <div>
+                                        <label for="asset-tax-due-{{ $index }}" class="block text-xs font-medium text-slate-600">Jatuh Tempo <span class="text-rose-500">*</span></label>
+                                        <input id="asset-tax-due-{{ $index }}" type="date" wire:model="taxes.{{ $index }}.due_date" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                        @error('taxes.'.$index.'.due_date') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                                    </div>
+                                </div>
+                            @else
+                                <p class="mt-2 text-xs text-slate-500">Tidak dicatat untuk aset ini.</p>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+
+                <p class="mt-4 rounded-xl bg-indigo-50 px-3 py-2.5 text-xs leading-relaxed text-indigo-800">
+                    Pajak yang dicentang otomatis dibuat saat aset disimpan. Status awalnya <strong>Menunggu Pembayaran</strong> dan dapat dibayar atau diubah dari menu Pajak Aset.
+                </p>
+            </section>
+        @endif
 
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="flex items-center gap-2 border-b border-slate-100 pb-4">

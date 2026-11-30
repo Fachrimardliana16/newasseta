@@ -30,6 +30,7 @@ use App\Livewire\Admin\UserForm;
 use App\Livewire\Admin\UsersIndex;
 use App\Livewire\Assets\AssetForm;
 use App\Livewire\Assets\AssetIndex;
+use App\Livewire\Assets\AssetMapIndex;
 use App\Livewire\Assets\AssetShow;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
@@ -197,6 +198,7 @@ Route::prefix('app')->name('app.')->group(function () {
 
         Route::get('assets', AssetIndex::class)->middleware('can:view_any_asset')->name('assets.index');
         Route::get('assets/inventory', AssetInventoryReportController::class)->middleware('can:view_any_asset')->name('assets.inventory');
+        Route::get('assets/map', AssetMapIndex::class)->middleware('can:view_any_asset')->name('assets.map');
         Route::get('assets/create', AssetForm::class)->middleware('can:create_asset')->name('assets.create');
         Route::get('assets/{asset}/edit', AssetForm::class)->middleware('can:update_asset')->name('assets.edit');
         Route::get('assets/{asset}/photo', AssetPhotoController::class)->middleware('can:view_asset')->name('assets.photo');

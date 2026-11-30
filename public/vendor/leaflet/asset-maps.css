@@ -1,0 +1,7 @@
+.asset-map-popup { min-width: 190px; color: #0f172a; font-family: inherit; font-size: 12px; line-height: 1.45; }
+.asset-map-popup__title { font-size: 13px; font-weight: 700; }
+.asset-map-popup__code { margin-top: 1px; color: #64748b; font-size: 10px; letter-spacing: .03em; }
+.asset-map-popup__row { margin-top: 4px; color: #334155; }
+.asset-map-popup__link { display: inline-block; margin-top: 8px; color: #1d4ed8; font-weight: 700; text-decoration: none; }
+.asset-map-popup__link:hover { text-decoration: underline; }
+.leaflet-container { font-family: inherit; z-index: 0; }

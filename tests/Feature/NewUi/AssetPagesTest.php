@@ -110,6 +110,22 @@ class AssetPagesTest extends TestCase
             ->assertDontSee('Cetak Inventaris');
     }
 
+    public function test_asset_map_page_renders_assets_with_coordinates(): void
+    {
+        $this->laptop->update([
+            'latitude' => -7.388,
+            'longitude' => 109.363,
+            'map_address' => 'Kantor Pusat',
+        ]);
+
+        $this->actingAs($this->user)
+            ->get('/app/assets/map')
+            ->assertOk()
+            ->assertSee('Peta Aset')
+            ->assertSee('Laptop Uji')
+            ->assertSee('Kantor Pusat');
+    }
+
     public function test_the_asset_list_shows_summary_cards(): void
     {
         $this->actingAs($this->user)

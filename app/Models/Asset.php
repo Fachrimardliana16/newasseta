@@ -36,6 +36,9 @@ class Asset extends Model
         'status_id',
         'transaction_status_id',
         'desc',
+        'latitude',
+        'longitude',
+        'map_address',
         'users_id',
         'created_by',
         'updated_by',
@@ -45,6 +48,8 @@ class Asset extends Model
     protected $casts = [
         'purchase_date' => 'date',
         'book_value_expiry' => 'date',
+        'latitude' => 'float',
+        'longitude' => 'float',
     ];
 
     /**

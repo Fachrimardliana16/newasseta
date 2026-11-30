@@ -267,22 +267,26 @@
 
         <div class="lg:pl-72">
             <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-white/75">
-                <div class="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
-                    <a href="{{ route('app.dashboard') }}" wire:navigate class="flex items-center gap-2 lg:hidden max-[419px]:hidden" aria-label="Asseta">
+                <div class="flex h-16 items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:h-20 lg:px-8">
+                    <a href="{{ route('app.dashboard') }}" wire:navigate class="flex shrink-0 items-center gap-2 lg:hidden max-[419px]:hidden" aria-label="Asseta">
                         <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-900 text-sm font-bold text-white shadow-sm">A</span>
                     </a>
 
-
-                    <div class="min-w-0 flex-1 lg:max-w-[240px]">
+                    <div class="min-w-0 flex-1">
                         <nav class="hidden items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400 lg:flex" aria-label="Breadcrumb">
                             <span>Asseta</span>
                             <svg class="h-3 w-3 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                            <span class="truncate text-slate-500">{{ $pageTitle }}</span>
+                            <span class="truncate text-slate-500">{{ $isAdminArea ? 'Administrasi' : 'Aplikasi' }}</span>
                         </nav>
-                        <p class="truncate text-sm font-semibold tracking-tight text-slate-900 lg:mt-0.5">{{ $pageTitle }}</p>
+                        <div class="flex min-w-0 items-center gap-2">
+                            <p class="truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-[15px] lg:mt-0.5">{{ $pageTitle }}</p>
+                            @if ($isAdminArea)
+                                <span class="hidden shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-blue-700 sm:inline-flex">Admin</span>
+                            @endif
+                        </div>
                     </div>
 
-                    <div class="ml-auto flex items-center gap-2 sm:gap-3">
+                    <div class="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
                         <button
                             type="button"
                             onclick="window.appToggleTheme()"
@@ -311,7 +315,7 @@
                                 x-transition.origin.top.right
                                 x-effect="if (searchOpen) $nextTick(() => $refs.navbarSearch?.focus())"
                                 @click.outside="searchOpen = false"
-                                class="absolute right-0 z-40 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10"
+                                class="absolute right-0 z-40 mt-2 w-[min(20rem,calc(100vw_-_2rem))] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10"
                             >
                                 <form action="{{ route('app.assets.index') }}" method="GET">
                                     <label for="navbar-search" class="sr-only">Cari aset</label>
@@ -331,6 +335,8 @@
                                 </form>
                             </div>
                         </div>
+
+                        <span class="mx-0.5 hidden h-6 w-px bg-slate-200 sm:block" aria-hidden="true"></span>
 
                         <div class="relative max-[379px]:hidden" @click.outside="userOpen = false">
                             <button
@@ -358,7 +364,7 @@
                                 x-show="userOpen"
                                 x-transition.origin.top.right
                                 role="menu"
-                                class="absolute right-0 z-40 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10"
+                                class="absolute right-0 z-40 mt-2 w-[min(18rem,calc(100vw_-_2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10"
                             >
                                 <div class="border-b border-slate-100 px-4 py-3">
                                     <p class="truncate text-sm font-semibold text-slate-900">{{ auth()->user()?->name }}</p>
@@ -586,6 +592,7 @@
         })();
     </script>
 
+    @include('partials.leaflet-map-scripts')
     @livewireScripts
 </body>
 </html>

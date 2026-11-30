@@ -6,7 +6,11 @@ use App\Actions\RecordAssetMutationAction;
 use App\Data\RecordAssetMutationData;
 use App\Models\Asset;
 use App\Models\AssetMutation;
+use App\Models\AssetTax;
+use App\Models\Employee;
+use App\Models\MasterTaxType;
 use App\Support\MasterOptions;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -33,6 +37,11 @@ class AssetForm extends Component
 
     public bool $advancedPlacement = false;
 
+    /** @var array<int, array<string, mixed>> */
+    public array $taxes = [];
+
+    public bool $mapPickerEnabled = false;
+
     public function mount(?Asset $asset = null): void
     {
         // Livewire may resolve an empty model for the optional parameter on the
@@ -53,15 +62,38 @@ class AssetForm extends Component
             'book_value' => $asset?->book_value ?? '',
             'book_value_expiry' => $asset?->book_value_expiry?->format('Y-m-d') ?? now()->addYears(5)->toDateString(),
             'desc' => $asset?->desc ?? '',
+            'latitude' => $asset?->latitude ?? '',
+            'longitude' => $asset?->longitude ?? '',
+            'map_address' => $asset?->map_address ?? '',
             'location_id' => '',
             'sub_location_id' => '',
             'employees_id' => '',
         ];
         $this->advancedPlacement = false;
+        $this->mapPickerEnabled = $this->asset !== null
+            && ($this->asset->getAttribute('latitude') !== null || $this->asset->getAttribute('longitude') !== null);
+        $this->syncTaxes();
     }
 
     public function updated(string $property): void
     {
+        if ($property === 'form.category_id') {
+            $this->syncTaxes();
+        }
+
+        if ($property === 'mapPickerEnabled' && ! $this->mapPickerEnabled) {
+            $this->form['latitude'] = '';
+            $this->form['longitude'] = '';
+            $this->form['map_address'] = '';
+            $this->resetValidation([
+                'form.latitude',
+                'form.longitude',
+                'form.map_address',
+            ]);
+
+            return;
+        }
+
         if ($property === 'advancedPlacement' && ! $this->advancedPlacement) {
             $this->form['location_id'] = '';
             $this->form['sub_location_id'] = '';
@@ -106,6 +138,30 @@ class AssetForm extends Component
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ];
 
+        if ($this->mapPickerEnabled) {
+            $rules['form.latitude'] = ['nullable', 'numeric', 'between:-90,90', 'required_with:form.longitude'];
+            $rules['form.longitude'] = ['nullable', 'numeric', 'between:-180,180', 'required_with:form.latitude'];
+            $rules['form.map_address'] = ['nullable', 'string', 'max:255'];
+        }
+
+        foreach ($this->taxes as $index => $tax) {
+            if (! ($tax['enabled'] ?? false)) {
+                continue;
+            }
+
+            $rules['taxes.'.$index.'.tax_type_id'] = [
+                'required',
+                'integer',
+                Rule::exists('master_tax_types', 'id')->where(
+                    fn ($query) => $query
+                        ->where('asset_category_id', $this->form['category_id'] ?? null)
+                        ->where('is_active', true),
+                ),
+            ];
+            $rules['taxes.'.$index.'.tax_amount'] = ['required', 'numeric', 'min:0.01'];
+            $rules['taxes.'.$index.'.due_date'] = ['required', 'date'];
+        }
+
         if ($this->advancedPlacement) {
             $rules['form.location_id'] = ['required', 'uuid', 'exists:master_assets_locations,id'];
             $rules['form.sub_location_id'] = [
@@ -122,10 +178,15 @@ class AssetForm extends Component
             'form.sub_location_id.required' => 'Sub lokasi wajib dipilih jika penempatan awal diaktifkan.',
             'form.sub_location_id.exists' => 'Sub lokasi tidak sesuai dengan lokasi yang dipilih.',
             'form.employees_id.required' => 'Penanggung jawab wajib dipilih jika penempatan awal diaktifkan.',
+            'taxes.*.tax_amount.required' => 'Nilai pajak wajib diisi untuk pajak yang dicentang.',
+            'taxes.*.due_date.required' => 'Jatuh tempo pajak wajib diisi untuk pajak yang dicentang.',
         ]);
 
         $data = $validated['form'];
         $data['desc'] = $data['desc'] ?: null;
+        $data['latitude'] = $this->mapPickerEnabled && ($data['latitude'] ?? '') !== '' ? $data['latitude'] : null;
+        $data['longitude'] = $this->mapPickerEnabled && ($data['longitude'] ?? '') !== '' ? $data['longitude'] : null;
+        $data['map_address'] = $this->mapPickerEnabled ? (($data['map_address'] ?? '') ?: null) : null;
         $data['users_id'] = $this->asset?->users_id ?? auth()->id();
         $data['updated_by'] = auth()->id();
 
@@ -156,6 +217,7 @@ class AssetForm extends Component
 
                 $asset = Asset::create($data);
                 $this->placeInitially($asset);
+                $this->createAssetTaxes($asset);
 
                 return $asset;
             });
@@ -192,7 +254,7 @@ class AssetForm extends Component
             'statuses' => MasterOptions::statuses(),
             'locations' => MasterOptions::locations(),
             'subLocations' => MasterOptions::subLocations(),
-            'employees' => MasterOptions::employees(),
+            'employees' => Employee::query()->with('position')->orderBy('name')->get(),
             'title' => $this->asset ? 'Edit Aset' : 'Tambah Aset',
         ]);
     }
@@ -234,6 +296,86 @@ class AssetForm extends Component
             desc: 'Penempatan awal saat penambahan aset.',
             userId: auth()->id(),
         ));
+    }
+
+    private function syncTaxes(): void
+    {
+        if ($this->asset !== null) {
+            $this->taxes = [];
+
+            return;
+        }
+
+        $categoryId = $this->form['category_id'] ?? null;
+
+        if (! is_string($categoryId) || $categoryId === '') {
+            $this->taxes = [];
+
+            return;
+        }
+
+        $existing = collect($this->taxes)->keyBy('tax_type_id');
+
+        $this->taxes = MasterTaxType::query()
+            ->where('asset_category_id', $categoryId)
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get()
+            ->map(function (MasterTaxType $taxType) use ($existing): array {
+                $current = $existing->get($taxType->id, []);
+
+                return [
+                    'enabled' => $current['enabled'] ?? true,
+                    'tax_type_id' => $taxType->id,
+                    'name' => $taxType->name,
+                    'code' => $taxType->code,
+                    'period_label' => $taxType->period_label,
+                    'tax_amount' => $current['tax_amount'] ?? '',
+                    'due_date' => $current['due_date'] ?? now()->addMonths($taxType->period_in_months)->toDateString(),
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    private function createAssetTaxes(Asset $asset): void
+    {
+        $categoryId = $this->form['category_id'] ?? null;
+
+        if (! is_string($categoryId) || $categoryId === '') {
+            return;
+        }
+
+        foreach ($this->taxes as $tax) {
+            if (! ($tax['enabled'] ?? false)) {
+                continue;
+            }
+
+            $taxType = MasterTaxType::query()
+                ->whereKey($tax['tax_type_id'] ?? null)
+                ->where('asset_category_id', $categoryId)
+                ->where('is_active', true)
+                ->first();
+
+            if ($taxType === null) {
+                continue;
+            }
+
+            $dueDate = Carbon::parse($tax['due_date']);
+
+            AssetTax::create([
+                'asset_id' => $asset->id,
+                'tax_type_id' => $taxType->id,
+                'tax_year' => (int) $dueDate->format('Y'),
+                'tax_amount' => (float) $tax['tax_amount'],
+                'due_date' => $dueDate->toDateString(),
+                'payment_status' => 'pending',
+                'approval_status' => 'pending',
+                'penalty_amount' => 0,
+                'overdue_days' => 0,
+                'notes' => 'Dibuat otomatis saat penambahan aset.',
+            ]);
+        }
     }
 
     private function initialMutationNumber(): string
