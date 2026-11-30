@@ -2,13 +2,14 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Database\Seeders\Concerns\UpsertsMasterRows;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class AssetLocationSeeder extends Seeder
 {
+    use UpsertsMasterRows;
+
     /**
      * Run the database seeds.
      */
@@ -17,7 +18,7 @@ class AssetLocationSeeder extends Seeder
         $userId = DB::table('users')->value('id');
         $locations = [
 
-            //Kantor Cabang
+            // Kantor Cabang
             ['kode' => '01', 'name' => 'Ruang Kantor Pusat', 'desc' => ''],
             ['kode' => '02', 'name' => 'Ruang Kantor Unit IKK Bukateja', 'desc' => ''],
             ['kode' => '03', 'name' => 'Ruang Kantor Unit IKK Bobotsari', 'desc' => ''],
@@ -39,15 +40,15 @@ class AssetLocationSeeder extends Seeder
         ];
 
         foreach ($locations as $location) {
-            DB::table('master_assets_locations')->insert([
-                'id' => Str::uuid(),
-                'kode' => $location['kode'],
-                'name' => $location['name'],
-                'desc' => $location['desc'],
-                'created_at' => now(),
-                'updated_at' => now(),
-                'users_id' => $userId,
-            ]);
+            $this->upsertMasterRow(
+                'master_assets_locations',
+                ['kode' => $location['kode']],
+                [
+                    'name' => $location['name'],
+                    'desc' => $location['desc'],
+                    'users_id' => $userId,
+                ],
+            );
         }
     }
 }

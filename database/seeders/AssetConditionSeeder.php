@@ -2,12 +2,14 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Concerns\UpsertsMasterRows;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class AssetConditionSeeder extends Seeder
 {
+    use UpsertsMasterRows;
+
     /**
      * Run the database seeds.
      */
@@ -23,15 +25,15 @@ class AssetConditionSeeder extends Seeder
         ];
 
         foreach ($conditions as $condition) {
-            DB::table('master_assets_condition')->insert([
-                'id' => Str::uuid(),
-                'name' => $condition['name'],
-                'desc' => $condition['desc'],
-                'requires_attention' => $condition['requires_attention'],
-                'created_at' => now(),
-                'updated_at' => now(),
-                'users_id' => $userId,
-            ]);
+            $this->upsertMasterRow(
+                'master_assets_condition',
+                ['name' => $condition['name']],
+                [
+                    'desc' => $condition['desc'],
+                    'requires_attention' => $condition['requires_attention'],
+                    'users_id' => $userId,
+                ],
+            );
         }
     }
 }

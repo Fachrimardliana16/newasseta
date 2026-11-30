@@ -2,12 +2,14 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Concerns\UpsertsMasterRows;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class AssetCategorySeeder extends Seeder
 {
+    use UpsertsMasterRows;
+
     public function run(): void
     {
         $userId = DB::table('users')->value('id') ?? 1;
@@ -61,17 +63,14 @@ class AssetCategorySeeder extends Seeder
         ];
 
         foreach ($categories as $category) {
-            DB::table('master_assets_category')->updateOrInsert(
-                ['kode' => $category['kode']], // kalau kode sudah ada, update
+            $this->upsertMasterRow(
+                'master_assets_category',
+                ['kode' => $category['kode']],
                 [
-                    'id'         => Str::uuid(),
-                    'kode'       => $category['kode'],
-                    'name'       => $category['name'],
-                    'desc'       => $category['desc'],
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                    'users_id'   => $userId,
-                ]
+                    'name' => $category['name'],
+                    'desc' => $category['desc'],
+                    'users_id' => $userId,
+                ],
             );
         }
     }

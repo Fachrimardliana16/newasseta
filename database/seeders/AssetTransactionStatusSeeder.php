@@ -2,13 +2,14 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Database\Seeders\Concerns\UpsertsMasterRows;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class AssetTransactionStatusSeeder extends Seeder
 {
+    use UpsertsMasterRows;
+
     /**
      * Run the database seeds.
      */
@@ -21,14 +22,14 @@ class AssetTransactionStatusSeeder extends Seeder
         ];
 
         foreach ($statuses as $status) {
-            DB::table('master_assets_transaction_status')->insert([
-                'id' => Str::uuid(),
-                'name' => $status['name'],
-                'desc' => $status['desc'],
-                'created_at' => now(),
-                'updated_at' => now(),
-                'users_id' => $userId,
-            ]);
+            $this->upsertMasterRow(
+                'master_assets_transaction_status',
+                ['name' => $status['name']],
+                [
+                    'desc' => $status['desc'],
+                    'users_id' => $userId,
+                ],
+            );
         }
     }
 }

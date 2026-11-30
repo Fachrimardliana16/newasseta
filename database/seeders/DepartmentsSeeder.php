@@ -2,13 +2,14 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Database\Seeders\Concerns\UpsertsMasterRows;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class DepartmentsSeeder extends Seeder
 {
+    use UpsertsMasterRows;
+
     /**
      * Run the database seeds.
      */
@@ -31,18 +32,17 @@ class DepartmentsSeeder extends Seeder
             ['name' => 'Cabang Jendral Soedirman', 'desc' => ''],
             ['name' => 'Cabang Goentoer Djarjono', 'desc' => ''],
 
-
         ];
 
         foreach ($departments as $department) {
-            DB::table('master_departments')->insert([
-                'id' => Str::uuid(),
-                'name' => $department['name'],
-                'desc' => $department['desc'],
-                'created_at' => now(),
-                'updated_at' => now(),
-                'users_id' => $userId,
-            ]);
+            $this->upsertMasterRow(
+                'master_departments',
+                ['name' => $department['name']],
+                [
+                    'desc' => $department['desc'],
+                    'users_id' => $userId,
+                ],
+            );
         }
     }
 }

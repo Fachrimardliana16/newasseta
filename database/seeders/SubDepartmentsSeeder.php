@@ -2,13 +2,14 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Database\Seeders\Concerns\UpsertsMasterRows;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class SubDepartmentsSeeder extends Seeder
 {
+    use UpsertsMasterRows;
+
     /**
      * Run the database seeds.
      */
@@ -44,14 +45,14 @@ class SubDepartmentsSeeder extends Seeder
         foreach ($subDepartments as $subDepartment) {
             $department = $departments->firstWhere('name', $subDepartment['department_name']);
             if ($department) {
-                DB::table('master_sub_departments')->insert([
-                    'id' => Str::uuid(),
-                    'departments_id' => $department->id,
-                    'name' => $subDepartment['sub_department_name'],
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                    'users_id' => $userId,
-                ]);
+                $this->upsertMasterRow(
+                    'master_sub_departments',
+                    [
+                        'departments_id' => $department->id,
+                        'name' => $subDepartment['sub_department_name'],
+                    ],
+                    ['users_id' => $userId],
+                );
             }
         }
     }

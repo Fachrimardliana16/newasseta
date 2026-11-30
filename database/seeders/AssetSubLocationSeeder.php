@@ -2,12 +2,14 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Concerns\UpsertsMasterRows;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class AssetSubLocationSeeder extends Seeder
 {
+    use UpsertsMasterRows;
+
     /**
      * Run the database seeds.
      */
@@ -22,7 +24,7 @@ class AssetSubLocationSeeder extends Seeder
             ->orWhere('name', 'Ruang Kantor Pusat')
             ->first();
 
-        if (!$kantorPusat) {
+        if (! $kantorPusat) {
             // Jika entah kenapa belum ada, skip atau beri warning
             return;
         }
@@ -92,14 +94,14 @@ class AssetSubLocationSeeder extends Seeder
         ];
 
         foreach ($subLocations as $name) {
-            DB::table('master_assets_sub_locations')->insert([
-                'id'         => Str::uuid(),
-                'location_id' => $locationId,
-                'name'       => $name,
-                'created_at' => now(),
-                'updated_at' => now(),
-                'users_id'   => $userId,
-            ]);
+            $this->upsertMasterRow(
+                'master_assets_sub_locations',
+                [
+                    'location_id' => $locationId,
+                    'name' => $name,
+                ],
+                ['users_id' => $userId],
+            );
         }
     }
 }

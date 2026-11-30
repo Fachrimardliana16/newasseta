@@ -2,12 +2,14 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Concerns\UpsertsMasterRows;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class MasterCabangUnitSeeder extends Seeder
 {
+    use UpsertsMasterRows;
+
     public function run(): void
     {
         $userId = DB::table('users')->value('id');
@@ -25,15 +27,13 @@ class MasterCabangUnitSeeder extends Seeder
         ];
 
         foreach ($data as $item) {
-            DB::table('master_cabang_unit')->updateOrInsert(
+            $this->upsertMasterRow(
+                'master_cabang_unit',
                 ['kode' => $item['kode']],
                 [
-                    'id'         => Str::uuid(),
-                    'nama'       => $item['nama'],
-                    'users_id'   => $userId,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]
+                    'nama' => $item['nama'],
+                    'users_id' => $userId,
+                ],
             );
         }
     }
