@@ -11,7 +11,7 @@
     <xml><w:WordDocument><w:View>Print</w:View><w:Zoom>90</w:Zoom></w:WordDocument></xml>
     <![endif]-->
     <style>
-        @page { size: A4 landscape; margin: 12mm; }
+        @page { size: A4 landscape; margin: 3cm 3cm 3cm 4cm; }
         * { box-sizing: border-box; }
         body { margin: 0; padding: 24px; background: #f1f5f9; color: #0f172a; font-family: Arial, Helvetica, sans-serif; font-size: 12px; }
         body.pdf-body { background: #fff; padding: 0; }

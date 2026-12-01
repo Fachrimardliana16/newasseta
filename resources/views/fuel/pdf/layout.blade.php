@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <title>{{ $title ?? 'Laporan BBM' }}</title>
     <style>
-        @page { margin: 26px 28px 30px; }
+        @page { margin: 3cm 3cm 3cm 4cm; }
         * { box-sizing: border-box; }
         body {
             margin: 0;

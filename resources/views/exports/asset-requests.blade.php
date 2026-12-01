@@ -4,11 +4,12 @@
     <meta charset="utf-8">
     <title>Laporan Permintaan Barang</title>
     <style>
+        @page { margin: 3cm 3cm 3cm 4cm; }
         body {
             font-family: Arial, sans-serif;
             font-size: 11px;
             margin: 0;
-            padding: 20px;
+            padding: 0;
         }
         .header {
             text-align: center;

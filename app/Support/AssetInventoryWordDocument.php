@@ -176,17 +176,13 @@ final class AssetInventoryWordDocument
             'Kode verifikasi: '.$verification['code'],
             ['size' => 16, 'color' => '1E3A8A', 'align' => 'right', 'bold' => true],
         );
-        $body .= $this->paragraph(
-            $verification['url'],
-            ['size' => 10, 'color' => '64748B', 'align' => 'right'],
-        );
 
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             .'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
             .'<w:body>'.$body
             .'<w:sectPr>'
             .'<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>'
-            .'<w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="360" w:footer="360" w:gutter="0"/>'
+            .'<w:pgMar w:top="1701" w:right="1701" w:bottom="1701" w:left="2268" w:header="360" w:footer="360" w:gutter="0"/>'
             .'</w:sectPr></w:body></w:document>';
     }
 

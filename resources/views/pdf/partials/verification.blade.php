@@ -35,13 +35,6 @@
         font-weight: bold;
         color: #1e3a8a;
     }
-    .report-verification .verification-url {
-        margin: 1px 0 0;
-        font-size: 5.8px;
-        line-height: 1.25;
-        color: #94a3b8;
-        word-wrap: break-word;
-    }
 </style>
 <div class="report-verification">
     <table>
@@ -57,7 +50,6 @@
                     Pindai QR untuk memeriksa keaslian dokumen.
                 </p>
                 <p class="verification-code">Kode verifikasi: {{ $verification['code'] }}</p>
-                <p class="verification-url">{{ $verification['url'] }}</p>
             </td>
         </tr>
     </table>
