@@ -139,7 +139,7 @@
         <table style="width:100%;border-collapse:collapse;">
             <tr>
                 <td>Dicetak dari Asseta — {{ $company->company_name ?? config('app.name') }}</td>
-                <td class="footer-right">{{ $generated_at?->translatedFormat('d F Y H:i') ?? now()->translatedFormat('d F Y H:i') }}</td>
+                <td class="footer-right">{{ $generated_at?->translatedFormat('d F Y H:i') ?? \App\Support\Wib::now()->translatedFormat('d F Y H:i') }}</td>
             </tr>
         </table>
     </div>

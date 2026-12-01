@@ -7,6 +7,7 @@ use App\Models\MasterAssetsLocation;
 use App\Models\MasterAssetsSubLocation;
 use App\Settings\GeneralSettings;
 use App\Support\AssetInventoryWordDocument;
+use App\Support\Wib;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -50,7 +51,7 @@ class AssetInventoryReportController extends Controller
         $filterLocation = $locationId !== '' ? MasterAssetsLocation::query()->find($locationId) : null;
         $filterSubLocation = $subLocationId !== '' ? MasterAssetsSubLocation::query()->find($subLocationId) : null;
         $brandName = (string) (app(GeneralSettings::class)->brand_name ?: config('app.name'));
-        $generatedAt = now();
+        $generatedAt = Wib::now();
 
         $viewData = [
             'grouped' => $grouped,

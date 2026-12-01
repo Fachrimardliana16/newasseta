@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\AssetMutation;
+use App\Support\Wib;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Http\Request;
 
 class MutationDocumentController extends Controller
 {
@@ -18,7 +18,7 @@ class MutationDocumentController extends Controller
             'AssetsMutationlocation',
             'AssetsMutationsubLocation',
             'AssetsMutationtransactionStatus',
-            'MutationCondition'
+            'MutationCondition',
         ])->findOrFail($id);
 
         // Tentukan tipe transaksi
@@ -30,13 +30,13 @@ class MutationDocumentController extends Controller
             'mutation' => $mutation,
             'transactionType' => $transactionType,
             'isMutasiKeluar' => $isMutasiKeluar,
-            'printed_at' => now(),
+            'printed_at' => Wib::now(),
         ];
 
         // Generate PDF
         $pdf = Pdf::loadView('documents.mutation-serah-terima', $data)
             ->setPaper('a4', 'portrait');
 
-        return $pdf->stream('Serah_Terima_Mutasi_' . $mutation->mutations_number . '.pdf');
+        return $pdf->stream('Serah_Terima_Mutasi_'.$mutation->mutations_number.'.pdf');
     }
 }

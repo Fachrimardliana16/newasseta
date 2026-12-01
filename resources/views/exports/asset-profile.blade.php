@@ -359,8 +359,8 @@
                 <td class="value">
                     {{ $asset->book_value_expiry ? \Carbon\Carbon::parse($asset->book_value_expiry)->format('d F Y') : '-' }}
                     @if($asset->book_value_expiry)
-                    <span class="badge {{ $asset->book_value_expiry <= now() ? 'badge-danger' : 'badge-success' }}">
-                        {{ $asset->book_value_expiry <= now() ? 'Sudah Habis' : 'Masih Berlaku' }}
+                    <span class="badge {{ $asset->book_value_expiry <= \App\Support\Wib::now() ? 'badge-danger' : 'badge-success' }}">
+                        {{ $asset->book_value_expiry <= \App\Support\Wib::now() ? 'Sudah Habis' : 'Masih Berlaku' }}
                     </span>
                     @endif
                 </td>
@@ -596,7 +596,7 @@
     @include('pdf.partials.verification', ['verificationTitle' => 'Profil Aset', 'verificationReference' => $asset->assets_number])
 
     <div class="footer">
-        <p>Dicetak pada: {{ now()->format('d F Y H:i') }} WIB</p>
+        <p>Dicetak pada: {{ \App\Support\Wib::now()->format('d F Y H:i') }} WIB</p>
         <p>Perusahaan Umum Daerah Air Minum Tirta Perwira Kabupaten Purbalingga</p>
     </div>
 

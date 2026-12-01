@@ -11,6 +11,7 @@ export default {
         './resources/views/layouts/**/*.blade.php',
         './resources/views/components/**/*.blade.php',
         './resources/views/partials/**/*.blade.php',
+        './resources/views/reports/**/*.blade.php',
     ],
     theme: {
         extend: {

@@ -183,7 +183,7 @@
         @if($filters['payment_date_start'] || $filters['payment_date_end'])
         <strong>Tanggal Bayar:</strong> {{ $filters['payment_date_start'] ? \Carbon\Carbon::parse($filters['payment_date_start'])->format('d/m/Y') : 'Awal' }} - {{ $filters['payment_date_end'] ? \Carbon\Carbon::parse($filters['payment_date_end'])->format('d/m/Y') : 'Akhir' }} |
         @endif
-        <strong>Dicetak:</strong> {{ now()->format('d/m/Y H:i') }}
+        <strong>Dicetak:</strong> {{ \App\Support\Wib::now()->format('d/m/Y H:i') }}
     </div>
 
     <!-- TABLE DATA -->
@@ -288,7 +288,7 @@
     @include('pdf.partials.verification', ['verificationTitle' => 'Laporan Pembayaran Pajak Aset'])
 
     <div class="footer">
-        <p>Dicetak pada: {{ now()->format('d F Y H:i') }} WIB</p>
+        <p>Dicetak pada: {{ \App\Support\Wib::now()->format('d F Y H:i') }} WIB</p>
     </div>
 
 </body>

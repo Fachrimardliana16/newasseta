@@ -2,20 +2,46 @@
 
 namespace Tests\Feature;
 
+use App\Models\ReportVerificationRecord;
 use App\Support\ReportVerification;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class ReportVerificationTest extends TestCase
 {
-    public function test_report_verification_builds_a_qr_and_verification_code(): void
+    use RefreshDatabase;
+
+    public function test_report_verification_builds_a_short_qr_and_verification_code(): void
     {
         $verification = ReportVerification::make('Laporan Data Aset', 'AST-2024-0001');
 
-        $this->assertStringContainsString('/verifikasi-laporan', $verification['url']);
-        $this->assertStringContainsString('signature=', $verification['url']);
+        $this->assertStringContainsString('/v/', $verification['url']);
+        $this->assertNull(parse_url($verification['url'], PHP_URL_QUERY));
         $this->assertNotSame('', $verification['qr']);
-        $this->assertMatchesRegularExpression('/^[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}$/', $verification['code']);
+        $this->assertSame('Asia/Jakarta', $verification['issued_at']->timezoneName);
+        $this->assertMatchesRegularExpression('/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/', $verification['code']);
+
+        $rawCode = str_replace('-', '', $verification['code']);
+
+        $this->assertDatabaseHas('report_verifications', [
+            'code' => $rawCode,
+            'report' => 'Laporan Data Aset',
+            'reference' => 'AST-2024-0001',
+        ]);
+        $this->assertSame($rawCode, ReportVerificationRecord::query()->firstOrFail()->code);
+    }
+
+    public function test_a_short_verification_code_is_publicly_viewable(): void
+    {
+        $verification = ReportVerification::make('Laporan Data Aset', 'AST-2024-0001');
+
+        $this->get($verification['url'])
+            ->assertOk()
+            ->assertSee('Dokumen Terverifikasi')
+            ->assertSee('Laporan Data Aset')
+            ->assertSee('AST-2024-0001')
+            ->assertSee($verification['code']);
     }
 
     public function test_a_signed_verification_url_is_publicly_viewable(): void

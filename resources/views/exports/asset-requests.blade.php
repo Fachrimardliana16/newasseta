@@ -142,7 +142,7 @@
     @include('pdf.partials.verification', ['verificationTitle' => 'Laporan Permintaan Barang'])
 
     <div class="footer">
-        Dicetak pada: {{ now()->format('d/m/Y H:i:s') }}
+        Dicetak pada: {{ \App\Support\Wib::now()->format('d/m/Y H:i:s') }}
     </div>
 
 </body>

@@ -10,6 +10,7 @@ use App\Models\FuelTransaction;
 use App\Models\FuelType;
 use App\Models\FuelVehicle;
 use App\Support\Terbilang;
+use App\Support\Wib;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -277,12 +278,12 @@ class FuelReportController extends Controller
         abort_unless($request->user()?->can('view_fuel::balance'), 403);
 
         $balance->load(['fuelType', 'user.employee.position']);
-        $roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][now()->month - 1];
+        $roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][Wib::now()->month - 1];
 
         $pdf = $this->pdf('fuel.pdf.fuel-request-letter', $this->reportData([
             'balance' => $balance,
             'terbilang' => Terbilang::convert((float) $balance->deposit_amount),
-            'letter_number' => sprintf('SP-BBM/%03d/%s/%d', $balance->getKey(), $roman, now()->year),
+            'letter_number' => sprintf('SP-BBM/%03d/%s/%d', $balance->getKey(), $roman, Wib::now()->year),
             'title' => 'Surat Permohonan Pengisian Bahan Bakar',
             'letterhead' => 'asset-profile',
             'hide_signature_date' => true,
@@ -374,7 +375,7 @@ class FuelReportController extends Controller
             'company' => $company,
             'company_logo' => $this->imageDataUri($company->company_logo),
             'signatures' => $data['signatures'] ?? FuelSignature::query()->orderBy('order')->orderBy('id')->get(),
-            'generated_at' => now(),
+            'generated_at' => Wib::now(),
         ]);
     }
 

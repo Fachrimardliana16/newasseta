@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AssetRequests;
 use App\Models\AssetPurchase;
+use App\Models\AssetRequests;
+use App\Support\Wib;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Http\Request;
 
 class PurchaseInvoiceController extends Controller
 {
@@ -17,18 +17,18 @@ class PurchaseInvoiceController extends Controller
             'items.location',
             'items.subLocation',
             'department',
-            'requestedBy'
+            'requestedBy',
         ])->findOrFail($record);
 
         // Ambil data pembelian dengan relationship lengkap
         $purchases = AssetPurchase::where('assetrequest_id', $record)
             ->with([
-                'condition', 
+                'condition',
                 'status',
                 'category',
                 'location',
                 'subLocation',
-                'user'
+                'user',
             ])
             ->orderBy('item_index')
             ->get();
@@ -47,13 +47,13 @@ class PurchaseInvoiceController extends Controller
             'purchases' => $purchases,
             'total_price' => $totalPrice,
             'total_quantity' => $totalQuantity,
-            'printed_at' => now(),
+            'printed_at' => Wib::now(),
         ];
 
         // Generate PDF
         $pdf = Pdf::loadView('invoices.purchase-invoice', $data)
             ->setPaper('a4', 'portrait');
 
-        return $pdf->stream('Faktur_Pembelian_' . $request->document_number . '.pdf');
+        return $pdf->stream('Faktur_Pembelian_'.$request->document_number.'.pdf');
     }
 }

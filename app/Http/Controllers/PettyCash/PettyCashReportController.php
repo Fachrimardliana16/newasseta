@@ -10,6 +10,7 @@ use App\Models\PettyCashDeposit;
 use App\Models\PettyCashExpense;
 use App\Services\Fuel\PettyCashLedgerService;
 use App\Support\Terbilang;
+use App\Support\Wib;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -122,12 +123,12 @@ class PettyCashReportController extends Controller
         abort_unless($request->user()?->can('view_petty_cash::deposit'), 403);
 
         $deposit->load(['user.employee.position']);
-        $roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][now()->month - 1];
+        $roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][Wib::now()->month - 1];
 
         $pdf = $this->pdf('petty-cash.pdf.deposit-request-letter', $this->reportData([
             'deposit' => $deposit,
             'terbilang' => Terbilang::convert((float) $deposit->amount),
-            'letter_number' => sprintf('SP-KAS/%03d/%s/%d', $deposit->getKey(), $roman, now()->year),
+            'letter_number' => sprintf('SP-KAS/%03d/%s/%d', $deposit->getKey(), $roman, Wib::now()->year),
             'title' => 'Surat Permohonan Pengisian Kas Kecil',
             'requester' => $deposit->user,
             'signatures' => collect(),
@@ -249,7 +250,7 @@ class PettyCashReportController extends Controller
             'company' => $company,
             'company_logo' => $this->imageDataUri($company->company_logo),
             'signatures' => $data['signatures'] ?? FuelSignature::query()->orderBy('order')->orderBy('id')->get(),
-            'generated_at' => now(),
+            'generated_at' => Wib::now(),
         ]);
     }
 

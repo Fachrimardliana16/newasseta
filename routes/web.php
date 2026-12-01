@@ -123,7 +123,13 @@ Route::get('/storage/{path}', function (string $path) {
     return $disk->response($path, null, ['Cache-Control' => 'private, max-age=86400']);
 })->where('path', '.*')->middleware(EnsureAppAuthenticated::class)->name('storage.fallback');
 
-// Public report verification. The URL is signed with APP_KEY when a PDF is generated.
+// Public report verification. New documents use a short code; the signed route
+// stays available for documents generated before the short-code format.
+Route::get('/v/{code}', [ReportVerificationController::class, 'showByCode'])
+    ->where('code', '[A-Za-z0-9]{12}')
+    ->middleware('throttle:60,1')
+    ->name('reports.verify.code');
+
 Route::get('/verifikasi-laporan', [ReportVerificationController::class, 'show'])
     ->middleware('signed')
     ->name('reports.verify');

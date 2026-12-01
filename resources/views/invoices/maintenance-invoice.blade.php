@@ -306,7 +306,7 @@
         </div>
         <div class="info-row">
             <div class="info-label">Tanggal Cetak</div>
-            <div class="info-value">: {{ \Carbon\Carbon::now()->format('d F Y, H:i') }} WIB</div>
+            <div class="info-value">: {{ \App\Support\Wib::now()->format('d F Y, H:i') }} WIB</div>
         </div>
     </div>
 
@@ -399,7 +399,7 @@
     <!-- Footer -->
     <div class="footer">
         Dokumen ini dicetak secara otomatis oleh Sistem Manajemen Aset PDAM<br>
-        Dicetak pada: {{ \Carbon\Carbon::now()->format('d F Y, H:i:s') }} WIB
+        Dicetak pada: {{ \App\Support\Wib::now()->format('d F Y, H:i:s') }} WIB
     </div>
 </body>
 </html>

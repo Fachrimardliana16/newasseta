@@ -3,7 +3,7 @@
 @endphp
 <div class="signature-section">
     @if (! ($hide_signature_date ?? false))
-        <div class="signature-date">{{ $city ? $city.', ' : '' }}{{ $generated_at?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y') }}</div>
+        <div class="signature-date">{{ $city ? $city.', ' : '' }}{{ $generated_at?->translatedFormat('d F Y') ?? \App\Support\Wib::now()->translatedFormat('d F Y') }}</div>
     @endif
     @foreach ($signatures->chunk(3) as $chunk)
         <table class="signature-table">
