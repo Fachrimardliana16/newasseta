@@ -59,6 +59,29 @@
         </div>
     </div>
 
+    @if (($stats ?? []) !== [])
+        <div class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+            @foreach ($stats as $stat)
+                @php
+                    $tone = match ($stat['tone'] ?? 'blue') {
+                        'emerald' => ['text' => 'text-emerald-700', 'bg' => 'bg-emerald-50', 'dot' => 'bg-emerald-500'],
+                        'amber' => ['text' => 'text-amber-700', 'bg' => 'bg-amber-50', 'dot' => 'bg-amber-500'],
+                        'indigo' => ['text' => 'text-indigo-700', 'bg' => 'bg-indigo-50', 'dot' => 'bg-indigo-500'],
+                        default => ['text' => 'text-blue-800', 'bg' => 'bg-blue-50', 'dot' => 'bg-blue-600'],
+                    };
+                @endphp
+                <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <p class="text-[9px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs">{{ $stat['label'] }}</p>
+                        <span class="mt-1 h-2 w-2 shrink-0 rounded-full {{ $tone['dot'] }}"></span>
+                    </div>
+                    <p class="mt-2 text-lg font-semibold leading-tight tabular-nums {{ $tone['text'] }} sm:text-2xl">{{ $stat['value'] }}</p>
+                    <p class="mt-0.5 text-[10px] leading-tight text-slate-500 sm:text-xs">{{ $stat['hint'] }}</p>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
     @if ($bulkAvailable && count($selected) > 0)
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
             <span><strong>{{ count($selected) }}</strong> data dipilih</span>
@@ -112,7 +135,7 @@
     </div>
 
     {{-- Mobile cards --}}
-    <div class="space-y-3 md:hidden">
+    <div class="grid gap-3 md:grid-cols-2 xl:hidden">
         @forelse ($records as $record)
             @php
                 $identityTitle = data_get($record, $identity['title'] ?? '');
@@ -180,14 +203,14 @@
         @endforelse
 
         @if ($records->hasPages())
-            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="md:col-span-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <x-table-pagination :paginator="$records" />
             </div>
         @endif
     </div>
 
     {{-- Desktop table --}}
-    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm xl:block">
         <div class="relative w-full overflow-x-auto">
             <table class="w-full divide-y divide-slate-200 text-sm" style="min-width: {{ $config['table_min_width'] ?? 960 }}px">
                 <caption class="sr-only">{{ $config['title'] }}</caption>

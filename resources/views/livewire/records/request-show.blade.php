@@ -77,7 +77,28 @@
             <h2 class="text-sm font-semibold text-slate-900">Daftar Barang</h2>
             <p class="mt-0.5 text-xs text-slate-500">Jumlah yang diminta dan yang sudah dibeli.</p>
         </div>
-        <div class="overflow-x-auto">
+        <div class="grid gap-3 p-4 md:grid-cols-2 xl:hidden">
+            @forelse ($assetRequest->items as $item)
+                <article class="rounded-xl border border-slate-200 p-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="truncate text-sm font-semibold text-slate-900">{{ $item->asset_name }}</p>
+                            <p class="mt-0.5 text-xs text-slate-500">{{ $item->category?->name ?? '-' }} · {{ $item->location?->name ?? '-' }}@if ($item->subLocation?->name) / {{ $item->subLocation->name }}@endif</p>
+                        </div>
+                        <span class="shrink-0 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700">{{ $item->quantity }} diminta</span>
+                    </div>
+                    @if ($item->purpose)<p class="mt-2 text-xs text-slate-600">{{ $item->purpose }}</p>@endif
+                    <dl class="mt-3 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-center">
+                        <div><dt class="text-[10px] uppercase tracking-wide text-slate-400">Diminta</dt><dd class="mt-0.5 text-sm font-semibold tabular-nums text-slate-800">{{ $item->quantity }}</dd></div>
+                        <div><dt class="text-[10px] uppercase tracking-wide text-slate-400">Dibeli</dt><dd class="mt-0.5 text-sm font-semibold tabular-nums text-slate-800">{{ $item->purchased_count }}</dd></div>
+                        <div><dt class="text-[10px] uppercase tracking-wide text-slate-400">Sisa</dt><dd class="mt-0.5 text-sm font-semibold tabular-nums {{ $item->remaining_quantity > 0 ? 'text-amber-600' : 'text-emerald-600' }}">{{ $item->remaining_quantity }}</dd></div>
+                    </dl>
+                </article>
+            @empty
+                <p class="col-span-full rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-500">Belum ada barang.</p>
+            @endforelse
+        </div>
+        <div class="hidden overflow-x-auto xl:block">
             <table class="w-full min-w-[680px] divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50/90 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                     <tr>
@@ -120,7 +141,26 @@
             <h2 class="text-sm font-semibold text-slate-900">Riwayat Pembelian</h2>
             <p class="mt-0.5 text-xs text-slate-500">Aset yang dihasilkan dari permintaan ini.</p>
         </div>
-        <div class="overflow-x-auto">
+        <div class="grid gap-3 p-4 md:grid-cols-2 xl:hidden">
+            @forelse ($assetRequest->purchases as $purchase)
+                <article class="rounded-xl border border-slate-200 p-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="truncate text-sm font-semibold text-slate-900">{{ $purchase->asset_name }}</p>
+                            <p class="mt-0.5 text-xs text-slate-500">{{ $purchase->purchase_date?->format('d M Y') ?? '-' }} · {{ $purchase->brand ?? '-' }}</p>
+                        </div>
+                        <p class="shrink-0 text-sm font-semibold tabular-nums text-slate-900">Rp {{ number_format((float) $purchase->price, 0, ',', '.') }}</p>
+                    </div>
+                    <p class="mt-2 font-mono text-[11px] text-slate-500">{{ $purchase->assets_number }}</p>
+                    @if ($purchase->asset)
+                        <a href="{{ route('app.assets.show', $purchase->asset) }}" wire:navigate class="mt-2 inline-flex text-xs font-semibold text-blue-700 hover:underline">Lihat aset →</a>
+                    @endif
+                </article>
+            @empty
+                <p class="col-span-full rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-500">Belum ada pembelian.</p>
+            @endforelse
+        </div>
+        <div class="hidden overflow-x-auto xl:block">
             <table class="w-full min-w-[760px] divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50/90 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                     <tr>

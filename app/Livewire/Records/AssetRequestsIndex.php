@@ -3,6 +3,7 @@
 namespace App\Livewire\Records;
 
 use App\Models\AssetRequests;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -129,6 +130,28 @@ class AssetRequestsIndex extends RecordIndex
             ->log('Permintaan dihapus');
 
         return true;
+    }
+
+    protected function statsForQuery(Builder $query): array
+    {
+        $row = (clone $query)
+            ->reorder()
+            ->selectRaw("count(*) as total,
+                coalesce(sum(case when purchase_status = 'pending' then 1 else 0 end), 0) as pending,
+                coalesce(sum(case when purchase_status = 'in_progress' then 1 else 0 end), 0) as in_progress,
+                coalesce(sum(case when purchase_status = 'purchased' then 1 else 0 end), 0) as purchased,
+                coalesce(sum(total_quantity), 0) as quantity_total")
+            ->first();
+
+        $total = (int) ($row->total ?? 0);
+        $quantity = (int) ($row->quantity_total ?? 0);
+
+        return [
+            ['label' => 'Total Permintaan', 'value' => number_format($total, 0, ',', '.'), 'hint' => number_format($quantity, 0, ',', '.').' unit barang', 'tone' => 'blue'],
+            ['label' => 'Belum Dibeli', 'value' => number_format((int) ($row->pending ?? 0), 0, ',', '.'), 'hint' => 'Menunggu proses pembelian', 'tone' => 'amber'],
+            ['label' => 'Dibeli Sebagian', 'value' => number_format((int) ($row->in_progress ?? 0), 0, ',', '.'), 'hint' => 'Pembelian belum lengkap', 'tone' => 'indigo'],
+            ['label' => 'Sudah Dibeli', 'value' => number_format((int) ($row->purchased ?? 0), 0, ',', '.'), 'hint' => 'Pembelian selesai', 'tone' => 'emerald'],
+        ];
     }
 
     protected function config(): array

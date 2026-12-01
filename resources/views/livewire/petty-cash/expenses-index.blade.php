@@ -40,7 +40,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3"><p class="text-sm font-medium text-blue-900">{{ count($selected) }} pengeluaran dipilih</p><div class="flex gap-2"><button type="button" wire:click="clearSelection" class="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800">Batal pilih</button>@can('delete_petty_cash::expense')<button type="button" wire:click="requestBulkDelete" class="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white">Hapus terpilih</button>@endcan</div></div>
     @endif
 
-    <div class="space-y-3 md:hidden">
+    <div class="grid gap-3 md:grid-cols-2 xl:hidden">
         @forelse ($expenses as $expense)
             <article wire:key="pc-expense-mobile-{{ $expense->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start gap-2.5">
@@ -62,10 +62,10 @@
         @empty
             <div class="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm"><p class="text-sm font-medium text-slate-900">Belum ada pengeluaran</p><p class="mt-1 text-xs text-slate-500">Catat pengeluaran pertama jika saldo tersedia.</p></div>
         @endforelse
-        @if ($expenses->hasPages())<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><x-table-pagination :paginator="$expenses" /></div>@endif
+        @if ($expenses->hasPages())<div class="md:col-span-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><x-table-pagination :paginator="$expenses" /></div>@endif
     </div>
 
-    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm xl:block">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[960px] divide-y divide-slate-100 text-sm">
                 <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">

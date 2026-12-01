@@ -47,7 +47,7 @@
 
     <div class="grid gap-5 xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)] xl:items-start">
         <section class="xl:sticky xl:top-24">
-            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="md:col-span-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="border-b border-slate-100 px-5 py-4">
                     <h2 class="text-sm font-semibold text-slate-900">Form Stock</h2>
                     <p class="mt-0.5 text-xs text-slate-500">Tambahkan stok masuk ke persediaan ATK.</p>
@@ -123,7 +123,7 @@
                 </div>
             </div>
 
-            <div class="hidden overflow-x-auto md:block">
+            <div class="hidden overflow-x-auto xl:block">
                 <table class="w-full min-w-[680px] text-left text-sm">
                     <thead class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                         <tr>
@@ -153,7 +153,7 @@
                 </table>
             </div>
 
-            <div class="divide-y divide-slate-100 md:hidden">
+            <div class="divide-y divide-slate-100 xl:hidden">
                 @forelse ($history as $movement)
                     <div class="space-y-2 px-4 py-3">
                         <div class="flex items-start justify-between gap-2">
@@ -173,7 +173,7 @@
             </div>
 
             @if ($history->hasPages())
-                <div class="border-t border-slate-100 px-4 py-3">
+                <div class="md:col-span-2 border-t border-slate-100 px-4 py-3">
                     <x-table-pagination :paginator="$history" />
                 </div>
             @endif
@@ -237,7 +237,7 @@
                             <h3 class="text-sm font-semibold text-slate-900">Riwayat Pengambilan</h3>
                             <span class="text-xs text-slate-500">{{ $usageMovements->total() }} transaksi</span>
                         </div>
-                        <div class="hidden overflow-x-auto md:block">
+                        <div class="hidden overflow-x-auto xl:block">
                             <table class="w-full min-w-[760px] text-left text-sm">
                                 <thead class="border-b border-slate-200 bg-slate-50/80 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
                                     <tr>
@@ -265,7 +265,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        <div class="divide-y divide-slate-100 md:hidden">
+                        <div class="divide-y divide-slate-100 xl:hidden">
                             @forelse ($usageMovements as $movement)
                                 <div class="space-y-2 px-4 py-3">
                                     <div class="flex items-start justify-between gap-2">
@@ -279,7 +279,7 @@
                             @endforelse
                         </div>
                         @if ($usageMovements->hasPages())
-                            <div class="border-t border-slate-100 px-4 py-3"><x-table-pagination :paginator="$usageMovements" /></div>
+                            <div class="md:col-span-2 border-t border-slate-100 px-4 py-3"><x-table-pagination :paginator="$usageMovements" /></div>
                         @endif
                     </div>
                 </div>

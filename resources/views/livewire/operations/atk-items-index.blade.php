@@ -86,7 +86,7 @@
 
     <div class="grid gap-5 xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)] xl:items-start">
         <section id="atk-usage-form" class="{{ $usageOpen ? '' : 'hidden' }} xl:sticky xl:top-24 xl:block scroll-mt-24">
-            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="md:col-span-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
                     <div>
                         <h2 class="text-sm font-semibold text-slate-900">Pengambilan ATK</h2>
@@ -237,7 +237,7 @@
                 </div>
             @endif
 
-            <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+            <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm xl:block">
                 <div class="relative w-full overflow-x-auto">
                     <table class="w-full min-w-[760px] table-fixed text-left text-sm">
                         <thead class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
@@ -311,13 +311,13 @@
                     </table>
                 </div>
                 @if ($items->hasPages())
-                    <div class="border-t border-slate-100 px-4 py-3">
+                    <div class="md:col-span-2 border-t border-slate-100 px-4 py-3">
                         <x-table-pagination :paginator="$items" />
                     </div>
                 @endif
             </div>
 
-            <div class="space-y-3 md:hidden">
+            <div class="grid gap-3 md:grid-cols-2 xl:hidden">
                 @forelse ($items as $item)
                     @php $isLow = $item->isLowStock($lowStockThreshold); @endphp
                     <article wire:key="atk-mobile-{{ $item->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">

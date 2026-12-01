@@ -24,7 +24,30 @@
         <div class="mt-3 flex items-center justify-between"><button type="button" wire:click="resetFilters" class="text-xs font-medium text-slate-500 hover:text-slate-800">Reset filter</button><select wire:model.live="perPage" class="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs">@foreach ([10, 25, 50] as $size)<option value="{{ $size }}">{{ $size }}</option>@endforeach</select></div>
     </div>
 
-    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="grid gap-3 md:grid-cols-2 xl:hidden">
+        @forelse ($expenses as $expense)
+            <article wire:key="pc-archive-mobile-{{ $expense->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="truncate text-sm font-semibold text-slate-900">{{ $expense->expense_number ?: '#'.$expense->original_id }}</p>
+                        <p class="mt-0.5 text-xs text-slate-500">{{ $expense->date?->translatedFormat('d M Y') }} · {{ $expense->category?->name ?? '-' }}</p>
+                        <p class="mt-1 truncate text-xs text-slate-700">{{ $expense->recipient }}</p>
+                    </div>
+                    <p class="shrink-0 text-sm font-semibold tabular-nums text-slate-700">Rp {{ number_format((float) $expense->amount, 0, ',', '.') }}</p>
+                </div>
+                <div class="mt-3 rounded-xl bg-rose-50 px-3 py-2">
+                    <p class="text-[10px] font-semibold uppercase tracking-wide text-rose-700">Alasan</p>
+                    <p class="mt-0.5 line-clamp-3 text-xs text-rose-800">{{ $expense->deletion_reason ?: '-' }}</p>
+                </div>
+                <p class="mt-2 text-[10px] text-slate-400">Dihapus {{ $expense->deleted_at?->format('d M Y H:i') }} oleh {{ $expense->deletedBy?->name ?? '-' }}</p>
+            </article>
+        @empty
+            <div class="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm md:col-span-2"><p class="text-sm font-medium text-slate-900">Arsip kosong</p><p class="mt-1 text-xs text-slate-500">Belum ada pengeluaran yang dihapus.</p></div>
+        @endforelse
+        @if ($expenses->hasPages())<div class="md:col-span-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><x-table-pagination :paginator="$expenses" /></div>@endif
+    </div>
+
+    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm xl:block">
         <div class="overflow-x-auto"><table class="w-full min-w-[860px] divide-y divide-slate-100 text-sm">
             <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500"><tr><th class="px-5 py-3.5">Nomor</th><th class="px-5 py-3.5">Tanggal</th><th class="px-5 py-3.5">Kategori</th><th class="px-5 py-3.5">Penerima</th><th class="px-5 py-3.5 text-right">Nominal</th><th class="px-5 py-3.5">Alasan</th><th class="px-5 py-3.5">Dihapus</th></tr></thead>
             <tbody class="divide-y divide-slate-100">@forelse ($expenses as $expense)<tr wire:key="pc-archive-{{ $expense->id }}" class="hover:bg-slate-50/60"><td class="px-5 py-4 font-medium text-slate-900">{{ $expense->expense_number ?: '#'.$expense->original_id }}</td><td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ $expense->date?->translatedFormat('d M Y') }}</td><td class="px-5 py-4 text-slate-600">{{ $expense->category?->name ?? '-' }}</td><td class="px-5 py-4 text-slate-700">{{ $expense->recipient }}</td><td class="whitespace-nowrap px-5 py-4 text-right font-medium tabular-nums text-slate-700">Rp {{ number_format((float) $expense->amount, 0, ',', '.') }}</td><td class="max-w-[18rem] px-5 py-4"><p class="line-clamp-2 text-xs text-slate-600">{{ $expense->deletion_reason ?: '-' }}</p></td><td class="px-5 py-4 text-xs text-slate-500">{{ $expense->deletedBy?->name ?? '-' }}<br><span class="text-[11px]">{{ $expense->deleted_at?->format('d M Y H:i') }}</span></td></tr>@empty<tr><td colspan="7" class="px-6 py-16 text-center text-sm text-slate-500">Arsip kosong.</td></tr>@endforelse</tbody>

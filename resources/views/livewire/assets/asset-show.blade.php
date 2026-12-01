@@ -159,7 +159,18 @@
         </div>
 
         @if ($tab === 'mutasi')
-        <div class="relative w-full overflow-x-auto">
+        <div class="grid gap-3 p-4 md:grid-cols-2 xl:hidden">
+            @forelse ($items as $mutation)
+                <article wire:key="asset-mutation-mobile-{{ $mutation->getKey() }}" class="rounded-xl border border-slate-200 p-4">
+                    <div class="flex items-start justify-between gap-3"><div class="min-w-0"><p class="text-sm font-semibold text-slate-900">{{ $mutation->transactionStatus?->name ?? 'Mutasi' }}</p><p class="mt-0.5 text-xs text-slate-500">{{ $mutation->mutation_date?->format('d M Y') ?? '-' }} · {{ $mutation->mutations_number }}</p></div><span class="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-medium text-slate-600">{{ $mutation->MutationCondition?->name ?? '-' }}</span></div>
+                    <dl class="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-xs"><div><dt class="text-[10px] uppercase tracking-wide text-slate-400">Pegawai</dt><dd class="mt-0.5 text-slate-700">{{ $mutation->AssetsMutationemployee?->name ?? '-' }}</dd></div><div><dt class="text-[10px] uppercase tracking-wide text-slate-400">Lokasi</dt><dd class="mt-0.5 text-slate-700">{{ $mutation->AssetsMutationlocation?->name ?? '-' }}@if ($mutation->AssetsMutationsubLocation?->name) / {{ $mutation->AssetsMutationsubLocation->name }}@endif</dd></div></dl>
+                </article>
+            @empty
+                <p class="col-span-full rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-500">Belum ada mutasi.</p>
+            @endforelse
+            @if ($items->hasPages())<div class="md:col-span-2"><x-table-pagination :paginator="$items" /></div>@endif
+        </div>
+        <div class="relative hidden w-full overflow-x-auto xl:block">
             <table class="w-full min-w-[760px] divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                     <tr><th class="whitespace-nowrap px-5 py-3.5">Tanggal</th><th class="whitespace-nowrap px-5 py-3.5">Jenis</th><th class="whitespace-nowrap px-5 py-3.5">Pegawai</th><th class="whitespace-nowrap px-5 py-3.5">Lokasi</th><th class="whitespace-nowrap px-5 py-3.5">Kondisi</th><th class="whitespace-nowrap px-5 py-3.5">Nomor</th></tr>
@@ -187,7 +198,18 @@
             <x-table-pagination :paginator="$items" />
         </div>
         @elseif ($tab === 'monitoring')
-        <div class="relative w-full overflow-x-auto">
+        <div class="grid gap-3 p-4 md:grid-cols-2 xl:hidden">
+            @forelse ($items as $item)
+                <article wire:key="asset-monitoring-mobile-{{ $item->getKey() }}" class="rounded-xl border border-slate-200 p-4">
+                    <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-semibold text-slate-900">{{ $item->monitoring_date ? \Illuminate\Support\Carbon::parse($item->monitoring_date)->format('d M Y') : '-' }}</p><p class="mt-0.5 text-xs text-slate-500">Oleh {{ $item->user?->name ?? '-' }}</p></div><p class="text-xs text-slate-500">{{ $item->MonitoringoldCondition?->name ?? '-' }} <span class="text-slate-300">→</span> <span class="font-semibold text-slate-800">{{ $item->MonitoringNewCondition?->name ?? '-' }}</span></p></div>
+                    @if ($item->desc)<p class="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-600">{{ $item->desc }}</p>@endif
+                </article>
+            @empty
+                <p class="col-span-full rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-500">Belum ada monitoring.</p>
+            @endforelse
+            @if ($items->hasPages())<div class="md:col-span-2"><x-table-pagination :paginator="$items" /></div>@endif
+        </div>
+        <div class="relative hidden w-full overflow-x-auto xl:block">
             <table class="w-full min-w-[760px] divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                     <tr><th class="whitespace-nowrap px-5 py-3.5">Tanggal</th><th class="whitespace-nowrap px-5 py-3.5">Kondisi Lama</th><th class="whitespace-nowrap px-5 py-3.5">Kondisi Baru</th><th class="whitespace-nowrap px-5 py-3.5">Oleh</th><th class="whitespace-nowrap px-5 py-3.5">Catatan</th></tr>
@@ -209,7 +231,19 @@
             <x-table-pagination :paginator="$items" />
         </div>
         @elseif ($tab === 'pemeliharaan')
-        <div class="relative w-full overflow-x-auto">
+        <div class="grid gap-3 p-4 md:grid-cols-2 xl:hidden">
+            @forelse ($items as $item)
+                <article wire:key="asset-maintenance-mobile-{{ $item->getKey() }}" class="rounded-xl border border-slate-200 p-4">
+                    <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-semibold text-slate-900">{{ $item->service_type }}</p><p class="mt-0.5 text-xs text-slate-500">{{ $item->maintenance_date ? \Illuminate\Support\Carbon::parse($item->maintenance_date)->format('d M Y') : '-' }}</p></div><p class="text-sm font-semibold tabular-nums text-slate-900">Rp {{ number_format((float) $item->service_cost, 0, ',', '.') }}</p></div>
+                    <p class="mt-2 text-xs text-slate-600">{{ $item->location_service }}</p>
+                    @if ($item->desc)<p class="mt-2 border-t border-slate-100 pt-2 text-xs text-slate-600">{{ $item->desc }}</p>@endif
+                </article>
+            @empty
+                <p class="col-span-full rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-500">Belum ada pemeliharaan.</p>
+            @endforelse
+            @if ($items->hasPages())<div class="md:col-span-2"><x-table-pagination :paginator="$items" /></div>@endif
+        </div>
+        <div class="relative hidden w-full overflow-x-auto xl:block">
             <table class="w-full min-w-[760px] divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                     <tr><th class="whitespace-nowrap px-5 py-3.5">Tanggal</th><th class="whitespace-nowrap px-5 py-3.5">Jenis</th><th class="whitespace-nowrap px-5 py-3.5">Lokasi Service</th><th class="whitespace-nowrap px-5 py-3.5 text-right">Biaya</th><th class="whitespace-nowrap px-5 py-3.5">Catatan</th></tr>
@@ -231,7 +265,18 @@
             <x-table-pagination :paginator="$items" />
         </div>
         @elseif ($tab === 'penghapusan')
-        <div class="relative w-full overflow-x-auto">
+        <div class="grid gap-3 p-4 md:grid-cols-2 xl:hidden">
+            @forelse ($items as $item)
+                <article wire:key="asset-disposal-mobile-{{ $item->getKey() }}" class="rounded-xl border border-slate-200 p-4">
+                    <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-semibold text-slate-900">{{ ucwords($item->disposal_process) }}</p><p class="mt-0.5 text-xs text-slate-500">{{ $item->disposal_date ? \Illuminate\Support\Carbon::parse($item->disposal_date)->format('d M Y') : '-' }} · {{ $item->disposals_number }}</p></div><p class="text-sm font-semibold tabular-nums text-slate-900">Rp {{ number_format((float) $item->disposal_value, 0, ',', '.') }}</p></div>
+                    <p class="mt-2 border-t border-slate-100 pt-2 text-xs text-slate-600">{{ $item->disposal_reason }}</p>
+                </article>
+            @empty
+                <p class="col-span-full rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-500">Belum ada penghapusan.</p>
+            @endforelse
+            @if ($items->hasPages())<div class="md:col-span-2"><x-table-pagination :paginator="$items" /></div>@endif
+        </div>
+        <div class="relative hidden w-full overflow-x-auto xl:block">
             <table class="w-full min-w-[760px] divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                     <tr><th class="whitespace-nowrap px-5 py-3.5">Tanggal</th><th class="whitespace-nowrap px-5 py-3.5">Nomor</th><th class="whitespace-nowrap px-5 py-3.5">Proses</th><th class="whitespace-nowrap px-5 py-3.5 text-right">Nilai</th><th class="whitespace-nowrap px-5 py-3.5">Alasan</th></tr>
@@ -253,7 +298,18 @@
             <x-table-pagination :paginator="$items" />
         </div>
         @elseif ($tab === 'pajak')
-        <div class="relative w-full overflow-x-auto">
+        <div class="grid gap-3 p-4 md:grid-cols-2 xl:hidden">
+            @forelse ($items as $tax)
+                <article wire:key="asset-tax-mobile-{{ $tax->getKey() }}" class="rounded-xl border border-slate-200 p-4">
+                    <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-semibold text-slate-900">{{ $tax->taxType?->name ?? '-' }}</p><p class="mt-0.5 text-xs text-slate-500">Tahun {{ $tax->tax_year }} · jatuh tempo {{ $tax->due_date?->format('d M Y') ?? '-' }}</p></div><span class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-medium {{ $tax->payment_status === 'paid' ? 'bg-emerald-50 text-emerald-700' : ($tax->payment_status === 'overdue' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700') }}">{{ ucfirst($tax->payment_status) }}</span></div>
+                    <dl class="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-xs"><div><dt class="text-[10px] uppercase tracking-wide text-slate-400">Nominal</dt><dd class="mt-0.5 font-semibold tabular-nums text-slate-800">Rp {{ number_format((float) $tax->tax_amount, 0, ',', '.') }}</dd></div><div><dt class="text-[10px] uppercase tracking-wide text-slate-400">Denda</dt><dd class="mt-0.5 font-semibold tabular-nums text-slate-800">Rp {{ number_format((float) $tax->penalty_amount, 0, ',', '.') }}</dd></div></dl>
+                </article>
+            @empty
+                <p class="col-span-full rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-500">Belum ada pajak.</p>
+            @endforelse
+            @if ($items->hasPages())<div class="md:col-span-2"><x-table-pagination :paginator="$items" /></div>@endif
+        </div>
+        <div class="relative hidden w-full overflow-x-auto xl:block">
             <table class="w-full min-w-[760px] divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                     <tr><th class="whitespace-nowrap px-5 py-3.5">Jenis</th><th class="whitespace-nowrap px-5 py-3.5">Tahun</th><th class="whitespace-nowrap px-5 py-3.5 text-right">Nominal</th><th class="whitespace-nowrap px-5 py-3.5 text-right">Denda</th><th class="whitespace-nowrap px-5 py-3.5">Jatuh Tempo</th><th class="whitespace-nowrap px-5 py-3.5">Status</th></tr>

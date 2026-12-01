@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Records;
 
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -188,14 +189,10 @@ abstract class RecordIndex extends Component
         $config = $this->config();
         $model = $config['model'];
 
-        $query = $model::query()->with($config['with'] ?? []);
+        $query = $model::query();
 
         if (! empty($config['scope_to_user']) && auth()->user() !== null) {
             $query->visibleTo(auth()->user());
-        }
-
-        if (! empty($config['with_count'])) {
-            $query->withCount($config['with_count']);
         }
 
         if (trim($this->q) !== '') {
@@ -223,6 +220,14 @@ abstract class RecordIndex extends Component
             $query->where($config['status_filter_field'], $this->statusFilter);
         }
 
+        $stats = $this->statsForQuery(clone $query);
+
+        $query->with($config['with'] ?? []);
+
+        if (! empty($config['with_count'])) {
+            $query->withCount($config['with_count']);
+        }
+
         $perPage = in_array($this->perPage, [10, 25, 50], true) ? $this->perPage : 10;
 
         $sortable = $this->sortableColumns();
@@ -244,7 +249,16 @@ abstract class RecordIndex extends Component
             'sortable' => $sortable,
             'bulkEnabled' => $this->canBulkDelete(),
             'bulkAvailable' => $this->canBulkDelete() || $this->canBulkPasswordDelete(),
+            'stats' => $stats,
         ]);
+    }
+
+    /**
+     * @return array<int, array<string, string>>
+     */
+    protected function statsForQuery(Builder $query): array
+    {
+        return [];
     }
 
     /**

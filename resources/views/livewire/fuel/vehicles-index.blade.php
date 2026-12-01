@@ -95,7 +95,7 @@
         </div>
     </div>
 
-    <div class="space-y-3 md:hidden">
+    <div class="grid gap-3 md:grid-cols-2 xl:hidden">
         @forelse ($vehicles as $vehicle)
             <article wire:key="vehicle-mobile-{{ $vehicle->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start justify-between gap-3">
@@ -129,11 +129,11 @@
             </div>
         @endforelse
         @if ($vehicles->hasPages())
-            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><x-table-pagination :paginator="$vehicles" /></div>
+            <div class="md:col-span-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><x-table-pagination :paginator="$vehicles" /></div>
         @endif
     </div>
 
-    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm xl:block">
         <div class="relative w-full overflow-x-auto">
             <table class="w-full min-w-[920px] divide-y divide-slate-100 text-sm">
                 <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">

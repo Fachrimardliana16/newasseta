@@ -79,7 +79,7 @@
         </div>
     @endif
 
-    <div class="space-y-3 md:hidden">
+    <div class="grid gap-3 md:grid-cols-2 xl:hidden">
         @forelse ($deposits as $deposit)
             <article wire:key="pc-deposit-mobile-{{ $deposit->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start gap-2.5">
@@ -106,10 +106,10 @@
         @empty
             <div class="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm"><p class="text-sm font-medium text-slate-900">Belum ada pengisian kas</p><p class="mt-1 text-xs text-slate-500">Tambahkan dana kas kecil pertama.</p></div>
         @endforelse
-        @if ($deposits->hasPages())<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><x-table-pagination :paginator="$deposits" /></div>@endif
+        @if ($deposits->hasPages())<div class="md:col-span-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><x-table-pagination :paginator="$deposits" /></div>@endif
     </div>
 
-    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm xl:block">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[860px] divide-y divide-slate-100 text-sm">
                 <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">

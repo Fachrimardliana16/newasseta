@@ -7,8 +7,10 @@ use Illuminate\Http\Request;
 
 class AssetBarcodeController extends Controller
 {
-    public function printBarcode($id)
+    public function printBarcode(Request $request, $id)
     {
+        abort_unless($request->user()?->can('view_asset'), 403);
+
         $asset = Asset::with(['categoryAsset', 'conditionAsset', 'assetsStatus'])->findOrFail($id);
 
         return view('assets.print-barcode', compact('asset'));
@@ -19,6 +21,8 @@ class AssetBarcodeController extends Controller
      */
     public function printBarcodeBulk(Request $request)
     {
+        abort_unless($request->user()?->can('view_asset'), 403);
+
         $ids = $request->input('ids');
 
         if (! $ids) {
@@ -26,7 +30,13 @@ class AssetBarcodeController extends Controller
         }
 
         // Convert comma-separated string to array
-        $idsArray = is_array($ids) ? $ids : explode(',', $ids);
+        $idsArray = collect(is_array($ids) ? $ids : explode(',', (string) $ids))
+            ->map(fn ($id): string => trim((string) $id))
+            ->filter()
+            ->unique()
+            ->take(500)
+            ->values()
+            ->all();
 
         // Get all assets
         $assets = Asset::with(['categoryAsset', 'conditionAsset', 'assetsStatus'])

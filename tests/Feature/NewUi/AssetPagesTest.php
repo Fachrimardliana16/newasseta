@@ -104,6 +104,8 @@ class AssetPagesTest extends TestCase
         $this->actingAs($this->user)
             ->get('/app/assets')
             ->assertOk()
+            ->assertSee('Daftar Aset')
+            ->assertSee('Status / Pemegang')
             ->assertSee('Laptop Uji')
             ->assertSee('Printer Uji')
             ->assertSee('AST-TEST-0001')
@@ -286,6 +288,18 @@ class AssetPagesTest extends TestCase
             ->set('holding', 'never_mutated')
             ->assertSee('Printer Uji')
             ->assertDontSee('Laptop Uji');
+    }
+
+    public function test_bulk_asset_labels_can_be_printed_for_selected_assets(): void
+    {
+        $response = $this->actingAs($this->user)->get(route('asset.print-barcode-bulk', [
+            'ids' => $this->laptop->id.','.$this->printer->id,
+        ]));
+
+        $response->assertOk()
+            ->assertSee('Preview Stiker Aset Massal')
+            ->assertSee($this->laptop->assets_number)
+            ->assertSee($this->printer->assets_number);
     }
 
     public function test_the_asset_detail_page_renders(): void

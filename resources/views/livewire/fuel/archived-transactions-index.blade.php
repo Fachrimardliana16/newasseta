@@ -64,7 +64,7 @@
         </div>
     </div>
 
-    <div class="space-y-3 md:hidden">
+    <div class="grid gap-3 md:grid-cols-2 xl:hidden">
         @forelse ($transactions as $transaction)
             <article wire:key="archive-mobile-{{ $transaction->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start justify-between gap-3">
@@ -84,11 +84,11 @@
             <div class="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm"><p class="text-sm font-medium text-slate-900">Arsip kosong</p><p class="mt-1 text-xs text-slate-500">Belum ada transaksi yang dihapus.</p></div>
         @endforelse
         @if ($transactions->hasPages())
-            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><x-table-pagination :paginator="$transactions" /></div>
+            <div class="md:col-span-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><x-table-pagination :paginator="$transactions" /></div>
         @endif
     </div>
 
-    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm xl:block">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[900px] divide-y divide-slate-100 text-sm">
                 <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">

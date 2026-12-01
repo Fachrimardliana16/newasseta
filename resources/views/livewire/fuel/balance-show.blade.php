@@ -71,7 +71,18 @@
             </div>
             <a href="{{ route('app.fuel.transactions.index', ['fuel_type' => $balance->fuel_type_id]) }}" wire:navigate class="text-xs font-semibold text-blue-700 hover:text-blue-900">Lihat semua transaksi →</a>
         </div>
-        <div class="overflow-x-auto">
+        <div class="grid gap-3 p-4 md:grid-cols-2 xl:hidden">
+            @forelse ($transactions as $transaction)
+                <article wire:key="balance-trx-mobile-{{ $transaction->id }}" class="rounded-xl border border-slate-200 p-4">
+                    <div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="{{ route('app.fuel.transactions.show', $transaction) }}" wire:navigate class="block truncate text-sm font-semibold text-slate-900">{{ $transaction->transaction_number ?: '#'.$transaction->id }}</a><p class="mt-0.5 text-xs text-slate-500">{{ $transaction->usage_date?->translatedFormat('d M Y') }} · {{ $transaction->license_plate }}</p></div><p class="shrink-0 text-sm font-semibold tabular-nums text-slate-900">Rp {{ number_format((float) $transaction->amount, 0, ',', '.') }}</p></div>
+                    <p class="mt-2 text-xs text-slate-600">{{ $transaction->owner }} · {{ number_format((float) $transaction->volume, 2, ',', '.') }} L</p>
+                </article>
+            @empty
+                <p class="col-span-full rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-500">Belum ada transaksi yang memakai deposit ini.</p>
+            @endforelse
+            @if ($transactions->hasPages())<div class="md:col-span-2"><x-table-pagination :paginator="$transactions" /></div>@endif
+        </div>
+        <div class="hidden overflow-x-auto xl:block">
             <table class="w-full min-w-[720px] divide-y divide-slate-100 text-sm">
                 <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                     <tr>

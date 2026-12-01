@@ -40,7 +40,7 @@
         </div>
     </div>
 
-    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm xl:block">
         <div class="relative w-full overflow-x-auto">
             <table class="w-full min-w-[760px] table-fixed text-left text-sm">
                 <thead class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
@@ -100,11 +100,11 @@
             </table>
         </div>
         @if ($roles->hasPages())
-            <div class="border-t border-slate-100 px-4 py-3"><x-table-pagination :paginator="$roles" /></div>
+            <div class="md:col-span-2 border-t border-slate-100 px-4 py-3"><x-table-pagination :paginator="$roles" /></div>
         @endif
     </div>
 
-    <div class="space-y-3 md:hidden">
+    <div class="grid gap-3 md:grid-cols-2 xl:hidden">
         @forelse ($roles as $role)
             <article wire:key="admin-role-mobile-{{ $role->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start justify-between gap-2">

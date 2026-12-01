@@ -65,7 +65,7 @@
     </div>
 
     {{-- Mobile cards --}}
-    <div class="space-y-3 md:hidden">
+    <div class="grid gap-3 md:grid-cols-2 xl:hidden">
         @forelse ($records as $record)
             @php
                 $titleKey = $config['mobile_title'] ?? $config['columns'][0]['key'];
@@ -139,13 +139,13 @@
         @endforelse
 
         @if ($records->hasPages())
-            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="md:col-span-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <x-table-pagination :paginator="$records" />
             </div>
         @endif
     </div>
 
-    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm xl:block">
         <p class="border-b border-slate-100 px-4 py-2 text-[11px] text-slate-400 sm:hidden">Geser tabel ke samping untuk melihat kolom lainnya.</p>
         <div class="relative w-full overflow-x-auto">
             <table class="w-full min-w-[680px] divide-y divide-slate-100 text-sm">

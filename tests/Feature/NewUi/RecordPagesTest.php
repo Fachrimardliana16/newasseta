@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\NewUi;
 
+use App\Livewire\Records\AssetPurchasesIndex;
+use App\Livewire\Records\AssetRequestsIndex;
 use App\Models\AssetRequests;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -51,6 +53,33 @@ class RecordPagesTest extends TestCase
         $this->get(route('app.master.categories'))->assertRedirect(route('app.login'));
     }
 
+    public function test_request_and_purchase_pages_show_summary_widgets(): void
+    {
+        AssetRequests::create([
+            'document_number' => 'REQ-WIDGET-001',
+            'date' => '2026-02-01',
+            'total_items' => 2,
+            'total_quantity' => 3,
+            'desc' => 'Permintaan untuk widget',
+            'docs' => '',
+            'users_id' => $this->user->id,
+            'purchase_status' => 'pending',
+        ]);
+
+        $this->actingAs($this->user);
+
+        Livewire::test(AssetRequestsIndex::class)
+            ->assertSee('Total Permintaan')
+            ->assertSee('Belum Dibeli')
+            ->assertSee('Dibeli Sebagian')
+            ->assertSee('Sudah Dibeli');
+
+        Livewire::test(AssetPurchasesIndex::class)
+            ->assertSee('Total Permintaan')
+            ->assertSee('Sedang Diproses')
+            ->assertSee('Sudah Dibeli');
+    }
+
     public function test_request_page_lists_and_searches_records(): void
     {
         AssetRequests::create([
@@ -74,7 +103,7 @@ class RecordPagesTest extends TestCase
         ]);
 
         Livewire::actingAs($this->user)
-            ->test(\App\Livewire\Records\AssetRequestsIndex::class)
+            ->test(AssetRequestsIndex::class)
             ->assertSee('REQ-2026-001')
             ->assertSee('REQ-2026-002')
             ->set('q', 'printer')
