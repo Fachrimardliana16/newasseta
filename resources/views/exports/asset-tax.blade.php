@@ -284,6 +284,8 @@
     @endif
 
     <!-- FOOTER -->
+    @include('pdf.partials.verification', ['verificationTitle' => 'Laporan Pembayaran Pajak Aset'])
+
     <div class="footer">
         <p>Dicetak pada: {{ now()->format('d F Y H:i') }} WIB</p>
     </div>

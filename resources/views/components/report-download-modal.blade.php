@@ -92,7 +92,7 @@
                     </div>
                 @endif
 
-                <p class="rounded-xl bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-500">Laporan akan dibuka sebagai PDF di tab baru. Filter yang sama juga tersedia di halaman ini.</p>
+                <p class="rounded-xl bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-500">Laporan akan dibuka sebagai PDF A4 dengan kop, watermark, dan QR verifikasi di tab baru. Filter yang sama juga tersedia di halaman ini.</p>
 
                 <div class="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3">
                     <button type="button" x-on:click="open = false" class="rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50">Batal</button>

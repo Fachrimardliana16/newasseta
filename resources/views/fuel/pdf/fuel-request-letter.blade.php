@@ -62,4 +62,17 @@
             Demikian surat permohonan ini kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.
         </p>
     </div>
+
+    <div class="request-signature">
+        <p class="signature-place">{{ $company->regency ? $company->regency.', ' : '' }}{{ $generated_at->translatedFormat('d F Y') }}</p>
+        <p class="signature-place">Pemohon,</p>
+        <div class="signature-space"></div>
+        <p class="signature-name">{{ $requester?->name ?? '................................' }}</p>
+        <p class="signature-position">
+            {{ $requester?->employee?->position?->name ?? 'Pemohon' }}
+            @if ($requester?->employee?->nippam)
+                · NIP. {{ $requester->employee->nippam }}
+            @endif
+        </p>
+    </div>
 @endsection

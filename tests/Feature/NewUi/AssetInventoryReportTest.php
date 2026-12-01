@@ -124,6 +124,27 @@ class AssetInventoryReportTest extends TestCase
             ->assertDontSee('Aset Sub Kedua');
     }
 
+    public function test_inventory_report_can_be_downloaded_as_verified_a4_pdf(): void
+    {
+        $location = $this->makeLocation('Lokasi Unduh PDF');
+        $subLocation = $this->makeSubLocation($location, 'Sub Unduh PDF');
+        $this->makePlacedAsset('AST-INV-202', 'Aset Unduh PDF', $location, $subLocation);
+
+        $response = $this->get(route('app.assets.inventory', ['download' => 'pdf']));
+
+        $response->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+
+        $disposition = (string) $response->headers->get('Content-Disposition');
+
+        $this->assertStringContainsString('attachment', $disposition);
+        $this->assertStringContainsString('inventaris-aset-', $disposition);
+        $this->assertStringContainsString('.pdf', $disposition);
+
+        $this->assertStringContainsString('595.28', (string) $response->getContent());
+        $this->assertStringContainsString('841.89', (string) $response->getContent());
+    }
+
     public function test_inventory_report_can_be_downloaded_as_word_document(): void
     {
         $location = $this->makeLocation('Lokasi Unduh');

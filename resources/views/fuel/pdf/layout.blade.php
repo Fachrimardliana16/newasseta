@@ -115,6 +115,11 @@
         .letter-info .separator { width: 8px; padding-left: 0; padding-right: 0; color: #64748b; }
         .letter-info .value { font-weight: bold; color: #0f172a; }
         .letter-closing { margin-top: 12px; }
+        .request-signature { width: 42%; margin: 26px 0 0 auto; text-align: center; page-break-inside: avoid; }
+        .request-signature .signature-place { margin: 0; font-size: 9px; color: #334155; }
+        .request-signature .signature-space { height: 58px; }
+        .request-signature .signature-name { margin: 0; font-weight: bold; text-decoration: underline; font-size: 9.5px; }
+        .request-signature .signature-position { margin: 1px 0 0; font-size: 8px; color: #475569; }
         .page-break { page-break-before: always; }
         @yield('styles')
     </style>
@@ -129,6 +134,7 @@
     @if (($signatures ?? collect())->isNotEmpty())
         @include('fuel.pdf.partials.signatures')
     @endif
+    @include('pdf.partials.verification')
     <div class="footer">
         <table style="width:100%;border-collapse:collapse;">
             <tr>

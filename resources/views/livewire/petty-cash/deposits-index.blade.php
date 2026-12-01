@@ -114,6 +114,7 @@
                     @can('update_petty_cash::deposit')
                         <a href="{{ route('app.petty-cash.deposits.edit', $deposit) }}" wire:navigate.hover class="flex-1 rounded-xl bg-blue-50 px-3 py-2 text-center text-xs font-semibold text-blue-800">Edit</a>
                     @endcan
+                    <a href="{{ route('app.petty-cash.deposits.letter', $deposit) }}" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600">Surat</a>
                     @if ($deposit->receipt)
                         <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($deposit->receipt) }}" target="_blank" rel="noopener" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600">Bukti</a>
                     @endif
@@ -159,6 +160,7 @@
                             </td>
                             <td class="whitespace-nowrap py-4 pl-3 pr-6 text-right">
                                 <div class="flex items-center justify-end gap-1">
+                                    <a href="{{ route('app.petty-cash.deposits.letter', $deposit) }}" title="Surat Pengajuan" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3.75h7.5l3 3v13.5h-10.5V3.75Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M14.25 3.75v3h3M9 11.25h6M9 14.25h6M9 17.25h4.5"/></svg></a>
                                     @can('update_petty_cash::deposit')
                                         <a href="{{ route('app.petty-cash.deposits.edit', $deposit) }}" wire:navigate.hover title="Edit" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
                                     @endcan

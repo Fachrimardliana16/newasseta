@@ -1,3 +1,6 @@
+@php
+    $forPdf = $forPdf ?? false;
+@endphp
 <!DOCTYPE html>
 <html lang="id" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
 <head>
@@ -11,6 +14,8 @@
         @page { size: A4 landscape; margin: 12mm; }
         * { box-sizing: border-box; }
         body { margin: 0; padding: 24px; background: #f1f5f9; color: #0f172a; font-family: Arial, Helvetica, sans-serif; font-size: 12px; }
+        body.pdf-body { background: #fff; padding: 0; }
+        .sheet.pdf-sheet { max-width: none; border: 0; border-radius: 0; padding: 0; background: #fff; }
         .toolbar { max-width: 1180px; margin: 0 auto 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
         .toolbar a, .toolbar button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f172a; cursor: pointer; font-size: 12px; font-weight: 700; padding: 8px 12px; text-decoration: none; }
         .toolbar a.primary, .toolbar button.primary { background: #1e3a8a; border-color: #1e3a8a; color: #fff; }
@@ -55,12 +60,14 @@
         }
     </style>
 </head>
-<body>
+<body class="{{ $forPdf ? 'pdf-body' : '' }}">
+    @if (! $forPdf)
     <div class="toolbar">
         <div class="flex" style="display:flex;flex-wrap:wrap;gap:8px;">
             <a href="{{ route('app.assets.index') }}">&larr; Kembali ke Data Aset</a>
             <button type="button" class="primary" onclick="window.print()">Cetak</button>
-            <a class="primary" href="{{ route('app.assets.inventory', array_merge(request()->query(), ['download' => 1])) }}" title="File .docx dapat dibuka di Microsoft Word atau diunggah ke Google Docs">Unduh Word (.docx)</a>
+            <a class="primary" href="{{ route('app.assets.inventory', array_merge(request()->query(), ['download' => 'pdf'])) }}" title="Laporan PDF A4 dengan kop, watermark, dan QR verifikasi">Unduh PDF (.pdf)</a>
+            <a href="{{ route('app.assets.inventory', array_merge(request()->query(), ['download' => 1])) }}" title="File .docx dapat dibuka di Microsoft Word atau diunggah ke Google Docs">Unduh Word (.docx)</a>
         </div>
     </div>
 
@@ -86,8 +93,29 @@
         <button type="submit">Terapkan</button>
         <a href="{{ route('app.assets.inventory') }}">Reset</a>
     </form>
+    @endif
 
-<div class="sheet">
+<div class="sheet {{ $forPdf ? 'pdf-sheet' : '' }}">
+    @if ($forPdf)
+    @include('pdf.partials.letterhead')
+    <h1 style="margin:8px 0 0;text-align:center;font-size:16px;text-transform:uppercase;">Daftar Inventaris Aset</h1>
+    <p class="meta" style="text-align:center;">
+        @if ($filterLocation)
+            Lokasi: <strong>{{ $filterLocation->name }}</strong>
+        @else
+            Semua lokasi
+        @endif
+        @if ($filterSubLocation)
+            &middot; Sub Lokasi: <strong>{{ $filterSubLocation->name }}</strong>
+        @endif
+        &middot; Dicetak: {{ $generatedAt->translatedFormat('d F Y H:i') }}
+    </p>
+    <div class="summary">
+        <div><span>Jumlah Aset</span><strong>{{ number_format($assetCount, 0, ',', '.') }} unit</strong></div>
+        <div><span>Nilai Perolehan</span><strong>Rp {{ number_format($totalValue, 0, ',', '.') }}</strong></div>
+        <div><span>Jumlah Lokasi</span><strong>{{ $grouped->count() }} lokasi</strong></div>
+    </div>
+    @else
     <header class="report-header">
         <p class="brand">{{ $brandName }}</p>
         <h1>Daftar Inventaris Aset</h1>
@@ -108,6 +136,7 @@
             <div><span>Jumlah Lokasi</span><strong>{{ $grouped->count() }} lokasi</strong></div>
         </div>
     </header>
+    @endif
 
     @forelse ($grouped as $locationName => $subGroups)
         @php
@@ -174,8 +203,13 @@
         </div>
     </div>
     <p class="generated">Dokumen ini dihasilkan oleh {{ $brandName }} pada {{ $generatedAt->format('d/m/Y H:i') }}.</p>
+
+    @if ($forPdf)
+        @include('pdf.partials.verification', ['verificationTitle' => 'Daftar Inventaris Aset', 'verificationReference' => ($filterLocation?->name ?? 'Semua lokasi').' · '.($filterSubLocation?->name ?? 'Semua sub lokasi')])
+    @endif
 </div>
 
+    @if (! $forPdf)
     <script>
         (function () {
             var location = document.getElementById('location');
@@ -199,5 +233,6 @@
             sync();
         })();
     </script>
+    @endif
 </body>
 </html>

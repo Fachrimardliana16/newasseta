@@ -172,6 +172,8 @@
     </table>
 
     <!-- FOOTER -->
+    @include('pdf.partials.verification', ['verificationTitle' => 'Laporan Pembelian Barang'])
+
     <div class="footer">
         Dicetak pada: {{ now()->format('d/m/Y H:i:s') }}
     </div>

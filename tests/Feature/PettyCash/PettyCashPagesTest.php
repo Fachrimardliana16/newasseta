@@ -108,6 +108,7 @@ class PettyCashPagesTest extends TestCase
             route('app.petty-cash.reports.deposits'),
             route('app.petty-cash.reports.expenses'),
             route('app.petty-cash.reports.expense-detail', $this->expense),
+            route('app.petty-cash.deposits.letter', $this->deposit),
         ] as $url) {
             $response = $this->actingAs($this->user)->get($url);
 

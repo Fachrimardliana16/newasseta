@@ -42,9 +42,9 @@ html[data-theme="dark"] main { background-color: #020617; }
 html[data-theme="dark"] header { background-color: rgba(2, 6, 23, 0.9) !important; border-color: #1e293b !important; }
 
 html[data-theme="dark"] .bg-white { background-color: #0f172a; }
-html[data-theme="dark"] aside .bg-white { background-color: #ffffff; color: #1e3a8a; }
-html[data-theme="dark"] aside .bg-white.text-blue-900,
-html[data-theme="dark"] aside .bg-white .text-blue-900 { color: #1e3a8a !important; }
+html[data-theme="dark"] .app-sidebar .bg-white { background-color: #ffffff; color: #1e3a8a; }
+html[data-theme="dark"] .app-sidebar .bg-white.text-blue-900,
+html[data-theme="dark"] .app-sidebar .bg-white .text-blue-900 { color: #1e3a8a !important; }
 html[data-theme="dark"] .bg-slate-50 { background-color: #0b1220; }
 html[data-theme="dark"] [class~="bg-slate-50/60"],
 html[data-theme="dark"] [class~="bg-slate-50/70"],

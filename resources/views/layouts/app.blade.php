@@ -249,7 +249,7 @@
     @endphp
 
     <div x-data="{ searchOpen: false, userOpen: false }" class="min-h-full">
-        <aside class="fixed inset-y-0 left-0 z-50 hidden w-72 flex-col overflow-hidden bg-gradient-to-b from-blue-950 via-blue-900 to-blue-950 text-white shadow-2xl shadow-blue-950/30 lg:flex">
+        <aside class="app-sidebar fixed inset-y-0 left-0 z-50 hidden w-72 flex-col overflow-hidden bg-gradient-to-b from-blue-950 via-blue-900 to-blue-950 text-white shadow-2xl shadow-blue-950/30 lg:flex">
 
             <div class="pointer-events-none absolute -top-24 left-1/2 h-48 w-64 -translate-x-1/2 rounded-full bg-blue-500/25 blur-3xl"></div>
             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-blue-950/80 to-transparent"></div>

@@ -132,28 +132,7 @@
 
 <body>
 
-    <!-- HEADER -->
-    <div class="header">
-        <table>
-            <tr>
-                <td width="70" align="center">
-                    @if(file_exists(public_path('images/logo.png')))
-                    <img src="{{ public_path('images/logo.png') }}" class="logo" alt="Logo">
-                    @endif
-                </td>
-                <td align="center">
-                    <p class="company-name">Perusahaan Umum Daerah Air Minum</p>
-                    <p class="company-subtitle">Tirta Perwira Kabupaten Purbalingga</p>
-                    <p class="company-address">
-                        Jl. Letnan Jenderal S. Parman No.62, Kedung Menjangan, Bancar,
-                        Kec. Purbalingga, Kabupaten Purbalingga, Jawa Tengah 53316
-                    </p>
-                </td>
-                <td width="70"></td>
-            </tr>
-        </table>
-        <div class="header-line"></div>
-    </div>
+    @include('pdf.partials.letterhead')
 
     <!-- TITLE -->
     <div class="report-title">
@@ -290,6 +269,8 @@
     </table>
 
     <!-- FOOTER -->
+    @include('pdf.partials.verification', ['verificationTitle' => 'Laporan Data Aset'])
+
     <div class="footer">
         Dicetak pada: {{ now()->format('d/m/Y H:i:s') }}
     </div>

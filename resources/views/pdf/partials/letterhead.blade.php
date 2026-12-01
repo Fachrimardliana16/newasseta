@@ -24,7 +24,23 @@
     .lh-name { margin: 2px 0 0; font-size: 15px; font-weight: bold; line-height: 1.2; text-transform: uppercase; }
     .lh-address { margin: 3px 0 0; font-size: 9px; line-height: 1.3; }
     .lh-rule { height: 3px; margin: 10px 0 14px; border-top: 3px double #000; }
+    .lh-watermark {
+        position: fixed;
+        top: 34%;
+        left: 50%;
+        width: 320px;
+        margin-left: -160px;
+        text-align: center;
+        opacity: 0.06;
+        z-index: 0;
+    }
+    .lh-watermark img { width: 300px; max-width: 300px; max-height: 300px; }
 </style>
+@if ($letterheadLogo)
+    <div class="lh-watermark">
+        <img src="{{ $letterheadLogo }}" alt="">
+    </div>
+@endif
 <table class="lh-header">
     <tr>
         <td class="lh-logo-cell">

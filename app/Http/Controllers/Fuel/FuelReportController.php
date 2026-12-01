@@ -276,7 +276,7 @@ class FuelReportController extends Controller
     {
         abort_unless($request->user()?->can('view_fuel::balance'), 403);
 
-        $balance->load(['fuelType', 'user']);
+        $balance->load(['fuelType', 'user.employee.position']);
         $roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][now()->month - 1];
 
         $pdf = $this->pdf('fuel.pdf.fuel-request-letter', $this->reportData([
@@ -286,6 +286,8 @@ class FuelReportController extends Controller
             'title' => 'Surat Permohonan Pengisian Bahan Bakar',
             'letterhead' => 'asset-profile',
             'hide_signature_date' => true,
+            'requester' => $balance->user,
+            'signatures' => collect(),
         ]), 'A4', 'portrait');
 
         return $pdf->download('surat-pengajuan-bbm-'.$balance->getKey().'.pdf');
@@ -371,7 +373,7 @@ class FuelReportController extends Controller
         return array_merge($data, [
             'company' => $company,
             'company_logo' => $this->imageDataUri($company->company_logo),
-            'signatures' => FuelSignature::query()->orderBy('order')->orderBy('id')->get(),
+            'signatures' => $data['signatures'] ?? FuelSignature::query()->orderBy('order')->orderBy('id')->get(),
             'generated_at' => now(),
         ]);
     }

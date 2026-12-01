@@ -7,14 +7,16 @@ use App\Models\MasterAssetsLocation;
 use App\Models\MasterAssetsSubLocation;
 use App\Settings\GeneralSettings;
 use App\Support\AssetInventoryWordDocument;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AssetInventoryReportController extends Controller
 {
-    public function __invoke(Request $request): View|BinaryFileResponse
+    public function __invoke(Request $request): View|BinaryFileResponse|Response
     {
         abort_unless($request->user()?->can('view_any_asset'), 403);
 
@@ -63,6 +65,12 @@ class AssetInventoryReportController extends Controller
             'brandName' => $brandName,
             'generatedAt' => $generatedAt,
         ];
+
+        if ($request->query('download') === 'pdf') {
+            return Pdf::loadView('assets.inventory-report', array_merge($viewData, ['forPdf' => true]))
+                ->setPaper('a4', 'landscape')
+                ->download('inventaris-aset-'.now()->format('Ymd-His').'.pdf');
+        }
 
         if ($request->boolean('download')) {
             $path = (new AssetInventoryWordDocument(

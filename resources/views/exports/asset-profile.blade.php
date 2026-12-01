@@ -592,6 +592,8 @@
     @endif
 
     <!-- FOOTER -->
+    @include('pdf.partials.verification', ['verificationTitle' => 'Profil Aset', 'verificationReference' => $asset->assets_number])
+
     <div class="footer">
         <p>Dicetak pada: {{ now()->format('d F Y H:i') }} WIB</p>
         <p>Perusahaan Umum Daerah Air Minum Tirta Perwira Kabupaten Purbalingga</p>

@@ -14,6 +14,7 @@ use App\Http\Controllers\MaintenanceInvoiceController;
 use App\Http\Controllers\MutationDocumentController;
 use App\Http\Controllers\PettyCash\PettyCashReportController;
 use App\Http\Controllers\PurchaseInvoiceController;
+use App\Http\Controllers\ReportVerificationController;
 use App\Http\Middleware\EnsureAdminAccess;
 use App\Http\Middleware\EnsureAppAuthenticated;
 use App\Livewire\Admin\ActivityLogsIndex;
@@ -121,6 +122,11 @@ Route::get('/storage/{path}', function (string $path) {
 
     return $disk->response($path, null, ['Cache-Control' => 'private, max-age=86400']);
 })->where('path', '.*')->middleware(EnsureAppAuthenticated::class)->name('storage.fallback');
+
+// Public report verification. The URL is signed with APP_KEY when a PDF is generated.
+Route::get('/verifikasi-laporan', [ReportVerificationController::class, 'show'])
+    ->middleware('signed')
+    ->name('reports.verify');
 
 // Asset Routes
 Route::middleware(['auth'])->group(function () {
@@ -290,6 +296,7 @@ Route::prefix('app')->name('app.')->group(function () {
             Route::get('deposits', PettyCashDepositsIndex::class)->middleware('can:view_any_petty_cash::deposit')->name('deposits.index');
             Route::get('deposits/create', PettyCashDepositForm::class)->middleware('can:create_petty_cash::deposit')->name('deposits.create');
             Route::get('deposits/{deposit}/edit', PettyCashDepositForm::class)->middleware('can:update_petty_cash::deposit')->name('deposits.edit');
+            Route::get('deposits/{deposit}/letter', [PettyCashReportController::class, 'depositRequestLetter'])->middleware('can:view_petty_cash::deposit')->name('deposits.letter');
 
             Route::get('expenses', PettyCashExpensesIndex::class)->middleware('can:view_any_petty_cash::expense')->name('expenses.index');
             Route::get('expenses/archive', PettyCashArchivedExpensesIndex::class)->middleware('can:view_any_petty_cash::expense')->name('expenses.archive');

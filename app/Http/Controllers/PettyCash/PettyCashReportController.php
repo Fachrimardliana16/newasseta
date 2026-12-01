@@ -9,6 +9,7 @@ use App\Models\PettyCashCategory;
 use App\Models\PettyCashDeposit;
 use App\Models\PettyCashExpense;
 use App\Services\Fuel\PettyCashLedgerService;
+use App\Support\Terbilang;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -114,6 +115,25 @@ class PettyCashReportController extends Controller
         ]), 'A4', 'portrait');
 
         return $pdf->download('laporan-pengisian-kas-kecil-'.now()->format('Y-m-d').'.pdf');
+    }
+
+    public function depositRequestLetter(Request $request, PettyCashDeposit $deposit)
+    {
+        abort_unless($request->user()?->can('view_petty_cash::deposit'), 403);
+
+        $deposit->load(['user.employee.position']);
+        $roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][now()->month - 1];
+
+        $pdf = $this->pdf('petty-cash.pdf.deposit-request-letter', $this->reportData([
+            'deposit' => $deposit,
+            'terbilang' => Terbilang::convert((float) $deposit->amount),
+            'letter_number' => sprintf('SP-KAS/%03d/%s/%d', $deposit->getKey(), $roman, now()->year),
+            'title' => 'Surat Permohonan Pengisian Kas Kecil',
+            'requester' => $deposit->user,
+            'signatures' => collect(),
+        ]), 'A4', 'portrait');
+
+        return $pdf->download('surat-pengajuan-kas-kecil-'.$deposit->getKey().'.pdf');
     }
 
     public function expenses(Request $request)
@@ -228,7 +248,7 @@ class PettyCashReportController extends Controller
         return array_merge($data, [
             'company' => $company,
             'company_logo' => $this->imageDataUri($company->company_logo),
-            'signatures' => FuelSignature::query()->orderBy('order')->orderBy('id')->get(),
+            'signatures' => $data['signatures'] ?? FuelSignature::query()->orderBy('order')->orderBy('id')->get(),
             'generated_at' => now(),
         ]);
     }
