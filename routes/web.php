@@ -95,6 +95,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 /*
 |--------------------------------------------------------------------------
@@ -110,6 +111,16 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return redirect()->route(Auth::check() ? 'app.dashboard' : 'app.login');
 })->name('home');
+
+// Fallback for public-disk files when the /storage symlink is unavailable.
+Route::get('/storage/{path}', function (string $path) {
+    abort_if(str_contains($path, '..'), 404);
+
+    $disk = Storage::disk('public');
+    abort_unless($disk->exists($path), 404);
+
+    return $disk->response($path, null, ['Cache-Control' => 'private, max-age=86400']);
+})->where('path', '.*')->middleware(EnsureAppAuthenticated::class)->name('storage.fallback');
 
 // Asset Routes
 Route::middleware(['auth'])->group(function () {
