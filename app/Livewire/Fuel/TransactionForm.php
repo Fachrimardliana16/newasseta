@@ -8,6 +8,7 @@ use App\Models\FuelType;
 use App\Models\FuelVehicle;
 use App\Services\Fuel\FuelLedgerService;
 use App\Support\AdminActivity;
+use App\Support\ImageUpload;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -148,11 +149,11 @@ class TransactionForm extends Component
 
         try {
             if ($this->receiptUpload) {
-                $storedReceipt = $this->receiptUpload->store('fuel/receipts', 'public');
+                $storedReceipt = ImageUpload::store($this->receiptUpload, 'fuel/receipts', 'public', 1800);
             }
 
             if ($this->invoiceUpload) {
-                $storedInvoice = $this->invoiceUpload->store('fuel/invoices', 'public');
+                $storedInvoice = ImageUpload::store($this->invoiceUpload, 'fuel/invoices', 'public', 1800);
             }
 
             $data = [

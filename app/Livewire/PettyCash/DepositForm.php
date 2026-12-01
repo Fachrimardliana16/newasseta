@@ -5,6 +5,7 @@ namespace App\Livewire\PettyCash;
 use App\Models\PettyCashDeposit;
 use App\Services\Fuel\PettyCashLedgerService;
 use App\Support\AdminActivity;
+use App\Support\ImageUpload;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -73,7 +74,7 @@ class DepositForm extends Component
 
         try {
             if ($this->receiptUpload) {
-                $storedReceipt = $this->receiptUpload->store('petty-cash/deposits', 'public');
+                $storedReceipt = ImageUpload::store($this->receiptUpload, 'petty-cash/deposits', 'public', 1800);
             }
 
             $data = [

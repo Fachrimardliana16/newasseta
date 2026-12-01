@@ -10,6 +10,7 @@ use App\Data\PurchaseUnitData;
 use App\Models\AssetRequests;
 use App\Models\MasterAssetsCondition;
 use App\Models\MasterAssetsStatus;
+use App\Support\ImageUpload;
 use App\Support\MasterOptions;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -207,7 +208,7 @@ class PurchaseProcess extends Component
                 $storedPhoto = null;
 
                 if ($photo) {
-                    $storedPhoto = $photo->store('asset-photos', 'local');
+                    $storedPhoto = ImageUpload::store($photo, 'asset-photos', 'local');
 
                     if (! is_string($storedPhoto) || $storedPhoto === '') {
                         foreach ($newPhotoPaths as $path) {

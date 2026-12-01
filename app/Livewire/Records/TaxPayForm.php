@@ -3,6 +3,7 @@
 namespace App\Livewire\Records;
 
 use App\Models\AssetTax;
+use App\Support\ImageUpload;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -54,10 +55,18 @@ class TaxPayForm extends Component
         ]);
 
         if ($this->proof) {
-            $this->tax
-                ->addMedia($this->proof->getRealPath())
-                ->usingFileName($this->proof->getClientOriginalName())
-                ->toMediaCollection('payment_proofs');
+            $prepared = ImageUpload::prepareForMedia($this->proof, 1800, 82);
+
+            try {
+                $this->tax
+                    ->addMedia($prepared['path'])
+                    ->usingFileName($prepared['name'])
+                    ->toMediaCollection('payment_proofs');
+            } finally {
+                if ($prepared['cleanup']) {
+                    @unlink($prepared['path']);
+                }
+            }
         }
 
         session()->flash('status', 'Pembayaran pajak berhasil dicatat.');

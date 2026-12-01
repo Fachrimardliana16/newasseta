@@ -64,7 +64,7 @@ class AssetTax extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('payment_proofs')
-            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'application/pdf'])
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
             ->maxFilesize(5 * 1024 * 1024); // 5MB
     }
 

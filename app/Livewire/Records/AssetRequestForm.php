@@ -7,6 +7,7 @@ use App\Models\AssetRequestItem;
 use App\Models\AssetRequests;
 use App\Models\Employee;
 use App\Models\MasterSubDepartments;
+use App\Support\ImageUpload;
 use App\Support\MasterOptions;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Storage;
@@ -261,7 +262,7 @@ class AssetRequestForm extends Component
         $newDocs = null;
 
         if ($this->docs) {
-            $newDocs = $this->docs->store('request-docs', 'local');
+            $newDocs = ImageUpload::store($this->docs, 'request-docs', 'local', 1800);
 
             if (! is_string($newDocs) || $newDocs === '') {
                 $this->addError('docs', 'Lampiran gagal disimpan. Silakan coba lagi.');

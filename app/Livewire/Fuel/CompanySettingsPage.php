@@ -5,6 +5,7 @@ namespace App\Livewire\Fuel;
 use App\Models\FuelCompanySetting;
 use App\Models\FuelSignature;
 use App\Support\AdminActivity;
+use App\Support\ImageUpload;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -85,7 +86,7 @@ class CompanySettingsPage extends Component
         $newLogo = null;
 
         if ($this->logoUpload) {
-            $newLogo = $this->logoUpload->store('fuel/company', 'public');
+            $newLogo = ImageUpload::store($this->logoUpload, 'fuel/company', 'public', 800, 88);
             $this->form['company_logo'] = $newLogo;
         }
 

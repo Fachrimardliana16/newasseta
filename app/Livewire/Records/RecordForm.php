@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Records;
 
+use App\Support\ImageUpload;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
@@ -81,7 +82,7 @@ abstract class RecordForm extends Component
             $key = $field['key'];
 
             if (! empty($this->files[$key])) {
-                $data[$key] = $this->files[$key]->store($field['directory'] ?? 'uploads', 'public');
+                $data[$key] = ImageUpload::store($this->files[$key], $field['directory'] ?? 'uploads', 'public', 1800);
             }
         }
 

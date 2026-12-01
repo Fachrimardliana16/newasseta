@@ -3,6 +3,7 @@
 namespace App\Livewire\Operations;
 
 use App\Models\ObWorkReport;
+use App\Support\ImageUpload;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -212,7 +213,7 @@ class ObReportsIndex extends Component
                 Storage::disk('public')->delete($report->photo);
             }
 
-            $data['photo'] = $this->photo->store('ob-reports', 'public');
+            $data['photo'] = ImageUpload::store($this->photo, 'ob-reports', 'public', 1600);
         }
 
         $report->fill($data)->save();

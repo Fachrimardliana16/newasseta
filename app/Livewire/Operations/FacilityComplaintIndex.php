@@ -3,6 +3,7 @@
 namespace App\Livewire\Operations;
 
 use App\Models\ObWorkReport;
+use App\Support\ImageUpload;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -48,7 +49,7 @@ class FacilityComplaintIndex extends Component
         $data['users_id'] = auth()->id();
 
         if ($this->photo) {
-            $data['photo'] = $this->photo->store('ob-reports', 'public');
+            $data['photo'] = ImageUpload::store($this->photo, 'ob-reports', 'public', 1600);
         }
 
         ObWorkReport::query()->create($data);

@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Models\User;
 use App\Settings\MailSettings;
 use App\Support\AdminActivity;
+use App\Support\ImageUpload;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -167,9 +168,18 @@ class UserForm extends Component
 
         if ($this->photo) {
             $user->clearMediaCollection('avatars');
-            $user->addMedia($this->photo->getRealPath())
-                ->usingFileName($this->photo->getClientOriginalName())
-                ->toMediaCollection('avatars');
+
+            $prepared = ImageUpload::prepareForMedia($this->photo, 600, 85);
+
+            try {
+                $user->addMedia($prepared['path'])
+                    ->usingFileName($prepared['name'])
+                    ->toMediaCollection('avatars');
+            } finally {
+                if ($prepared['cleanup']) {
+                    @unlink($prepared['path']);
+                }
+            }
         }
 
         if (! $isEditing && ! $user->email_verified_at && ! $this->sendVerificationEmail($user)) {

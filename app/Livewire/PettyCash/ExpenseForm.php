@@ -6,6 +6,7 @@ use App\Models\PettyCashCategory;
 use App\Models\PettyCashExpense;
 use App\Services\Fuel\PettyCashLedgerService;
 use App\Support\AdminActivity;
+use App\Support\ImageUpload;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -107,11 +108,11 @@ class ExpenseForm extends Component
 
         try {
             if ($this->receiptUpload) {
-                $storedReceipt = $this->receiptUpload->store('petty-cash/receipts', 'public');
+                $storedReceipt = ImageUpload::store($this->receiptUpload, 'petty-cash/receipts', 'public', 1800);
             }
 
             if ($this->documentUpload) {
-                $storedDocument = $this->documentUpload->store('petty-cash/documents', 'public');
+                $storedDocument = ImageUpload::store($this->documentUpload, 'petty-cash/documents', 'public', 1800);
             }
 
             $data = [

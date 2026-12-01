@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\ImageUpload;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -62,9 +63,18 @@ class Profile extends Component
 
         if ($this->photo) {
             $user->clearMediaCollection('avatars');
-            $user->addMedia($this->photo->getRealPath())
-                ->usingFileName($this->photo->getClientOriginalName())
-                ->toMediaCollection('avatars');
+
+            $prepared = ImageUpload::prepareForMedia($this->photo, 600, 85);
+
+            try {
+                $user->addMedia($prepared['path'])
+                    ->usingFileName($prepared['name'])
+                    ->toMediaCollection('avatars');
+            } finally {
+                if ($prepared['cleanup']) {
+                    @unlink($prepared['path']);
+                }
+            }
         }
 
         $this->photo = null;

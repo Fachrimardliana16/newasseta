@@ -6,6 +6,7 @@ use App\Actions\RecordAtkStockMovementAction;
 use App\Models\AtkItem;
 use App\Models\AtkStockMovement;
 use App\Settings\GeneralSettings;
+use App\Support\ImageUpload;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -261,7 +262,7 @@ class AtkItemsIndex extends Component
             'usagePhoto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
-        $storedPhoto = $this->usagePhoto->store('atk-usage-photos', 'local');
+        $storedPhoto = ImageUpload::store($this->usagePhoto, 'atk-usage-photos', 'local', 1800);
 
         if (! is_string($storedPhoto) || $storedPhoto === '') {
             $this->addError('usagePhoto', 'Foto verifikasi gagal disimpan. Silakan coba lagi.');

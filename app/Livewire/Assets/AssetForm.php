@@ -9,6 +9,7 @@ use App\Models\AssetMutation;
 use App\Models\AssetTax;
 use App\Models\Employee;
 use App\Models\MasterTaxType;
+use App\Support\ImageUpload;
 use App\Support\MasterOptions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -194,7 +195,7 @@ class AssetForm extends Component
         $newPhoto = null;
 
         if ($this->photo) {
-            $newPhoto = $this->photo->store('asset-photos', 'local');
+            $newPhoto = ImageUpload::store($this->photo, 'asset-photos', 'local');
 
             if (! is_string($newPhoto) || $newPhoto === '') {
                 $this->addError('photo', 'Foto gagal disimpan. Silakan coba lagi.');
