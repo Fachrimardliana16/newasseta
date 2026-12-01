@@ -103,6 +103,7 @@ final class AssetInventoryWordDocument
             'color' => '1E3A8A',
             'after' => 60,
             'uppercase' => true,
+            'align' => 'center',
         ]);
 
         $body .= $this->paragraph('Daftar Inventaris Aset', [
@@ -110,6 +111,7 @@ final class AssetInventoryWordDocument
             'size' => 34,
             'color' => '0F172A',
             'after' => 100,
+            'align' => 'center',
         ]);
 
         $scope = $this->filterLocation !== null
@@ -124,13 +126,14 @@ final class AssetInventoryWordDocument
             'size' => 18,
             'color' => '475569',
             'after' => 140,
+            'align' => 'center',
         ]);
 
         $body .= $this->paragraph(
             'Jumlah Aset: '.number_format($this->assetCount, 0, ',', '.').' unit'
             .'     Nilai Perolehan: Rp '.number_format($this->totalValue, 0, ',', '.')
             .'     Jumlah Lokasi: '.$this->grouped->count().' lokasi',
-            ['bold' => true, 'size' => 19, 'color' => '334155', 'after' => 220],
+            ['bold' => true, 'size' => 19, 'color' => '334155', 'after' => 220, 'align' => 'center'],
         );
 
         if ($this->grouped->isEmpty()) {
@@ -182,7 +185,7 @@ final class AssetInventoryWordDocument
             .'<w:body>'.$body
             .'<w:sectPr>'
             .'<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>'
-            .'<w:pgMar w:top="1701" w:right="1701" w:bottom="1701" w:left="2268" w:header="360" w:footer="360" w:gutter="0"/>'
+            .'<w:pgMar w:top="1417" w:right="1701" w:bottom="1701" w:left="2268" w:header="360" w:footer="360" w:gutter="0"/>'
             .'</w:sectPr></w:body></w:document>';
     }
 

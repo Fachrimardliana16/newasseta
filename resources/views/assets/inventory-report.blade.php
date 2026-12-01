@@ -11,7 +11,7 @@
     <xml><w:WordDocument><w:View>Print</w:View><w:Zoom>90</w:Zoom></w:WordDocument></xml>
     <![endif]-->
     <style>
-        @page { size: A4 landscape; margin: 3cm 3cm 3cm 4cm; }
+        @page { size: A4 landscape; margin: 2.5cm 3cm 3cm 4cm; }
         * { box-sizing: border-box; }
         body { margin: 0; padding: 24px; background: #f1f5f9; color: #0f172a; font-family: Arial, Helvetica, sans-serif; font-size: 12px; }
         body.pdf-body { background: #fff; padding: 0; }
@@ -46,8 +46,8 @@
         .num { text-align: right; white-space: nowrap; }
         tfoot td { background: #f1f5f9; font-weight: 700; }
         .empty { margin-top: 24px; border: 1px dashed #cbd5e1; border-radius: 8px; color: #64748b; padding: 30px; text-align: center; }
-        .signature { display: flex; justify-content: flex-end; margin-top: 34px; }
-        .signature div { width: 230px; text-align: center; color: #334155; font-size: 11px; }
+        .signature { margin-top: 34px; text-align: right; }
+        .signature div { width: 230px; margin-left: auto; text-align: center; color: #334155; font-size: 11px; }
         .signature .line { margin-top: 54px; border-top: 1px solid #64748b; padding-top: 4px; }
         .generated { margin-top: 18px; color: #94a3b8; font-size: 9.5px; text-align: right; }
         @media print {
@@ -110,11 +110,22 @@
         @endif
         &middot; Dicetak: {{ $generatedAt->translatedFormat('d F Y H:i') }}
     </p>
-    <div class="summary">
-        <div><span>Jumlah Aset</span><strong>{{ number_format($assetCount, 0, ',', '.') }} unit</strong></div>
-        <div><span>Nilai Perolehan</span><strong>Rp {{ number_format($totalValue, 0, ',', '.') }}</strong></div>
-        <div><span>Jumlah Lokasi</span><strong>{{ $grouped->count() }} lokasi</strong></div>
-    </div>
+    <table style="width:100%;border-collapse:separate;border-spacing:6px 0;margin-top:14px;">
+        <tr>
+            <td style="width:33.33%;vertical-align:top;border:1px solid #dbeafe;background:#eff6ff;padding:9px 11px;">
+                <span style="display:block;font-size:10px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#64748b;">Jumlah Aset</span>
+                <strong style="display:block;margin-top:3px;font-size:15px;color:#0f172a;">{{ number_format($assetCount, 0, ',', '.') }} unit</strong>
+            </td>
+            <td style="width:33.33%;vertical-align:top;border:1px solid #dbeafe;background:#eff6ff;padding:9px 11px;">
+                <span style="display:block;font-size:10px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#64748b;">Nilai Perolehan</span>
+                <strong style="display:block;margin-top:3px;font-size:15px;color:#0f172a;">Rp {{ number_format($totalValue, 0, ',', '.') }}</strong>
+            </td>
+            <td style="width:33.33%;vertical-align:top;border:1px solid #dbeafe;background:#eff6ff;padding:9px 11px;">
+                <span style="display:block;font-size:10px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#64748b;">Jumlah Lokasi</span>
+                <strong style="display:block;margin-top:3px;font-size:15px;color:#0f172a;">{{ $grouped->count() }} lokasi</strong>
+            </td>
+        </tr>
+    </table>
     @else
     <header class="report-header">
         <p class="brand">{{ $brandName }}</p>

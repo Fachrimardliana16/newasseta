@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <title>Dokumen Serah Terima - {{ $mutation->mutations_number }}</title>
     <style>
-        @page { margin: 3cm 3cm 3cm 4cm; }
+        @page { margin: 2.5cm 3cm 3cm 4cm; }
         body {
             font-family: Arial, sans-serif;
             font-size: 12px;
