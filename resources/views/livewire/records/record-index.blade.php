@@ -22,9 +22,17 @@
         fn (array $column): bool => ($column['full_width'] ?? false) && (! $badgeColumn || $column['key'] !== $badgeColumn['key']),
     ));
     $activeFilters = (trim($q) !== '' ? 1 : 0) + ($statusFilter !== '' ? 1 : 0);
+    $reportFields = [];
+
+    if (! empty($config['report'])) {
+        $reportFields = $config['report']['fields'] ?? [
+            ['name' => $config['report']['date_from'] ?? 'start_date', 'label' => 'Dari Tanggal', 'type' => 'date'],
+            ['name' => $config['report']['date_to'] ?? 'end_date', 'label' => 'Sampai Tanggal', 'type' => 'date'],
+        ];
+    }
 @endphp
 
-<div x-data="{ filtersOpen: false }" class="space-y-5">
+<div x-data="{ filtersOpen: false, reportOpen: false }" class="space-y-5">
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div class="min-w-0">
             <h1 class="text-2xl font-semibold tracking-tight text-slate-900">{{ $config['title'] }}</h1>
@@ -38,6 +46,16 @@
                 </a>
             @endif
             <p class="mr-1 text-xs text-slate-400">{{ $records->total() }} data</p>
+            @if (! empty($config['report']))
+                <button
+                    type="button"
+                    @click="reportOpen = true"
+                    class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+                >
+                    <svg class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                    Laporan
+                </button>
+            @endif
             <button
                 type="button"
                 @click="filtersOpen = !filtersOpen"
@@ -299,6 +317,60 @@
 
         <x-table-pagination :paginator="$records" />
     </div>
+
+    @if (! empty($config['report']))
+        <div
+            x-cloak
+            x-show="reportOpen"
+            x-transition.opacity
+            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="report-dialog-title"
+            @keydown.escape.window="reportOpen = false"
+            @click.self="reportOpen = false"
+        >
+            <div class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-2xl">
+                <div class="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+                    <div>
+                        <h2 id="report-dialog-title" class="text-base font-semibold text-slate-900">{{ $config['report']['title'] }}</h2>
+                        <p class="mt-1 text-xs leading-relaxed text-slate-500">{{ $config['report']['description'] }}</p>
+                    </div>
+                    <button type="button" @click="reportOpen = false" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup dialog laporan">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <form action="{{ route($config['report']['route']) }}" method="GET" target="_blank" rel="noopener" class="space-y-4 px-5 py-4">
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        @foreach ($reportFields as $field)
+                            <div class="{{ ! empty($field['full']) ? 'sm:col-span-2' : '' }}">
+                                <label for="report-field-{{ $field['name'] }}" class="block text-xs font-medium text-slate-600">{{ $field['label'] }}</label>
+                                @if (($field['type'] ?? 'date') === 'select')
+                                    <select id="report-field-{{ $field['name'] }}" name="{{ $field['name'] }}" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                        <option value="">{{ $field['placeholder'] ?? 'Semua' }}</option>
+                                        @foreach (($field['options'] ?? []) as $optionValue => $optionLabel)
+                                            <option value="{{ $optionValue }}">{{ $optionLabel }}</option>
+                                        @endforeach
+                                    </select>
+                                @else
+                                    <input id="report-field-{{ $field['name'] }}" type="date" name="{{ $field['name'] }}" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                    <p class="rounded-xl bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-500">Kosongkan tanggal untuk mencetak seluruh data. Laporan akan dibuka sebagai PDF di tab baru.</p>
+                    <div class="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3">
+                        <button type="button" @click="reportOpen = false" class="rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50">Batal</button>
+                        <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5z"/></svg>
+                            Cetak PDF
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
 
     @if (! empty($config['delete_requires_password']))
         @include('partials.confirm-delete-request')

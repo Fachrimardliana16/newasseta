@@ -160,29 +160,10 @@
 <body>
 
     <!-- HEADER -->
-    <div class="header">
-        <table>
-            <tr>
-                <td width="70" align="center">
-                    @if(file_exists(public_path('images/logo.png')))
-                    <img src="{{ public_path('images/logo.png') }}" class="logo" alt="Logo">
-                    @endif
-                </td>
-                <td align="center">
-                    <p class="company-name">Perusahaan Umum Daerah Air Minum</p>
-                    <p class="company-subtitle">Tirta Perwira Kabupaten Purbalingga</p>
-                    <p class="company-address">
-                        Jl. Letnan Jenderal S. Parman No.62, Kedung Menjangan, Bancar,
-                        Kec. Purbalingga, Kabupaten Purbalingga, Jawa Tengah 53316
-                    </p>
-                </td>
-            </tr>
-        </table>
-        <div class="header-line"></div>
-    </div>
+    @include('pdf.partials.letterhead')
 
     <!-- TITLE -->
-    <p class="report-title">Laporan Pajak Aset</p>
+    <p class="report-title">Laporan Pembayaran Pajak Aset</p>
 
     <!-- FILTER INFO -->
     <div class="filter-info">
@@ -195,8 +176,11 @@
         @if($filters['payment_status'] !== 'Semua')
         <strong>Status:</strong> {{ ucfirst($filters['payment_status']) }} |
         @endif
-        @if($filters['due_date_start'] && $filters['due_date_end'])
-        <strong>Jatuh Tempo:</strong> {{ \Carbon\Carbon::parse($filters['due_date_start'])->format('d/m/Y') }} - {{ \Carbon\Carbon::parse($filters['due_date_end'])->format('d/m/Y') }} |
+        @if($filters['due_date_start'] || $filters['due_date_end'])
+        <strong>Jatuh Tempo:</strong> {{ $filters['due_date_start'] ? \Carbon\Carbon::parse($filters['due_date_start'])->format('d/m/Y') : 'Awal' }} - {{ $filters['due_date_end'] ? \Carbon\Carbon::parse($filters['due_date_end'])->format('d/m/Y') : 'Akhir' }} |
+        @endif
+        @if($filters['payment_date_start'] || $filters['payment_date_end'])
+        <strong>Tanggal Bayar:</strong> {{ $filters['payment_date_start'] ? \Carbon\Carbon::parse($filters['payment_date_start'])->format('d/m/Y') : 'Awal' }} - {{ $filters['payment_date_end'] ? \Carbon\Carbon::parse($filters['payment_date_end'])->format('d/m/Y') : 'Akhir' }} |
         @endif
         <strong>Dicetak:</strong> {{ now()->format('d/m/Y H:i') }}
     </div>
@@ -302,7 +286,6 @@
     <!-- FOOTER -->
     <div class="footer">
         <p>Dicetak pada: {{ now()->format('d F Y H:i') }} WIB</p>
-        <p>Perusahaan Umum Daerah Air Minum Tirta Perwira Kabupaten Purbalingga</p>
     </div>
 
 </body>

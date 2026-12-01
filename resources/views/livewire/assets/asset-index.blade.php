@@ -122,26 +122,29 @@
                 </div>
             </div>
 
-            <select wire:model.live="category" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                <option value="">Semua kategori</option>
-                @foreach ($categories as $item)
-                    <option value="{{ $item->id }}">{{ $item->name }}</option>
-                @endforeach
-            </select>
+            <x-searchable-select
+                model="category"
+                :value="$category"
+                :options="$categories->pluck('name', 'id')->all()"
+                placeholder="Semua kategori"
+                live
+            />
 
-            <select wire:model.live="condition" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                <option value="">Semua kondisi</option>
-                @foreach ($conditions as $item)
-                    <option value="{{ $item->id }}">{{ $item->name }}</option>
-                @endforeach
-            </select>
+            <x-searchable-select
+                model="condition"
+                :value="$condition"
+                :options="$conditions->pluck('name', 'id')->all()"
+                placeholder="Semua kondisi"
+                live
+            />
 
-            <select wire:model.live="status" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                <option value="">Semua status</option>
-                @foreach ($statuses as $item)
-                    <option value="{{ $item->id }}">{{ $item->name }}</option>
-                @endforeach
-            </select>
+            <x-searchable-select
+                model="status"
+                :value="$status"
+                :options="$statuses->pluck('name', 'id')->all()"
+                placeholder="Semua status"
+                live
+            />
 
             <select wire:model.live="holding" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                 <option value="">Semua kepemilikan</option>

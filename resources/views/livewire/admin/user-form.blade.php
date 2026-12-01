@@ -1,4 +1,9 @@
-@php $editing = $user?->exists ?? false; @endphp
+@php
+    $editing = $user?->exists ?? false;
+    $roleOptions = $roles
+        ->mapWithKeys(fn ($role) => [$role->id => \Illuminate\Support\Str::headline($role->name)])
+        ->all();
+@endphp
 
 <div class="mx-auto max-w-5xl space-y-5">
     <div class="flex flex-wrap items-start justify-between gap-3">
@@ -92,12 +97,15 @@
                 <p class="mt-0.5 text-xs text-slate-500">Maksimal satu role per pengguna.</p>
 
                 @if ($canManageRoles)
-                    <select wire:model.live="form.role_id" class="mt-4 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                        <option value="">Tanpa role</option>
-                        @foreach ($roles as $role)
-                            <option value="{{ $role->id }}">{{ \Illuminate\Support\Str::headline($role->name) }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select
+                        model="form.role_id"
+                        :value="$form['role_id'] ?? ''"
+                        :options="$roleOptions"
+                        placeholder="Tanpa role"
+                        :invalid="$errors->has('form.role_id')"
+                        live
+                        class="mt-4"
+                    />
                     @error('form.role_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 @else
                     <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">

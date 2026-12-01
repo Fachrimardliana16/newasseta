@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
-use App\Models\AssetRequests;
+use App\Models\AssetRequestItem;
 use App\Models\AssetPurchase;
 use App\Models\Asset;
 use App\Models\AssetMonitoring;
@@ -18,64 +19,83 @@ class ExportPdfController extends Controller
 {
     public function assetRequests(Request $request)
     {
+        abort_unless($request->user()?->can('view_any_asset::requests'), 403);
+
         try {
-            $query = AssetRequests::with(['category', 'user']);
+            $startDate = $request->filled('start_date') ? (string) $request->query('start_date') : null;
+            $endDate = $request->filled('end_date') ? (string) $request->query('end_date') : null;
+            $purchaseStatus = $request->filled('purchase_status') ? (string) $request->query('purchase_status') : null;
 
-            if ($request->start_date && $request->end_date) {
-                $query->whereBetween('date', [$request->start_date, $request->end_date]);
+            $query = AssetRequestItem::query()
+                ->select('asset_request_items.*')
+                ->join('assets_requests', 'assets_requests.id', '=', 'asset_request_items.asset_request_id')
+                ->with([
+                    'assetRequest.department',
+                    'assetRequest.subDepartment',
+                    'assetRequest.cabangUnit',
+                    'assetRequest.requestedBy',
+                    'category',
+                    'purchases',
+                ])
+                ->when($startDate, fn (Builder $query) => $query->whereDate('assets_requests.date', '>=', $startDate))
+                ->when($endDate, fn (Builder $query) => $query->whereDate('assets_requests.date', '<=', $endDate))
+                ->when(
+                    $purchaseStatus && in_array($purchaseStatus, ['pending', 'in_progress', 'purchased', 'cancelled'], true),
+                    fn (Builder $query) => $query->where('assets_requests.purchase_status', $purchaseStatus),
+                );
+
+            if (($user = $request->user()) !== null) {
+                $query->whereHas('assetRequest', fn (Builder $query) => $query->visibleTo($user));
             }
 
-            $data = $query->orderBy('date', 'desc')->get();
-
-            if ($data->isEmpty()) {
-                return response()->json([
-                    'error' => 'Tidak ada data untuk diekspor'
-                ], 404);
-            }
+            $data = $query
+                ->orderByDesc('assets_requests.date')
+                ->orderBy('asset_request_items.asset_name')
+                ->get();
 
             $pdf = Pdf::loadView('exports.asset-requests', [
                 'data' => $data,
-                'startDate' => $request->start_date,
-                'endDate' => $request->end_date,
+                'startDate' => $startDate,
+                'endDate' => $endDate,
             ])->setPaper('a4', 'landscape');
 
-            return $pdf->download('laporan-permintaan-barang.pdf');
+            return $pdf->download('laporan-permintaan-barang-'.now()->format('Y-m-d').'.pdf');
         } catch (\Exception $e) {
             \Log::error('Export Asset Requests PDF Error: ' . $e->getMessage());
+
             return response()->json([
-                'error' => 'Gagal mengekspor data: ' . $e->getMessage()
+                'error' => 'Gagal mengekspor data: ' . $e->getMessage(),
             ], 500);
         }
     }
 
     public function assetPurchase(Request $request)
     {
-        try {
-            $query = AssetPurchase::with(['category', 'condition', 'user']);
+        abort_unless($request->user()?->can('view_any_asset::purchase'), 403);
 
-            if ($request->start_date && $request->end_date) {
-                $query->whereBetween('purchase_date', [$request->start_date, $request->end_date]);
-            }
+        try {
+            $query = AssetPurchase::query()
+                ->with(['category', 'condition', 'user'])
+                ->when($request->filled('start_date'), fn (Builder $query) => $query->whereDate('purchase_date', '>=', $request->query('start_date')))
+                ->when($request->filled('end_date'), fn (Builder $query) => $query->whereDate('purchase_date', '<=', $request->query('end_date')))
+                ->when($request->filled('status_id'), fn (Builder $query) => $query->where('status_id', $request->query('status_id')))
+                ->when($request->filled('location_id'), fn (Builder $query) => $query->where('location_id', $request->query('location_id')))
+                ->when($request->filled('sub_location_id'), fn (Builder $query) => $query->where('sub_location_id', $request->query('sub_location_id')));
 
             $data = $query->orderBy('purchase_date', 'desc')->get();
 
-            if ($data->isEmpty()) {
-                return response()->json([
-                    'error' => 'Tidak ada data untuk diekspor'
-                ], 404);
-            }
-
             $pdf = Pdf::loadView('exports.asset-purchase', [
                 'data' => $data,
-                'startDate' => $request->start_date,
-                'endDate' => $request->end_date,
+                'startDate' => $request->query('start_date'),
+                'endDate' => $request->query('end_date'),
             ])->setPaper('a4', 'landscape');
 
-            return $pdf->download('laporan-pembelian-barang.pdf');
+            return $pdf->download('laporan-pembelian-barang-'.now()->format('Y-m-d').'.pdf');
         } catch (\Exception $e) {
             \Log::error('Export Asset Purchase PDF Error: ' . $e->getMessage());
+
             return response()->json([
-                'error' => 'Gagal mengekspor data: ' . $e->getMessage()
+                'error' => 'Gagal mengekspor data: ' . $e->getMessage(),
             ], 500);
         }
     }
@@ -308,43 +328,38 @@ class ExportPdfController extends Controller
 
     public function assetDisposal(Request $request)
     {
+        abort_unless($request->user()?->can('view_any_asset::disposal'), 403);
+
         try {
-            $query = AssetDisposal::with(['assetDisposals', 'employeeDisposals']);
-
-            if ($request->start_date && $request->end_date) {
-                $query->whereBetween('disposal_date', [$request->start_date, $request->end_date]);
-            }
-
-            if ($request->disposal_process) {
-                $query->where('disposal_process', $request->disposal_process);
-            }
+            $query = AssetDisposal::query()
+                ->with(['assetDisposals', 'petugas'])
+                ->when($request->filled('start_date'), fn (Builder $query) => $query->whereDate('disposal_date', '>=', $request->query('start_date')))
+                ->when($request->filled('end_date'), fn (Builder $query) => $query->whereDate('disposal_date', '<=', $request->query('end_date')))
+                ->when($request->filled('disposal_process'), fn (Builder $query) => $query->where('disposal_process', $request->query('disposal_process')));
 
             $data = $query->orderBy('disposal_date', 'desc')->get();
 
-            if ($data->isEmpty()) {
-                return response()->json([
-                    'error' => 'Tidak ada data penghapusan untuk diekspor'
-                ], 404);
-            }
-
             $pdf = Pdf::loadView('exports.asset-disposal', [
                 'data' => $data,
-                'startDate' => $request->start_date,
-                'endDate' => $request->end_date,
-                'disposalProcess' => $request->disposal_process,
+                'startDate' => $request->query('start_date'),
+                'endDate' => $request->query('end_date'),
+                'disposalProcess' => $request->query('disposal_process'),
             ])->setPaper('a4', 'landscape');
 
-            return $pdf->download('laporan-penghapusan-aset.pdf');
+            return $pdf->download('laporan-penghapusan-aset-'.now()->format('Y-m-d').'.pdf');
         } catch (\Exception $e) {
             \Log::error('Export Asset Disposal PDF Error: ' . $e->getMessage());
+
             return response()->json([
-                'error' => 'Gagal mengekspor data penghapusan: ' . $e->getMessage()
+                'error' => 'Gagal mengekspor data penghapusan: ' . $e->getMessage(),
             ], 500);
         }
     }
 
     public function assetTax(Request $request)
     {
+        abort_unless($request->user()?->can('view_any_asset::tax'), 403);
+
         try {
             $query = AssetTax::with(['asset', 'taxType']);
 
@@ -383,12 +398,6 @@ class ExportPdfController extends Controller
 
             $data = $query->orderBy('due_date', 'desc')->get();
 
-            if ($data->isEmpty()) {
-                return response()->json([
-                    'error' => 'Tidak ada data pajak untuk diekspor'
-                ], 404);
-            }
-
             $pdf = Pdf::loadView('exports.asset-tax', [
                 'data' => $data,
                 'filters' => [
@@ -402,7 +411,7 @@ class ExportPdfController extends Controller
                 ],
             ])->setPaper('a4', 'landscape');
 
-            return $pdf->download('laporan-pajak-aset-' . date('Y-m-d') . '.pdf');
+            return $pdf->download('laporan-pembayaran-pajak-aset-'.now()->format('Y-m-d').'.pdf');
         } catch (\Exception $e) {
             \Log::error('Export Asset Tax PDF Error: ' . $e->getMessage());
             return response()->json([

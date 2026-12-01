@@ -22,6 +22,28 @@ class AssetDisposalsIndex extends RecordIndex
             'search_placeholder' => 'Cari nomor penghapusan atau alasan…',
             'create_route' => 'app.disposals.create',
             'edit_route' => 'app.disposals.edit',
+            'report' => [
+                'route' => 'export.asset-disposal',
+                'title' => 'Laporan Penghapusan Aset',
+                'description' => 'Cetak laporan penghapusan berdasarkan periode dan proses penghapusan.',
+                'fields' => [
+                    ['name' => 'start_date', 'label' => 'Dari Tanggal', 'type' => 'date'],
+                    ['name' => 'end_date', 'label' => 'Sampai Tanggal', 'type' => 'date'],
+                    [
+                        'name' => 'disposal_process',
+                        'label' => 'Proses Penghapusan',
+                        'type' => 'select',
+                        'placeholder' => 'Semua proses',
+                        'options' => [
+                            'dimusnahkan' => 'Dimusnahkan',
+                            'dijual' => 'Dijual',
+                            'dihibahkan' => 'Dihibahkan',
+                            'dihapus dari inventaris' => 'Dihapus dari Daftar Inventaris',
+                        ],
+                        'full' => true,
+                    ],
+                ],
+            ],
             'delete' => true,
             'sort' => 'disposal_date',
             'table_min_width' => 940,

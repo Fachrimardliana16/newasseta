@@ -3,6 +3,7 @@
 namespace App\Livewire\Records;
 
 use App\Models\AssetRequests;
+use App\Support\MasterOptions;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -45,6 +46,29 @@ class AssetPurchasesIndex extends RecordIndex
             'detail_route' => 'app.requests.show',
             'process_allowed_statuses' => ['pending', 'in_progress'],
             'process_requires_approval' => true,
+            'report' => [
+                'route' => 'export.asset-purchase',
+                'title' => 'Laporan Pembelian Barang',
+                'description' => 'Cetak laporan pembelian berdasarkan periode, status, dan lokasi aset.',
+                'fields' => [
+                    ['name' => 'start_date', 'label' => 'Dari Tanggal', 'type' => 'date'],
+                    ['name' => 'end_date', 'label' => 'Sampai Tanggal', 'type' => 'date'],
+                    [
+                        'name' => 'status_id',
+                        'label' => 'Status Aset',
+                        'type' => 'select',
+                        'placeholder' => 'Semua status',
+                        'options' => MasterOptions::statuses()->pluck('name', 'id')->all(),
+                    ],
+                    [
+                        'name' => 'location_id',
+                        'label' => 'Lokasi',
+                        'type' => 'select',
+                        'placeholder' => 'Semua lokasi',
+                        'options' => MasterOptions::locations()->pluck('name', 'id')->all(),
+                    ],
+                ],
+            ],
             'with' => ['department', 'requestedBy'],
             'search' => ['document_number', 'desc'],
             'search_scope' => 'searchText',

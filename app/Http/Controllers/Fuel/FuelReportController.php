@@ -59,6 +59,7 @@ class FuelReportController extends Controller
         $types = $fuelTypeId !== ''
             ? FuelType::query()->whereKey($fuelTypeId)->get()
             : FuelType::query()->orderBy('name')->get();
+        $fuelType = $fuelTypeId !== '' ? $types->first() : null;
 
         $sections = $types->map(function (FuelType $type) use ($start, $end): array {
             $opening = (float) FuelBalance::query()
@@ -133,6 +134,7 @@ class FuelReportController extends Controller
             'start_date' => $start,
             'end_date' => $end,
             'fuelTypeId' => $fuelTypeId,
+            'fuelType' => $fuelType,
             'title' => 'Buku Kas Bahan Bakar',
         ]), 'A4', 'landscape');
 
@@ -145,6 +147,7 @@ class FuelReportController extends Controller
 
         [$start, $end] = $this->range($request);
         $fuelTypeId = $this->queryString($request, 'fuel_type');
+        $fuelType = $fuelTypeId !== '' ? FuelType::query()->find($fuelTypeId) : null;
 
         $balances = FuelBalance::query()
             ->with(['fuelType', 'user'])
@@ -168,6 +171,7 @@ class FuelReportController extends Controller
             'groups' => $groups,
             'start_date' => $start,
             'end_date' => $end,
+            'fuelType' => $fuelType,
             'title' => 'Laporan Saldo Bahan Bakar',
         ]), 'A4', 'portrait');
 
@@ -183,6 +187,7 @@ class FuelReportController extends Controller
         $types = $fuelTypeId !== ''
             ? FuelType::query()->whereKey($fuelTypeId)->get()
             : FuelType::query()->orderBy('name')->get();
+        $fuelType = $fuelTypeId !== '' ? $types->first() : null;
 
         $summaries = $types->map(function (FuelType $type) use ($start, $end): array {
             $initialBalance = (float) FuelBalance::query()
@@ -217,6 +222,7 @@ class FuelReportController extends Controller
             'summaries' => $summaries,
             'start_date' => $start,
             'end_date' => $end,
+            'fuelType' => $fuelType,
             'title' => 'Rekapitulasi Saldo Bahan Bakar',
         ]), 'A4', 'portrait');
 
@@ -277,7 +283,8 @@ class FuelReportController extends Controller
             'balance' => $balance,
             'terbilang' => Terbilang::convert((float) $balance->deposit_amount),
             'letter_number' => sprintf('SP-BBM/%03d/%s/%d', $balance->getKey(), $roman, now()->year),
-            'title' => 'Surat Pengajuan Bahan Bakar',
+            'title' => 'Surat Permohonan Pengisian Bahan Bakar',
+            'letterhead' => 'asset-profile',
             'hide_signature_date' => true,
         ]), 'A4', 'portrait');
 

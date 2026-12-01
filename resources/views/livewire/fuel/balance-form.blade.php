@@ -1,4 +1,6 @@
 <div class="mx-auto max-w-5xl space-y-6">
+    @php $fuelTypeOptions = $fuelTypes->pluck('name', 'id')->all(); @endphp
+
     <div>
         <a href="{{ $balance ? route('app.fuel.balances.show', $balance) : route('app.fuel.balances.index') }}" wire:navigate class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
@@ -13,12 +15,17 @@
             <div class="grid gap-5 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                     <label for="fuel_type_id" class="block text-sm font-medium text-slate-700">Jenis BBM <span class="text-rose-500">*</span></label>
-                    <select id="fuel_type_id" wire:model.live="form.fuel_type_id" @disabled($balance) class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500">
-                        <option value="">Pilih jenis BBM</option>
-                        @foreach ($fuelTypes as $type)
-                            <option value="{{ $type->id }}">{{ $type->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select
+                        id="fuel_type_id"
+                        model="form.fuel_type_id"
+                        :value="$form['fuel_type_id'] ?? ''"
+                        :options="$fuelTypeOptions"
+                        placeholder="Pilih jenis BBM"
+                        :disabled="(bool) $balance"
+                        :invalid="$errors->has('form.fuel_type_id')"
+                        live
+                        class="mt-1.5"
+                    />
                     @if ($balance)
                         <p class="mt-1.5 text-xs text-slate-500">Jenis BBM tidak dapat diubah karena deposit sudah memiliki riwayat saldo.</p>
                     @endif

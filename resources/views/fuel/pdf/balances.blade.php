@@ -1,10 +1,11 @@
 @extends('fuel.pdf.layout')
 
 @section('subtitle')
+    Jenis BBM: {{ $fuelType?->name ?? 'Semua jenis BBM' }}
     @if ($start_date || $end_date)
-        Periode {{ $start_date ? \Illuminate\Support\Carbon::parse($start_date)->translatedFormat('d M Y') : '…' }} s.d. {{ $end_date ? \Illuminate\Support\Carbon::parse($end_date)->translatedFormat('d M Y') : '…' }}
+        · Periode {{ $start_date ? \Illuminate\Support\Carbon::parse($start_date)->translatedFormat('d M Y') : '…' }} s.d. {{ $end_date ? \Illuminate\Support\Carbon::parse($end_date)->translatedFormat('d M Y') : '…' }}
     @else
-        Seluruh deposit tercatat
+        · Seluruh deposit tercatat
     @endif
 @endsection
 

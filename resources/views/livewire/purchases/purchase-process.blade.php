@@ -50,22 +50,28 @@
                 </div>
                 <div>
                     <label for="condition_id" class="block text-sm font-medium text-slate-700">Kondisi Aset <span class="text-rose-500">*</span></label>
-                    <select id="condition_id" wire:model="form.condition_id" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                        <option value="">Pilih kondisi…</option>
-                        @foreach ($conditions as $condition)
-                            <option value="{{ $condition->id }}">{{ $condition->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select
+                        id="condition_id"
+                        model="form.condition_id"
+                        :value="$form['condition_id'] ?? ''"
+                        :options="$conditions->pluck('name', 'id')->all()"
+                        placeholder="Pilih kondisi…"
+                        :invalid="$errors->has('form.condition_id')"
+                        class="mt-1.5"
+                    />
                     @error('form.condition_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label for="status_id" class="block text-sm font-medium text-slate-700">Status Aset <span class="text-rose-500">*</span></label>
-                    <select id="status_id" wire:model="form.status_id" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                        <option value="">Pilih status…</option>
-                        @foreach ($statuses as $status)
-                            <option value="{{ $status->id }}">{{ $status->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select
+                        id="status_id"
+                        model="form.status_id"
+                        :value="$form['status_id'] ?? ''"
+                        :options="$statuses->pluck('name', 'id')->all()"
+                        placeholder="Pilih status…"
+                        :invalid="$errors->has('form.status_id')"
+                        class="mt-1.5"
+                    />
                     @error('form.status_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
@@ -152,12 +158,15 @@
                                     <div wire:key="purchase-tax-{{ $itemId }}-{{ $taxIndex }}" class="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-3">
                                         <div>
                                             <label class="block text-xs font-medium text-slate-600">Jenis Pajak</label>
-                                            <select wire:model="items.{{ $itemId }}.taxes.{{ $taxIndex }}.tax_type_id" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                                                <option value="">Pilih…</option>
-                                                @foreach ($itemTaxTypes as $taxType)
-                                                    <option value="{{ $taxType->id }}">{{ $taxType->name }}</option>
-                                                @endforeach
-                                            </select>
+                                            <x-searchable-select
+                                                :model="'items.'.$itemId.'.taxes.'.$taxIndex.'.tax_type_id'"
+                                                :value="$tax['tax_type_id'] ?? ''"
+                                                :options="$itemTaxTypes->pluck('name', 'id')->all()"
+                                                placeholder="Pilih jenis pajak…"
+                                                :invalid="$errors->has('items.'.$itemId.'.taxes.'.$taxIndex.'.tax_type_id')"
+                                                compact
+                                                class="mt-1"
+                                            />
                                             @error('items.'.$itemId.'.taxes.'.$taxIndex.'.tax_type_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                                         </div>
                                         <div>

@@ -56,12 +56,15 @@
                 <form wire:submit="save" class="space-y-4 px-5 py-5">
                     <div>
                         <label for="restock-item" class="mb-1.5 block text-sm font-medium text-slate-700">Barang <span class="text-rose-500">*</span></label>
-                        <select id="restock-item" wire:model.live="form.atk_item_id" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
-                            <option value="">Pilih barang…</option>
-                            @foreach ($itemOptions as $option)
-                                <option value="{{ $option->id }}">{{ $option->name }} — stok {{ number_format($option->stock, 0, ',', '.') }} {{ $option->unit }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select
+                            id="restock-item"
+                            model="form.atk_item_id"
+                            :value="$form['atk_item_id'] ?? ''"
+                            :options="$itemOptions->mapWithKeys(fn ($option) => [$option->id => $option->name.' — stok '.number_format($option->stock, 0, ',', '.').' '.$option->unit])->all()"
+                            placeholder="Pilih barang…"
+                            :invalid="$errors->has('form.atk_item_id')"
+                            live
+                        />
                         @error('form.atk_item_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 

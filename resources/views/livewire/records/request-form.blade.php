@@ -1,4 +1,12 @@
 <div class="mx-auto max-w-5xl space-y-6">
+    @php
+        $departmentOptions = $departments->pluck('name', 'id')->all();
+        $subDepartmentOptions = $subDepartments->pluck('name', 'id')->all();
+        $cabangOptions = $cabangUnits->pluck('nama', 'id')->all();
+        $categoryOptions = $categories->pluck('name', 'id')->all();
+        $locationOptions = $locations->pluck('name', 'id')->all();
+    @endphp
+
     <div>
         <a href="{{ route('app.requests.index') }}" wire:navigate class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
@@ -57,32 +65,45 @@
                 <div class="mt-5 grid gap-4 sm:grid-cols-3">
                     <div>
                         <label for="department_id" class="block text-sm font-medium text-slate-700">Bagian / Departemen <span class="text-rose-500">*</span></label>
-                        <select id="department_id" wire:model.live="form.department_id" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                            <option value="">Pilih bagian…</option>
-                            @foreach ($departments as $department)
-                                <option value="{{ $department->id }}">{{ $department->name }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select
+                            id="department_id"
+                            model="form.department_id"
+                            :value="$form['department_id'] ?? ''"
+                            :options="$departmentOptions"
+                            placeholder="Pilih bagian…"
+                            :invalid="$errors->has('form.department_id')"
+                            live
+                            class="mt-1.5"
+                        />
                         @error('form.department_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="sub_department_id" class="block text-sm font-medium text-slate-700">Sub Bagian</label>
-                        <select id="sub_department_id" wire:model.live="form.sub_department_id" @disabled(! $form['department_id']) class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-50">
-                            <option value="">-</option>
-                            @foreach ($subDepartments as $subDepartment)
-                                <option value="{{ $subDepartment->id }}">{{ $subDepartment->name }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select
+                            id="sub_department_id"
+                            model="form.sub_department_id"
+                            :value="$form['sub_department_id'] ?? ''"
+                            :options="$subDepartmentOptions"
+                            placeholder="Pilih sub bagian…"
+                            :disabled="! $form['department_id']"
+                            :invalid="$errors->has('form.sub_department_id')"
+                            live
+                            class="mt-1.5"
+                        />
                         @error('form.sub_department_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="requested_by_pusat" class="block text-sm font-medium text-slate-700">Pemohon <span class="text-rose-500">*</span></label>
-                        <select id="requested_by_pusat" wire:model="form.requested_by_pusat" @disabled(! $form['department_id']) class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-50">
-                            <option value="">Pilih pemohon…</option>
-                            @foreach ($employeesPusat as $employeeId => $employeeName)
-                                <option value="{{ $employeeId }}">{{ $employeeName }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select
+                            id="requested_by_pusat"
+                            model="form.requested_by_pusat"
+                            :value="$form['requested_by_pusat'] ?? ''"
+                            :options="$employeesPusat"
+                            placeholder="Pilih pemohon…"
+                            :disabled="! $form['department_id']"
+                            :invalid="$errors->has('form.requested_by_pusat')"
+                            class="mt-1.5"
+                        />
                         @error('form.requested_by_pusat') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -90,22 +111,30 @@
                 <div class="mt-5 grid gap-4 sm:grid-cols-2">
                     <div>
                         <label for="cabang_unit_id" class="block text-sm font-medium text-slate-700">Cabang &amp; Unit <span class="text-rose-500">*</span></label>
-                        <select id="cabang_unit_id" wire:model.live="form.cabang_unit_id" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                            <option value="">Pilih cabang / unit…</option>
-                            @foreach ($cabangUnits as $cabang)
-                                <option value="{{ $cabang->id }}">{{ $cabang->nama }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select
+                            id="cabang_unit_id"
+                            model="form.cabang_unit_id"
+                            :value="$form['cabang_unit_id'] ?? ''"
+                            :options="$cabangOptions"
+                            placeholder="Pilih cabang / unit…"
+                            :invalid="$errors->has('form.cabang_unit_id')"
+                            live
+                            class="mt-1.5"
+                        />
                         @error('form.cabang_unit_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="requested_by_cabang" class="block text-sm font-medium text-slate-700">Pemohon <span class="text-rose-500">*</span></label>
-                        <select id="requested_by_cabang" wire:model="form.requested_by_cabang" @disabled(! $form['cabang_unit_id']) class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-50">
-                            <option value="">Pilih pemohon…</option>
-                            @foreach ($employeesCabang as $employeeId => $employeeName)
-                                <option value="{{ $employeeId }}">{{ $employeeName }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select
+                            id="requested_by_cabang"
+                            model="form.requested_by_cabang"
+                            :value="$form['requested_by_cabang'] ?? ''"
+                            :options="$employeesCabang"
+                            placeholder="Pilih pemohon…"
+                            :disabled="! $form['cabang_unit_id']"
+                            :invalid="$errors->has('form.requested_by_cabang')"
+                            class="mt-1.5"
+                        />
                         @error('form.requested_by_cabang') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -152,12 +181,16 @@
                             </div>
                             <div>
                                 <label for="item-{{ $index }}-category" class="block text-xs font-medium text-slate-600">Kategori</label>
-                                <select id="item-{{ $index }}-category" wire:model="items.{{ $index }}.category_id" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                                    <option value="">Pilih…</option>
-                                    @foreach ($categories as $category)
-                                        <option value="{{ $category->id }}">{{ $category->name }}</option>
-                                    @endforeach
-                                </select>
+                                <x-searchable-select
+                                    :id="'item-'.$index.'-category'"
+                                    :model="'items.'.$index.'.category_id'"
+                                    :value="$item['category_id'] ?? ''"
+                                    :options="$categoryOptions"
+                                    placeholder="Pilih kategori…"
+                                    :invalid="$errors->has('items.'.$index.'.category_id')"
+                                    compact
+                                    class="mt-1"
+                                />
                                 @error('items.'.$index.'.category_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                             </div>
                             <div>
@@ -172,22 +205,32 @@
                             </div>
                             <div>
                                 <label for="item-{{ $index }}-location" class="block text-xs font-medium text-slate-600">Lokasi</label>
-                                <select id="item-{{ $index }}-location" wire:model.live="items.{{ $index }}.location_id" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                                    <option value="">Pilih lokasi…</option>
-                                    @foreach ($locations as $location)
-                                        <option value="{{ $location->id }}">{{ $location->name }}</option>
-                                    @endforeach
-                                </select>
+                                <x-searchable-select
+                                    :id="'item-'.$index.'-location'"
+                                    :model="'items.'.$index.'.location_id'"
+                                    :value="$item['location_id'] ?? ''"
+                                    :options="$locationOptions"
+                                    placeholder="Pilih lokasi…"
+                                    :invalid="$errors->has('items.'.$index.'.location_id')"
+                                    compact
+                                    live
+                                    class="mt-1"
+                                />
                                 @error('items.'.$index.'.location_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <label for="item-{{ $index }}-sublocation" class="block text-xs font-medium text-slate-600">Sub Lokasi</label>
-                                <select id="item-{{ $index }}-sublocation" wire:model="items.{{ $index }}.sub_location_id" @disabled(empty($item['location_id'])) class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-100">
-                                    <option value="">-</option>
-                                    @foreach ($subLocations->where('location_id', $item['location_id']) as $subLocation)
-                                        <option value="{{ $subLocation->id }}">{{ $subLocation->name }}</option>
-                                    @endforeach
-                                </select>
+                                <x-searchable-select
+                                    :id="'item-'.$index.'-sublocation'"
+                                    :model="'items.'.$index.'.sub_location_id'"
+                                    :value="$item['sub_location_id'] ?? ''"
+                                    :options="$subLocations->where('location_id', $item['location_id'] ?? null)->pluck('name', 'id')->all()"
+                                    placeholder="Pilih sub lokasi…"
+                                    :disabled="empty($item['location_id'])"
+                                    :invalid="$errors->has('items.'.$index.'.sub_location_id')"
+                                    compact
+                                    class="mt-1"
+                                />
                                 @error('items.'.$index.'.sub_location_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                             </div>
                             <div>

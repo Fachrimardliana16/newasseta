@@ -108,12 +108,19 @@
         .letter-recipient { margin: 0 0 10px; font-size: 9.5px; line-height: 1.5; }
         .letter-body p { margin: 0 0 8px; text-align: justify; font-size: 9.5px; line-height: 1.55; }
         .letter-amount { display: block; margin: 8px 0 8px 18px; font-size: 10px; font-weight: bold; }
+        .letter-info { width: 100%; margin: 7px 0 10px; border: 1px solid #cbd5e1; border-radius: 5px; border-collapse: separate; border-spacing: 0; page-break-inside: avoid; }
+        .letter-info tr:not(:last-child) td { border-bottom: 1px solid #e2e8f0; }
+        .letter-info td { padding: 5px 8px; font-size: 9px; vertical-align: top; }
+        .letter-info .label { width: 28%; color: #475569; }
+        .letter-info .separator { width: 8px; padding-left: 0; padding-right: 0; color: #64748b; }
+        .letter-info .value { font-weight: bold; color: #0f172a; }
+        .letter-closing { margin-top: 12px; }
         .page-break { page-break-before: always; }
         @yield('styles')
     </style>
 </head>
 <body>
-    @include('fuel.pdf.partials.header')
+    @include('pdf.partials.letterhead')
     <div class="doc-title">{{ $title ?? 'Dokumen BBM' }}</div>
     @hasSection('subtitle')
         <p class="doc-subtitle">@yield('subtitle')</p>

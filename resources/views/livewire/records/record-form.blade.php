@@ -55,12 +55,16 @@
                                 @if ($type === 'textarea')
                                     <textarea id="field-{{ $key }}" rows="{{ $field['rows'] ?? 3 }}" wire:model="form.{{ $key }}" @disabled($disabled) class="{{ $inputClass }} disabled:bg-slate-50 disabled:text-slate-500"></textarea>
                                 @elseif ($type === 'select')
-                                    <select id="field-{{ $key }}" wire:model="form.{{ $key }}" @disabled($disabled) class="{{ $inputClass }} disabled:bg-slate-50 disabled:text-slate-500">
-                                        <option value="">{{ $field['placeholder'] ?? 'Pilih…' }}</option>
-                                        @foreach ($field['options'] as $optionValue => $optionLabel)
-                                            <option value="{{ $optionValue }}">{{ $optionLabel }}</option>
-                                        @endforeach
-                                    </select>
+                                    <x-searchable-select
+                                        :id="'field-'.$key"
+                                        :model="'form.'.$key"
+                                        :value="$form[$key] ?? ''"
+                                        :options="$field['options']"
+                                        :placeholder="$field['placeholder'] ?? 'Pilih…'"
+                                        :disabled="$disabled"
+                                        :invalid="$errors->has($errorKey)"
+                                        class="mt-1.5"
+                                    />
                                 @elseif ($type === 'file')
                                     <input id="field-{{ $key }}" type="file" wire:model="files.{{ $key }}" accept="{{ $field['accept'] ?? '' }}" class="mt-1.5 block w-full cursor-pointer rounded-xl border border-slate-300 bg-white text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200">
                                     @if ($existing = $this->storedFile($key))

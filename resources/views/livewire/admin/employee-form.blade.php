@@ -1,4 +1,12 @@
-@php $editing = $employee?->exists ?? false; @endphp
+@php
+    $editing = $employee?->exists ?? false;
+    $userOptions = $users
+        ->mapWithKeys(fn ($userOption) => [$userOption->id => $userOption->name.' · '.$userOption->username.' · '.$userOption->email])
+        ->all();
+    $roleOptions = $roles
+        ->mapWithKeys(fn ($roleOption) => [$roleOption->id => \Illuminate\Support\Str::headline($roleOption->name)])
+        ->all();
+@endphp
 
 <div class="mx-auto max-w-4xl space-y-5">
     <div class="flex flex-wrap items-start justify-between gap-3">
@@ -54,34 +62,42 @@
                 <div class="mt-4 grid gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-2">
                     <div>
                         <label for="employee-department" class="mb-1.5 block text-sm font-medium text-slate-700">Bagian <span class="text-rose-500">*</span></label>
-                        <select id="employee-department" wire:model.live="form.departments_id" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                            <option value="">Pilih bagian</option>
-                            @foreach ($departments as $id => $name)
-                                <option value="{{ $id }}">{{ $name }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select
+                            id="employee-department"
+                            model="form.departments_id"
+                            :value="$form['departments_id'] ?? ''"
+                            :options="$departments"
+                            placeholder="Pilih bagian"
+                            :invalid="$errors->has('form.departments_id')"
+                            live
+                        />
                         @error('form.departments_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="employee-sub-department" class="mb-1.5 block text-sm font-medium text-slate-700">Sub Bagian</label>
-                        <select id="employee-sub-department" wire:model="form.sub_department_id" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" @disabled($subDepartments->isEmpty())>
-                            <option value="">Pilih sub bagian</option>
-                            @foreach ($subDepartments as $id => $name)
-                                <option value="{{ $id }}">{{ $name }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select
+                            id="employee-sub-department"
+                            model="form.sub_department_id"
+                            :value="$form['sub_department_id'] ?? ''"
+                            :options="$subDepartments"
+                            placeholder="Pilih sub bagian"
+                            :disabled="$subDepartments->isEmpty()"
+                            :invalid="$errors->has('form.sub_department_id')"
+                        />
                         @error('form.sub_department_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                 </div>
             @else
                 <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
                     <label for="employee-cabang" class="mb-1.5 block text-sm font-medium text-slate-700">Cabang & Unit <span class="text-rose-500">*</span></label>
-                    <select id="employee-cabang" wire:model="form.cabang_unit_id" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                        <option value="">Pilih cabang atau unit</option>
-                        @foreach ($cabangs as $id => $name)
-                            <option value="{{ $id }}">{{ $name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select
+                        id="employee-cabang"
+                        model="form.cabang_unit_id"
+                        :value="$form['cabang_unit_id'] ?? ''"
+                        :options="$cabangs"
+                        placeholder="Pilih cabang atau unit"
+                        :invalid="$errors->has('form.cabang_unit_id')"
+                    />
                     @error('form.cabang_unit_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
             @endif
@@ -91,12 +107,14 @@
                     <label for="employee-position" class="block text-sm font-medium text-slate-700">Jabatan <span class="text-rose-500">*</span></label>
                     <button type="button" wire:click="openPositionModal" class="text-xs font-semibold text-blue-700 hover:text-blue-900">+ Jabatan baru</button>
                 </div>
-                <select id="employee-position" wire:model="form.employee_position_id" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                    <option value="">Pilih jabatan</option>
-                    @foreach ($positions as $id => $name)
-                        <option value="{{ $id }}">{{ $name }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select
+                    id="employee-position"
+                    model="form.employee_position_id"
+                    :value="$form['employee_position_id'] ?? ''"
+                    :options="$positions"
+                    placeholder="Pilih jabatan"
+                    :invalid="$errors->has('form.employee_position_id')"
+                />
                 @error('form.employee_position_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
             </div>
         </section>
@@ -113,12 +131,14 @@
             </div>
             <div class="mt-4">
                 <label for="employee-user" class="mb-1.5 block text-sm font-medium text-slate-700">User</label>
-                <select id="employee-user" wire:model="form.users_id" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                    <option value="">Tidak dihubungkan</option>
-                    @foreach ($users as $userOption)
-                        <option value="{{ $userOption->id }}">{{ $userOption->name }} · {{ $userOption->username }} · {{ $userOption->email }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select
+                    id="employee-user"
+                    model="form.users_id"
+                    :value="$form['users_id'] ?? ''"
+                    :options="$userOptions"
+                    placeholder="Tidak dihubungkan"
+                    :invalid="$errors->has('form.users_id')"
+                />
                 @error('form.users_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
             </div>
         </section>
@@ -168,12 +188,14 @@
                     </div>
                     <div>
                         <label for="new-user-role" class="mb-1.5 block text-sm font-medium text-slate-700">Role <span class="text-rose-500">*</span></label>
-                        <select id="new-user-role" wire:model="userForm.role_id" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                            <option value="">Pilih role</option>
-                            @foreach ($roles as $roleOption)
-                                <option value="{{ $roleOption->id }}">{{ \Illuminate\Support\Str::headline($roleOption->name) }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select
+                            id="new-user-role"
+                            model="userForm.role_id"
+                            :value="$userForm['role_id'] ?? ''"
+                            :options="$roleOptions"
+                            placeholder="Pilih role"
+                            :invalid="$errors->has('userForm.role_id')"
+                        />
                         @error('userForm.role_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                     <div class="grid gap-3 sm:grid-cols-2">

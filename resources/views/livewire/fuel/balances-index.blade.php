@@ -18,16 +18,40 @@
                     <span class="rounded-full bg-blue-900 px-1.5 py-0.5 text-[10px] font-semibold text-white">{{ $activeFilters }}</span>
                 @endif
             </button>
-            <a href="{{ route('app.fuel.reports.balances', array_filter(['fuel_type' => $fuel_type, 'start_date' => $start_date, 'end_date' => $end_date])) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">
-                <svg class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
-                Laporan
-            </a>
-            <a href="{{ route('app.fuel.reports.cash-book', array_filter(['fuel_type' => $fuel_type, 'start_date' => $start_date, 'end_date' => $end_date])) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">
-                Buku Kas
-            </a>
-            <a href="{{ route('app.fuel.reports.balance-summary', array_filter(['fuel_type' => $fuel_type, 'start_date' => $start_date, 'end_date' => $end_date])) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">
-                Rekap
-            </a>
+            <x-report-download-modal
+                title="Laporan Saldo Bahan Bakar"
+                description="Pilih laporan, jenis BBM, dan periode yang ingin dicetak."
+                :reports="[
+                    'balances' => [
+                        'label' => 'Laporan Saldo',
+                        'route' => route('app.fuel.reports.balances'),
+                        'help' => 'Daftar deposit beserta saldo terakhir per jenis BBM.',
+                    ],
+                    'balance-summary' => [
+                        'label' => 'Rekapitulasi Saldo',
+                        'route' => route('app.fuel.reports.balance-summary'),
+                        'help' => 'Ringkasan saldo awal, deposit, pemakaian, dan saldo akhir.',
+                    ],
+                    'cash-book' => [
+                        'label' => 'Buku Kas',
+                        'route' => route('app.fuel.reports.cash-book'),
+                        'help' => 'Mutasi debit, kredit, dan saldo berjalan untuk setiap jenis BBM.',
+                    ],
+                ]"
+                :fields="[
+                    [
+                        'name' => 'fuel_type',
+                        'label' => 'Jenis BBM',
+                        'type' => 'select',
+                        'value' => $fuel_type,
+                        'placeholder' => 'Semua jenis BBM',
+                        'options' => $fuelTypes->pluck('name', 'id')->all(),
+                        'full' => true,
+                    ],
+                    ['name' => 'start_date', 'label' => 'Dari Tanggal', 'type' => 'date', 'value' => $start_date],
+                    ['name' => 'end_date', 'label' => 'Sampai Tanggal', 'type' => 'date', 'value' => $end_date],
+                ]"
+            />
             @can('create_fuel::balance')
                 <a href="{{ route('app.fuel.balances.create') }}" wire:navigate.hover class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
@@ -81,6 +105,7 @@
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pencarian &amp; Filter</p>
             <button type="button" @click="filtersOpen = false" class="text-xs font-medium text-slate-400 hover:text-slate-700">Tutup</button>
         </div>
+        <p class="mb-3 text-[11px] text-slate-500">Filter jenis BBM dan tanggal juga diterapkan pada Laporan, Rekap, dan Buku Kas.</p>
         <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             <div class="xl:col-span-2">
                 <label for="balance-search" class="sr-only">Cari deposit</label>

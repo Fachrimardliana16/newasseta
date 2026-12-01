@@ -1,4 +1,10 @@
 <div class="mx-auto max-w-5xl space-y-6">
+    @php
+        $categoryOptions = $categories
+            ->mapWithKeys(fn ($category) => [$category->id => $category->name.(! $category->is_active ? ' (nonaktif)' : '')])
+            ->all();
+    @endphp
+
     <div>
         <a href="{{ $expense ? route('app.petty-cash.expenses.show', $expense) : route('app.petty-cash.expenses.index') }}" wire:navigate class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
@@ -19,12 +25,15 @@
                     </div>
                     <div>
                         <label for="category_id" class="block text-sm font-medium text-slate-700">Kategori <span class="text-rose-500">*</span></label>
-                        <select id="category_id" wire:model="form.category_id" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                            <option value="">Pilih kategori</option>
-                            @foreach ($categories as $category)
-                                <option value="{{ $category->id }}">{{ $category->name }}{{ ! $category->is_active ? ' (nonaktif)' : '' }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select
+                            id="category_id"
+                            model="form.category_id"
+                            :value="$form['category_id'] ?? ''"
+                            :options="$categoryOptions"
+                            placeholder="Pilih kategori"
+                            :invalid="$errors->has('form.category_id')"
+                            class="mt-1.5"
+                        />
                         @error('form.category_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                     <div>

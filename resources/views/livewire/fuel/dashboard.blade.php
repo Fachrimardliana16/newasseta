@@ -134,7 +134,7 @@
             </div>
             <div class="mt-4 space-y-4">
                 @forelse ($cards as $card)
-                    <div wire:key="fuel-card-{{ $card['type']->id }}" class="rounded-xl border {{ $card['is_low'] ? 'border-rose-200 bg-rose-50/60' : 'border-slate-200' }} p-4">
+                    <div wire:key="fuel-card-{{ $card['type']->id }}" class="rounded-xl border {{ $card['is_low'] ? 'border-rose-200 bg-rose-50' : 'border-slate-200 bg-white' }} p-4">
                         <div class="flex flex-wrap items-start justify-between gap-2">
                             <div>
                                 <p class="text-sm font-semibold text-slate-900">{{ $card['type']->name }}</p>

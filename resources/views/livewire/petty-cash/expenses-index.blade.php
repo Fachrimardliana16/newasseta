@@ -9,8 +9,35 @@
         <div class="flex flex-wrap items-center gap-2">
             <p class="mr-1 text-xs text-slate-400">{{ $expenses->total() }} pengeluaran</p>
             <button type="button" @click="filtersOpen = !filtersOpen" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50">Filter @if ($activeFilters > 0)<span class="rounded-full bg-blue-900 px-1.5 py-0.5 text-[10px] text-white">{{ $activeFilters }}</span>@endif</button>
-            <a href="{{ route('app.petty-cash.reports.expenses', array_filter(['category' => $category, 'q' => $q, 'start_date' => $start_date, 'end_date' => $end_date])) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50">Laporan</a>
-            <a href="{{ route('app.petty-cash.reports.cash-book', array_filter(['start_date' => $start_date, 'end_date' => $end_date])) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50">Buku Kas</a>
+            <x-report-download-modal
+                title="Laporan Pengeluaran Kas Kecil"
+                description="Pilih laporan dan filter pengeluaran kas kecil."
+                :reports="[
+                    'expenses' => [
+                        'label' => 'Laporan Pengeluaran',
+                        'route' => route('app.petty-cash.reports.expenses'),
+                        'help' => 'Daftar pengeluaran kas kecil beserta kategori, penerima, dan nominal.',
+                    ],
+                    'cash-book' => [
+                        'label' => 'Buku Kas Kecil',
+                        'route' => route('app.petty-cash.reports.cash-book'),
+                        'help' => 'Mutasi kas kecil: pengisian, pengeluaran, dan saldo berjalan.',
+                    ],
+                ]"
+                :fields="[
+                    ['name' => 'start_date', 'label' => 'Dari Tanggal', 'type' => 'date', 'value' => $start_date],
+                    ['name' => 'end_date', 'label' => 'Sampai Tanggal', 'type' => 'date', 'value' => $end_date],
+                    [
+                        'name' => 'category',
+                        'label' => 'Kategori',
+                        'type' => 'select',
+                        'value' => $category,
+                        'placeholder' => 'Semua kategori',
+                        'options' => $categories->pluck('name', 'id')->all(),
+                    ],
+                    ['name' => 'q', 'label' => 'Pencarian', 'type' => 'text', 'value' => $q, 'placeholder' => 'Nomor, penerima, keterangan…'],
+                ]"
+            />
             @can('create_petty_cash::expense')
                 <a href="{{ route('app.petty-cash.expenses.create') }}" wire:navigate.hover class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-800">+ Catat Pengeluaran</a>
             @endcan

@@ -1,7 +1,5 @@
 @extends('fuel.pdf.layout')
 
-@section('subtitle', 'Nomor: '.$letter_number)
-
 @section('content')
     <table class="letter-meta">
         <tr>
@@ -24,15 +22,43 @@
         <p>Dengan hormat,</p>
         <p>
             Sehubungan dengan kebutuhan operasional kendaraan inventaris {{ $company->company_name ?? config('app.name') }},
-            kami mengajukan permohonan pengisian bahan bakar {{ $balance->fuelType?->name ?? 'BBM' }} dengan rincian dana sebagai berikut:
+            kami mengajukan permohonan pengisian bahan bakar {{ $balance->fuelType?->name ?? 'BBM' }} dengan rincian sebagai berikut:
         </p>
-        <span class="letter-amount">Rp {{ number_format((float) $balance->deposit_amount, 0, ',', '.') }},- ({{ ucfirst($terbilang) }} rupiah)</span>
+
+        <table class="letter-info">
+            <tr>
+                <td class="label">Jenis Bahan Bakar</td>
+                <td class="separator">:</td>
+                <td class="value">{{ $balance->fuelType?->name ?? 'BBM' }}</td>
+            </tr>
+            <tr>
+                <td class="label">Tanggal Saldo</td>
+                <td class="separator">:</td>
+                <td class="value">{{ $balance->date?->translatedFormat('d F Y') ?? '-' }}</td>
+            </tr>
+            <tr>
+                <td class="label">Nilai Pengajuan</td>
+                <td class="separator">:</td>
+                <td class="value">Rp {{ number_format((float) $balance->deposit_amount, 0, ',', '.') }},-</td>
+            </tr>
+            <tr>
+                <td class="label">Terbilang</td>
+                <td class="separator">:</td>
+                <td class="value">{{ ucfirst($terbilang) }} rupiah</td>
+            </tr>
+            <tr>
+                <td class="label">Sisa Saldo</td>
+                <td class="separator">:</td>
+                <td class="value">Rp {{ number_format((float) $balance->remaining_balance, 0, ',', '.') }}</td>
+            </tr>
+        </table>
+
         <p>
             Dana tersebut dibebankan pada saldo BBM {{ $balance->fuelType?->name ?? 'BBM' }} tanggal
             {{ $balance->date?->translatedFormat('d F Y') }} dengan sisa saldo sebesar
             Rp {{ number_format((float) $balance->remaining_balance, 0, ',', '.') }}.
         </p>
-        <p>
+        <p class="letter-closing">
             Demikian surat permohonan ini kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.
         </p>
     </div>

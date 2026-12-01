@@ -1,4 +1,14 @@
 <div class="mx-auto max-w-6xl space-y-6">
+    @php
+        $fuelTypeOptions = $fuelTypes->pluck('name', 'id')->all();
+        $fuelOptions = $fuels
+            ->mapWithKeys(fn ($fuel) => [$fuel->id => $fuel->name.' — Rp '.number_format((float) $fuel->price, 0, ',', '.').'/'.($fuel->unit ?: 'L')])
+            ->all();
+        $vehicleOptions = $vehicles
+            ->mapWithKeys(fn ($vehicle) => [$vehicle->id => $vehicle->license_plate.' — '.$vehicle->owner.' ('.($vehicle->vehicleType?->name ?? '-').')'])
+            ->all();
+    @endphp
+
     <div>
         <a href="{{ $transaction ? route('app.fuel.transactions.show', $transaction) : route('app.fuel.transactions.index') }}" wire:navigate class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
@@ -30,23 +40,32 @@
 
                     <div>
                         <label for="fuel_type_id" class="block text-sm font-medium text-slate-700">Jenis BBM <span class="text-rose-500">*</span></label>
-                        <select id="fuel_type_id" wire:model.live="form.fuel_type_id" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                            <option value="">Pilih jenis BBM</option>
-                            @foreach ($fuelTypes as $type)
-                                <option value="{{ $type->id }}">{{ $type->name }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select
+                            id="fuel_type_id"
+                            model="form.fuel_type_id"
+                            :value="$form['fuel_type_id'] ?? ''"
+                            :options="$fuelTypeOptions"
+                            placeholder="Pilih jenis BBM"
+                            :invalid="$errors->has('form.fuel_type_id')"
+                            live
+                            class="mt-1.5"
+                        />
                         @error('form.fuel_type_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="sm:col-span-2">
                         <label for="fuel_id" class="block text-sm font-medium text-slate-700">Produk BBM <span class="text-rose-500">*</span></label>
-                        <select id="fuel_id" wire:model.live="form.fuel_id" @disabled($form['fuel_type_id'] === '') class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500">
-                            <option value="">{{ $form['fuel_type_id'] === '' ? 'Pilih jenis BBM terlebih dahulu' : 'Pilih produk BBM' }}</option>
-                            @foreach ($fuels as $fuel)
-                                <option value="{{ $fuel->id }}">{{ $fuel->name }} — Rp {{ number_format((float) $fuel->price, 0, ',', '.') }}/{{ $fuel->unit ?: 'L' }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select
+                            id="fuel_id"
+                            model="form.fuel_id"
+                            :value="$form['fuel_id'] ?? ''"
+                            :options="$fuelOptions"
+                            :placeholder="$form['fuel_type_id'] === '' ? 'Pilih jenis BBM terlebih dahulu' : 'Pilih produk BBM'"
+                            :disabled="$form['fuel_type_id'] === ''"
+                            :invalid="$errors->has('form.fuel_id')"
+                            live
+                            class="mt-1.5"
+                        />
                         @if ($selectedFuel)
                             <p class="mt-1.5 text-xs text-slate-500">Harga satuan Rp {{ number_format((float) $selectedFuel->price, 0, ',', '.') }} per {{ $selectedFuel->unit ?: 'liter' }}.</p>
                         @endif
@@ -106,12 +125,17 @@
 
                 <div class="mt-5">
                     <label for="fuel_vehicle_id" class="block text-sm font-medium text-slate-700">Nomor Kendaraan <span class="text-rose-500">*</span></label>
-                    <select id="fuel_vehicle_id" wire:model.live="form.fuel_vehicle_id" @disabled($form['fuel_type_id'] === '') class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500">
-                        <option value="">{{ $form['fuel_type_id'] === '' ? 'Pilih jenis BBM terlebih dahulu' : 'Pilih kendaraan' }}</option>
-                        @foreach ($vehicles as $vehicle)
-                            <option value="{{ $vehicle->id }}">{{ $vehicle->license_plate }} — {{ $vehicle->owner }} ({{ $vehicle->vehicleType?->name ?? '-' }})</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select
+                        id="fuel_vehicle_id"
+                        model="form.fuel_vehicle_id"
+                        :value="$form['fuel_vehicle_id'] ?? ''"
+                        :options="$vehicleOptions"
+                        :placeholder="$form['fuel_type_id'] === '' ? 'Pilih jenis BBM terlebih dahulu' : 'Pilih kendaraan'"
+                        :disabled="$form['fuel_type_id'] === ''"
+                        :invalid="$errors->has('form.fuel_vehicle_id')"
+                        live
+                        class="mt-1.5"
+                    />
                     @error('form.fuel_vehicle_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
             </section>

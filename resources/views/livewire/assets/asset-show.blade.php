@@ -109,24 +109,29 @@
     </section>
 
     @if ($latestMutation)
-        <section class="rounded-2xl border border-slate-200 bg-slate-900 p-5 text-slate-100 shadow-sm sm:p-6">
-            <p class="text-[11px] font-semibold uppercase tracking-widest text-slate-400">Mutasi Terakhir</p>
+        <section class="rounded-2xl border border-slate-200 border-l-4 border-l-blue-500 bg-slate-50 p-5 shadow-sm sm:p-6">
+            <div class="flex items-center gap-2">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-800">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
+                </span>
+                <p class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">Mutasi Terakhir</p>
+            </div>
             <div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                     <p class="text-[11px] uppercase tracking-wide text-slate-500">Jenis</p>
-                    <p class="mt-1 text-sm font-medium">{{ $mutationType ?? '-' }}</p>
+                    <p class="mt-1 text-sm font-medium text-slate-900">{{ $mutationType ?? '-' }}</p>
                 </div>
                 <div>
                     <p class="text-[11px] uppercase tracking-wide text-slate-500">Tanggal</p>
-                    <p class="mt-1 text-sm font-medium">{{ $latestMutation->mutation_date?->format('d M Y') ?? '-' }}</p>
+                    <p class="mt-1 text-sm font-medium text-slate-900">{{ $latestMutation->mutation_date?->format('d M Y') ?? '-' }}</p>
                 </div>
                 <div>
                     <p class="text-[11px] uppercase tracking-wide text-slate-500">Pemegang</p>
-                    <p class="mt-1 text-sm font-medium">{{ $latestMutation->AssetsMutationemployee?->name ?? '-' }}</p>
+                    <p class="mt-1 text-sm font-medium text-slate-900">{{ $latestMutation->AssetsMutationemployee?->name ?? '-' }}</p>
                 </div>
                 <div>
                     <p class="text-[11px] uppercase tracking-wide text-slate-500">Lokasi</p>
-                    <p class="mt-1 text-sm font-medium">
+                    <p class="mt-1 text-sm font-medium text-slate-900">
                         {{ $latestMutation->AssetsMutationlocation?->name ?? '-' }}
                         @if ($latestMutation->AssetsMutationsubLocation?->name)
                             / {{ $latestMutation->AssetsMutationsubLocation->name }}

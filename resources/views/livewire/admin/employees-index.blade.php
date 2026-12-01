@@ -54,31 +54,37 @@
             </div>
             <div>
                 <label for="employee-department" class="mb-1.5 block text-xs font-semibold text-slate-600">Bagian</label>
-                <select id="employee-department" wire:model.live="department" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                    <option value="">Semua</option>
-                    @foreach ($departments as $id => $name)
-                        <option value="{{ $id }}">{{ $name }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select
+                    id="employee-department"
+                    model="department"
+                    :value="$department"
+                    :options="$departments"
+                    placeholder="Semua"
+                    live
+                />
             </div>
             <div>
                 <label for="employee-position" class="mb-1.5 block text-xs font-semibold text-slate-600">Jabatan</label>
-                <select id="employee-position" wire:model.live="position" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                    <option value="">Semua</option>
-                    @foreach ($positions as $id => $name)
-                        <option value="{{ $id }}">{{ $name }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select
+                    id="employee-position"
+                    model="position"
+                    :value="$position"
+                    :options="$positions"
+                    placeholder="Semua"
+                    live
+                />
             </div>
             <div class="flex items-end gap-2">
                 <div class="min-w-0 flex-1">
                     <label for="employee-cabang" class="mb-1.5 block text-xs font-semibold text-slate-600">Cabang</label>
-                    <select id="employee-cabang" wire:model.live="cabang" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                        <option value="">Semua</option>
-                        @foreach ($cabangs as $id => $name)
-                            <option value="{{ $id }}">{{ $name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select
+                        id="employee-cabang"
+                        model="cabang"
+                        :value="$cabang"
+                        :options="$cabangs"
+                        placeholder="Semua"
+                        live
+                    />
                 </div>
                 <button type="button" wire:click="resetFilters" class="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Reset</button>
             </div>

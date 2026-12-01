@@ -3,6 +3,7 @@
 namespace App\Livewire\Records;
 
 use App\Models\AssetTax;
+use App\Support\MasterOptions;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 
@@ -23,6 +24,47 @@ class AssetTaxesIndex extends RecordIndex
             'create_route' => 'app.taxes.create',
             'edit_route' => 'app.taxes.edit',
             'pay_route' => 'app.taxes.pay',
+            'report' => [
+                'route' => 'export.asset-tax',
+                'title' => 'Laporan Pembayaran Pajak Aset',
+                'description' => 'Cetak laporan pajak berdasarkan tanggal bayar, jenis, tahun, dan status pembayaran.',
+                'fields' => [
+                    ['name' => 'payment_date_start', 'label' => 'Tanggal Bayar Dari', 'type' => 'date'],
+                    ['name' => 'payment_date_end', 'label' => 'Tanggal Bayar Sampai', 'type' => 'date'],
+                    [
+                        'name' => 'tax_type_id',
+                        'label' => 'Jenis Pajak',
+                        'type' => 'select',
+                        'placeholder' => 'Semua jenis pajak',
+                        'options' => MasterOptions::taxTypes()->pluck('name', 'id')->all(),
+                    ],
+                    [
+                        'name' => 'tax_year',
+                        'label' => 'Tahun Pajak',
+                        'type' => 'select',
+                        'placeholder' => 'Semua tahun',
+                        'options' => AssetTax::query()
+                            ->select('tax_year')
+                            ->distinct()
+                            ->orderByDesc('tax_year')
+                            ->pluck('tax_year', 'tax_year')
+                            ->all(),
+                    ],
+                    [
+                        'name' => 'payment_status',
+                        'label' => 'Status Pembayaran',
+                        'type' => 'select',
+                        'placeholder' => 'Semua status',
+                        'options' => [
+                            'paid' => 'Lunas',
+                            'pending' => 'Pending',
+                            'overdue' => 'Terlambat',
+                            'cancelled' => 'Dibatalkan',
+                        ],
+                        'full' => true,
+                    ],
+                ],
+            ],
             'sort' => 'due_date',
             'table_min_width' => 940,
             'mobile_title' => 'asset.name',

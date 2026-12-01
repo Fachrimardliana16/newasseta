@@ -181,6 +181,28 @@ class AssetRequestsIndex extends RecordIndex
             'approval_route' => 'app.requests.approve',
             'approval_permission' => 'approve_asset::requests',
             'approval_allowed_statuses' => ['pending', 'in_progress'],
+            'report' => [
+                'route' => 'export.asset-requests',
+                'title' => 'Laporan Permintaan Barang',
+                'description' => 'Cetak laporan permintaan barang berdasarkan periode dan status pembelian.',
+                'fields' => [
+                    ['name' => 'start_date', 'label' => 'Dari Tanggal', 'type' => 'date'],
+                    ['name' => 'end_date', 'label' => 'Sampai Tanggal', 'type' => 'date'],
+                    [
+                        'name' => 'purchase_status',
+                        'label' => 'Status Pembelian',
+                        'type' => 'select',
+                        'placeholder' => 'Semua status',
+                        'options' => [
+                            'pending' => 'Belum Dibeli',
+                            'in_progress' => 'Dibeli Sebagian',
+                            'purchased' => 'Sudah Dibeli',
+                            'cancelled' => 'Dibatalkan',
+                        ],
+                        'full' => true,
+                    ],
+                ],
+            ],
             'detail_route' => 'app.requests.show',
             'delete' => true,
             'delete_method' => 'requestDelete',

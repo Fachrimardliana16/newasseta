@@ -17,14 +17,42 @@
                     <span class="rounded-full bg-blue-900 px-1.5 py-0.5 text-[10px] font-semibold text-white">{{ $activeFilters }}</span>
                 @endif
             </button>
-            <a href="{{ route('app.fuel.reports.transactions', array_filter(['q' => $q, 'fuel_type' => $fuel_type, 'vehicle' => $vehicle, 'vehicle_type' => $vehicle_type, 'start_date' => $start_date, 'end_date' => $end_date])) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">
-                <svg class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
-                Laporan
-            </a>
-            <a href="{{ route('app.fuel.reports.cash-book', array_filter(['fuel_type' => $fuel_type, 'start_date' => $start_date, 'end_date' => $end_date])) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">
-                <svg class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
-                Buku Kas
-            </a>
+            <x-report-download-modal
+                title="Laporan Transaksi BBM"
+                description="Pilih laporan dan filter transaksi yang ingin dicetak."
+                :reports="[
+                    'transactions' => [
+                        'label' => 'Laporan Transaksi',
+                        'route' => route('app.fuel.reports.transactions'),
+                        'help' => 'Daftar transaksi pemakaian BBM sesuai jenis BBM, kendaraan, dan periode.',
+                    ],
+                    'cash-book' => [
+                        'label' => 'Buku Kas',
+                        'route' => route('app.fuel.reports.cash-book'),
+                        'help' => 'Mutasi deposit dan pemakaian BBM dengan saldo berjalan per jenis BBM.',
+                    ],
+                ]"
+                :fields="[
+                    [
+                        'name' => 'fuel_type',
+                        'label' => 'Jenis BBM',
+                        'type' => 'select',
+                        'value' => $fuel_type,
+                        'placeholder' => 'Semua jenis BBM',
+                        'options' => $fuelTypes->pluck('name', 'id')->all(),
+                    ],
+                    [
+                        'name' => 'vehicle',
+                        'label' => 'Kendaraan',
+                        'type' => 'select',
+                        'value' => $vehicle,
+                        'placeholder' => 'Semua kendaraan',
+                        'options' => $vehicles->pluck('license_plate', 'id')->all(),
+                    ],
+                    ['name' => 'start_date', 'label' => 'Dari Tanggal', 'type' => 'date', 'value' => $start_date],
+                    ['name' => 'end_date', 'label' => 'Sampai Tanggal', 'type' => 'date', 'value' => $end_date],
+                ]"
+            />
             @can('create_fuel::transaction')
                 <a href="{{ route('app.fuel.transactions.create') }}" wire:navigate.hover class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
@@ -75,24 +103,27 @@
                     <input id="trx-search" type="search" wire:model.live.debounce.300ms="q" placeholder="Nomor, plat, pemilik, keterangan…" class="block w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                 </div>
             </div>
-            <select wire:model.live="fuel_type" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500">
-                <option value="">Semua jenis BBM</option>
-                @foreach ($fuelTypes as $type)
-                    <option value="{{ $type->id }}">{{ $type->name }}</option>
-                @endforeach
-            </select>
-            <select wire:model.live="vehicle_type" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500">
-                <option value="">Semua jenis kendaraan</option>
-                @foreach ($vehicleTypes as $type)
-                    <option value="{{ $type->id }}">{{ $type->name }}</option>
-                @endforeach
-            </select>
-            <select wire:model.live="vehicle" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500">
-                <option value="">Semua kendaraan</option>
-                @foreach ($vehicles as $item)
-                    <option value="{{ $item->id }}">{{ $item->license_plate }}</option>
-                @endforeach
-            </select>
+            <x-searchable-select
+                model="fuel_type"
+                :value="$fuel_type"
+                :options="$fuelTypes->pluck('name', 'id')->all()"
+                placeholder="Semua jenis BBM"
+                live
+            />
+            <x-searchable-select
+                model="vehicle_type"
+                :value="$vehicle_type"
+                :options="$vehicleTypes->pluck('name', 'id')->all()"
+                placeholder="Semua jenis kendaraan"
+                live
+            />
+            <x-searchable-select
+                model="vehicle"
+                :value="$vehicle"
+                :options="$vehicles->pluck('license_plate', 'id')->all()"
+                placeholder="Semua kendaraan"
+                live
+            />
             <input type="date" wire:model.live="start_date" aria-label="Dari tanggal" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500">
             <input type="date" wire:model.live="end_date" aria-label="Sampai tanggal" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500">
         </div>

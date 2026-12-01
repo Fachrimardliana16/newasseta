@@ -1,4 +1,9 @@
 <div class="mx-auto max-w-5xl space-y-6">
+    @php
+        $vehicleTypeOptions = $vehicleTypes->pluck('name', 'id')->all();
+        $fuelTypeOptions = $fuelTypes->pluck('name', 'id')->all();
+    @endphp
+
     <div>
         <a href="{{ $vehicle ? route('app.fuel.vehicles.show', $vehicle) : route('app.fuel.vehicles.index') }}" wire:navigate class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
@@ -37,23 +42,29 @@
 
                     <div>
                         <label for="vehicle_type_id" class="block text-sm font-medium text-slate-700">Jenis Kendaraan <span class="text-rose-500">*</span></label>
-                        <select id="vehicle_type_id" wire:model="form.vehicle_type_id" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                            <option value="">Pilih jenis kendaraan</option>
-                            @foreach ($vehicleTypes as $type)
-                                <option value="{{ $type->id }}">{{ $type->name }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select
+                            id="vehicle_type_id"
+                            model="form.vehicle_type_id"
+                            :value="$form['vehicle_type_id'] ?? ''"
+                            :options="$vehicleTypeOptions"
+                            placeholder="Pilih jenis kendaraan"
+                            :invalid="$errors->has('form.vehicle_type_id')"
+                            class="mt-1.5"
+                        />
                         @error('form.vehicle_type_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
                         <label for="fuel_type_id" class="block text-sm font-medium text-slate-700">Jenis BBM Utama</label>
-                        <select id="fuel_type_id" wire:model="form.fuel_type_id" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                            <option value="">Semua jenis BBM</option>
-                            @foreach ($fuelTypes as $type)
-                                <option value="{{ $type->id }}">{{ $type->name }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select
+                            id="fuel_type_id"
+                            model="form.fuel_type_id"
+                            :value="$form['fuel_type_id'] ?? ''"
+                            :options="$fuelTypeOptions"
+                            placeholder="Semua jenis BBM"
+                            :invalid="$errors->has('form.fuel_type_id')"
+                            class="mt-1.5"
+                        />
                         <p class="mt-1.5 text-xs text-slate-500">Kosongkan bila kendaraan boleh memakai semua jenis BBM.</p>
                         @error('form.fuel_type_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>

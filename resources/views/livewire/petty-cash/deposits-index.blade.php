@@ -13,8 +13,27 @@
                 Filter
                 @if ($activeFilters > 0)<span class="rounded-full bg-blue-900 px-1.5 py-0.5 text-[10px] font-semibold text-white">{{ $activeFilters }}</span>@endif
             </button>
-            <a href="{{ route('app.petty-cash.reports.deposits', array_filter(['start_date' => $start_date, 'end_date' => $end_date])) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">Laporan</a>
-            <a href="{{ route('app.petty-cash.reports.cash-book', array_filter(['start_date' => $start_date, 'end_date' => $end_date])) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">Buku Kas</a>
+            <x-report-download-modal
+                title="Laporan Kas Kecil"
+                description="Pilih laporan dan periode pengisian kas kecil."
+                :reports="[
+                    'deposits' => [
+                        'label' => 'Laporan Pengisian Kas Kecil',
+                        'route' => route('app.petty-cash.reports.deposits'),
+                        'help' => 'Daftar pengisian dana kas kecil beserta nominal dan keterangannya.',
+                    ],
+                    'cash-book' => [
+                        'label' => 'Buku Kas Kecil',
+                        'route' => route('app.petty-cash.reports.cash-book'),
+                        'help' => 'Mutasi kas kecil: pengisian, pengeluaran, dan saldo berjalan.',
+                    ],
+                ]"
+                :fields="[
+                    ['name' => 'start_date', 'label' => 'Dari Tanggal', 'type' => 'date', 'value' => $start_date],
+                    ['name' => 'end_date', 'label' => 'Sampai Tanggal', 'type' => 'date', 'value' => $end_date],
+                    ['name' => 'q', 'label' => 'Pencarian', 'type' => 'text', 'value' => $q, 'placeholder' => 'Nomor atau keterangan…', 'full' => true],
+                ]"
+            />
             @can('create_petty_cash::deposit')
                 <a href="{{ route('app.petty-cash.deposits.create') }}" wire:navigate.hover class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>

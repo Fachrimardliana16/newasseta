@@ -83,23 +83,15 @@
     </style>
 </head>
 <body>
-    <div class="header clearfix">
-        @if(file_exists(public_path('images/logo.png')))
-            <img src="{{ public_path('images/logo.png') }}" class="logo" alt="Logo">
-        @endif
-        <div class="header-content">
-            <p class="company-name">Perusahaan Umum Daerah Air Minum</p>
-            <p class="company-subtitle">Tirta Perwira Kabupaten Purbalingga</p>
-        </div>
-    </div>
+    @include('pdf.partials.letterhead')
 
     <div class="report-title">
         Laporan Permintaan Barang
     </div>
 
     <div class="filter-info">
-        @if($startDate && $endDate)
-            Periode: {{ \Carbon\Carbon::parse($startDate)->format('d/m/Y') }} - {{ \Carbon\Carbon::parse($endDate)->format('d/m/Y') }}
+        @if($startDate || $endDate)
+            Periode: {{ $startDate ? \Carbon\Carbon::parse($startDate)->format('d/m/Y') : 'Awal' }} - {{ $endDate ? \Carbon\Carbon::parse($endDate)->format('d/m/Y') : 'Akhir' }}
         @else
             Semua Data
         @endif
@@ -108,31 +100,39 @@
     <table>
         <thead>
             <tr>
-                <th style="width: 30px;">No</th>
-                <th>Tanggal</th>
+                <th style="width: 28px;">No</th>
+                <th style="width: 68px;">Tanggal</th>
                 <th>Nomor Dokumen</th>
+                <th>Bagian / Unit</th>
+                <th>Pemohon</th>
                 <th>Nama Barang</th>
                 <th>Kategori</th>
-                <th>Jumlah</th>
-                <th>Tujuan</th>
-                <th>Status</th>
+                <th style="width: 48px;">Jumlah</th>
+                <th>Keperluan</th>
+                <th style="width: 82px;">Status Item</th>
             </tr>
         </thead>
         <tbody>
             @forelse($data as $index => $item)
+                @php
+                    $assetRequest = $item->assetRequest;
+                    $unitName = $assetRequest?->department?->name ?? $assetRequest?->cabangUnit?->nama ?? '-';
+                @endphp
                 <tr>
                     <td class="text-center">{{ $index + 1 }}</td>
-                    <td>{{ $item->date ? \Carbon\Carbon::parse($item->date)->format('d/m/Y') : '-' }}</td>
-                    <td>{{ $item->document_number ?? '-' }}</td>
+                    <td>{{ $assetRequest?->date ? \Carbon\Carbon::parse($assetRequest->date)->format('d/m/Y') : '-' }}</td>
+                    <td>{{ $assetRequest?->document_number ?? '-' }}</td>
+                    <td>{{ $unitName }}</td>
+                    <td>{{ $assetRequest?->requestedBy?->name ?? '-' }}</td>
                     <td>{{ $item->asset_name ?? '-' }}</td>
-                    <td>{{ $item->category->name ?? '-' }}</td>
+                    <td>{{ $item->category?->name ?? '-' }}</td>
                     <td class="text-center">{{ $item->quantity ?? '-' }}</td>
                     <td>{{ $item->purpose ?? '-' }}</td>
-                    <td class="text-center">{{ $item->purchase_status ?? '-' }}</td>
+                    <td class="text-center">{{ $item->purchase_status_label }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" class="text-center">Tidak ada data</td>
+                    <td colspan="10" class="text-center">Tidak ada data</td>
                 </tr>
             @endforelse
         </tbody>

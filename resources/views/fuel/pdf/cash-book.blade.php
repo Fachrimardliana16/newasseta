@@ -1,7 +1,7 @@
 @extends('fuel.pdf.layout')
 
 @section('subtitle')
-    Periode {{ \Illuminate\Support\Carbon::parse($start_date)->translatedFormat('d M Y') }} s.d. {{ \Illuminate\Support\Carbon::parse($end_date)->translatedFormat('d M Y') }}
+    Jenis BBM: {{ $fuelType?->name ?? 'Semua jenis BBM' }} · Periode {{ \Illuminate\Support\Carbon::parse($start_date)->translatedFormat('d M Y') }} s.d. {{ \Illuminate\Support\Carbon::parse($end_date)->translatedFormat('d M Y') }}
 @endsection
 
 @section('content')
