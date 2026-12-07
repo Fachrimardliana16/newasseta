@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\AdminActivity;
 use App\Support\Wib;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -285,6 +286,7 @@ class AgendaIndex extends Component
             ->get();
 
         $days = [];
+        $dayEventsByDate = [];
         $cursor = $gridStart->copy();
 
         while ($cursor->lte($gridEnd)) {
@@ -301,6 +303,8 @@ class AgendaIndex extends Component
                 'is_today' => $cursor->isSameDay(Wib::now()),
                 'events' => $dayEvents,
             ];
+
+            $dayEventsByDate[$cursor->toDateString()] = $dayEvents;
 
             $cursor->addDay();
         }
@@ -320,17 +324,9 @@ class AgendaIndex extends Component
         if ($this->selectedDate !== '') {
             $selected = Carbon::parse($this->selectedDate);
             $modalTitle = self::WEEKDAYS[$selected->dayOfWeekIso].', '.$selected->day.' '.self::MONTHS[$selected->month].' '.$selected->year;
-            $modalAgendas = $this->filteredQuery($user)
-                ->where('start_date', '<=', $this->selectedDate)
-                ->where(function (Builder $query): void {
-                    $query->where(function (Builder $query): void {
-                        $query->whereNull('end_date')->where('start_date', $this->selectedDate);
-                    })->orWhere('end_date', '>=', $this->selectedDate);
-                })
-                ->orderByRaw('start_time is null')
-                ->orderBy('start_time')
-                ->orderBy('title')
-                ->get();
+
+            $modalAgendas = $dayEventsByDate[$this->selectedDate]
+                ?? $this->agendasOnDate($user, $this->selectedDate);
         } elseif ($this->quickList === 'upcoming') {
             $modalTitle = 'Agenda 7 Hari ke Depan';
             $modalAgendas = $this->filteredQuery($user)
@@ -397,6 +393,24 @@ class AgendaIndex extends Component
             'modalTitle' => $modalTitle,
             'modalAgendas' => $modalAgendas,
         ]);
+    }
+
+    /**
+     * @return Collection<int, Agenda>
+     */
+    private function agendasOnDate(User $user, string $date): Collection
+    {
+        return $this->filteredQuery($user)
+            ->where('start_date', '<=', $date)
+            ->where(function (Builder $query) use ($date): void {
+                $query->where(function (Builder $query) use ($date): void {
+                    $query->whereNull('end_date')->where('start_date', $date);
+                })->orWhere('end_date', '>=', $date);
+            })
+            ->orderByRaw('start_time is null')
+            ->orderBy('start_time')
+            ->orderBy('title')
+            ->get();
     }
 
     private function shiftMonth(int $delta): void

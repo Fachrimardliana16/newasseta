@@ -363,6 +363,21 @@ class AgendaPagesTest extends TestCase
             ->assertSee('Agenda Tanggal');
     }
 
+    public function test_date_modal_shows_a_single_day_agenda_with_an_end_date(): void
+    {
+        $this->createAgenda([
+            'title' => 'Konsumsi rapat',
+            'start_date' => '2026-12-13',
+            'end_date' => '2026-12-13',
+        ]);
+
+        Livewire::test(AgendaIndex::class)
+            ->call('openDay', '2026-12-13')
+            ->assertSee('Tutup')
+            ->assertSee('Tandai Selesai')
+            ->assertSee('Konsumsi rapat');
+    }
+
     public function test_calendar_opens_day_and_upcoming_modals(): void
     {
         $this->createAgenda(['title' => 'Agenda Hari Ini']);
