@@ -328,6 +328,45 @@
                             @endif
                         </div>
                     @endforelse
+
+                    @if ($selectedDate !== '')
+                        <div class="border-t border-slate-100 pt-3">
+                            <div class="flex items-center justify-between gap-2 px-1">
+                                <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Agenda Bulan Ini</p>
+                                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">{{ $monthList->count() }}</span>
+                            </div>
+
+                            <div class="mt-2 space-y-1.5">
+                                @forelse ($monthList as $monthAgenda)
+                                    @php
+                                        $monthDot = match ($monthAgenda->status) {
+                                            \App\Models\Agenda::STATUS_COMPLETED => 'bg-emerald-500',
+                                            \App\Models\Agenda::STATUS_CANCELLED => 'bg-slate-300',
+                                            default => 'bg-rose-500',
+                                        };
+                                    @endphp
+                                    <button
+                                        type="button"
+                                        wire:key="month-list-{{ $monthAgenda->getKey() }}"
+                                        wire:click="openDay('{{ $monthAgenda->start_date->toDateString() }}')"
+                                        class="flex w-full items-center gap-2.5 rounded-lg border border-slate-100 px-2.5 py-2 text-left transition hover:bg-slate-50"
+                                    >
+                                        <span class="w-10 shrink-0 rounded-lg bg-slate-50 px-1 py-1 text-center">
+                                            <span class="block text-sm font-semibold tabular-nums text-slate-800">{{ $monthAgenda->start_date->format('d') }}</span>
+                                            <span class="block text-[9px] font-medium uppercase tracking-wide text-slate-400">{{ substr($monthNames[$monthAgenda->start_date->month], 0, 3) }}</span>
+                                        </span>
+                                        <span class="min-w-0 flex-1">
+                                            <span class="block truncate text-xs font-medium text-slate-800">{{ $monthAgenda->title }}</span>
+                                            <span class="block truncate text-[10px] text-slate-400">{{ $monthAgenda->start_time_label ?? 'Sepanjang hari' }} · {{ $monthAgenda->status_label }}</span>
+                                        </span>
+                                        <span class="h-2 w-2 shrink-0 rounded-full {{ $monthDot }}"></span>
+                                    </button>
+                                @empty
+                                    <p class="px-2 py-4 text-center text-xs text-slate-500">Belum ada agenda bulan ini.</p>
+                                @endforelse
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
