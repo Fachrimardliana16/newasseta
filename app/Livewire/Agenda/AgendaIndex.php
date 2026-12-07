@@ -89,6 +89,13 @@ class AgendaIndex extends Component
         } elseif ($period === 'overdue') {
             $this->quickList = 'overdue';
         }
+
+        $date = (string) request()->query('date', '');
+
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1 && Carbon::hasFormat($date, 'Y-m-d')) {
+            $this->selectedDate = $date;
+            $this->month = Carbon::parse($date)->format('Y-m');
+        }
     }
 
     public function toggleFilters(): void
@@ -230,7 +237,7 @@ class AgendaIndex extends Component
         $user = auth()->user();
         abort_unless($user instanceof User, 403);
 
-        abort_unless($user->can('view_all_agenda') && $user->can('delete_agenda'), 403);
+        abort_unless($user->isAgendaManager() && $user->can('delete_agenda'), 403);
 
         $agenda = Agenda::query()->findOrFail($id);
 
@@ -353,7 +360,7 @@ class AgendaIndex extends Component
             ->orderBy('start_time')
             ->first();
 
-        $canManage = $user->can('view_all_agenda') && $user->can('update_agenda');
+        $canManage = $user->isAgendaManager() && $user->can('update_agenda');
         $activeFilterCount = (int) ($this->q !== '')
             + (int) ($this->category !== '')
             + (int) ($this->status !== '')
@@ -376,16 +383,16 @@ class AgendaIndex extends Component
                 'overdue' => (clone $visible)->pendingOverdue()->count(),
             ],
             'nextRealization' => $nextRealization,
-            'assigneeOptions' => $user->can('view_all_agenda')
+            'assigneeOptions' => $user->isAgendaManager()
                 ? User::query()
                     ->agendaAssignable()
                     ->orderBy('firstname')
                     ->orderBy('lastname')
                     ->get(['id', 'firstname', 'lastname', 'username'])
                 : collect(),
-            'canCreate' => $user->can('create_agenda') && $user->can('view_all_agenda'),
+            'canCreate' => $user->can('create_agenda') && $user->isAgendaManager(),
             'canManage' => $canManage,
-            'canDelete' => $user->can('delete_agenda') && $user->can('view_all_agenda'),
+            'canDelete' => $user->can('delete_agenda') && $user->isAgendaManager(),
             'showModal' => $showModal,
             'modalTitle' => $modalTitle,
             'modalAgendas' => $modalAgendas,

@@ -224,7 +224,7 @@ class Agenda extends Model
      */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
-        if ($user->can('view_all_agenda')) {
+        if ($user->isAgendaManager()) {
             return $query;
         }
 
@@ -244,7 +244,7 @@ class Agenda extends Model
 
     public function canBeCompletedBy(User $user): bool
     {
-        return $user->can('view_all_agenda') || $this->isAssignedTo($user);
+        return $user->isAgendaManager() || $this->isAssignedTo($user);
     }
 
     public function relatedUrl(): ?string

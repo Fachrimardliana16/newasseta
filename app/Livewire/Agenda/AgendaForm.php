@@ -40,7 +40,7 @@ class AgendaForm extends Component
 
         abort_unless(
             $user instanceof User
-                && $user->can('view_all_agenda')
+                && $user->isAgendaManager()
                 && $user->can($this->agenda ? 'update_agenda' : 'create_agenda'),
             403,
         );
@@ -85,7 +85,7 @@ class AgendaForm extends Component
 
         abort_unless(
             $user instanceof User
-                && $user->can('view_all_agenda')
+                && $user->isAgendaManager()
                 && $user->can($this->agenda ? 'update_agenda' : 'create_agenda'),
             403,
         );
@@ -239,7 +239,10 @@ class AgendaForm extends Component
 
         session()->flash('status', $wasExisting ? 'Agenda berhasil diperbarui.' : 'Agenda berhasil ditambahkan.');
 
-        return redirect()->route('app.agenda.index', ['period' => 'month']);
+        return redirect()->route('app.agenda.index', [
+            'month' => $agenda->start_date->format('Y-m'),
+            'date' => $agenda->start_date->toDateString(),
+        ]);
     }
 
     public function render()
