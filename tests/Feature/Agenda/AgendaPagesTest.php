@@ -378,16 +378,16 @@ class AgendaPagesTest extends TestCase
             ->assertSee('Konsumsi rapat');
     }
 
-    public function test_day_modal_lists_all_agendas_for_the_month(): void
+    public function test_month_agenda_list_is_shown_below_the_calendar(): void
     {
-        $this->createAgenda(['title' => 'Agenda Hari Dipilih', 'start_date' => '2026-12-13']);
-        $this->createAgenda(['title' => 'Agenda Bulan Ini Lainnya', 'start_date' => '2026-12-20']);
+        $this->createAgenda(['title' => 'Agenda Desember', 'start_date' => '2026-12-13']);
+        $this->createAgenda(['title' => 'Agenda Februari', 'start_date' => '2027-02-20']);
 
         Livewire::test(AgendaIndex::class)
-            ->call('openDay', '2026-12-13')
+            ->set('month', '2026-12')
             ->assertSee('Agenda Bulan Ini')
-            ->assertSee('Agenda Hari Dipilih')
-            ->assertSee('Agenda Bulan Ini Lainnya');
+            ->assertSee('Agenda Desember')
+            ->assertDontSee('Agenda Februari');
     }
 
     public function test_agenda_status_colors_are_red_for_incomplete_and_green_for_completed(): void
