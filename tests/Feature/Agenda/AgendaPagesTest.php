@@ -170,6 +170,10 @@ class AgendaPagesTest extends TestCase
         $this->assertNotNull($agenda->completed_at);
         Storage::disk('public')->assertExists($agenda->completion_photo);
 
+        if (function_exists('imagewebp')) {
+            $this->assertStringEndsWith('.webp', $agenda->completion_photo);
+        }
+
         Livewire::test(AgendaIndex::class)
             ->call('reopen', $agenda->getKey())
             ->assertHasNoErrors();

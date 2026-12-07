@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -10,6 +11,8 @@ use RuntimeException;
 final class ImageUpload
 {
     private const MAX_SOURCE_PIXELS = 40_000_000;
+
+    private static bool $fallbackLogged = false;
 
     /**
      * Store an upload, converting raster images to compressed WebP.
@@ -38,6 +41,17 @@ final class ImageUpload
             } finally {
                 @unlink($encoded);
             }
+        }
+
+        $sourcePath = $file->getRealPath();
+
+        if (! self::$fallbackLogged && $sourcePath !== false && @getimagesize($sourcePath) !== false) {
+            self::$fallbackLogged = true;
+
+            Log::warning('ImageUpload: WebP encoding is unavailable on this server; the original image was stored without compression.', [
+                'directory' => $directory,
+                'mime' => $file->getMimeType(),
+            ]);
         }
 
         return $file->store($directory, $disk);
@@ -81,6 +95,84 @@ final class ImageUpload
     }
 
     private static function encodeWebp(UploadedFile $file, int $maxDimension, int $quality): ?string
+    {
+        return self::encodeWebpWithGd($file, $maxDimension, $quality)
+            ?? self::encodeWebpWithImagick($file, $maxDimension, $quality);
+    }
+
+    private static function encodeWebpWithImagick(UploadedFile $file, int $maxDimension, int $quality): ?string
+    {
+        if (! extension_loaded('imagick') || ! class_exists(\Imagick::class)) {
+            return null;
+        }
+
+        $sourcePath = $file->getRealPath();
+
+        if ($sourcePath === false || ! is_file($sourcePath)) {
+            return null;
+        }
+
+        $info = @getimagesize($sourcePath);
+
+        if ($info === false) {
+            return null;
+        }
+
+        if (! in_array((int) ($info[2] ?? 0), [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
+            return null;
+        }
+
+        if ((int) ($info[0] ?? 0) < 1 || (int) ($info[1] ?? 0) < 1
+            || ((int) $info[0] * (int) $info[1]) > self::MAX_SOURCE_PIXELS) {
+            return null;
+        }
+
+        $temporaryPath = null;
+        $image = null;
+
+        try {
+            if (\Imagick::queryFormats('WEBP') === []) {
+                return null;
+            }
+
+            $image = new \Imagick($sourcePath);
+            $image->autoOrient();
+
+            if ($image->getImageWidth() > $maxDimension || $image->getImageHeight() > $maxDimension) {
+                $image->thumbnailImage($maxDimension, $maxDimension, true, true);
+            }
+
+            $image->setImageFormat('webp');
+            $image->setImageCompressionQuality($quality);
+
+            $temporaryPath = tempnam(sys_get_temp_dir(), 'asseta-webp-');
+
+            if ($temporaryPath === false) {
+                return null;
+            }
+
+            @unlink($temporaryPath);
+            $temporaryPath .= '.webp';
+
+            if (! $image->writeImage($temporaryPath) || ! is_file($temporaryPath) || filesize($temporaryPath) < 1) {
+                @unlink($temporaryPath);
+
+                return null;
+            }
+
+            return $temporaryPath;
+        } catch (\Throwable) {
+            if ($temporaryPath !== null) {
+                @unlink($temporaryPath);
+            }
+
+            return null;
+        } finally {
+            $image?->clear();
+        }
+    }
+
+    private static function encodeWebpWithGd(UploadedFile $file, int $maxDimension, int $quality): ?string
     {
         if (! function_exists('imagewebp')) {
             return null;
@@ -133,10 +225,7 @@ final class ImageUpload
                 imagesavealpha($resized, true);
 
                 if (imagecopyresampled($resized, $image, 0, 0, 0, 0, $targetWidth, $targetHeight, $imageWidth, $imageHeight)) {
-                    imagedestroy($image);
                     $image = $resized;
-                } else {
-                    imagedestroy($resized);
                 }
             }
         }
@@ -147,15 +236,12 @@ final class ImageUpload
         $temporaryPath = tempnam(sys_get_temp_dir(), 'asseta-webp-');
 
         if ($temporaryPath === false) {
-            imagedestroy($image);
-
             return null;
         }
 
         @unlink($temporaryPath);
         $temporaryPath .= '.webp';
         $encoded = imagewebp($image, $temporaryPath, $quality);
-        imagedestroy($image);
 
         if (! $encoded) {
             @unlink($temporaryPath);
@@ -190,8 +276,6 @@ final class ImageUpload
         if ($rotated === false) {
             return $image;
         }
-
-        imagedestroy($image);
 
         return $rotated;
     }

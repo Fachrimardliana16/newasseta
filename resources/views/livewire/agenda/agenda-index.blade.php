@@ -422,7 +422,7 @@
 
                     <div>
                         <p class="block text-xs font-medium text-slate-600">Foto Pendukung <span class="text-rose-500">*</span></p>
-                        <p class="mt-0.5 text-[10px] text-slate-400">Unggah foto sebagai bukti agenda sudah dikerjakan.</p>
+                        <p class="mt-0.5 text-[10px] text-slate-400">Unggah foto sebagai bukti agenda sudah dikerjakan. Foto dikompres otomatis saat disimpan.</p>
 
                         @if ($completionPhoto)
                             <div class="mt-2 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2">
