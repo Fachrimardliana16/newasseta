@@ -143,6 +143,8 @@ html[data-theme="dark"] [class~="bg-blue-50/60"],
 html[data-theme="dark"] [class~="bg-blue-50/70"] { background-color: rgba(59, 130, 246, 0.12); }
 html[data-theme="dark"] [class~="bg-emerald-50/60"] { background-color: rgba(16, 185, 129, 0.12); }
 html[data-theme="dark"] [class~="bg-rose-50/60"] { background-color: rgba(244, 63, 94, 0.12); }
+html[data-theme="dark"] [class~="bg-emerald-50/50"] { background-color: rgba(16, 185, 129, 0.1); }
+html[data-theme="dark"] [class~="bg-rose-50/50"] { background-color: rgba(244, 63, 94, 0.1); }
 html[data-theme="dark"] [class~="bg-slate-50/40"] { background-color: #0b1220; }
 
 html[data-theme="dark"] .text-emerald-900 { color: #a7f3d0; }

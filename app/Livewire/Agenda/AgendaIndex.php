@@ -310,12 +310,16 @@ class AgendaIndex extends Component
         }
 
         $weeks = array_chunk($days, 7);
-        $monthAgendaCount = $monthEvents
+
+        $monthList = $monthEvents
             ->filter(fn (Agenda $agenda): bool => $agenda->start_date->lte($monthEnd)
                 && ($agenda->end_date === null
                     ? $agenda->start_date->gte($monthStart)
                     : $agenda->end_date->gte($monthStart)))
-            ->count();
+            ->sortBy(fn (Agenda $agenda): string => $agenda->start_date->format('Y-m-d').' '.($agenda->start_time ?? '00:00:00'))
+            ->values();
+
+        $monthAgendaCount = $monthList->count();
 
         $showModal = $this->selectedDate !== '' || $this->quickList !== '';
         $modalTitle = '';
@@ -368,6 +372,7 @@ class AgendaIndex extends Component
             'monthLabel' => self::MONTHS[$monthStart->month].' '.$monthStart->year,
             'monthNames' => self::MONTHS,
             'monthAgendaCount' => $monthAgendaCount,
+            'monthList' => $monthList,
             'today' => Wib::now()->toDateString(),
             'showFilters' => $this->showFilters,
             'activeFilterCount' => $activeFilterCount,
