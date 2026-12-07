@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CreatesAgenda;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ObWorkReport extends Model
 {
-    use HasFactory, HasUuids;
+    use CreatesAgenda, HasFactory, HasUuids;
 
     protected $fillable = [
         'report_date',

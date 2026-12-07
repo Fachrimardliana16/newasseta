@@ -38,7 +38,7 @@
                 <ul class="mt-8 space-y-3.5 text-sm text-blue-50/90">
                     <li class="flex items-center gap-3"><span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-emerald-300">✓</span> Monitoring aset dengan QR / barcode</li>
                     <li class="flex items-center gap-3"><span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-emerald-300">✓</span> Alur permintaan, pembelian, dan pajak</li>
-                    <li class="flex items-center gap-3"><span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-emerald-300">✓</span> Laporan Fasility Care dan persediaan ATK</li>
+                    <li class="flex items-center gap-3"><span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-emerald-300">✓</span> Laporan Facility Care dan persediaan ATK</li>
                 </ul>
             </div>
 

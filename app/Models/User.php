@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -24,6 +25,17 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
     use HasApiTokens, HasFactory, LogsActivity, Notifiable;
     use HasRoles, HasUuids, SoftDeletes;
     use InteractsWithMedia;
+
+    /**
+     * Roles that can be assigned to work on an agenda.
+     *
+     * @var array<int, string>
+     */
+    public const AGENDA_ASSIGNABLE_ROLES = [
+        'staff',
+        'staff_administrasi',
+        'staff_ob',
+    ];
 
     /**
      * The attributes that are mass assignable.
@@ -78,6 +90,24 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
     public function isSuperAdmin(): bool
     {
         return $this->hasRole(config('app.super_admin_role', 'super_admin'));
+    }
+
+    /**
+     * Limit users to the staff roles that can be assigned to agendas.
+     *
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
+    public function scopeAgendaAssignable(Builder $query): Builder
+    {
+        return $query->whereHas('roles', function (Builder $query): void {
+            $query->whereIn('name', self::AGENDA_ASSIGNABLE_ROLES);
+        });
+    }
+
+    public function isAgendaAssignable(): bool
+    {
+        return $this->hasAnyRole(self::AGENDA_ASSIGNABLE_ROLES);
     }
 
     /**

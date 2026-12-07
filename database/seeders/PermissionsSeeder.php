@@ -44,6 +44,7 @@ class PermissionsSeeder extends Seeder
             'exception',
             'facility_care',
             'atk',
+            'agenda',
             'fuel',
             'fuel::balance',
             'fuel::transaction',
@@ -66,6 +67,7 @@ class PermissionsSeeder extends Seeder
 
         foreach ([
             'approve_asset::requests',
+            'view_all_agenda',
             'page_ManageGeneral',
             'page_ManageMail',
             'page_ManualBook',

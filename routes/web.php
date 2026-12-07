@@ -32,6 +32,8 @@ use App\Livewire\Admin\RolesIndex;
 use App\Livewire\Admin\SubDepartmentsIndex;
 use App\Livewire\Admin\UserForm;
 use App\Livewire\Admin\UsersIndex;
+use App\Livewire\Agenda\AgendaForm;
+use App\Livewire\Agenda\AgendaIndex;
 use App\Livewire\Assets\AssetForm;
 use App\Livewire\Assets\AssetIndex;
 use App\Livewire\Assets\AssetMapIndex;
@@ -236,6 +238,10 @@ Route::prefix('app')->name('app.')->group(function () {
     Route::middleware([EnsureAppAuthenticated::class, 'verified'])->group(function () {
         Route::get('/', Dashboard::class)->name('dashboard');
         Route::get('profile', Profile::class)->name('profile');
+
+        Route::get('agenda', AgendaIndex::class)->middleware('can:view_any_agenda')->name('agenda.index');
+        Route::get('agenda/create', AgendaForm::class)->middleware('can:create_agenda')->name('agenda.create');
+        Route::get('agenda/{agenda}/edit', AgendaForm::class)->middleware('can:update_agenda')->name('agenda.edit');
 
         Route::get('ob-reports', ObReportsIndex::class)->middleware('can:view_any_facility_care')->name('ob-reports');
         Route::get('facility-complaints', FacilityComplaintIndex::class)->middleware('can:view_any_facility_care')->name('facility-complaints');

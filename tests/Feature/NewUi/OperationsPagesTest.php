@@ -47,7 +47,7 @@ class OperationsPagesTest extends TestCase
 
         $this->get('/app/ob-reports')
             ->assertOk()
-            ->assertSee('Laporan Fasility Care')
+            ->assertSee('Laporan Facility Care')
             ->assertSee('Membersihkan lobi')
             ->assertSee('Budi OB');
     }

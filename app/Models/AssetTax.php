@@ -2,19 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CreatesAgenda;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
-use Carbon\Carbon;
-use Spatie\Activitylog\Traits\LogsActivity;
-use Spatie\Activitylog\LogOptions;
 
 class AssetTax extends Model implements HasMedia
 {
-    use HasFactory, SoftDeletes, InteractsWithMedia, LogsActivity;
+    use CreatesAgenda, HasFactory, InteractsWithMedia, LogsActivity, SoftDeletes;
 
     protected $table = 'asset_taxes';
 
@@ -178,7 +178,7 @@ class AssetTax extends Model implements HasMedia
      */
     public function getOverdueDaysCount(): int
     {
-        if (!$this->isOverdue()) {
+        if (! $this->isOverdue()) {
             return 0;
         }
 
@@ -192,11 +192,11 @@ class AssetTax extends Model implements HasMedia
     {
         $taxType = $this->taxType;
 
-        if (!$taxType || !$taxType->has_penalty) {
+        if (! $taxType || ! $taxType->has_penalty) {
             return [
                 'penalty_amount' => 0,
                 'overdue_days' => 0,
-                'calculation' => 'Tidak ada denda untuk jenis pajak ini'
+                'calculation' => 'Tidak ada denda untuk jenis pajak ini',
             ];
         }
 
@@ -206,7 +206,7 @@ class AssetTax extends Model implements HasMedia
             return [
                 'penalty_amount' => 0,
                 'overdue_days' => 0,
-                'calculation' => 'Belum melewati jatuh tempo'
+                'calculation' => 'Belum melewati jatuh tempo',
             ];
         }
 
@@ -247,7 +247,7 @@ class AssetTax extends Model implements HasMedia
         return [
             'penalty_amount' => round($penaltyAmount, 2),
             'overdue_days' => $overdueDays,
-            'calculation' => $calculation
+            'calculation' => $calculation,
         ];
     }
 

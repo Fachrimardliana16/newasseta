@@ -1,0 +1,537 @@
+<?php
+
+namespace Tests\Feature\Agenda;
+
+use App\Livewire\Agenda\AgendaForm;
+use App\Livewire\Agenda\AgendaIndex;
+use App\Livewire\Dashboard;
+use App\Models\Agenda;
+use App\Models\AssetRequests;
+use App\Models\AtkItem;
+use App\Models\AtkStockMovement;
+use App\Models\ObWorkReport;
+use App\Models\PettyCashDeposit;
+use App\Models\User;
+use App\Support\AgendaRecurrence;
+use App\Support\Wib;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+class AgendaPagesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $user;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutVite();
+
+        $permissions = [
+            'view_any_agenda',
+            'view_agenda',
+            'create_agenda',
+            'update_agenda',
+            'delete_agenda',
+            'delete_any_agenda',
+            'view_all_agenda',
+        ];
+
+        foreach ($permissions as $permission) {
+            Permission::findOrCreate($permission, 'web');
+        }
+
+        $this->user = User::factory()->create();
+        $this->user->givePermissionTo($permissions);
+
+        $this->actingAs($this->user);
+    }
+
+    public function test_agenda_pages_render_for_an_authorized_user(): void
+    {
+        $agenda = $this->createAgenda();
+
+        $this->get(route('app.agenda.index'))->assertOk()->assertSee('Agenda & Kegiatan');
+        $this->get(route('app.agenda.create'))->assertOk()->assertSee('Tambah Agenda');
+        $this->get(route('app.agenda.edit', $agenda))->assertOk()->assertSee('Ubah Agenda');
+    }
+
+    public function test_user_without_permission_cannot_access_agenda_pages(): void
+    {
+        $agenda = $this->createAgenda();
+
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $this->get(route('app.agenda.index'))->assertForbidden();
+        $this->get(route('app.agenda.create'))->assertForbidden();
+        $this->get(route('app.agenda.edit', $agenda))->assertForbidden();
+    }
+
+    public function test_user_can_create_an_agenda_and_assign_multiple_staff(): void
+    {
+        $staffA = $this->staffUser();
+        $staffB = $this->staffUser('staff_ob');
+
+        Livewire::test(AgendaForm::class)
+            ->set('form.title', 'Sosialisasi Pajak Aset')
+            ->set('form.category', 'pajak')
+            ->set('form.start_date', Wib::now()->toDateString())
+            ->set('form.status', Agenda::STATUS_PLANNED)
+            ->set('form.priority', 'high')
+            ->set('form.reminder_days', 3)
+            ->set('assignees', [$staffA->getKey(), $staffB->getKey()])
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('app.agenda.index', ['period' => 'month']));
+
+        $agenda = Agenda::query()->where('title', 'Sosialisasi Pajak Aset')->firstOrFail();
+
+        $this->assertSame($this->user->getKey(), $agenda->created_by);
+        $this->assertEqualsCanonicalizing(
+            [$staffA->getKey(), $staffB->getKey()],
+            $agenda->assignees()->pluck('users.id')->all(),
+        );
+    }
+
+    public function test_assignment_rejects_admin_and_super_admin_users(): void
+    {
+        $this->user->assignRole(Role::findOrCreate('super_admin', 'web'));
+
+        Livewire::test(AgendaForm::class)
+            ->set('form.title', 'Agenda Uji Penugasan')
+            ->set('form.start_date', Wib::now()->toDateString())
+            ->set('assignees', [$this->user->getKey()])
+            ->call('save')
+            ->assertHasErrors(['assignees']);
+    }
+
+    public function test_assignee_search_filters_staff_and_adds_them(): void
+    {
+        $staffA = $this->staffUser();
+        $staffA->update(['firstname' => 'Andi', 'lastname' => 'Saputra']);
+
+        $staffB = $this->staffUser('staff_ob');
+        $staffB->update(['firstname' => 'Budi', 'lastname' => 'Santoso']);
+
+        Livewire::test(AgendaForm::class)
+            ->set('assigneeSearch', 'Andi')
+            ->assertSee('Andi Saputra')
+            ->assertDontSee('Budi Santoso')
+            ->call('addAssignee', $staffA->getKey())
+            ->assertSet('assignees', [$staffA->getKey()])
+            ->assertSet('assigneeSearch', '')
+            ->call('removeAssignee', $staffA->getKey())
+            ->assertSet('assignees', []);
+    }
+
+    public function test_agenda_form_rejects_an_end_date_before_the_start_date(): void
+    {
+        Livewire::test(AgendaForm::class)
+            ->set('form.title', 'Agenda Uji')
+            ->set('form.start_date', '2026-12-10')
+            ->set('form.end_date', '2026-12-09')
+            ->call('save')
+            ->assertHasErrors(['form.end_date']);
+    }
+
+    public function test_agenda_can_be_completed_and_reopened(): void
+    {
+        $agenda = $this->createAgenda();
+
+        Livewire::test(AgendaIndex::class)
+            ->call('complete', $agenda->getKey())
+            ->assertHasNoErrors();
+
+        $this->assertSame(Agenda::STATUS_COMPLETED, $agenda->fresh()->status);
+
+        Livewire::test(AgendaIndex::class)
+            ->call('reopen', $agenda->getKey())
+            ->assertHasNoErrors();
+
+        $this->assertSame(Agenda::STATUS_PLANNED, $agenda->fresh()->status);
+    }
+
+    public function test_agenda_index_hides_management_actions_for_a_staff_user(): void
+    {
+        $staff = $this->staffUser();
+        $staff->givePermissionTo(['view_any_agenda', 'view_agenda']);
+
+        $this->actingAs($staff)
+            ->get(route('app.agenda.index'))
+            ->assertOk()
+            ->assertDontSee(route('app.agenda.create'));
+
+        $this->actingAs($staff)
+            ->get(route('app.agenda.create'))
+            ->assertForbidden();
+    }
+
+    public function test_staff_only_sees_agendas_assigned_to_them(): void
+    {
+        $staff = $this->staffUser();
+        $staff->givePermissionTo(['view_any_agenda', 'view_agenda']);
+
+        $this->createAgenda(['title' => 'Tugas Staff'], [$staff->getKey()]);
+        $this->createAgenda(['title' => 'Tugas Manajer']);
+
+        $this->actingAs($staff);
+
+        Livewire::test(AgendaIndex::class)
+            ->assertSee('Tugas Staff')
+            ->assertDontSee('Tugas Manajer');
+
+        Livewire::test(Dashboard::class)
+            ->assertSee('Tugas Staff')
+            ->assertDontSee('Tugas Manajer');
+
+        $this->get(route('app.dashboard'))
+            ->assertOk()
+            ->assertSee('1 agenda hari ini');
+    }
+
+    public function test_assigned_staff_can_complete_their_agenda_only(): void
+    {
+        $staff = $this->staffUser();
+        $staff->givePermissionTo(['view_any_agenda', 'view_agenda']);
+
+        $assigned = $this->createAgenda(['title' => 'Tugas Saya'], [$staff->getKey()]);
+        $other = $this->createAgenda(['title' => 'Tugas Lain']);
+
+        $this->assertTrue($assigned->canBeCompletedBy($staff));
+        $this->assertFalse($other->canBeCompletedBy($staff));
+
+        $this->actingAs($staff);
+
+        Livewire::test(AgendaIndex::class)
+            ->call('complete', $assigned->getKey())
+            ->assertHasNoErrors();
+
+        $this->assertSame(Agenda::STATUS_COMPLETED, $assigned->fresh()->status);
+    }
+
+    public function test_agenda_can_be_deleted_by_a_manager(): void
+    {
+        $agenda = $this->createAgenda();
+
+        Livewire::test(AgendaIndex::class)
+            ->call('delete', $agenda->getKey())
+            ->assertHasNoErrors();
+
+        $this->assertSoftDeleted('agendas', ['id' => $agenda->getKey()]);
+    }
+
+    public function test_recurring_agenda_generates_the_following_occurrences(): void
+    {
+        Livewire::test(AgendaForm::class)
+            ->set('form.title', 'Rapat Mingguan')
+            ->set('form.start_date', '2026-12-10')
+            ->set('form.recurrence', 'weekly')
+            ->set('form.recurrence_until', '2026-12-31')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $agendas = Agenda::query()
+            ->where('title', 'Rapat Mingguan')
+            ->orderBy('start_date')
+            ->get();
+
+        $this->assertCount(4, $agendas);
+        $this->assertSame(
+            ['2026-12-10', '2026-12-17', '2026-12-24', '2026-12-31'],
+            $agendas->map(fn (Agenda $agenda): string => $agenda->start_date->toDateString())->all(),
+        );
+        $this->assertSame('weekly', $agendas->first()->recurrence);
+        $this->assertNull($agendas->first()->recurrence_parent_id);
+        $this->assertSame('none', $agendas->last()->recurrence);
+
+        foreach ($agendas->slice(1) as $occurrence) {
+            $this->assertSame((int) $agendas->first()->getKey(), (int) $occurrence->recurrence_parent_id);
+        }
+    }
+
+    public function test_recurring_agenda_requires_an_end_date(): void
+    {
+        Livewire::test(AgendaForm::class)
+            ->set('form.title', 'Agenda Berulang')
+            ->set('form.start_date', '2026-12-10')
+            ->set('form.recurrence', 'daily')
+            ->set('form.recurrence_until', '')
+            ->call('save')
+            ->assertHasErrors(['form.recurrence_until']);
+    }
+
+    public function test_deleting_a_recurring_parent_removes_its_occurrences(): void
+    {
+        Livewire::test(AgendaForm::class)
+            ->set('form.title', 'Agenda Seri')
+            ->set('form.start_date', '2026-12-10')
+            ->set('form.recurrence', 'weekly')
+            ->set('form.recurrence_until', '2026-12-31')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $parent = Agenda::query()
+            ->where('title', 'Agenda Seri')
+            ->whereNull('recurrence_parent_id')
+            ->firstOrFail();
+        $occurrences = Agenda::query()->where('recurrence_parent_id', $parent->getKey())->get();
+
+        $this->assertCount(3, $occurrences);
+
+        Livewire::test(AgendaIndex::class)
+            ->call('delete', $parent->getKey())
+            ->assertHasNoErrors();
+
+        $this->assertSoftDeleted('agendas', ['id' => $parent->getKey()]);
+
+        foreach ($occurrences as $occurrence) {
+            $this->assertSoftDeleted('agendas', ['id' => $occurrence->getKey()]);
+        }
+    }
+
+    public function test_recurrence_dates_support_common_frequencies(): void
+    {
+        $monthly = AgendaRecurrence::dates(
+            Carbon::parse('2026-01-31'),
+            'monthly',
+            1,
+            'month',
+            Carbon::parse('2026-03-31'),
+        );
+
+        $this->assertSame(
+            ['2026-02-28', '2026-03-31'],
+            collect($monthly)->map(fn (Carbon $date): string => $date->toDateString())->all(),
+        );
+
+        $custom = AgendaRecurrence::dates(
+            Carbon::parse('2026-12-01'),
+            'custom',
+            2,
+            'week',
+            Carbon::parse('2026-12-31'),
+        );
+
+        $this->assertSame(
+            ['2026-12-15', '2026-12-29'],
+            collect($custom)->map(fn (Carbon $date): string => $date->toDateString())->all(),
+        );
+    }
+
+    public function test_agenda_index_shows_todays_agenda_summary(): void
+    {
+        $this->createAgenda(['title' => 'Rapat Hari Ini']);
+
+        Livewire::test(AgendaIndex::class)
+            ->assertSee('Agenda Hari Ini')
+            ->assertSee('Rapat Hari Ini');
+    }
+
+    public function test_dashboard_shows_today_agenda_and_menu_badge(): void
+    {
+        $this->createAgenda(['title' => 'Kegiatan Hari Ini']);
+
+        Livewire::test(Dashboard::class)
+            ->assertSee('Agenda Hari Ini')
+            ->assertSee('Kegiatan Hari Ini');
+
+        $this->get(route('app.dashboard'))
+            ->assertOk()
+            ->assertSee('1 agenda hari ini');
+    }
+
+    public function test_next_realization_agenda_is_shown_on_index_and_dashboard(): void
+    {
+        $this->createAgenda([
+            'title' => 'Realisasi RKA Triwulan IV',
+            'category' => Agenda::CATEGORY_REALISASI_ANGGARAN,
+            'start_date' => Wib::now()->addDays(3)->toDateString(),
+        ]);
+
+        Livewire::test(AgendaIndex::class)
+            ->assertSee('Realisasi Anggaran')
+            ->assertSee('Realisasi RKA Triwulan IV');
+
+        Livewire::test(Dashboard::class)
+            ->assertSee('Realisasi Anggaran Berikutnya')
+            ->assertSee('Realisasi RKA Triwulan IV');
+    }
+
+    public function test_creating_a_module_record_creates_a_linked_agenda_for_its_staff_owner(): void
+    {
+        $staff = $this->staffUser();
+
+        $deposit = PettyCashDeposit::query()->create([
+            'deposit_number' => 'KAS-UJI-001',
+            'date' => Wib::now()->toDateString(),
+            'amount' => 500000,
+            'description' => 'Pengisian kas kecil untuk pengujian.',
+            'user_id' => $staff->getKey(),
+        ]);
+
+        $agenda = Agenda::query()
+            ->where('related_type', PettyCashDeposit::class)
+            ->where('related_id', (string) $deposit->getKey())
+            ->first();
+
+        $this->assertNotNull($agenda);
+        $this->assertSame('Pengisian Kas Kecil: KAS-UJI-001', $agenda->title);
+        $this->assertTrue($agenda->isAssignedTo($staff));
+        $this->assertSame('kegiatan', $agenda->category);
+
+        Livewire::test(AgendaIndex::class)
+            ->assertSee('Dari Pengisian Kas Kecil');
+    }
+
+    public function test_auto_agenda_does_not_assign_admin_users(): void
+    {
+        $this->user->assignRole(Role::findOrCreate('super_admin', 'web'));
+
+        $deposit = PettyCashDeposit::query()->create([
+            'deposit_number' => 'KAS-UJI-ADMIN',
+            'date' => Wib::now()->toDateString(),
+            'amount' => 500000,
+            'description' => 'Pengisian oleh admin.',
+            'user_id' => $this->user->getKey(),
+        ]);
+
+        $agenda = Agenda::query()
+            ->where('related_type', PettyCashDeposit::class)
+            ->where('related_id', (string) $deposit->getKey())
+            ->first();
+
+        $this->assertNotNull($agenda);
+        $this->assertTrue($agenda->assignees->isEmpty());
+    }
+
+    public function test_asset_request_creates_a_linked_agenda(): void
+    {
+        $this->user->assignRole(Role::findOrCreate('super_admin', 'web'));
+
+        $request = AssetRequests::query()->create([
+            'document_number' => 'PR-UJI-001',
+            'date' => Wib::now()->toDateString(),
+            'total_items' => 1,
+            'total_quantity' => 1,
+            'desc' => 'Permintaan pengujian.',
+            'docs' => 'documents/request-uji.pdf',
+            'users_id' => $this->user->getKey(),
+        ]);
+
+        $agenda = Agenda::query()
+            ->where('related_type', AssetRequests::class)
+            ->where('related_id', (string) $request->getKey())
+            ->first();
+
+        $this->assertNotNull($agenda);
+        $this->assertSame('Permintaan Barang: PR-UJI-001', $agenda->title);
+        $this->assertTrue($agenda->assignees->isEmpty());
+    }
+
+    public function test_facility_and_atk_records_are_added_to_agenda(): void
+    {
+        $report = ObWorkReport::query()->create([
+            'report_date' => Wib::now()->toDateString(),
+            'officer_name' => 'Petugas',
+            'location' => 'Lobi',
+            'task' => 'Perbaikan lampu',
+            'status' => 'pending',
+            'report_type' => 'complaint',
+            'users_id' => $this->user->getKey(),
+        ]);
+
+        $item = AtkItem::query()->create([
+            'name' => 'Kertas HVS',
+            'unit' => 'rim',
+            'stock' => 10,
+            'min_stock' => 2,
+            'price' => 50000,
+            'users_id' => $this->user->getKey(),
+        ]);
+
+        $movement = AtkStockMovement::query()->create([
+            'atk_item_id' => $item->getKey(),
+            'type' => 'in',
+            'quantity' => 5,
+            'recipient_name' => 'Petugas',
+            'movement_date' => Wib::now()->toDateString(),
+            'users_id' => $this->user->getKey(),
+        ]);
+
+        $reportAgenda = Agenda::query()
+            ->where('related_type', ObWorkReport::class)
+            ->where('related_id', (string) $report->getKey())
+            ->first();
+
+        $atkAgenda = Agenda::query()
+            ->where('related_type', AtkStockMovement::class)
+            ->where('related_id', (string) $movement->getKey())
+            ->first();
+
+        $this->assertNotNull($reportAgenda);
+        $this->assertSame('Pengaduan Fasilitas: Perbaikan lampu', $reportAgenda->title);
+        $this->assertNotNull($atkAgenda);
+        $this->assertStringContainsString('Kertas HVS', $atkAgenda->title);
+    }
+
+    public function test_agenda_scopes_separate_today_upcoming_and_overdue_items(): void
+    {
+        $this->createAgenda([
+            'title' => 'Terlambat',
+            'start_date' => Wib::now()->subDays(2)->toDateString(),
+            'end_date' => Wib::now()->subDay()->toDateString(),
+        ]);
+
+        $this->createAgenda([
+            'title' => 'Mendatang',
+            'start_date' => Wib::now()->addDays(2)->toDateString(),
+        ]);
+
+        $this->createAgenda([
+            'title' => 'Selesai',
+            'status' => Agenda::STATUS_COMPLETED,
+        ]);
+
+        $this->assertSame(1, Agenda::query()->pendingOverdue()->count());
+        $this->assertSame(1, Agenda::query()->pendingUpcoming(7)->count());
+        $this->assertSame(0, Agenda::query()->pendingToday()->count());
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @param  array<int, string>  $assigneeIds
+     */
+    private function createAgenda(array $overrides = [], array $assigneeIds = []): Agenda
+    {
+        $agenda = Agenda::query()->create(array_merge([
+            'title' => 'Rapat Koordinasi',
+            'category' => 'agenda',
+            'start_date' => Wib::now()->toDateString(),
+            'status' => Agenda::STATUS_PLANNED,
+            'priority' => 'normal',
+            'reminder_days' => 1,
+            'created_by' => $this->user->getKey(),
+        ], $overrides));
+
+        if ($assigneeIds !== []) {
+            $agenda->assignees()->sync($assigneeIds);
+        }
+
+        return $agenda;
+    }
+
+    private function staffUser(string $role = 'staff_administrasi'): User
+    {
+        $staff = User::factory()->create();
+        $staff->assignRole(Role::findOrCreate($role, 'web'));
+
+        return $staff;
+    }
+}

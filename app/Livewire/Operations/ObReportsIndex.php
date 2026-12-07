@@ -14,7 +14,7 @@ use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
-#[Title('Laporan Fasility Care')]
+#[Title('Laporan Facility Care')]
 class ObReportsIndex extends Component
 {
     use WithFileUploads;

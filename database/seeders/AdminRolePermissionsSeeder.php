@@ -68,7 +68,33 @@ class AdminRolePermissionsSeeder extends Seeder
             ->syncPermissions(Permission::whereIn('name', $staffAdminNames)->get());
 
         Role::findOrCreate('staff_ob', 'web')
-            ->syncPermissions(Permission::whereIn('name', ['view_any_facility_care'])->get());
+            ->syncPermissions(Permission::whereIn('name', ['view_any_facility_care', 'view_any_agenda', 'view_agenda'])->get());
+
+        $agendaView = Permission::query()
+            ->where('guard_name', 'web')
+            ->whereIn('name', ['view_any_agenda', 'view_agenda'])
+            ->get();
+
+        foreach (['staff', 'staff_administrasi', 'staff_ob'] as $staffRole) {
+            Role::findOrCreate($staffRole, 'web')->givePermissionTo($agendaView);
+        }
+
+        $agendaManagement = Permission::query()
+            ->where('guard_name', 'web')
+            ->whereIn('name', [
+                'view_any_agenda',
+                'view_agenda',
+                'create_agenda',
+                'update_agenda',
+                'delete_agenda',
+                'delete_any_agenda',
+                'view_all_agenda',
+            ])
+            ->get();
+
+        foreach (['kasubag', 'kabag', 'direksi', 'kanit', 'kacab', 'kasie_teknis', 'kasie_umum'] as $managementRole) {
+            Role::findOrCreate($managementRole, 'web')->givePermissionTo($agendaManagement);
+        }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
