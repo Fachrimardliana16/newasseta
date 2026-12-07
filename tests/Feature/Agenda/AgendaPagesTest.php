@@ -174,11 +174,50 @@ class AgendaPagesTest extends TestCase
             $this->assertStringEndsWith('.webp', $agenda->completion_photo);
         }
 
+        $proofPhoto = $agenda->completion_photo;
+
         Livewire::test(AgendaIndex::class)
             ->call('reopen', $agenda->getKey())
             ->assertHasNoErrors();
 
-        $this->assertSame(Agenda::STATUS_PLANNED, $agenda->fresh()->status);
+        $agenda->refresh();
+
+        $this->assertSame(Agenda::STATUS_PLANNED, $agenda->status);
+        $this->assertNull($agenda->completion_notes);
+        $this->assertNull($agenda->completion_photo);
+        $this->assertNull($agenda->completed_at);
+        Storage::disk('public')->assertMissing($proofPhoto);
+    }
+
+    public function test_assigned_staff_cannot_reopen_a_completed_agenda(): void
+    {
+        Storage::fake('public');
+
+        $staff = $this->staffUser();
+        $staff->givePermissionTo(['view_any_agenda', 'view_agenda']);
+
+        $agenda = $this->createAgenda([], [$staff->getKey()]);
+
+        $this->actingAs($staff);
+
+        Livewire::test(AgendaIndex::class)
+            ->call('openCompletion', $agenda->getKey())
+            ->set('completionNotes', 'Tugas sudah dikerjakan sesuai instruksi.')
+            ->set('completionPhoto', UploadedFile::fake()->image('bukti.jpg', 800, 600))
+            ->call('submitCompletion')
+            ->assertHasNoErrors();
+
+        $this->assertSame(Agenda::STATUS_COMPLETED, $agenda->fresh()->status);
+
+        Livewire::test(AgendaIndex::class)
+            ->call('openDay', Wib::now()->toDateString())
+            ->assertDontSee('Buka Kembali');
+
+        Livewire::test(AgendaIndex::class)
+            ->call('reopen', $agenda->getKey())
+            ->assertForbidden();
+
+        $this->assertSame(Agenda::STATUS_COMPLETED, $agenda->fresh()->status);
     }
 
     public function test_completing_an_agenda_requires_notes_and_a_supporting_photo(): void
