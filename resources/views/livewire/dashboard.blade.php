@@ -67,7 +67,7 @@
                         <div class="px-5 py-10 text-center">
                             <p class="text-sm font-medium text-slate-700">Tidak ada agenda hari ini</p>
                             <p class="mt-1 text-xs text-slate-500">
-                                @if (auth()->user()?->can('view_all_agenda'))
+                                @if (auth()->user()?->isAgendaManager())
                                     Jadwalkan kegiatan atau periksa agenda mendatang.
                                 @else
                                     Belum ada agenda yang ditugaskan kepada Anda hari ini.

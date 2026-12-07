@@ -198,7 +198,7 @@ class Dashboard extends Component
             'canFuel' => $canFuel,
             'canPettyCash' => $canPettyCash,
             'canAgenda' => $canAgenda,
-            'canCreateAgenda' => $user->can('create_agenda') && $user->can('view_all_agenda'),
+            'canCreateAgenda' => $user->can('create_agenda') && $user->isAgendaManager(),
             'tabs' => $tabs,
             'tab' => $tab,
             'atkLowStockThreshold' => $atkLowStockThreshold,

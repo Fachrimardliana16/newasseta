@@ -89,7 +89,10 @@ class AgendaPagesTest extends TestCase
             ->set('assignees', [$staffA->getKey(), $staffB->getKey()])
             ->call('save')
             ->assertHasNoErrors()
-            ->assertRedirect(route('app.agenda.index', ['period' => 'month']));
+            ->assertRedirect(route('app.agenda.index', [
+                'month' => Wib::now()->format('Y-m'),
+                'date' => Wib::now()->toDateString(),
+            ]));
 
         $agenda = Agenda::query()->where('title', 'Sosialisasi Pajak Aset')->firstOrFail();
 
@@ -332,6 +335,32 @@ class AgendaPagesTest extends TestCase
         Livewire::test(AgendaIndex::class)
             ->assertSee('Agenda Hari Ini')
             ->assertSee('Rapat Hari Ini');
+    }
+
+    public function test_super_admin_and_admin_roles_see_unassigned_agendas(): void
+    {
+        $this->createAgenda(['title' => 'Agenda Tanpa Penugasan']);
+
+        foreach (['super_admin', 'admin'] as $roleName) {
+            $manager = User::factory()->create();
+            $manager->assignRole(Role::findOrCreate($roleName, 'web'));
+            $manager->givePermissionTo(['view_any_agenda', 'view_agenda']);
+
+            $this->actingAs($manager);
+
+            Livewire::test(AgendaIndex::class)
+                ->assertSee('Agenda Tanpa Penugasan');
+        }
+    }
+
+    public function test_agenda_index_opens_the_selected_date_modal(): void
+    {
+        $this->createAgenda(['title' => 'Agenda Tanggal']);
+
+        $this->get(route('app.agenda.index', ['date' => Wib::now()->toDateString()]))
+            ->assertOk()
+            ->assertSee('Tutup')
+            ->assertSee('Agenda Tanggal');
     }
 
     public function test_calendar_opens_day_and_upcoming_modals(): void

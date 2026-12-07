@@ -111,6 +111,16 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
     }
 
     /**
+     * Super admins and admins always manage the whole agenda, even when the
+     * view_all_agenda permission has not been seeded yet.
+     */
+    public function isAgendaManager(): bool
+    {
+        return $this->can('view_all_agenda')
+            || $this->hasAnyRole(['super_admin', 'admin']);
+    }
+
+    /**
      * Free username/email uniqueness before a soft delete so credentials can be reused.
      */
     protected static function booted(): void

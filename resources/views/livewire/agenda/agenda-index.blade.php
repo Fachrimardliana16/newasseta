@@ -5,7 +5,7 @@
             <p class="mt-1 text-sm text-slate-500">
                 Kelola agenda, kegiatan, pengingat pajak, peringatan, dan jadwal realisasi anggaran (RKA).
             </p>
-            @unless (auth()->user()?->can('view_all_agenda'))
+            @unless (auth()->user()?->isAgendaManager())
                 <p class="mt-1 text-xs font-medium text-blue-700">Menampilkan agenda yang ditugaskan kepada Anda.</p>
             @endunless
         </div>
