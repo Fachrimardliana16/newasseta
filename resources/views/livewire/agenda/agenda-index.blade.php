@@ -242,6 +242,49 @@
         </div>
     </section>
 
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+            <div>
+                <h2 class="text-sm font-semibold text-slate-900">Agenda Bulan Ini</h2>
+                <p class="text-[11px] text-slate-400">{{ $monthLabel }} · {{ number_format($monthAgendaCount, 0, ',', '.') }} agenda</p>
+            </div>
+        </div>
+
+        @if ($monthList->isEmpty())
+            <p class="px-4 py-8 text-center text-xs text-slate-500">Belum ada agenda bulan ini.</p>
+        @else
+            <div class="divide-y divide-slate-100">
+                @foreach ($monthList as $agenda)
+                    <button
+                        type="button"
+                        wire:key="month-agenda-{{ $agenda->getKey() }}"
+                        wire:click="openDay('{{ $agenda->start_date->toDateString() }}')"
+                        class="flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-slate-50"
+                    >
+                        <span class="w-11 shrink-0 rounded-lg bg-slate-50 px-1 py-1.5 text-center">
+                            <span class="block text-sm font-semibold tabular-nums text-slate-800">{{ $agenda->start_date->format('d') }}</span>
+                            <span class="block text-[9px] font-medium uppercase tracking-wide text-slate-400">{{ substr($monthNames[$agenda->start_date->month], 0, 3) }}</span>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-sm font-medium text-slate-900">{{ $agenda->title }}</span>
+                                <x-agenda-category-badge :category="$agenda->category" />
+                            </span>
+                            <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400">
+                                <span>{{ $agenda->start_time_label ?? 'Sepanjang hari' }}@if ($agenda->end_time_label) – {{ $agenda->end_time_label }}@endif</span>
+                                @if ($agenda->location)
+                                    <span>· {{ $agenda->location }}</span>
+                                @endif
+                                <x-agenda-assignees :assignees="$agenda->assignees" :limit="2" />
+                            </span>
+                        </span>
+                        <x-agenda-status-badge :status="$agenda->status" class="shrink-0" />
+                    </button>
+                @endforeach
+            </div>
+        @endif
+    </section>
+
     @if ($showModal)
         <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="agenda-modal-title" wire:click.self="closeModal">
             <div class="max-h-[85vh] w-full max-w-lg overflow-hidden rounded-t-3xl bg-white shadow-xl sm:rounded-2xl">
@@ -329,44 +372,6 @@
                         </div>
                     @endforelse
 
-                    @if ($selectedDate !== '')
-                        <div class="border-t border-slate-100 pt-3">
-                            <div class="flex items-center justify-between gap-2 px-1">
-                                <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Agenda Bulan Ini</p>
-                                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">{{ $monthList->count() }}</span>
-                            </div>
-
-                            <div class="mt-2 space-y-1.5">
-                                @forelse ($monthList as $monthAgenda)
-                                    @php
-                                        $monthDot = match ($monthAgenda->status) {
-                                            \App\Models\Agenda::STATUS_COMPLETED => 'bg-emerald-500',
-                                            \App\Models\Agenda::STATUS_CANCELLED => 'bg-slate-300',
-                                            default => 'bg-rose-500',
-                                        };
-                                    @endphp
-                                    <button
-                                        type="button"
-                                        wire:key="month-list-{{ $monthAgenda->getKey() }}"
-                                        wire:click="openDay('{{ $monthAgenda->start_date->toDateString() }}')"
-                                        class="flex w-full items-center gap-2.5 rounded-lg border border-slate-100 px-2.5 py-2 text-left transition hover:bg-slate-50"
-                                    >
-                                        <span class="w-10 shrink-0 rounded-lg bg-slate-50 px-1 py-1 text-center">
-                                            <span class="block text-sm font-semibold tabular-nums text-slate-800">{{ $monthAgenda->start_date->format('d') }}</span>
-                                            <span class="block text-[9px] font-medium uppercase tracking-wide text-slate-400">{{ substr($monthNames[$monthAgenda->start_date->month], 0, 3) }}</span>
-                                        </span>
-                                        <span class="min-w-0 flex-1">
-                                            <span class="block truncate text-xs font-medium text-slate-800">{{ $monthAgenda->title }}</span>
-                                            <span class="block truncate text-[10px] text-slate-400">{{ $monthAgenda->start_time_label ?? 'Sepanjang hari' }} · {{ $monthAgenda->status_label }}</span>
-                                        </span>
-                                        <span class="h-2 w-2 shrink-0 rounded-full {{ $monthDot }}"></span>
-                                    </button>
-                                @empty
-                                    <p class="px-2 py-4 text-center text-xs text-slate-500">Belum ada agenda bulan ini.</p>
-                                @endforelse
-                            </div>
-                        </div>
-                    @endif
                 </div>
             </div>
         </div>
