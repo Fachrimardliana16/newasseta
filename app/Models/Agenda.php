@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 class Agenda extends Model
 {
@@ -122,6 +123,9 @@ class Agenda extends Model
         'status',
         'priority',
         'reminder_days',
+        'completion_notes',
+        'completion_photo',
+        'completed_at',
         'recurrence',
         'recurrence_interval',
         'recurrence_unit',
@@ -143,6 +147,7 @@ class Agenda extends Model
         'reminder_days' => 'integer',
         'recurrence_interval' => 'integer',
         'recurrence_until' => 'date',
+        'completed_at' => 'datetime',
     ];
 
     public function creator(): BelongsTo
@@ -316,6 +321,13 @@ class Agenda extends Model
     protected function relatedLabel(): Attribute
     {
         return Attribute::get(fn (): ?string => self::RELATED_LABELS[$this->related_type] ?? null);
+    }
+
+    protected function completionPhotoUrl(): Attribute
+    {
+        return Attribute::get(fn (): ?string => $this->completion_photo !== null
+            ? Storage::disk('public')->url($this->completion_photo)
+            : null);
     }
 
     protected function recurrenceLabel(): Attribute

@@ -15,7 +15,9 @@ use App\Models\User;
 use App\Support\AgendaRecurrence;
 use App\Support\Wib;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -146,19 +148,72 @@ class AgendaPagesTest extends TestCase
 
     public function test_agenda_can_be_completed_and_reopened(): void
     {
+        Storage::fake('public');
+
         $agenda = $this->createAgenda();
 
         Livewire::test(AgendaIndex::class)
-            ->call('complete', $agenda->getKey())
-            ->assertHasNoErrors();
+            ->call('openCompletion', $agenda->getKey())
+            ->assertSet('completionOpen', true)
+            ->assertSet('completingId', (string) $agenda->getKey())
+            ->set('completionNotes', 'Kegiatan sudah dilaksanakan dan dokumentasi lengkap.')
+            ->set('completionPhoto', UploadedFile::fake()->image('bukti.jpg', 800, 600))
+            ->call('submitCompletion')
+            ->assertHasNoErrors()
+            ->assertSet('completionOpen', false);
 
-        $this->assertSame(Agenda::STATUS_COMPLETED, $agenda->fresh()->status);
+        $agenda->refresh();
+
+        $this->assertSame(Agenda::STATUS_COMPLETED, $agenda->status);
+        $this->assertSame('Kegiatan sudah dilaksanakan dan dokumentasi lengkap.', $agenda->completion_notes);
+        $this->assertNotNull($agenda->completion_photo);
+        $this->assertNotNull($agenda->completed_at);
+        Storage::disk('public')->assertExists($agenda->completion_photo);
 
         Livewire::test(AgendaIndex::class)
             ->call('reopen', $agenda->getKey())
             ->assertHasNoErrors();
 
         $this->assertSame(Agenda::STATUS_PLANNED, $agenda->fresh()->status);
+    }
+
+    public function test_completing_an_agenda_requires_notes_and_a_supporting_photo(): void
+    {
+        Storage::fake('public');
+
+        $agenda = $this->createAgenda();
+
+        Livewire::test(AgendaIndex::class)
+            ->call('openCompletion', $agenda->getKey())
+            ->call('submitCompletion')
+            ->assertHasErrors(['completionNotes', 'completionPhoto'])
+            ->assertSet('completionOpen', true);
+
+        $this->assertSame(Agenda::STATUS_PLANNED, $agenda->fresh()->status);
+        $this->assertNull($agenda->fresh()->completion_photo);
+    }
+
+    public function test_completion_proof_is_shown_in_the_agenda_detail_modal(): void
+    {
+        Storage::fake('public');
+
+        $agenda = $this->createAgenda(['start_date' => '2026-12-07', 'end_date' => '2026-12-07']);
+        $notes = 'Pengecekan selesai, seluruh unit dalam kondisi baik.';
+
+        Livewire::test(AgendaIndex::class)
+            ->call('openCompletion', $agenda->getKey())
+            ->set('completionNotes', $notes)
+            ->set('completionPhoto', UploadedFile::fake()->image('bukti.png', 640, 480))
+            ->call('submitCompletion')
+            ->assertHasNoErrors();
+
+        $agenda->refresh();
+
+        Livewire::test(AgendaIndex::class)
+            ->call('openDay', '2026-12-07')
+            ->assertSee('Bukti Penyelesaian')
+            ->assertSee($notes)
+            ->assertSee($agenda->completion_photo_url);
     }
 
     public function test_agenda_index_hides_management_actions_for_a_staff_user(): void
@@ -201,6 +256,8 @@ class AgendaPagesTest extends TestCase
 
     public function test_assigned_staff_can_complete_their_agenda_only(): void
     {
+        Storage::fake('public');
+
         $staff = $this->staffUser();
         $staff->givePermissionTo(['view_any_agenda', 'view_agenda']);
 
@@ -213,7 +270,10 @@ class AgendaPagesTest extends TestCase
         $this->actingAs($staff);
 
         Livewire::test(AgendaIndex::class)
-            ->call('complete', $assigned->getKey())
+            ->call('openCompletion', $assigned->getKey())
+            ->set('completionNotes', 'Tugas sudah dikerjakan sesuai instruksi.')
+            ->set('completionPhoto', UploadedFile::fake()->image('bukti.jpg', 800, 600))
+            ->call('submitCompletion')
             ->assertHasNoErrors();
 
         $this->assertSame(Agenda::STATUS_COMPLETED, $assigned->fresh()->status);
