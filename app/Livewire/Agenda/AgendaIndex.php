@@ -5,19 +5,24 @@ namespace App\Livewire\Agenda;
 use App\Models\Agenda;
 use App\Models\User;
 use App\Support\AdminActivity;
+use App\Support\ImageUpload;
 use App\Support\Wib;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 #[Layout('layouts.app')]
 #[Title('Agenda & Kegiatan')]
 class AgendaIndex extends Component
 {
+    use WithFileUploads;
+
     private const WEEKDAYS = [
         1 => 'Senin',
         2 => 'Selasa',
@@ -65,6 +70,14 @@ class AgendaIndex extends Component
     public string $quickList = '';
 
     public bool $showFilters = false;
+
+    public bool $completionOpen = false;
+
+    public ?string $completingId = null;
+
+    public string $completionNotes = '';
+
+    public $completionPhoto = null;
 
     public string $flashMessage = '';
 
@@ -187,27 +200,78 @@ class AgendaIndex extends Component
         $this->closeModal();
     }
 
-    public function complete(string $id): void
+    public function openCompletion(string $id): void
     {
         $user = auth()->user();
         abort_unless($user instanceof User, 403);
 
         $agenda = Agenda::query()->findOrFail($id);
-
         abort_unless($agenda->canBeCompletedBy($user), 403);
+
+        $this->completingId = (string) $agenda->getKey();
+        $this->completionNotes = '';
+        $this->completionPhoto = null;
+        $this->completionOpen = true;
+
+        $this->closeModal();
+        $this->resetValidation();
+    }
+
+    public function cancelCompletion(): void
+    {
+        $this->completionOpen = false;
+        $this->completingId = null;
+        $this->completionNotes = '';
+        $this->completionPhoto = null;
+        $this->resetValidation();
+    }
+
+    public function submitCompletion(): void
+    {
+        $user = auth()->user();
+        abort_unless($user instanceof User, 403);
+        abort_if($this->completingId === null, 403);
+
+        $agenda = Agenda::query()->findOrFail($this->completingId);
+        abort_unless($agenda->canBeCompletedBy($user), 403);
+
+        $this->validate([
+            'completionNotes' => ['required', 'string', 'min:10', 'max:2000'],
+            'completionPhoto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'completionNotes.required' => 'Data/catatan penyelesaian wajib diisi.',
+            'completionNotes.min' => 'Catatan penyelesaian minimal 10 karakter.',
+            'completionPhoto.required' => 'Foto pendukung wajib diunggah.',
+            'completionPhoto.image' => 'Foto pendukung harus berupa gambar.',
+            'completionPhoto.mimes' => 'Foto pendukung harus berformat JPG, PNG, atau WebP.',
+            'completionPhoto.max' => 'Ukuran foto pendukung maksimal 5 MB.',
+        ]);
+
+        $storedPhoto = ImageUpload::store($this->completionPhoto, 'agenda/completions', 'public', 1800);
+        $oldPhoto = $agenda->completion_photo;
 
         $agenda->forceFill([
             'status' => Agenda::STATUS_COMPLETED,
+            'completion_notes' => trim($this->completionNotes),
+            'completion_photo' => $storedPhoto,
+            'completed_at' => Wib::now(),
             'updated_by' => $user->getKey(),
         ])->save();
 
-        AdminActivity::log('completed', 'Agenda ditandai selesai', $agenda, [
+        if ($oldPhoto !== null && $oldPhoto !== $storedPhoto) {
+            Storage::disk('public')->delete($oldPhoto);
+        }
+
+        AdminActivity::log('completed', 'Agenda diselesaikan dengan bukti', $agenda, [
             'title' => $agenda->title,
             'start_date' => $agenda->start_date->toDateString(),
+            'has_photo' => true,
         ]);
 
+        $this->cancelCompletion();
+
         $this->flashType = 'success';
-        $this->flashMessage = 'Agenda "'.$agenda->title.'" ditandai selesai.';
+        $this->flashMessage = 'Agenda "'.$agenda->title.'" diselesaikan.';
     }
 
     public function reopen(string $id): void
@@ -366,6 +430,10 @@ class AgendaIndex extends Component
             + (int) ($this->status !== '')
             + (int) ($this->assignee !== '');
 
+        $completionAgenda = $this->completionOpen && $this->completingId !== null
+            ? Agenda::query()->find($this->completingId)
+            : null;
+
         return view('livewire.agenda.agenda-index', [
             'weeks' => $weeks,
             'weekdayLabels' => self::WEEKDAY_SHORT,
@@ -397,6 +465,7 @@ class AgendaIndex extends Component
             'showModal' => $showModal,
             'modalTitle' => $modalTitle,
             'modalAgendas' => $modalAgendas,
+            'completionAgenda' => $completionAgenda,
         ]);
     }
 
