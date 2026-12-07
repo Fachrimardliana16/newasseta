@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CreatesAgenda;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class AssetPurchase extends Model
 {
-    use HasFactory, HasUuids, LogsActivity, SoftDeletes;
+    use CreatesAgenda, HasFactory, HasUuids, LogsActivity, SoftDeletes;
 
     protected $table = 'asset_purchases';
 
@@ -83,7 +84,7 @@ class AssetPurchase extends Model
 
     public function asset()
     {
-        return $this->belongsTo(\App\Models\Asset::class, 'assets_number', 'assets_number');
+        return $this->belongsTo(Asset::class, 'assets_number', 'assets_number');
     }
 
     public function category()

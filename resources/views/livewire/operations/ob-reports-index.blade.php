@@ -15,7 +15,7 @@
                 </svg>
             </span>
             <div class="min-w-0">
-                <h1 class="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Laporan Fasility Care</h1>
+                <h1 class="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Laporan Facility Care</h1>
                 <p class="mt-0.5 text-sm text-slate-500">Catat pekerjaan rutin dan pengaduan fasilitas beserta lokasi, status, dan dokumentasi foto.</p>
             </div>
         </div>
@@ -64,7 +64,7 @@
                 <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
                     <div>
                         <h2 class="text-sm font-semibold text-slate-900">{{ $editingId ? 'Ubah Laporan' : 'Form Laporan' }}</h2>
-                        <p class="mt-0.5 text-xs text-slate-500">{{ $editingId ? 'Perbarui detail laporan fasility care.' : 'Isi detail pekerjaan fasility care.' }}</p>
+                        <p class="mt-0.5 text-xs text-slate-500">{{ $editingId ? 'Perbarui detail laporan facility care.' : 'Isi detail pekerjaan facility care.' }}</p>
                     </div>
                     <button type="button" wire:click="cancelForm" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 xl:hidden" aria-label="Tutup form">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -300,7 +300,7 @@
                                             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                         </span>
                                         <p class="mt-3 text-sm font-semibold text-slate-700">Belum ada laporan</p>
-                                        <p class="mt-1 text-xs text-slate-500">Buat laporan fasility care pertama Anda.</p>
+                                        <p class="mt-1 text-xs text-slate-500">Buat laporan facility care pertama Anda.</p>
                                     </td>
                                 </tr>
                             @endforelse
@@ -368,7 +368,7 @@
                 @empty
                     <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
                         <p class="text-sm font-semibold text-slate-700">Belum ada laporan</p>
-                        <p class="mt-1 text-xs text-slate-500">Buat laporan fasility care pertama Anda.</p>
+                        <p class="mt-1 text-xs text-slate-500">Buat laporan facility care pertama Anda.</p>
                     </div>
                 @endforelse
 

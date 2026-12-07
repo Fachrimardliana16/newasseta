@@ -15,10 +15,10 @@
             <div class="min-w-0">
                 <a href="{{ route('app.ob-reports') }}" wire:navigate class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800">
                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                    Kembali ke Laporan Fasility Care
+                    Kembali ke Laporan Facility Care
                 </a>
                 <h1 class="mt-1 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Pengaduan Fasilitas</h1>
-                <p class="mt-0.5 text-sm text-slate-500">Catat kerusakan, kebocoran, atau keluhan fasilitas. Pengaduan akan masuk ke daftar Laporan Fasility Care.</p>
+                <p class="mt-0.5 text-sm text-slate-500">Catat kerusakan, kebocoran, atau keluhan fasilitas. Pengaduan akan masuk ke daftar Laporan Facility Care.</p>
             </div>
         </div>
     </div>

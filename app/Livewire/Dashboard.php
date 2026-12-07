@@ -2,11 +2,14 @@
 
 namespace App\Livewire;
 
+use App\Models\Agenda;
 use App\Models\Asset;
 use App\Models\AssetMutation;
 use App\Models\AssetTax;
 use App\Models\AtkItem;
+use App\Models\User;
 use App\Settings\GeneralSettings;
+use App\Support\Wib;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -51,7 +54,9 @@ class Dashboard extends Component
     public function render()
     {
         $user = auth()->user();
-        $permissions = $user?->getAllPermissions()->pluck('name')->sort()->values()->all() ?? [];
+        abort_unless($user instanceof User, 403);
+
+        $permissions = $user->getAllPermissions()->pluck('name')->sort()->values()->all();
 
         $canAssets = in_array('view_any_asset', $permissions, true);
         $canTaxes = in_array('view_any_asset::tax', $permissions, true);
@@ -59,6 +64,7 @@ class Dashboard extends Component
         $canAtk = in_array('view_any_atk', $permissions, true);
         $canFuel = in_array('view_any_fuel', $permissions, true);
         $canPettyCash = in_array('view_any_petty_cash', $permissions, true);
+        $canAgenda = in_array('view_any_agenda', $permissions, true);
 
         $tabs = [];
 
@@ -78,9 +84,9 @@ class Dashboard extends Component
 
         $atkLowStockThreshold = (int) app(GeneralSettings::class)->atk_low_stock_threshold;
 
-        $cacheKey = 'dashboard:user:'.sha1(implode('|', $permissions).'|atk-low:'.$atkLowStockThreshold);
+        $cacheKey = 'dashboard:user:'.$user->getKey().':'.sha1(implode('|', $permissions).'|atk-low:'.$atkLowStockThreshold);
 
-        $data = Cache::remember($cacheKey, now()->addSeconds(30), function () use ($canAssets, $canTaxes, $canMutations, $canAtk, $atkLowStockThreshold): array {
+        $data = Cache::remember($cacheKey, now()->addSeconds(30), function () use ($user, $canAssets, $canTaxes, $canMutations, $canAtk, $canAgenda, $atkLowStockThreshold): array {
             $assetStats = $canAssets
                 ? Asset::query()
                     ->leftJoin('master_assets_status as asset_status', 'asset_status.id', '=', 'assets.status_id')
@@ -137,6 +143,35 @@ class Dashboard extends Component
                     ->get()
                 : collect();
 
+            $visibleAgenda = fn () => Agenda::query()->visibleTo($user);
+
+            $agendaToday = $canAgenda
+                ? $visibleAgenda()
+                    ->with('assignees:id,firstname,lastname,username')
+                    ->pendingToday()
+                    ->orderByRaw('start_time is null')
+                    ->orderBy('start_time')
+                    ->orderBy('title')
+                    ->limit(5)
+                    ->get()
+                : collect();
+
+            $agendaTodayCount = $canAgenda ? $visibleAgenda()->pendingToday()->count() : 0;
+            $agendaUpcomingCount = $canAgenda ? $visibleAgenda()->pendingUpcoming(7)->count() : 0;
+            $agendaOverdueCount = $canAgenda ? $visibleAgenda()->pendingOverdue()->count() : 0;
+
+            $agendaNextRealization = $canAgenda
+                ? $visibleAgenda()
+                    ->with('assignees:id,firstname,lastname,username')
+                    ->pending()
+                    ->where('category', Agenda::CATEGORY_REALISASI_ANGGARAN)
+                    ->where('start_date', '>=', Wib::now()->toDateString())
+                    ->orderBy('start_date')
+                    ->orderByRaw('start_time is null')
+                    ->orderBy('start_time')
+                    ->first()
+                : null;
+
             return [
                 'totalAssets' => (int) ($assetStats?->total_assets ?? 0),
                 'activeAssets' => (int) ($assetStats?->active_assets ?? 0),
@@ -147,6 +182,11 @@ class Dashboard extends Component
                 'upcomingTaxes' => $upcomingTaxes,
                 'lowStockItems' => $lowStockItems,
                 'lowStockCount' => $lowStockCount,
+                'agendaToday' => $agendaToday,
+                'agendaTodayCount' => $agendaTodayCount,
+                'agendaUpcomingCount' => $agendaUpcomingCount,
+                'agendaOverdueCount' => $agendaOverdueCount,
+                'agendaNextRealization' => $agendaNextRealization,
             ];
         });
 
@@ -157,6 +197,8 @@ class Dashboard extends Component
             'canAtk' => $canAtk,
             'canFuel' => $canFuel,
             'canPettyCash' => $canPettyCash,
+            'canAgenda' => $canAgenda,
+            'canCreateAgenda' => $user->can('create_agenda') && $user->can('view_all_agenda'),
             'tabs' => $tabs,
             'tab' => $tab,
             'atkLowStockThreshold' => $atkLowStockThreshold,

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CreatesAgenda;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,7 +16,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class AssetRequests extends Model
 {
-    use HasFactory, HasUuids, LogsActivity;
+    use CreatesAgenda, HasFactory, HasUuids, LogsActivity;
 
     protected $table = 'assets_requests';
 
@@ -59,7 +60,7 @@ class AssetRequests extends Model
         'total_quantity' => 'integer',
     ];
 
-    public function scopeVisibleTo(Builder $query, \App\Models\User $user): void
+    public function scopeVisibleTo(Builder $query, User $user): void
     {
         if ($user->hasAnyRole(['super_admin', 'admin'])) {
             return;
@@ -76,7 +77,7 @@ class AssetRequests extends Model
         });
     }
 
-    public function isVisibleTo(\App\Models\User $user): bool
+    public function isVisibleTo(User $user): bool
     {
         if ($user->hasAnyRole(['super_admin', 'admin'])) {
             return true;

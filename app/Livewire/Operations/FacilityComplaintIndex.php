@@ -54,7 +54,7 @@ class FacilityComplaintIndex extends Component
 
         ObWorkReport::query()->create($data);
 
-        session()->flash('status', 'Pengaduan fasilitas berhasil dicatat dan sudah masuk ke Laporan Fasility Care.');
+        session()->flash('status', 'Pengaduan fasilitas berhasil dicatat dan sudah masuk ke Laporan Facility Care.');
 
         $this->redirectRoute('app.ob-reports', ['type' => 'complaint'], navigate: true);
     }
