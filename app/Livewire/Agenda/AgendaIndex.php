@@ -7,17 +7,42 @@ use App\Models\User;
 use App\Support\AdminActivity;
 use App\Support\Wib;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
 #[Title('Agenda & Kegiatan')]
 class AgendaIndex extends Component
 {
-    use WithPagination;
+    private const WEEKDAYS = [
+        1 => 'Senin',
+        2 => 'Selasa',
+        3 => 'Rabu',
+        4 => 'Kamis',
+        5 => 'Jumat',
+        6 => 'Sabtu',
+        7 => 'Minggu',
+    ];
+
+    private const WEEKDAY_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+    private const MONTHS = [
+        1 => 'Januari',
+        2 => 'Februari',
+        3 => 'Maret',
+        4 => 'April',
+        5 => 'Mei',
+        6 => 'Juni',
+        7 => 'Juli',
+        8 => 'Agustus',
+        9 => 'September',
+        10 => 'Oktober',
+        11 => 'November',
+        12 => 'Desember',
+    ];
 
     #[Url]
     public string $q = '';
@@ -29,16 +54,16 @@ class AgendaIndex extends Component
     public string $status = '';
 
     #[Url]
-    public string $period = 'month';
-
-    #[Url]
     public string $assignee = '';
 
     #[Url]
-    public string $sort = 'start_date';
+    public string $month = '';
 
-    #[Url]
-    public string $direction = 'asc';
+    public string $selectedDate = '';
+
+    public string $quickList = '';
+
+    public bool $showFilters = false;
 
     public string $flashMessage = '';
 
@@ -47,39 +72,73 @@ class AgendaIndex extends Component
     public function mount(): void
     {
         abort_unless(auth()->user()?->can('view_any_agenda'), 403);
-    }
 
-    public function updated(string $property): void
-    {
-        if (in_array($property, ['q', 'category', 'status', 'period', 'assignee'], true)) {
-            $this->resetPage();
+        $this->showFilters = $this->hasActiveFilters();
+
+        if ($this->month === '') {
+            $this->month = Wib::now()->format('Y-m');
+        }
+
+        $period = (string) request()->query('period', '');
+
+        if ($period === 'today') {
+            $this->selectedDate = Wib::now()->toDateString();
+            $this->month = Wib::now()->format('Y-m');
+        } elseif ($period === 'week') {
+            $this->quickList = 'upcoming';
+        } elseif ($period === 'overdue') {
+            $this->quickList = 'overdue';
         }
     }
 
-    public function sortBy(string $column): void
+    public function toggleFilters(): void
     {
-        if (! in_array($column, ['start_date', 'title', 'category', 'status', 'priority'], true)) {
+        $this->showFilters = ! $this->showFilters;
+    }
+
+    public function previousMonth(): void
+    {
+        $this->shiftMonth(-1);
+    }
+
+    public function nextMonth(): void
+    {
+        $this->shiftMonth(1);
+    }
+
+    public function currentMonth(): void
+    {
+        $this->month = Wib::now()->format('Y-m');
+        $this->closeModal();
+    }
+
+    public function openDay(string $date): void
+    {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
             return;
         }
 
-        if ($this->sort === $column) {
-            $this->direction = $this->direction === 'asc' ? 'desc' : 'asc';
-        } else {
-            $this->sort = $column;
-            $this->direction = 'asc';
-        }
-
-        $this->resetPage();
+        $this->selectedDate = $date;
+        $this->quickList = '';
+        $this->month = Carbon::parse($date)->format('Y-m');
     }
 
-    public function setPeriod(string $period): void
+    public function openUpcoming(): void
     {
-        if (! in_array($period, $this->periods(), true)) {
-            return;
-        }
+        $this->selectedDate = '';
+        $this->quickList = 'upcoming';
+    }
 
-        $this->period = $period;
-        $this->resetPage();
+    public function openOverdue(): void
+    {
+        $this->selectedDate = '';
+        $this->quickList = 'overdue';
+    }
+
+    public function closeModal(): void
+    {
+        $this->selectedDate = '';
+        $this->quickList = '';
     }
 
     public function focusCategory(string $category): void
@@ -90,15 +149,34 @@ class AgendaIndex extends Component
 
         $this->category = $category;
         $this->status = '';
-        $this->period = 'all';
         $this->assignee = '';
-        $this->resetPage();
+
+        if ($category === Agenda::CATEGORY_REALISASI_ANGGARAN) {
+            $user = auth()->user();
+
+            if ($user instanceof User) {
+                $next = Agenda::query()
+                    ->visibleTo($user)
+                    ->pending()
+                    ->where('category', $category)
+                    ->where('start_date', '>=', Wib::now()->toDateString())
+                    ->orderBy('start_date')
+                    ->first();
+
+                if ($next !== null) {
+                    $this->month = $next->start_date->format('Y-m');
+                }
+            }
+        }
+
+        $this->closeModal();
     }
 
     public function resetFilters(): void
     {
-        $this->reset('q', 'category', 'status', 'period', 'assignee');
-        $this->resetPage();
+        $this->reset('q', 'category', 'status', 'assignee');
+        $this->showFilters = false;
+        $this->closeModal();
     }
 
     public function complete(string $id): void
@@ -182,7 +260,169 @@ class AgendaIndex extends Component
         $user = auth()->user();
         abort_unless($user instanceof User, 403);
 
-        $query = Agenda::query()->visibleTo($user);
+        $monthStart = $this->monthStart();
+        $monthEnd = $monthStart->copy()->endOfMonth();
+        $gridStart = $monthStart->copy()->startOfWeek(Carbon::MONDAY);
+        $gridEnd = $monthEnd->copy()->endOfWeek(Carbon::SUNDAY);
+
+        $monthEvents = $this->filteredQuery($user)
+            ->where('start_date', '<=', $gridEnd->toDateString())
+            ->where(function (Builder $query) use ($gridStart): void {
+                $query->where(function (Builder $query) use ($gridStart): void {
+                    $query->whereNull('end_date')->where('start_date', '>=', $gridStart->toDateString());
+                })->orWhere('end_date', '>=', $gridStart->toDateString());
+            })
+            ->orderByRaw('start_time is null')
+            ->orderBy('start_time')
+            ->orderBy('title')
+            ->get();
+
+        $days = [];
+        $cursor = $gridStart->copy();
+
+        while ($cursor->lte($gridEnd)) {
+            $dayEvents = $monthEvents
+                ->filter(fn (Agenda $agenda): bool => $agenda->start_date->lte($cursor)
+                    && ($agenda->end_date === null
+                        ? $agenda->start_date->isSameDay($cursor)
+                        : $agenda->end_date->gte($cursor)))
+                ->values();
+
+            $days[] = [
+                'date' => $cursor->copy(),
+                'in_month' => $cursor->month === $monthStart->month,
+                'is_today' => $cursor->isSameDay(Wib::now()),
+                'events' => $dayEvents,
+            ];
+
+            $cursor->addDay();
+        }
+
+        $weeks = array_chunk($days, 7);
+        $monthAgendaCount = $monthEvents
+            ->filter(fn (Agenda $agenda): bool => $agenda->start_date->lte($monthEnd)
+                && ($agenda->end_date === null
+                    ? $agenda->start_date->gte($monthStart)
+                    : $agenda->end_date->gte($monthStart)))
+            ->count();
+
+        $showModal = $this->selectedDate !== '' || $this->quickList !== '';
+        $modalTitle = '';
+        $modalAgendas = collect();
+
+        if ($this->selectedDate !== '') {
+            $selected = Carbon::parse($this->selectedDate);
+            $modalTitle = self::WEEKDAYS[$selected->dayOfWeekIso].', '.$selected->day.' '.self::MONTHS[$selected->month].' '.$selected->year;
+            $modalAgendas = $this->filteredQuery($user)
+                ->where('start_date', '<=', $this->selectedDate)
+                ->where(function (Builder $query): void {
+                    $query->where(function (Builder $query): void {
+                        $query->whereNull('end_date')->where('start_date', $this->selectedDate);
+                    })->orWhere('end_date', '>=', $this->selectedDate);
+                })
+                ->orderByRaw('start_time is null')
+                ->orderBy('start_time')
+                ->orderBy('title')
+                ->get();
+        } elseif ($this->quickList === 'upcoming') {
+            $modalTitle = 'Agenda 7 Hari ke Depan';
+            $modalAgendas = $this->filteredQuery($user)
+                ->pendingUpcoming(7)
+                ->orderBy('start_date')
+                ->orderByRaw('start_time is null')
+                ->orderBy('start_time')
+                ->get();
+        } elseif ($this->quickList === 'overdue') {
+            $modalTitle = 'Agenda Terlambat';
+            $modalAgendas = $this->filteredQuery($user)
+                ->pendingOverdue()
+                ->orderBy('start_date')
+                ->orderByRaw('start_time is null')
+                ->orderBy('start_time')
+                ->get();
+        }
+
+        $visible = Agenda::query()->visibleTo($user);
+
+        $nextRealization = (clone $visible)
+            ->pending()
+            ->where('category', Agenda::CATEGORY_REALISASI_ANGGARAN)
+            ->where('start_date', '>=', Wib::now()->toDateString())
+            ->orderBy('start_date')
+            ->orderByRaw('start_time is null')
+            ->orderBy('start_time')
+            ->first();
+
+        $canManage = $user->can('view_all_agenda') && $user->can('update_agenda');
+        $activeFilterCount = (int) ($this->q !== '')
+            + (int) ($this->category !== '')
+            + (int) ($this->status !== '')
+            + (int) ($this->assignee !== '');
+
+        return view('livewire.agenda.agenda-index', [
+            'weeks' => $weeks,
+            'weekdayLabels' => self::WEEKDAY_SHORT,
+            'monthLabel' => self::MONTHS[$monthStart->month].' '.$monthStart->year,
+            'monthNames' => self::MONTHS,
+            'monthAgendaCount' => $monthAgendaCount,
+            'today' => Wib::now()->toDateString(),
+            'showFilters' => $this->showFilters,
+            'activeFilterCount' => $activeFilterCount,
+            'categories' => Agenda::CATEGORIES,
+            'statuses' => Agenda::STATUSES,
+            'summary' => [
+                'today' => (clone $visible)->pendingToday()->count(),
+                'upcoming' => (clone $visible)->pendingUpcoming(7)->count(),
+                'overdue' => (clone $visible)->pendingOverdue()->count(),
+            ],
+            'nextRealization' => $nextRealization,
+            'assigneeOptions' => $user->can('view_all_agenda')
+                ? User::query()
+                    ->agendaAssignable()
+                    ->orderBy('firstname')
+                    ->orderBy('lastname')
+                    ->get(['id', 'firstname', 'lastname', 'username'])
+                : collect(),
+            'canCreate' => $user->can('create_agenda') && $user->can('view_all_agenda'),
+            'canManage' => $canManage,
+            'canDelete' => $user->can('delete_agenda') && $user->can('view_all_agenda'),
+            'showModal' => $showModal,
+            'modalTitle' => $modalTitle,
+            'modalAgendas' => $modalAgendas,
+        ]);
+    }
+
+    private function shiftMonth(int $delta): void
+    {
+        $this->month = $this->monthStart()->addMonthsNoOverflow($delta)->format('Y-m');
+        $this->closeModal();
+    }
+
+    private function hasActiveFilters(): bool
+    {
+        return $this->q !== ''
+            || $this->category !== ''
+            || $this->status !== ''
+            || $this->assignee !== '';
+    }
+
+    private function monthStart(): Carbon
+    {
+        if (preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $this->month) !== 1) {
+            return Wib::now()->startOfMonth();
+        }
+
+        return Carbon::parse($this->month.'-01')->startOfMonth();
+    }
+
+    /**
+     * @return Builder<Agenda>
+     */
+    private function filteredQuery(User $user): Builder
+    {
+        $query = Agenda::query()
+            ->visibleTo($user)
+            ->with(['assignees:id,firstname,lastname,username', 'related']);
 
         if ($this->q !== '') {
             $term = '%'.$this->q.'%';
@@ -210,96 +450,6 @@ class AgendaIndex extends Component
             });
         }
 
-        $this->applyPeriod($query);
-
-        $sort = in_array($this->sort, ['start_date', 'title', 'category', 'status', 'priority'], true)
-            ? $this->sort
-            : 'start_date';
-        $direction = $this->direction === 'desc' ? 'desc' : 'asc';
-
-        $records = $query
-            ->with(['assignees:id,firstname,lastname,username', 'related'])
-            ->orderBy($sort, $direction)
-            ->orderByRaw('start_time is null')
-            ->orderBy('start_time')
-            ->paginate(12);
-
-        $visible = Agenda::query()->visibleTo($user);
-
-        $nextRealization = (clone $visible)
-            ->pending()
-            ->where('category', Agenda::CATEGORY_REALISASI_ANGGARAN)
-            ->where('start_date', '>=', Wib::now()->toDateString())
-            ->orderBy('start_date')
-            ->orderByRaw('start_time is null')
-            ->orderBy('start_time')
-            ->first();
-
-        $canManage = $user->can('view_all_agenda') && $user->can('update_agenda');
-
-        return view('livewire.agenda.agenda-index', [
-            'records' => $records,
-            'categories' => Agenda::CATEGORIES,
-            'statuses' => Agenda::STATUSES,
-            'periodOptions' => $this->periodOptions(),
-            'summary' => [
-                'today' => (clone $visible)->pendingToday()->count(),
-                'upcoming' => (clone $visible)->pendingUpcoming(7)->count(),
-                'overdue' => (clone $visible)->pendingOverdue()->count(),
-            ],
-            'nextRealization' => $nextRealization,
-            'assigneeOptions' => $user->can('view_all_agenda')
-                ? User::query()
-                    ->agendaAssignable()
-                    ->orderBy('firstname')
-                    ->orderBy('lastname')
-                    ->get(['id', 'firstname', 'lastname', 'username'])
-                : collect(),
-            'canCreate' => $user->can('create_agenda') && $user->can('view_all_agenda'),
-            'canManage' => $canManage,
-            'canDelete' => $user->can('delete_agenda') && $user->can('view_all_agenda'),
-        ]);
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function periods(): array
-    {
-        return ['today', 'week', 'overdue', 'month', 'all'];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function periodOptions(): array
-    {
-        return [
-            'today' => 'Hari Ini',
-            'week' => '7 Hari ke Depan',
-            'overdue' => 'Terlambat',
-            'month' => 'Bulan Ini',
-            'all' => 'Semua',
-        ];
-    }
-
-    /**
-     * @param  Builder<Agenda>  $query
-     */
-    private function applyPeriod(Builder $query): void
-    {
-        match ($this->period) {
-            'today' => $query->activeOn(Wib::now()),
-            'week' => $query->whereBetween('start_date', [
-                Wib::now()->toDateString(),
-                Wib::now()->addDays(6)->toDateString(),
-            ]),
-            'overdue' => $query->pendingOverdue(),
-            'month' => $query->whereBetween('start_date', [
-                Wib::now()->startOfMonth()->toDateString(),
-                Wib::now()->endOfMonth()->toDateString(),
-            ]),
-            default => null,
-        };
+        return $query;
     }
 }

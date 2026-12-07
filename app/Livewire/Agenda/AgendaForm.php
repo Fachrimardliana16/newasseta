@@ -51,7 +51,7 @@ class AgendaForm extends Component
             'description' => $this->agenda?->description ?? '',
             'location' => $this->agenda?->location ?? '',
             'pic' => $this->agenda?->pic ?? '',
-            'start_date' => $this->agenda?->start_date?->toDateString() ?? Wib::now()->toDateString(),
+            'start_date' => $this->agenda?->start_date?->toDateString() ?? $this->defaultStartDate(),
             'end_date' => $this->agenda?->end_date?->toDateString() ?? '',
             'start_time' => $this->agenda?->start_time !== null ? substr($this->agenda->start_time, 0, 5) : '',
             'end_time' => $this->agenda?->end_time !== null ? substr($this->agenda->end_time, 0, 5) : '',
@@ -340,5 +340,16 @@ class AgendaForm extends Component
     private function blankToNull(mixed $value): mixed
     {
         return $value === '' || $value === null ? null : $value;
+    }
+
+    private function defaultStartDate(): string
+    {
+        $date = (string) request()->query('date', '');
+
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1 && Carbon::hasFormat($date, 'Y-m-d')) {
+            return Carbon::parse($date)->toDateString();
+        }
+
+        return Wib::now()->toDateString();
     }
 }

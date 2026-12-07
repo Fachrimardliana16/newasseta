@@ -11,7 +11,7 @@ Repositori ini berisi UI aplikasi di `/app` dan panel administrasi di `/app/admi
 - Permintaan barang dengan approval lima tahap.
 - Pembelian barang dari permintaan; aset hasil pembelian langsung masuk Data Aset.
 - Mutasi, monitoring (termasuk scanner QR), pemeliharaan, penghapusan, dan pajak aset.
-- Agenda & kegiatan dengan penugasan ke banyak staff, pengulangan (harian, mingguan, 2 mingguan, bulanan, tahunan, kustom), pengingat pajak, peringatan, dan jadwal realisasi RKA. Catatan dari modul permintaan barang, pembelian, mutasi, monitoring, pemeliharaan, penghapusan, pajak aset, saldo & deposit BBM, transaksi BBM, Facility Care, kas kecil, dan ATK otomatis masuk agenda. Dashboard menampilkan agenda yang ditugaskan kepada staff, dan badge agenda hari ini tampil di menu.
+- Agenda & kegiatan dengan tampilan kalender bulanan, penugasan ke banyak staff, pengulangan (harian, mingguan, 2 mingguan, bulanan, tahunan, kustom), pengingat pajak, peringatan, dan jadwal realisasi RKA. Catatan dari modul permintaan barang, pembelian, mutasi, monitoring, pemeliharaan, penghapusan, pajak aset, saldo & deposit BBM, transaksi BBM, Facility Care, kas kecil, dan ATK otomatis masuk agenda. Dashboard menampilkan agenda yang ditugaskan kepada staff, dan badge agenda hari ini tampil di menu.
 - Laporan Facility Care untuk pekerjaan rutin dan pengaduan fasilitas.
 - Pengambilan ATK dengan foto verifikasi barang dan pengambil, halaman Stock ATK, laporan pengambilan dalam modal dengan filter tanggal dan analisa, serta notifikasi stok menipis di dashboard (ambang dapat diatur di Pengaturan Umum).
 - Cetak/unduh daftar inventaris per lokasi dan sub lokasi (Word `.docx`) dari halaman master Lokasi dan Sub Lokasi.
