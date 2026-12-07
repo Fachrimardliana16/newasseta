@@ -334,6 +334,19 @@ class AgendaPagesTest extends TestCase
             ->assertSee('Rapat Hari Ini');
     }
 
+    public function test_calendar_opens_day_and_upcoming_modals(): void
+    {
+        $this->createAgenda(['title' => 'Agenda Hari Ini']);
+
+        Livewire::test(AgendaIndex::class)
+            ->call('openDay', Wib::now()->toDateString())
+            ->assertSee('Agenda Hari Ini')
+            ->assertSee('Tutup')
+            ->call('closeModal')
+            ->call('openUpcoming')
+            ->assertSee('Agenda 7 Hari ke Depan');
+    }
+
     public function test_dashboard_shows_today_agenda_and_menu_badge(): void
     {
         $this->createAgenda(['title' => 'Kegiatan Hari Ini']);
@@ -352,7 +365,7 @@ class AgendaPagesTest extends TestCase
         $this->createAgenda([
             'title' => 'Realisasi RKA Triwulan IV',
             'category' => Agenda::CATEGORY_REALISASI_ANGGARAN,
-            'start_date' => Wib::now()->addDays(3)->toDateString(),
+            'start_date' => Wib::now()->startOfMonth()->toDateString(),
         ]);
 
         Livewire::test(AgendaIndex::class)
@@ -387,6 +400,7 @@ class AgendaPagesTest extends TestCase
         $this->assertSame('kegiatan', $agenda->category);
 
         Livewire::test(AgendaIndex::class)
+            ->call('openDay', Wib::now()->toDateString())
             ->assertSee('Dari Pengisian Kas Kecil');
     }
 
