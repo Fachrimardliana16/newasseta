@@ -4,10 +4,9 @@
     $label = \App\Models\Agenda::STATUSES[$status] ?? ucfirst((string) $status);
 
     $tone = match ($status) {
-        'ongoing' => 'border-blue-200 bg-blue-50 text-blue-700',
         'completed' => 'border-emerald-200 bg-emerald-50 text-emerald-700',
         'cancelled' => 'border-slate-200 bg-white text-slate-400',
-        default => 'border-slate-200 bg-slate-100 text-slate-600',
+        default => 'border-rose-200 bg-rose-50 text-rose-700',
     };
 @endphp
 

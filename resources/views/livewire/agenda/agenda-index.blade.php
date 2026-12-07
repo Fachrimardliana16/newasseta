@@ -196,13 +196,10 @@
                         <div class="mt-1 flex flex-wrap gap-1 sm:hidden">
                             @foreach ($day['events']->take(4) as $agenda)
                                 @php
-                                    $dot = match ($agenda->category) {
-                                        'kegiatan' => 'bg-indigo-500',
-                                        'pajak' => 'bg-amber-500',
-                                        'peringatan' => 'bg-rose-500',
-                                        'realisasi_anggaran' => 'bg-emerald-500',
-                                        'lainnya' => 'bg-slate-400',
-                                        default => 'bg-blue-500',
+                                    $dot = match ($agenda->status) {
+                                        \App\Models\Agenda::STATUS_COMPLETED => 'bg-emerald-500',
+                                        \App\Models\Agenda::STATUS_CANCELLED => 'bg-slate-300',
+                                        default => 'bg-rose-500',
                                     };
                                 @endphp
                                 <span class="h-1.5 w-1.5 rounded-full {{ $dot }}"></span>
@@ -215,13 +212,10 @@
                         <div class="mt-1 hidden space-y-1 sm:block">
                             @foreach ($day['events']->take(2) as $agenda)
                                 @php
-                                    $tone = match ($agenda->category) {
-                                        'kegiatan' => 'bg-indigo-50 text-indigo-700',
-                                        'pajak' => 'bg-amber-50 text-amber-800',
-                                        'peringatan' => 'bg-rose-50 text-rose-700',
-                                        'realisasi_anggaran' => 'bg-emerald-50 text-emerald-700',
-                                        'lainnya' => 'bg-slate-100 text-slate-600',
-                                        default => 'bg-blue-50 text-blue-700',
+                                    $tone = match ($agenda->status) {
+                                        \App\Models\Agenda::STATUS_COMPLETED => 'bg-emerald-50 text-emerald-700',
+                                        \App\Models\Agenda::STATUS_CANCELLED => 'bg-slate-100 text-slate-400 line-through',
+                                        default => 'bg-rose-50 text-rose-700',
                                     };
                                 @endphp
                                 <span class="block truncate rounded-md px-1.5 py-0.5 text-[10px] font-medium {{ $tone }}">
@@ -266,8 +260,13 @@
                         @php
                             $relatedUrl = $agenda->relatedUrl();
                             $canComplete = auth()->user() !== null && $agenda->canBeCompletedBy(auth()->user());
+                            $statusCard = match ($agenda->status) {
+                                \App\Models\Agenda::STATUS_COMPLETED => 'border-emerald-200 bg-emerald-50/50',
+                                \App\Models\Agenda::STATUS_CANCELLED => 'border-slate-200 bg-slate-50',
+                                default => 'border-rose-200 bg-rose-50/50',
+                            };
                         @endphp
-                        <article wire:key="modal-agenda-{{ $agenda->getKey() }}" class="rounded-xl border border-slate-200 p-3">
+                        <article wire:key="modal-agenda-{{ $agenda->getKey() }}" class="rounded-xl border p-3 {{ $statusCard }}">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0">
                                     <p class="text-sm font-medium text-slate-900">{{ $agenda->title }}</p>

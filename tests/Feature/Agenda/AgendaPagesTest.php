@@ -378,6 +378,16 @@ class AgendaPagesTest extends TestCase
             ->assertSee('Konsumsi rapat');
     }
 
+    public function test_agenda_status_colors_are_red_for_incomplete_and_green_for_completed(): void
+    {
+        $this->createAgenda(['title' => 'Belum Selesai', 'status' => Agenda::STATUS_PLANNED]);
+        $this->createAgenda(['title' => 'Sudah Selesai', 'status' => Agenda::STATUS_COMPLETED]);
+
+        Livewire::test(AgendaIndex::class)
+            ->assertSeeHtml('bg-rose-50 text-rose-700')
+            ->assertSeeHtml('bg-emerald-50 text-emerald-700');
+    }
+
     public function test_calendar_opens_day_and_upcoming_modals(): void
     {
         $this->createAgenda(['title' => 'Agenda Hari Ini']);
