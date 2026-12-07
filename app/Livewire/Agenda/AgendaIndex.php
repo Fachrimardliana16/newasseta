@@ -207,6 +207,7 @@ class AgendaIndex extends Component
 
         $agenda = Agenda::query()->findOrFail($id);
         abort_unless($agenda->canBeCompletedBy($user), 403);
+        abort_if($agenda->status === Agenda::STATUS_COMPLETED, 403);
 
         $this->completingId = (string) $agenda->getKey();
         $this->completionNotes = '';
@@ -234,6 +235,7 @@ class AgendaIndex extends Component
 
         $agenda = Agenda::query()->findOrFail($this->completingId);
         abort_unless($agenda->canBeCompletedBy($user), 403);
+        abort_if($agenda->status === Agenda::STATUS_COMPLETED, 403);
 
         $this->validate([
             'completionNotes' => ['required', 'string', 'min:10', 'max:2000'],
@@ -279,18 +281,30 @@ class AgendaIndex extends Component
         $user = auth()->user();
         abort_unless($user instanceof User, 403);
 
+        abort_unless($user->isAgendaManager() && $user->can('update_agenda'), 403);
+
         $agenda = Agenda::query()->findOrFail($id);
 
-        abort_unless($agenda->canBeCompletedBy($user), 403);
+        abort_unless($agenda->status === Agenda::STATUS_COMPLETED, 403);
+
+        $proofPhoto = $agenda->completion_photo;
 
         $agenda->forceFill([
             'status' => Agenda::STATUS_PLANNED,
+            'completion_notes' => null,
+            'completion_photo' => null,
+            'completed_at' => null,
             'updated_by' => $user->getKey(),
         ])->save();
+
+        if ($proofPhoto !== null) {
+            Storage::disk('public')->delete($proofPhoto);
+        }
 
         AdminActivity::log('reopened', 'Agenda dibuka kembali', $agenda, [
             'title' => $agenda->title,
             'start_date' => $agenda->start_date->toDateString(),
+            'had_completion_proof' => $proofPhoto !== null,
         ]);
 
         $this->flashType = 'success';

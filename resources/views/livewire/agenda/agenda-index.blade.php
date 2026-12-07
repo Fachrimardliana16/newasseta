@@ -363,12 +363,11 @@
                             @endif
 
                             <div class="mt-2 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-2">
-                                @if ($canComplete)
-                                    @if ($agenda->status !== \App\Models\Agenda::STATUS_COMPLETED)
-                                        <button type="button" wire:click="openCompletion('{{ $agenda->getKey() }}')" class="rounded-lg border border-emerald-200 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-50">Tandai Selesai</button>
-                                    @else
-                                        <button type="button" wire:click="reopen('{{ $agenda->getKey() }}')" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50">Buka Kembali</button>
-                                    @endif
+                                @if ($canComplete && $agenda->status !== \App\Models\Agenda::STATUS_COMPLETED)
+                                    <button type="button" wire:click="openCompletion('{{ $agenda->getKey() }}')" class="rounded-lg border border-emerald-200 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-50">Tandai Selesai</button>
+                                @endif
+                                @if ($canManage && $agenda->status === \App\Models\Agenda::STATUS_COMPLETED)
+                                    <button type="button" wire:click="reopen('{{ $agenda->getKey() }}')" wire:confirm="Buka kembali agenda ini? Bukti penyelesaian yang tersimpan akan dihapus." class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50">Buka Kembali</button>
                                 @endif
                                 @if ($canManage)
                                     <a href="{{ route('app.agenda.edit', $agenda) }}" wire:navigate class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50">Edit</a>
