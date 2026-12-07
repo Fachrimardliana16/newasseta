@@ -347,6 +347,34 @@ class AgendaPagesTest extends TestCase
             ->assertSee('Agenda 7 Hari ke Depan');
     }
 
+    public function test_filters_are_hidden_behind_the_filter_button(): void
+    {
+        Livewire::test(AgendaIndex::class)
+            ->assertSet('showFilters', false)
+            ->assertDontSee('agenda-search')
+            ->call('toggleFilters')
+            ->assertSet('showFilters', true)
+            ->assertSee('agenda-search');
+    }
+
+    public function test_empty_day_modal_offers_to_create_an_agenda_with_that_date(): void
+    {
+        Livewire::test(AgendaIndex::class)
+            ->call('openDay', '2026-12-20')
+            ->assertSee('Tidak ada agenda')
+            ->assertSee(route('app.agenda.create', ['date' => '2026-12-20']));
+    }
+
+    public function test_create_form_prefills_date_from_the_calendar_but_not_from_the_normal_button(): void
+    {
+        Livewire::test(AgendaForm::class)
+            ->assertSet('form.start_date', Wib::now()->toDateString());
+
+        $this->get(route('app.agenda.create', ['date' => '2026-12-20']))
+            ->assertOk()
+            ->assertSee('2026-12-20');
+    }
+
     public function test_dashboard_shows_today_agenda_and_menu_badge(): void
     {
         $this->createAgenda(['title' => 'Kegiatan Hari Ini']);

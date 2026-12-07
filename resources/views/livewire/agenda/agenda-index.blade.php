@@ -11,6 +11,19 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <p class="mr-1 text-xs text-slate-400">{{ number_format($monthAgendaCount, 0, ',', '.') }} agenda bulan ini</p>
+            <button
+                type="button"
+                wire:click="toggleFilters"
+                aria-expanded="{{ $showFilters ? 'true' : 'false' }}"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+            >
+                <svg class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z"/></svg>
+                Filter
+                @if ($activeFilterCount > 0)
+                    <span class="rounded-full bg-blue-900 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">{{ $activeFilterCount }}</span>
+                @endif
+                <svg class="h-3.5 w-3.5 text-slate-400 transition {{ $showFilters ? 'rotate-180' : '' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </button>
             @if ($canCreate)
                 <a href="{{ route('app.agenda.create') }}" wire:navigate class="rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800">
                     + Tambah Agenda
@@ -18,6 +31,64 @@
             @endif
         </div>
     </div>
+
+    @if ($showFilters)
+        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="grid gap-3 sm:grid-cols-2 {{ $assigneeOptions->isNotEmpty() ? 'xl:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))_auto]' : 'xl:grid-cols-[minmax(0,1.6fr)_repeat(2,minmax(0,1fr))_auto]' }}">
+                <div>
+                    <label for="agenda-search" class="block text-xs font-medium text-slate-500">Cari</label>
+                    <div class="relative mt-1">
+                        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                        <input
+                            id="agenda-search"
+                            type="search"
+                            wire:model.live.debounce.300ms="q"
+                            placeholder="Judul, lokasi, atau PIC…"
+                            class="block w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label for="agenda-category" class="block text-xs font-medium text-slate-500">Kategori</label>
+                    <select id="agenda-category" wire:model.live="category" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white py-2 pl-3 pr-8 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        <option value="">Semua kategori</option>
+                        @foreach ($categories as $key => $label)
+                            <option value="{{ $key }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label for="agenda-status" class="block text-xs font-medium text-slate-500">Status</label>
+                    <select id="agenda-status" wire:model.live="status" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white py-2 pl-3 pr-8 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        <option value="">Semua status</option>
+                        @foreach ($statuses as $key => $label)
+                            <option value="{{ $key }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                @if ($assigneeOptions->isNotEmpty())
+                    <div>
+                        <label for="agenda-assignee" class="block text-xs font-medium text-slate-500">Ditugaskan</label>
+                        <select id="agenda-assignee" wire:model.live="assignee" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white py-2 pl-3 pr-8 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            <option value="">Semua staff</option>
+                            @foreach ($assigneeOptions as $option)
+                                <option value="{{ $option->id }}">{{ $option->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
+
+                <div class="flex items-end">
+                    <button type="button" wire:click="resetFilters" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50 xl:w-auto">
+                        Reset
+                    </button>
+                </div>
+            </div>
+        </section>
+    @endif
 
     @if (session('status'))
         <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
@@ -80,61 +151,6 @@
         </button>
     </div>
 
-    <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div class="grid gap-3 sm:grid-cols-2 {{ $assigneeOptions->isNotEmpty() ? 'xl:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))_auto]' : 'xl:grid-cols-[minmax(0,1.6fr)_repeat(2,minmax(0,1fr))_auto]' }}">
-            <div>
-                <label for="agenda-search" class="block text-xs font-medium text-slate-500">Cari</label>
-                <div class="relative mt-1">
-                    <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
-                    <input
-                        id="agenda-search"
-                        type="search"
-                        wire:model.live.debounce.300ms="q"
-                        placeholder="Judul, lokasi, atau PIC…"
-                        class="block w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-                    >
-                </div>
-            </div>
-
-            <div>
-                <label for="agenda-category" class="block text-xs font-medium text-slate-500">Kategori</label>
-                <select id="agenda-category" wire:model.live="category" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white py-2 pl-3 pr-8 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                    <option value="">Semua kategori</option>
-                    @foreach ($categories as $key => $label)
-                        <option value="{{ $key }}">{{ $label }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div>
-                <label for="agenda-status" class="block text-xs font-medium text-slate-500">Status</label>
-                <select id="agenda-status" wire:model.live="status" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white py-2 pl-3 pr-8 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                    <option value="">Semua status</option>
-                    @foreach ($statuses as $key => $label)
-                        <option value="{{ $key }}">{{ $label }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            @if ($assigneeOptions->isNotEmpty())
-                <div>
-                    <label for="agenda-assignee" class="block text-xs font-medium text-slate-500">Ditugaskan</label>
-                    <select id="agenda-assignee" wire:model.live="assignee" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white py-2 pl-3 pr-8 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                        <option value="">Semua staff</option>
-                        @foreach ($assigneeOptions as $option)
-                            <option value="{{ $option->id }}">{{ $option->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-            @endif
-
-            <div class="flex items-end">
-                <button type="button" wire:click="resetFilters" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50 xl:w-auto">
-                    Reset
-                </button>
-            </div>
-        </div>
-    </section>
 
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
@@ -306,6 +322,11 @@
                         <div class="px-4 py-10 text-center">
                             <p class="text-sm font-medium text-slate-700">Tidak ada agenda</p>
                             <p class="mt-1 text-xs text-slate-500">Belum ada agenda pada tanggal atau filter ini.</p>
+                            @if ($canCreate)
+                                <a href="{{ route('app.agenda.create', $selectedDate !== '' ? ['date' => $selectedDate] : []) }}" wire:navigate class="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-800">
+                                    + Tambah Agenda
+                                </a>
+                            @endif
                         </div>
                     @endforelse
                 </div>

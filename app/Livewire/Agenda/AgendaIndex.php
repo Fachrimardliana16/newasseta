@@ -63,6 +63,8 @@ class AgendaIndex extends Component
 
     public string $quickList = '';
 
+    public bool $showFilters = false;
+
     public string $flashMessage = '';
 
     public string $flashType = 'success';
@@ -70,6 +72,8 @@ class AgendaIndex extends Component
     public function mount(): void
     {
         abort_unless(auth()->user()?->can('view_any_agenda'), 403);
+
+        $this->showFilters = $this->hasActiveFilters();
 
         if ($this->month === '') {
             $this->month = Wib::now()->format('Y-m');
@@ -85,6 +89,11 @@ class AgendaIndex extends Component
         } elseif ($period === 'overdue') {
             $this->quickList = 'overdue';
         }
+    }
+
+    public function toggleFilters(): void
+    {
+        $this->showFilters = ! $this->showFilters;
     }
 
     public function previousMonth(): void
@@ -166,6 +175,7 @@ class AgendaIndex extends Component
     public function resetFilters(): void
     {
         $this->reset('q', 'category', 'status', 'assignee');
+        $this->showFilters = false;
         $this->closeModal();
     }
 
@@ -344,6 +354,10 @@ class AgendaIndex extends Component
             ->first();
 
         $canManage = $user->can('view_all_agenda') && $user->can('update_agenda');
+        $activeFilterCount = (int) ($this->q !== '')
+            + (int) ($this->category !== '')
+            + (int) ($this->status !== '')
+            + (int) ($this->assignee !== '');
 
         return view('livewire.agenda.agenda-index', [
             'weeks' => $weeks,
@@ -352,6 +366,8 @@ class AgendaIndex extends Component
             'monthNames' => self::MONTHS,
             'monthAgendaCount' => $monthAgendaCount,
             'today' => Wib::now()->toDateString(),
+            'showFilters' => $this->showFilters,
+            'activeFilterCount' => $activeFilterCount,
             'categories' => Agenda::CATEGORIES,
             'statuses' => Agenda::STATUSES,
             'summary' => [
@@ -380,6 +396,14 @@ class AgendaIndex extends Component
     {
         $this->month = $this->monthStart()->addMonthsNoOverflow($delta)->format('Y-m');
         $this->closeModal();
+    }
+
+    private function hasActiveFilters(): bool
+    {
+        return $this->q !== ''
+            || $this->category !== ''
+            || $this->status !== ''
+            || $this->assignee !== '';
     }
 
     private function monthStart(): Carbon
