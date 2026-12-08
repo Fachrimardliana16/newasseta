@@ -84,7 +84,7 @@ class Dashboard extends Component
 
         $atkLowStockThreshold = (int) app(GeneralSettings::class)->atk_low_stock_threshold;
 
-        $cacheKey = 'dashboard:user:'.$user->getKey().':'.sha1(implode('|', $permissions).'|atk-low:'.$atkLowStockThreshold);
+        $cacheKey = 'dashboard:user:'.$user->getKey().':'.sha1(implode('|', $permissions).'|atk-low:'.$atkLowStockThreshold.'|date:'.Wib::now()->toDateString().'|agenda:'.Cache::get('agenda:dashboard-version', '0'));
 
         $data = Cache::remember($cacheKey, now()->addSeconds(30), function () use ($user, $canAssets, $canTaxes, $canMutations, $canAtk, $canAgenda, $atkLowStockThreshold): array {
             $assetStats = $canAssets
@@ -104,7 +104,7 @@ class Dashboard extends Component
                     ->selectRaw(
                         "sum(case when payment_status = 'overdue' or (payment_status = 'pending' and due_date < ?) then 1 else 0 end) as overdue_count,
                         sum(case when payment_status in ('pending', 'overdue') then tax_amount + penalty_amount else 0 end) as outstanding_total",
-                        [now()->toDateString()],
+                        [Wib::now()->toDateString()],
                     )
                     ->first()
                 : null;
@@ -137,18 +137,20 @@ class Dashboard extends Component
                 ? AssetTax::query()
                     ->with(['asset', 'taxType'])
                     ->where('payment_status', 'pending')
-                    ->whereBetween('due_date', [now()->startOfDay(), now()->addDays(30)])
+                    ->whereBetween('due_date', [Wib::now()->startOfDay(), Wib::now()->addDays(30)])
                     ->orderBy('due_date')
                     ->limit(5)
                     ->get()
                 : collect();
 
             $visibleAgenda = fn () => Agenda::query()->visibleTo($user);
+            $today = Wib::now()->toDateString();
 
             $agendaToday = $canAgenda
                 ? $visibleAgenda()
                     ->with('assignees:id,firstname,lastname,username')
-                    ->pendingToday()
+                    ->activeOn($today)
+                    ->where('status', '!=', Agenda::STATUS_CANCELLED)
                     ->orderByRaw('start_time is null')
                     ->orderBy('start_time')
                     ->orderBy('title')
@@ -156,7 +158,18 @@ class Dashboard extends Component
                     ->get()
                 : collect();
 
-            $agendaTodayCount = $canAgenda ? $visibleAgenda()->pendingToday()->count() : 0;
+            $agendaTodayCount = $canAgenda
+                ? $visibleAgenda()
+                    ->activeOn($today)
+                    ->where('status', '!=', Agenda::STATUS_CANCELLED)
+                    ->count()
+                : 0;
+            $agendaTodayCompletedCount = $canAgenda
+                ? $visibleAgenda()
+                    ->activeOn($today)
+                    ->where('status', Agenda::STATUS_COMPLETED)
+                    ->count()
+                : 0;
             $agendaUpcomingCount = $canAgenda ? $visibleAgenda()->pendingUpcoming(7)->count() : 0;
             $agendaOverdueCount = $canAgenda ? $visibleAgenda()->pendingOverdue()->count() : 0;
 
@@ -184,6 +197,7 @@ class Dashboard extends Component
                 'lowStockCount' => $lowStockCount,
                 'agendaToday' => $agendaToday,
                 'agendaTodayCount' => $agendaTodayCount,
+                'agendaTodayCompletedCount' => $agendaTodayCompletedCount,
                 'agendaUpcomingCount' => $agendaUpcomingCount,
                 'agendaOverdueCount' => $agendaOverdueCount,
                 'agendaNextRealization' => $agendaNextRealization,

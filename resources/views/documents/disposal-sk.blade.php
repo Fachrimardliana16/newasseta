@@ -201,7 +201,7 @@
         </div>
         <div class="asset-detail-row">
             <div class="asset-detail-label">Kategori</div>
-            <div class="asset-detail-value">: {{ $disposal->assetDisposals->categoryAsset->name ?? '-' }}</div>
+            <div class="asset-detail-value">: {{ $disposal->assetDisposals->categoryAsset->display_name ?? '-' }}</div>
         </div>
         <div class="asset-detail-row">
             <div class="asset-detail-label">Nilai Buku</div>

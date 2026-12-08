@@ -341,4 +341,13 @@ class AssetPagesTest extends TestCase
             'users_id' => $this->user->id,
         ]);
     }
+
+    public function test_asset_pages_show_the_category_code_before_its_name(): void
+    {
+        Livewire::test(AssetIndex::class)
+            ->assertSee('3101 — Peralatan');
+
+        Livewire::test(AssetShow::class, ['asset' => $this->laptop])
+            ->assertSee('3101 — Peralatan');
+    }
 }

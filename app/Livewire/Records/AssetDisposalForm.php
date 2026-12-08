@@ -8,6 +8,7 @@ use App\Models\Asset;
 use App\Models\AssetDisposal;
 use App\Models\Employee;
 use App\Support\MasterOptions;
+use App\Support\Wib;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 
@@ -41,7 +42,7 @@ class AssetDisposalForm extends RecordForm
                             'label' => 'Tanggal Penghapusan',
                             'type' => 'date',
                             'required' => true,
-                            'default' => fn () => now()->toDateString(),
+                            'default' => fn () => Wib::now()->toDateString(),
                         ],
                     ],
                 ],

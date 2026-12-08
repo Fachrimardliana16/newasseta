@@ -6,7 +6,7 @@ use App\Models\PettyCashCategory;
 use App\Models\PettyCashDeposit;
 use App\Models\PettyCashExpense;
 use App\Services\Fuel\PettyCashLedgerService;
-use Illuminate\Support\Carbon;
+use App\Support\Wib;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -25,21 +25,21 @@ class Dashboard extends Component
 
     public function render()
     {
-        $startOfMonth = now()->startOfMonth();
+        $startOfMonth = Wib::now()->startOfMonth();
         $balance = PettyCashLedgerService::balance();
 
         $depositsMonth = (float) PettyCashDeposit::query()
-            ->whereBetween('date', [$startOfMonth->toDateString(), now()->toDateString()])
+            ->whereBetween('date', [$startOfMonth->toDateString(), Wib::now()->toDateString()])
             ->sum('amount');
         $expensesMonth = (float) PettyCashExpense::query()
-            ->whereBetween('date', [$startOfMonth->toDateString(), now()->toDateString()])
+            ->whereBetween('date', [$startOfMonth->toDateString(), Wib::now()->toDateString()])
             ->sum('amount');
         $expenseCount = (int) PettyCashExpense::query()
-            ->whereBetween('date', [$startOfMonth->toDateString(), now()->toDateString()])
+            ->whereBetween('date', [$startOfMonth->toDateString(), Wib::now()->toDateString()])
             ->count();
 
         $months = collect(range(5, 0))->map(function (int $offset): array {
-            $month = Carbon::now()->startOfMonth()->subMonths($offset);
+            $month = Wib::now()->startOfMonth()->subMonths($offset);
 
             return [
                 'label' => $month->translatedFormat('M'),
@@ -55,7 +55,7 @@ class Dashboard extends Component
         $chartMax = max(1, (float) $months->max(fn (array $month): float => max($month['deposit'], $month['expense'])));
 
         $categoryTotals = PettyCashExpense::query()
-            ->whereBetween('date', [$startOfMonth->toDateString(), now()->toDateString()])
+            ->whereBetween('date', [$startOfMonth->toDateString(), Wib::now()->toDateString()])
             ->selectRaw('category_id, count(*) as expenses_count, sum(amount) as amount_total')
             ->groupBy('category_id')
             ->orderByDesc('amount_total')

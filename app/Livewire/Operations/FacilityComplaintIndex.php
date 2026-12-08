@@ -3,7 +3,9 @@
 namespace App\Livewire\Operations;
 
 use App\Models\ObWorkReport;
+use App\Models\User;
 use App\Support\ImageUpload;
+use App\Support\Wib;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -27,22 +29,42 @@ class FacilityComplaintIndex extends Component
 
     public function mount(): void
     {
+        abort_unless(auth()->user()?->can('view_any_facility_care'), 403);
+
         $this->resetForm();
     }
 
     public function save(): void
     {
+        $user = auth()->user();
+        abort_unless($user?->can('create_facility_care'), 403);
+        $this->form['assigned_to'] = $this->form['assigned_to'] ?: null;
+
         $validated = $this->validate([
             'form.location' => ['required', 'string', 'max:255'],
             'form.category' => ['required', Rule::in(array_keys(ObReportsIndex::CATEGORIES))],
             'form.task' => ['required', 'string', 'max:255'],
             'form.description' => ['nullable', 'string', 'max:2000'],
+            'form.assigned_to' => ['nullable', 'uuid', 'exists:users,id'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
 
+        $assigneeId = $validated['form']['assigned_to'] ?? null;
+
+        if ($assigneeId !== null && $assigneeId !== '') {
+            $isAssignable = User::query()->facilityAssignable()->whereKey($assigneeId)->exists();
+
+            if (! $isAssignable) {
+                $this->addError('form.assigned_to', 'Petugas yang dipilih tidak dapat ditugaskan.');
+
+                return;
+            }
+        }
+
         $data = $validated['form'];
         $data['description'] = $data['description'] ?: null;
-        $data['report_date'] = now()->toDateString();
+        $data['assigned_to'] = $assigneeId !== '' ? $assigneeId : null;
+        $data['report_date'] = Wib::now()->toDateString();
         $data['officer_name'] = auth()->user()?->name ?? 'Pengguna';
         $data['report_type'] = 'complaint';
         $data['status'] = 'pending';
@@ -66,6 +88,7 @@ class FacilityComplaintIndex extends Component
             'category' => 'kebersihan',
             'task' => '',
             'description' => '',
+            'assigned_to' => '',
         ];
         $this->photo = null;
         $this->resetValidation();
@@ -73,7 +96,11 @@ class FacilityComplaintIndex extends Component
 
     public function render()
     {
+        $user = auth()->user();
+        abort_unless($user instanceof User, 403);
+
         $recentComplaints = ObWorkReport::query()
+            ->visibleTo($user)
             ->where('report_type', 'complaint')
             ->latest('report_date')
             ->latest('created_at')
@@ -83,6 +110,7 @@ class FacilityComplaintIndex extends Component
         return view('livewire.operations.facility-complaint-index', [
             'categories' => ObReportsIndex::CATEGORIES,
             'recentComplaints' => $recentComplaints,
+            'assigneeOptions' => User::query()->facilityAssignable()->orderBy('firstname')->orderBy('lastname')->get(['id', 'firstname', 'lastname', 'username']),
         ]);
     }
 }

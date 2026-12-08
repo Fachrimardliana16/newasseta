@@ -2,8 +2,12 @@
 
 namespace App\Livewire\Operations;
 
+use App\Models\Agenda;
 use App\Models\ObWorkReport;
+use App\Models\User;
+use App\Support\AdminActivity;
 use App\Support\ImageUpload;
+use App\Support\Wib;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -47,6 +51,9 @@ class ObReportsIndex extends Component
     public string $category = '';
 
     #[Url]
+    public string $assignedTo = '';
+
+    #[Url]
     public string $sort = 'report_date';
 
     #[Url]
@@ -77,12 +84,14 @@ class ObReportsIndex extends Component
 
     public function mount(): void
     {
+        abort_unless(auth()->user()?->can('view_any_facility_care'), 403);
+
         $this->resetForm();
     }
 
     public function updated(string $property): void
     {
-        if (in_array($property, ['q', 'status', 'type', 'category', 'sort', 'direction'], true)) {
+        if (in_array($property, ['q', 'status', 'type', 'category', 'assignedTo', 'sort', 'direction'], true)) {
             $this->clearSelection();
             $this->resetPage();
         }
@@ -102,12 +111,17 @@ class ObReportsIndex extends Component
 
     public function bulkDelete(): void
     {
-        abort_unless(auth()->user()?->can('delete_facility_care'), 403);
+        $user = auth()->user();
+        abort_unless($user instanceof User && $user->can('delete_facility_care'), 403);
         abort_if($this->selected === [], 403);
 
         $deleted = 0;
 
-        foreach (ObWorkReport::query()->whereIn('id', $this->selected)->get() as $report) {
+        foreach (ObWorkReport::query()->visibleTo($user)->whereIn('id', $this->selected)->get() as $report) {
+            if (! $this->canManageReport($report)) {
+                continue;
+            }
+
             if ($report->photo) {
                 Storage::disk('public')->delete($report->photo);
             }
@@ -117,6 +131,7 @@ class ObReportsIndex extends Component
             }
 
             $report->delete();
+            Agenda::query()->where('related_type', ObWorkReport::class)->where('related_id', $report->getKey())->delete();
             $deleted++;
         }
 
@@ -144,6 +159,8 @@ class ObReportsIndex extends Component
 
     public function openCreate(): void
     {
+        abort_unless(auth()->user()?->can('create_facility_care'), 403);
+
         $this->resetForm();
         $this->flashMessage = '';
         $this->formOpen = true;
@@ -152,7 +169,10 @@ class ObReportsIndex extends Component
 
     public function openEdit(string $id): void
     {
+        abort_unless(auth()->user()?->can('update_facility_care'), 403);
+
         $report = ObWorkReport::query()->findOrFail($id);
+        abort_unless($this->canManageReport($report), 403);
 
         $this->editingId = $report->id;
         $this->editingPhotoUrl = $report->photo_url;
@@ -166,6 +186,7 @@ class ObReportsIndex extends Component
             'status' => $report->status,
             'report_type' => $report->report_type ?? 'task',
             'category' => $report->category ?? '',
+            'assigned_to' => $report->assigned_to ?? '',
         ];
         $this->flashMessage = '';
         $this->formOpen = true;
@@ -181,8 +202,23 @@ class ObReportsIndex extends Component
 
     public function save(): void
     {
+        $user = auth()->user();
+        $isEditing = $this->editingId !== null;
+
+        abort_unless($user?->can($isEditing ? 'update_facility_care' : 'create_facility_care'), 403);
+
+        $report = $isEditing
+            ? ObWorkReport::query()->findOrFail($this->editingId)
+            : new ObWorkReport;
+
+        if ($isEditing) {
+            abort_unless($this->canManageReport($report), 403);
+        }
+
+        $this->form['assigned_to'] = $this->form['assigned_to'] ?: null;
+
         $validated = $this->validate([
-            'form.report_date' => ['required', 'date', 'before_or_equal:today'],
+            'form.report_date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
             'form.officer_name' => ['required', 'string', 'max:255'],
             'form.location' => ['required', 'string', 'max:255'],
             'form.task' => ['required', 'string', 'max:255'],
@@ -190,23 +226,39 @@ class ObReportsIndex extends Component
             'form.status' => ['required', 'in:pending,in_progress,completed'],
             'form.report_type' => ['required', Rule::in(array_keys(self::REPORT_TYPES))],
             'form.category' => ['nullable', Rule::in(array_keys(self::CATEGORIES))],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'form.assigned_to' => ['nullable', 'uuid', 'exists:users,id'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,webp,png', 'max:4096'],
         ]);
+
+        $assigneeId = $validated['form']['assigned_to'] ?? null;
+
+        if ($assigneeId !== null && $assigneeId !== '') {
+            $isAssignable = User::query()->facilityAssignable()->whereKey($assigneeId)->exists();
+
+            if (! $isAssignable) {
+                $this->addError('form.assigned_to', 'Petugas yang dipilih tidak dapat ditugaskan.');
+
+                return;
+            }
+        }
 
         $data = $validated['form'];
         $data['description'] = $data['description'] ?: null;
         $data['category'] = $data['category'] ?: null;
-        $data['users_id'] = auth()->id();
-
-        $isEditing = $this->editingId !== null;
+        $data['assigned_to'] = $assigneeId !== '' ? $assigneeId : null;
 
         if (! $isEditing) {
-            $data['officer_name'] = auth()->user()?->name ?? $data['officer_name'];
+            $data['officer_name'] = $user->name ?? $data['officer_name'];
+            $data['users_id'] = $user->getKey();
+            $data['status'] = 'pending';
+        } elseif (! $user->isFacilityManager()) {
+            $data['status'] = $report->status;
         }
 
-        $report = $isEditing
-            ? ObWorkReport::query()->findOrFail($this->editingId)
-            : new ObWorkReport;
+        if ($isEditing && $user->isFacilityManager() && ($data['status'] ?? null) === 'completed' && $report->status !== 'completed') {
+            $data['completed_at'] = Wib::now();
+            $data['completed_by'] = $user->getKey();
+        }
 
         if ($this->photo) {
             if ($report->photo) {
@@ -218,6 +270,13 @@ class ObReportsIndex extends Component
 
         $report->fill($data)->save();
 
+        AdminActivity::log(
+            $isEditing ? 'updated' : 'created',
+            $isEditing ? 'Laporan Facility Care diperbarui' : 'Laporan Facility Care dibuat',
+            $report,
+            ['task' => $report->task, 'assigned_to' => $report->assigned_to],
+        );
+
         $this->flashType = 'success';
         $this->flashMessage = $isEditing ? 'Laporan berhasil diperbarui.' : 'Laporan berhasil ditambahkan.';
         $this->resetValidation();
@@ -225,15 +284,49 @@ class ObReportsIndex extends Component
         $this->formOpen = false;
     }
 
+    public function complete(string $id): void
+    {
+        $user = auth()->user();
+
+        abort_unless($user instanceof User, 403);
+
+        $report = ObWorkReport::query()->findOrFail($id);
+
+        abort_unless($report->canBeCompletedBy($user), 403);
+
+        $report->forceFill([
+            'status' => 'completed',
+            'completed_at' => Wib::now(),
+            'completed_by' => $user->getKey(),
+        ])->save();
+
+        AdminActivity::log('completed', 'Laporan Facility Care diselesaikan', $report, [
+            'task' => $report->task,
+            'assigned_to' => $report->assigned_to,
+        ]);
+
+        $this->flashType = 'success';
+        $this->flashMessage = 'Laporan "'.$report->task.'" ditandai selesai.';
+    }
+
     public function delete(string $id): void
     {
+        $user = auth()->user();
+        abort_unless($user?->can('delete_facility_care'), 403);
+
         $report = ObWorkReport::query()->findOrFail($id);
+        abort_unless($this->canManageReport($report), 403);
 
         if ($report->photo) {
             Storage::disk('public')->delete($report->photo);
         }
 
+        AdminActivity::log('deleted', 'Laporan Facility Care dihapus', $report, [
+            'task' => $report->task,
+        ]);
+
         $report->delete();
+        Agenda::query()->where('related_type', ObWorkReport::class)->where('related_id', $report->getKey())->delete();
 
         if ($this->editingId === $id) {
             $this->cancelForm();
@@ -245,14 +338,18 @@ class ObReportsIndex extends Component
 
     public function resetFilters(): void
     {
-        $this->reset(['q', 'status', 'type', 'category']);
+        $this->reset(['q', 'status', 'type', 'category', 'assignedTo']);
         $this->clearSelection();
         $this->resetPage();
     }
 
     public function render()
     {
+        $user = auth()->user();
+        abort_unless($user instanceof User, 403);
+
         $query = ObWorkReport::query()
+            ->visibleTo($user)
             ->when($this->q !== '', function ($query) {
                 $term = '%'.$this->q.'%';
                 $query->where(fn ($query) => $query
@@ -263,12 +360,14 @@ class ObReportsIndex extends Component
             })
             ->when($this->status !== '', fn ($query) => $query->where('status', $this->status))
             ->when($this->type !== '', fn ($query) => $query->where('report_type', $this->type))
-            ->when($this->category !== '', fn ($query) => $query->where('category', $this->category));
+            ->when($this->category !== '', fn ($query) => $query->where('category', $this->category))
+            ->when($this->assignedTo !== '', fn ($query) => $query->where('assigned_to', $this->assignedTo));
 
         $sort = in_array($this->sort, ['report_date', 'officer_name', 'task', 'location', 'status'], true) ? $this->sort : 'report_date';
         $direction = in_array($this->direction, ['asc', 'desc'], true) ? $this->direction : 'desc';
 
         $reports = $query
+            ->with(['assignee:id,firstname,lastname,username', 'completedBy:id,firstname,lastname,username'])
             ->orderBy($sort, $direction)
             ->orderByDesc('created_at')
             ->paginate(10);
@@ -279,7 +378,21 @@ class ObReportsIndex extends Component
             'reports' => $reports,
             'reportTypes' => self::REPORT_TYPES,
             'categories' => self::CATEGORIES,
+            'assigneeOptions' => User::query()->facilityAssignable()->orderBy('firstname')->orderBy('lastname')->get(['id', 'firstname', 'lastname', 'username']),
         ]);
+    }
+
+    private function canManageReport(ObWorkReport $report): bool
+    {
+        $user = auth()->user();
+
+        if (! $user instanceof User) {
+            return false;
+        }
+
+        return $user->isFacilityManager()
+            || $report->assigned_to === $user->getKey()
+            || $report->users_id === $user->getKey();
     }
 
     private function resetForm(): void
@@ -288,7 +401,7 @@ class ObReportsIndex extends Component
         $this->editingPhotoUrl = null;
         $this->photo = null;
         $this->form = [
-            'report_date' => now()->toDateString(),
+            'report_date' => Wib::now()->toDateString(),
             'officer_name' => auth()->user()?->name ?? '',
             'location' => '',
             'task' => '',
@@ -296,6 +409,7 @@ class ObReportsIndex extends Component
             'status' => 'pending',
             'report_type' => 'task',
             'category' => 'kebersihan',
+            'assigned_to' => '',
         ];
     }
 }

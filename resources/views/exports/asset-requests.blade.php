@@ -126,7 +126,7 @@
                     <td>{{ $unitName }}</td>
                     <td>{{ $assetRequest?->requestedBy?->name ?? '-' }}</td>
                     <td>{{ $item->asset_name ?? '-' }}</td>
-                    <td>{{ $item->category?->name ?? '-' }}</td>
+                    <td>{{ $item->category?->display_name ?? '-' }}</td>
                     <td class="text-center">{{ $item->quantity ?? '-' }}</td>
                     <td>{{ $item->purpose ?? '-' }}</td>
                     <td class="text-center">{{ $item->purchase_status_label }}</td>

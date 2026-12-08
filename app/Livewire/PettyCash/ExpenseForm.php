@@ -7,6 +7,7 @@ use App\Models\PettyCashExpense;
 use App\Services\Fuel\PettyCashLedgerService;
 use App\Support\AdminActivity;
 use App\Support\ImageUpload;
+use App\Support\Wib;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -44,7 +45,7 @@ class ExpenseForm extends Component
         );
 
         $this->form = [
-            'date' => $this->expense?->date?->format('Y-m-d') ?? now()->toDateString(),
+            'date' => $this->expense?->date?->format('Y-m-d') ?? Wib::now()->toDateString(),
             'category_id' => $this->expense?->category_id ?? '',
             'amount' => $this->expense?->amount ?? '',
             'recipient' => $this->expense?->recipient ?? '',
@@ -85,7 +86,7 @@ class ExpenseForm extends Component
         }
 
         $this->validate([
-            'form.date' => ['required', 'date', 'before_or_equal:today'],
+            'form.date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
             'form.category_id' => ['required', 'integer', 'exists:petty_cash_categories,id'],
             'form.amount' => ['required', 'numeric', 'min:1'],
             'form.recipient' => ['required', 'string', 'max:255'],

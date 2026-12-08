@@ -3,7 +3,7 @@
         $departmentOptions = $departments->pluck('name', 'id')->all();
         $subDepartmentOptions = $subDepartments->pluck('name', 'id')->all();
         $cabangOptions = $cabangUnits->pluck('nama', 'id')->all();
-        $categoryOptions = $categories->pluck('name', 'id')->all();
+        $categoryOptions = $categories->pluck('display_name', 'id')->all();
         $locationOptions = $locations->pluck('name', 'id')->all();
     @endphp
 

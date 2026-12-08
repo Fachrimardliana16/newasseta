@@ -51,7 +51,7 @@
                         id="category_id"
                         model="form.category_id"
                         :value="$form['category_id'] ?? ''"
-                        :options="$categories->pluck('name', 'id')->all()"
+                        :options="$categories->pluck('display_name', 'id')->all()"
                         placeholder="Pilih kategori…"
                         :invalid="$errors->has('form.category_id')"
                         live

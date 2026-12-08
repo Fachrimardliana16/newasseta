@@ -108,7 +108,7 @@
                         <span class="mt-0.5 h-8 w-1 shrink-0 rounded-full bg-blue-900"></span>
                         <div>
                             <h2 class="text-sm font-semibold text-slate-900">{{ $requestItem?->asset_name }}</h2>
-                            <p class="text-xs text-slate-500">{{ $requestItem?->category?->name ?? '-' }} · {{ $requestItem?->location?->name ?? '-' }} · {{ count($itemState['units']) }} unit</p>
+                            <p class="text-xs text-slate-500">{{ $requestItem?->category?->display_name ?? '-' }} · {{ $requestItem?->location?->name ?? '-' }} · {{ count($itemState['units']) }} unit</p>
                         </div>
                     </div>
                     <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">{{ count($itemState['units']) }} aset akan dibuat</span>

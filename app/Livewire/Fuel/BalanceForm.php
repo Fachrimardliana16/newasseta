@@ -6,6 +6,7 @@ use App\Models\FuelBalance;
 use App\Models\FuelType;
 use App\Services\Fuel\FuelLedgerService;
 use App\Support\AdminActivity;
+use App\Support\Wib;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -31,7 +32,7 @@ class BalanceForm extends Component
 
         $this->form = [
             'fuel_type_id' => $this->balance?->fuel_type_id ?? '',
-            'date' => $this->balance?->date?->format('Y-m-d') ?? now()->toDateString(),
+            'date' => $this->balance?->date?->format('Y-m-d') ?? Wib::now()->toDateString(),
             'deposit_amount' => $this->balance?->deposit_amount ?? '',
         ];
     }
@@ -59,7 +60,7 @@ class BalanceForm extends Component
 
         $rules = [
             'form.fuel_type_id' => ['required', 'integer', 'exists:fuel_types,id'],
-            'form.date' => ['required', 'date', 'before_or_equal:today'],
+            'form.date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
             'form.deposit_amount' => ['required', 'numeric', 'min:1'],
         ];
 

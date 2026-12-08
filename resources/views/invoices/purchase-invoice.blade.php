@@ -374,7 +374,7 @@
                 <td class="text-center">{{ $index + 1 }}</td>
                 <td class="text-center"><strong>{{ $item->assets_number }}</strong></td>
                 <td>{{ $item->asset_name }}</td>
-                <td style="font-size: 9px;">{{ $item->category?->name ?? '-' }}</td>
+                <td style="font-size: 9px;">{{ $item->category?->display_name ?? '-' }}</td>
                 <td style="font-size: 9px;">{{ $item->brand ?? '-' }}</td>
                 <td class="text-right">Rp {{ number_format($item->price, 0, ',', '.') }}</td>
                 <td class="text-center" style="font-size: 9px;">{{ $item->condition?->name ?? '-' }}</td>

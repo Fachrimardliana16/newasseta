@@ -400,6 +400,7 @@ class AgendaIndex extends Component
 
         $agenda->forceFill(['deleted_by' => $user->getKey(), 'share_token' => null])->saveQuietly();
         $agenda->delete();
+        Agenda::bumpDashboardVersion();
 
         $this->flashType = 'success';
         $this->flashMessage = 'Agenda "'.$agenda->title.'" berhasil dihapus.';
@@ -492,6 +493,15 @@ class AgendaIndex extends Component
         }
 
         $visible = Agenda::query()->visibleTo($user);
+        $today = Wib::now()->toDateString();
+        $todayTotal = (clone $visible)
+            ->activeOn($today)
+            ->where('status', '!=', Agenda::STATUS_CANCELLED)
+            ->count();
+        $todayCompleted = (clone $visible)
+            ->activeOn($today)
+            ->where('status', Agenda::STATUS_COMPLETED)
+            ->count();
 
         $nextRealization = (clone $visible)
             ->pending()
@@ -529,7 +539,9 @@ class AgendaIndex extends Component
             'categories' => Agenda::CATEGORIES,
             'statuses' => Agenda::STATUSES,
             'summary' => [
-                'today' => (clone $visible)->pendingToday()->count(),
+                'today' => $todayTotal,
+                'today_completed' => $todayCompleted,
+                'today_pending' => $todayTotal - $todayCompleted,
                 'upcoming' => (clone $visible)->pendingUpcoming(7)->count(),
                 'overdue' => (clone $visible)->pendingOverdue()->count(),
             ],

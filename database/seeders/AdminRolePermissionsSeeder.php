@@ -68,7 +68,19 @@ class AdminRolePermissionsSeeder extends Seeder
             ->syncPermissions(Permission::whereIn('name', $staffAdminNames)->get());
 
         Role::findOrCreate('staff_ob', 'web')
-            ->syncPermissions(Permission::whereIn('name', ['view_any_facility_care', 'view_any_agenda', 'view_agenda'])->get());
+            ->syncPermissions(Permission::whereIn('name', [
+                'view_any_facility_care',
+                'create_facility_care',
+                'complete_facility_care',
+                'view_any_agenda',
+                'view_agenda',
+            ])->get());
+
+        Role::findOrCreate('staff_administrasi', 'web')
+            ->givePermissionTo(Permission::whereIn('name', [
+                'view_all_facility_care',
+                'complete_facility_care',
+            ])->get());
 
         $agendaView = Permission::query()
             ->where('guard_name', 'web')
@@ -92,8 +104,13 @@ class AdminRolePermissionsSeeder extends Seeder
             ])
             ->get();
 
+        $facilityManagement = Permission::query()
+            ->where('guard_name', 'web')
+            ->whereIn('name', ['view_all_facility_care', 'complete_facility_care', 'create_facility_care'])
+            ->get();
+
         foreach (['kasubag', 'kabag', 'direksi', 'kanit', 'kacab', 'kasie_teknis', 'kasie_umum'] as $managementRole) {
-            Role::findOrCreate($managementRole, 'web')->givePermissionTo($agendaManagement);
+            Role::findOrCreate($managementRole, 'web')->givePermissionTo($agendaManagement->merge($facilityManagement));
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

@@ -9,6 +9,7 @@ use App\Models\FuelVehicle;
 use App\Services\Fuel\FuelLedgerService;
 use App\Support\AdminActivity;
 use App\Support\ImageUpload;
+use App\Support\Wib;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -49,7 +50,7 @@ class TransactionForm extends Component
             'fuel_type_id' => $this->transaction?->fuel_type_id ?? '',
             'fuel_id' => $this->transaction?->fuel_id ?? '',
             'fuel_vehicle_id' => $this->transaction?->fuel_vehicle_id ?? '',
-            'usage_date' => $this->transaction?->usage_date?->format('Y-m-d') ?? now()->toDateString(),
+            'usage_date' => $this->transaction?->usage_date?->format('Y-m-d') ?? Wib::now()->toDateString(),
             'amount' => $this->transaction?->amount ?? '',
             'volume' => $this->transaction?->volume ?? '',
             'usage_description' => $this->transaction?->usage_description ?? '',
@@ -125,7 +126,7 @@ class TransactionForm extends Component
             'form.fuel_type_id' => ['required', 'integer', 'exists:fuel_types,id'],
             'form.fuel_id' => ['required', 'integer', 'exists:fuels,id'],
             'form.fuel_vehicle_id' => ['required', 'integer', 'exists:fuel_vehicles,id'],
-            'form.usage_date' => ['required', 'date', 'before_or_equal:today'],
+            'form.usage_date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
             'form.amount' => ['required', 'numeric', 'min:1'],
             'form.usage_description' => ['required', 'string', 'min:10', 'max:1000'],
             'receiptUpload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],

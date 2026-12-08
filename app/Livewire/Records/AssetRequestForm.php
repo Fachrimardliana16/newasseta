@@ -9,6 +9,7 @@ use App\Models\Employee;
 use App\Models\MasterSubDepartments;
 use App\Support\ImageUpload;
 use App\Support\MasterOptions;
+use App\Support\Wib;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -93,7 +94,7 @@ class AssetRequestForm extends Component
                 ->whereYear('created_at', now()->year)
                 ->whereMonth('created_at', now()->month)
                 ->count() + 1), 4, '0', STR_PAD_LEFT),
-            'date' => now()->toDateString(),
+            'date' => Wib::now()->toDateString(),
             'request_origin_type' => 'pusat',
             'department_id' => '',
             'sub_department_id' => '',

@@ -21,7 +21,17 @@ final class MasterOptions
     public static function categories(): Collection
     {
         return Cache::remember('master_options.categories', self::TTL_SECONDS,
-            fn () => MasterAssetsCategory::query()->orderBy('name')->get());
+            fn () => MasterAssetsCategory::query()->orderBy('kode')->orderBy('name')->get());
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function categoryOptions(): array
+    {
+        return self::categories()
+            ->mapWithKeys(fn (MasterAssetsCategory $category): array => [(string) $category->getKey() => $category->display_name])
+            ->all();
     }
 
     public static function conditions(): Collection

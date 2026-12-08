@@ -11,6 +11,7 @@ use App\Models\Employee;
 use App\Models\MasterTaxType;
 use App\Support\ImageUpload;
 use App\Support\MasterOptions;
+use App\Support\Wib;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -56,7 +57,7 @@ class AssetForm extends Component
             'category_id' => $asset?->category_id ?? '',
             'status_id' => $asset?->status_id ?? '',
             'condition_id' => $asset?->condition_id ?? '',
-            'purchase_date' => $asset?->purchase_date?->format('Y-m-d') ?? now()->toDateString(),
+            'purchase_date' => $asset?->purchase_date?->format('Y-m-d') ?? Wib::now()->toDateString(),
             'price' => $asset?->price ?? '',
             'funding_source' => $asset?->funding_source ?? '',
             'brand' => $asset?->brand ?? '',
@@ -129,7 +130,7 @@ class AssetForm extends Component
             'form.category_id' => ['required', 'uuid', 'exists:master_assets_category,id'],
             'form.status_id' => ['required', 'uuid', 'exists:master_assets_status,id'],
             'form.condition_id' => ['required', 'uuid', 'exists:master_assets_condition,id'],
-            'form.purchase_date' => ['required', 'date', 'before_or_equal:today'],
+            'form.purchase_date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
             'form.price' => ['required', 'numeric', 'min:0'],
             'form.funding_source' => ['required', 'string', 'max:255'],
             'form.brand' => ['required', 'string', 'max:255'],
@@ -288,7 +289,7 @@ class AssetForm extends Component
         RecordAssetMutationAction::run(new RecordAssetMutationData(
             assetId: (string) $asset->getKey(),
             mutationsNumber: $this->initialMutationNumber(),
-            mutationDate: now()->toDateString(),
+            mutationDate: Wib::now()->toDateString(),
             transactionStatusId: $transactionStatusId,
             employeesId: (string) $this->form['employees_id'],
             locationId: $locationId,

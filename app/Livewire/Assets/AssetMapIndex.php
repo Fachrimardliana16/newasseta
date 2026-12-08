@@ -40,7 +40,7 @@ class AssetMapIndex extends Component
                     'id' => (string) $asset->getKey(),
                     'name' => $asset->name,
                     'assets_number' => $asset->assets_number,
-                    'category' => $asset->categoryAsset?->name,
+                    'category' => $asset->categoryAsset?->getAttribute('display_name'),
                     'condition' => $asset->conditionAsset?->name,
                     'status' => $asset->assetsStatus?->name,
                     'holder' => $holder,

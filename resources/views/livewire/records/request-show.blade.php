@@ -83,7 +83,7 @@
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="truncate text-sm font-semibold text-slate-900">{{ $item->asset_name }}</p>
-                            <p class="mt-0.5 text-xs text-slate-500">{{ $item->category?->name ?? '-' }} · {{ $item->location?->name ?? '-' }}@if ($item->subLocation?->name) / {{ $item->subLocation->name }}@endif</p>
+                            <p class="mt-0.5 text-xs text-slate-500">{{ $item->category?->display_name ?? '-' }} · {{ $item->location?->name ?? '-' }}@if ($item->subLocation?->name) / {{ $item->subLocation->name }}@endif</p>
                         </div>
                         <span class="shrink-0 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700">{{ $item->quantity }} diminta</span>
                     </div>
@@ -119,7 +119,7 @@
                                     <p class="mt-0.5 text-xs text-slate-500">{{ $item->purpose }}</p>
                                 @endif
                             </td>
-                            <td class="px-5 py-4 text-slate-600">{{ $item->category?->name ?? '-' }}</td>
+                            <td class="px-5 py-4 text-slate-600">{{ $item->category?->display_name ?? '-' }}</td>
                             <td class="px-5 py-4 text-slate-600">
                                 {{ $item->location?->name ?? '-' }}
                                 @if ($item->subLocation?->name)

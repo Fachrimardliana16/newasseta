@@ -7,6 +7,8 @@ use App\Data\RecordAssetMutationData;
 use App\Models\Asset;
 use App\Models\AssetMutation;
 use App\Support\MasterOptions;
+use App\Support\Wib;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -41,7 +43,7 @@ class AssetMutationForm extends RecordForm
                             'label' => 'Tanggal Mutasi',
                             'type' => 'date',
                             'required' => true,
-                            'default' => fn () => now()->toDateString(),
+                            'default' => fn () => Wib::now()->toDateString(),
                         ],
                     ],
                 ],
@@ -126,7 +128,7 @@ class AssetMutationForm extends RecordForm
         ];
     }
 
-    protected function afterMount(?\Illuminate\Database\Eloquent\Model $record): void
+    protected function afterMount(?Model $record): void
     {
         if ($record instanceof AssetMutation) {
             $this->form['mutation_type_label'] = $record->transactionStatus?->name ?? '';

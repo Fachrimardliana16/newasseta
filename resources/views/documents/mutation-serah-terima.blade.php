@@ -229,7 +229,7 @@
         @if($mutation->AssetsMutation)
         <div class="info-row">
             <div class="info-label">Kategori</div>
-            <div class="info-value">: {{ $mutation->AssetsMutation?->category?->name ?? '-' }}</div>
+            <div class="info-value">: {{ $mutation->AssetsMutation?->category?->display_name ?? '-' }}</div>
         </div>
         <div class="info-row">
             <div class="info-label">Brand/Tipe</div>

@@ -75,7 +75,7 @@
                     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
                         <div>
                             <label for="ob-date" class="mb-1.5 block text-sm font-medium text-slate-700">Tanggal <span class="text-rose-500">*</span></label>
-                            <input id="ob-date" type="date" wire:model="form.report_date" max="{{ now()->toDateString() }}" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            <input id="ob-date" type="date" wire:model="form.report_date" max="{{ \App\Support\Wib::now()->toDateString() }}" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                             @error('form.report_date') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                         </div>
                         <div>
@@ -104,8 +104,19 @@
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
-                        <div>
-                            <label for="ob-type" class="mb-1.5 block text-sm font-medium text-slate-700">Jenis Laporan <span class="text-rose-500">*</span></label>
+                    <div>
+                        <label for="ob-assigned-to" class="mb-1.5 block text-sm font-medium text-slate-700">Ditugaskan kepada</label>
+                        <select id="ob-assigned-to" wire:model="form.assigned_to" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            <option value="">Belum ditugaskan</option>
+                            @foreach ($assigneeOptions as $assignee)
+                                <option value="{{ $assignee->id }}">{{ $assignee->name }} ({{ $assignee->username }})</option>
+                            @endforeach
+                        </select>
+                        @error('form.assigned_to') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="ob-type" class="mb-1.5 block text-sm font-medium text-slate-700">Jenis Laporan <span class="text-rose-500">*</span></label>
                             <select id="ob-type" wire:model.live="form.report_type" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                                 @foreach ($reportTypes as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
@@ -173,7 +184,7 @@
 
         <div class="min-w-0 space-y-4">
             <div x-cloak x-show="filtersOpen" x-transition.origin.top class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_150px_150px_150px_auto] xl:items-end">
+                <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_140px_140px_140px_150px_auto] xl:items-end">
                     <div>
                         <label for="ob-search" class="mb-1.5 block text-xs font-semibold text-slate-600">Cari</label>
                         <div class="relative">
@@ -208,6 +219,15 @@
                             @endforeach
                         </select>
                     </div>
+                    <div>
+                        <label for="ob-assignee-filter" class="mb-1.5 block text-xs font-semibold text-slate-600">Ditugaskan</label>
+                        <select id="ob-assignee-filter" wire:model.live="assignedTo" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            <option value="">Semua petugas</option>
+                            @foreach ($assigneeOptions as $assignee)
+                                <option value="{{ $assignee->id }}">{{ $assignee->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                     <button type="button" wire:click="resetFilters" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992V4.356M2.985 19.644v-4.992h4.992m0 0a8.25 8.25 0 0013.803-3.66m-18.56 1.008a8.25 8.25 0 0113.803-3.66"/></svg>
                         Reset
@@ -237,6 +257,7 @@
                                 <th scope="col" class="w-[140px] px-4 py-3"><button type="button" wire:click="sortBy('officer_name')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Petugas @if ($sort === 'officer_name')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                                 <th scope="col" class="px-4 py-3"><button type="button" wire:click="sortBy('task')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Pekerjaan @if ($sort === 'task')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                                 <th scope="col" class="w-[130px] px-4 py-3"><button type="button" wire:click="sortBy('location')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Lokasi @if ($sort === 'location')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
+                                <th scope="col" class="w-[120px] px-4 py-3">Ditugaskan</th>
                                 <th scope="col" class="w-[105px] px-4 py-3"><button type="button" wire:click="sortBy('status')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Status @if ($sort === 'status')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                                 <th scope="col" class="w-[105px] px-4 py-3 text-right">Aksi</th>
                             </tr>
@@ -279,11 +300,23 @@
                                     <td class="px-4 py-3 align-top text-slate-600">
                                         <span class="line-clamp-2" title="{{ $report->location }}">{{ $report->location }}</span>
                                     </td>
+                                    <td class="px-4 py-3 align-top text-xs text-slate-600">
+                                        @if ($report->assignee)
+                                            <span class="font-medium text-slate-800">{{ $report->assignee->name }}</span>
+                                        @else
+                                            <span class="text-slate-400">Belum ditugaskan</span>
+                                        @endif
+                                    </td>
                                     <td class="px-4 py-3 align-top">
                                         <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset {{ $meta['classes'] }}">{{ $meta['label'] }}</span>
                                     </td>
                                     <td class="px-4 py-3 align-top">
                                         <div class="flex items-center justify-end gap-1">
+                                            @if (auth()->user() && $report->canBeCompletedBy(auth()->user()))
+                                                <button type="button" wire:click="complete('{{ $report->id }}')" wire:confirm="Tandai laporan ini selesai?" class="rounded-lg p-1.5 text-emerald-600 transition hover:bg-emerald-50 hover:text-emerald-700" title="Selesaikan laporan" aria-label="Selesaikan laporan {{ $report->task }}">
+                                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+                                                </button>
+                                            @endif
                                             <button type="button" wire:click="openEdit('{{ $report->id }}')" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-blue-50 hover:text-blue-700" title="Ubah laporan" aria-label="Ubah laporan {{ $report->task }}">
                                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/></svg>
                                             </button>
@@ -295,7 +328,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-4 py-14 text-center">
+                                    <td colspan="8" class="px-4 py-14 text-center">
                                         <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
                                             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                         </span>
@@ -332,6 +365,7 @@
                                 <div class="min-w-0">
                                     <h2 class="truncate text-sm font-semibold text-slate-900">{{ $report->task }}</h2>
                                     <p class="mt-0.5 truncate text-xs text-slate-500">{{ $report->officer_name }} · {{ $report->report_date?->translatedFormat('d M Y') }}</p>
+                                    <p class="mt-0.5 truncate text-[11px] text-slate-500">Ditugaskan: {{ $report->assignee?->name ?? 'Belum ditugaskan' }}</p>
                                     <div class="mt-1 flex flex-wrap items-center gap-1">
                                         <span class="rounded-full px-1.5 py-0.5 text-[10px] font-semibold ring-1 ring-inset {{ $report->report_type === 'complaint' ? 'bg-rose-50 text-rose-700 ring-rose-200' : 'bg-blue-50 text-blue-700 ring-blue-200' }}">{{ $report->report_type === 'complaint' ? 'Pengaduan' : 'Pekerjaan' }}</span>
                                         @if ($report->category)
@@ -356,6 +390,11 @@
                                 <span class="truncate">{{ $report->location }}</span>
                             </p>
                             <div class="flex shrink-0 items-center gap-1">
+                                @if (auth()->user() && $report->canBeCompletedBy(auth()->user()))
+                                    <button type="button" wire:click="complete('{{ $report->id }}')" wire:confirm="Tandai laporan ini selesai?" class="rounded-lg p-2 text-emerald-600 transition hover:bg-emerald-50 hover:text-emerald-700" aria-label="Selesaikan laporan {{ $report->task }}">
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+                                    </button>
+                                @endif
                                 <button type="button" wire:click="openEdit('{{ $report->id }}')" class="rounded-lg p-2 text-slate-500 transition hover:bg-blue-50 hover:text-blue-700" aria-label="Ubah laporan {{ $report->task }}">
                                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/></svg>
                                 </button>

@@ -56,6 +56,8 @@ trait GrantsAppPermissions
         }
 
         $permissions[] = 'approve_asset::requests';
+        $permissions[] = 'view_all_facility_care';
+        $permissions[] = 'complete_facility_care';
 
         return $permissions;
     }

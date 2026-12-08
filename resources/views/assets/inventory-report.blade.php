@@ -182,7 +182,7 @@
                                     <td>{{ $index + 1 }}</td>
                                     <td>{{ $asset->assets_number }}</td>
                                     <td>{{ $asset->name }}</td>
-                                    <td>{{ $asset->categoryAsset?->name ?? '-' }}</td>
+                                    <td>{{ $asset->categoryAsset?->display_name ?? '-' }}</td>
                                     <td>{{ $asset->brand ?: '-' }}</td>
                                     <td>{{ $asset->conditionAsset?->name ?? '-' }}</td>
                                     <td>{{ $asset->assetsStatus?->name ?? '-' }}</td>

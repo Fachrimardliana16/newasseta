@@ -440,6 +440,45 @@ class AgendaPagesTest extends TestCase
             ->assertSee('Rapat Hari Ini');
     }
 
+    public function test_completed_agenda_today_is_counted_in_the_summary(): void
+    {
+        $this->createAgenda([
+            'title' => 'Rapat Selesai Hari Ini',
+            'status' => Agenda::STATUS_COMPLETED,
+        ]);
+
+        Livewire::test(AgendaIndex::class)
+            ->assertSee('Rapat Selesai Hari Ini')
+            ->assertSee('1 selesai');
+
+        Livewire::test(Dashboard::class)
+            ->assertSee('Rapat Selesai Hari Ini')
+            ->assertSee('1 selesai');
+    }
+
+    public function test_agenda_without_end_date_only_occurs_on_its_start_date(): void
+    {
+        $this->createAgenda([
+            'title' => 'Agenda Kemarin',
+            'start_date' => Wib::now()->subDay()->toDateString(),
+        ]);
+
+        $this->assertSame(0, Agenda::query()->pendingToday()->count());
+        $this->assertSame(1, Agenda::query()->pendingOverdue()->count());
+    }
+
+    public function test_multi_day_agenda_started_yesterday_is_counted_today_and_upcoming(): void
+    {
+        $this->createAgenda([
+            'title' => 'Agenda Multi Hari',
+            'start_date' => Wib::now()->subDay()->toDateString(),
+            'end_date' => Wib::now()->addDay()->toDateString(),
+        ]);
+
+        $this->assertSame(1, Agenda::query()->pendingToday()->count());
+        $this->assertSame(1, Agenda::query()->pendingUpcoming(7)->count());
+    }
+
     public function test_super_admin_and_admin_roles_see_unassigned_agendas(): void
     {
         $this->createAgenda(['title' => 'Agenda Tanpa Penugasan']);
@@ -557,12 +596,23 @@ class AgendaPagesTest extends TestCase
             ->assertSee('1 agenda hari ini');
     }
 
+    public function test_dashboard_refreshes_agenda_counts_after_an_agenda_is_created(): void
+    {
+        Livewire::test(Dashboard::class)
+            ->assertDontSee('Agenda Baru Setelah Render');
+
+        $this->createAgenda(['title' => 'Agenda Baru Setelah Render']);
+
+        Livewire::test(Dashboard::class)
+            ->assertSee('Agenda Baru Setelah Render');
+    }
+
     public function test_next_realization_agenda_is_shown_on_index_and_dashboard(): void
     {
         $this->createAgenda([
             'title' => 'Realisasi RKA Triwulan IV',
             'category' => Agenda::CATEGORY_REALISASI_ANGGARAN,
-            'start_date' => Wib::now()->startOfMonth()->toDateString(),
+            'start_date' => Wib::now()->toDateString(),
         ]);
 
         Livewire::test(AgendaIndex::class)

@@ -2,18 +2,28 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
+/**
+ * @property-read string $display_name
+ */
 class MasterAssetsCategory extends Model
 {
     use HasFactory, HasUuids;
 
     protected $table = 'master_assets_category';
+
     protected $fillable = ['kode', 'name', 'desc', 'users_id'];
 
     public $timestamps = true;
+
+    protected function displayName(): Attribute
+    {
+        return Attribute::get(fn (): string => trim(($this->kode ? $this->kode.' — ' : '').$this->name));
+    }
 
     public function categoryAsset()
     {

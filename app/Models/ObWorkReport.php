@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\CreatesAgenda;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,15 +25,57 @@ class ObWorkReport extends Model
         'category',
         'photo',
         'users_id',
+        'assigned_to',
+        'completed_at',
+        'completed_by',
+        'completion_notes',
     ];
 
     protected $casts = [
         'report_date' => 'date',
+        'completed_at' => 'datetime',
     ];
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'users_id');
+    }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    public function completedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'completed_by');
+    }
+
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->isFacilityManager()) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $query) use ($user): void {
+            $query
+                ->where('assigned_to', $user->getKey())
+                ->orWhere('users_id', $user->getKey());
+        });
+    }
+
+    public function canBeCompletedBy(User $user): bool
+    {
+        if ($this->status === 'completed') {
+            return false;
+        }
+
+        if ($user->isFacilityManager()) {
+            return true;
+        }
+
+        return ($this->assigned_to === $user->getKey() || $this->users_id === $user->getKey())
+            && $user->can('complete_facility_care');
     }
 
     public function getPhotoUrlAttribute(): ?string
