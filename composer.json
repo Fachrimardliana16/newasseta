@@ -18,7 +18,9 @@
     ],
     "license": "MIT",
     "require": {
+        "php": "^8.2",
         "barryvdh/laravel-dompdf": "^3.1",
+        "doctrine/dbal": "^3.5",
         "guzzlehttp/guzzle": "^7.2",
         "laravel/framework": "^10.10",
         "laravel/sanctum": "^3.3",
@@ -26,7 +28,6 @@
         "livewire/livewire": "^3.8",
         "lorisleiva/laravel-actions": "^2.9",
         "milon/barcode": "^12.0",
-        "php": "^8.2",
         "spatie/laravel-activitylog": "^4.10",
         "spatie/laravel-data": "^4.23",
         "spatie/laravel-image-optimizer": "^1.8",
