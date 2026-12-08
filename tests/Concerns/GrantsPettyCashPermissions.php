@@ -24,6 +24,8 @@ trait GrantsPettyCashPermissions
             }
         }
 
+        $names[] = 'verify_petty_cash::expense';
+
         foreach ($names as $name) {
             Permission::findOrCreate($name, 'web');
         }

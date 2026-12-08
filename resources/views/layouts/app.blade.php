@@ -109,6 +109,7 @@
                     ['label' => 'Pengisian Kas', 'route' => 'app.petty-cash.deposits.index', 'active' => 'app.petty-cash.deposits.*', 'icon' => 'fuel_balance', 'permission' => 'view_any_petty_cash::deposit'],
                     ['label' => 'Pengeluaran Kas', 'route' => 'app.petty-cash.expenses.index', 'active' => 'app.petty-cash.expenses.*', 'icon' => 'fuel_transaction', 'permission' => 'view_any_petty_cash::expense'],
                     ['label' => 'Kategori Kas Kecil', 'route' => 'app.petty-cash.categories', 'active' => 'app.petty-cash.categories', 'icon' => 'categories', 'permission' => 'view_any_petty_cash::category'],
+                    ['label' => 'Verifikasi SPJ', 'route' => 'app.petty-cash.spj.index', 'active' => 'app.petty-cash.spj.*', 'icon' => 'shield', 'permission' => 'verify_petty_cash::expense'],
                 ],
             ],
             [

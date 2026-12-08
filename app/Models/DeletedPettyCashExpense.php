@@ -16,6 +16,10 @@ class DeletedPettyCashExpense extends Model
         'original_id',
         'expense_number',
         'date',
+        'status',
+        'verified_at',
+        'spj_receipt',
+        'spj_request_document',
         'category_id',
         'amount',
         'recipient',
@@ -31,6 +35,7 @@ class DeletedPettyCashExpense extends Model
     protected $casts = [
         'date' => 'date',
         'amount' => 'decimal:2',
+        'verified_at' => 'datetime',
         'deleted_at' => 'datetime',
     ];
 

@@ -185,8 +185,8 @@ class PettyCashReportController extends Controller
         $pdf = $this->pdf('petty-cash.pdf.expense-detail', $this->reportData([
             'title' => 'Detail Pengeluaran Kas Kecil',
             'expense' => $expense,
-            'receipt_image' => $this->imageDataUri($expense->receipt),
-            'document_image' => $this->imageDataUri($expense->request_document),
+            'receipt_image' => $this->imageDataUri($expense->spj_receipt ?: $expense->receipt),
+            'document_image' => $this->imageDataUri($expense->spj_request_document ?: $expense->request_document),
         ]), 'A4', 'portrait');
 
         return $pdf->download('pengeluaran-kas-kecil-'.$expense->expense_number.'.pdf');
@@ -268,12 +268,20 @@ class PettyCashReportController extends Controller
 
     private function imageDataUri(?string $path): ?string
     {
-        if (! $path || ! Storage::disk('public')->exists($path)) {
+        if (! $path) {
             return null;
         }
 
-        $mime = Storage::disk('public')->mimeType($path) ?: 'image/jpeg';
-        $bytes = Storage::disk('public')->get($path);
+        $disk = Storage::disk('public')->exists($path)
+            ? Storage::disk('public')
+            : (Storage::disk('local')->exists($path) ? Storage::disk('local') : null);
+
+        if ($disk === null) {
+            return null;
+        }
+
+        $mime = $disk->mimeType($path) ?: 'image/jpeg';
+        $bytes = $disk->get($path);
 
         return $bytes === null ? null : 'data:'.$mime.';base64,'.base64_encode($bytes);
     }

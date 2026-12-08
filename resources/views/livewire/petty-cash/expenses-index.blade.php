@@ -74,7 +74,7 @@
                     <input type="checkbox" value="{{ $expense->id }}" wire:model.live="selected" aria-label="Pilih {{ $expense->expense_number }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700">
                     <div class="min-w-0 flex-1">
                         <a href="{{ route('app.petty-cash.expenses.show', $expense) }}" wire:navigate.hover class="block truncate text-sm font-semibold text-slate-900">{{ $expense->expense_number }}</a>
-                        <p class="mt-0.5 text-xs text-slate-500">{{ $expense->date?->translatedFormat('d M Y') }} · {{ $expense->category?->name ?? '-' }}</p>
+                        <p class="mt-0.5 text-xs text-slate-500">{{ $expense->date?->translatedFormat('d M Y') }} · {{ $expense->category?->name ?? '-' }} · <span class="font-semibold {{ $expense->isBon() ? 'text-amber-700' : 'text-emerald-700' }}">{{ $expense->isBon() ? 'BON' : 'Selesai' }}</span></p>
                         <p class="mt-2 truncate text-xs text-slate-600">{{ $expense->recipient }}</p>
                     </div>
                     <p class="shrink-0 text-sm font-semibold tabular-nums text-rose-600">Rp {{ number_format((float) $expense->amount, 0, ',', '.') }}</p>
@@ -107,7 +107,7 @@
                             <td class="py-4 pl-6 pr-2"><input type="checkbox" value="{{ $expense->id }}" wire:model.live="selected" class="h-4 w-4 rounded border-slate-300 text-blue-700" aria-label="Pilih {{ $expense->expense_number }}"></td>
                             <td class="px-3 py-4"><a href="{{ route('app.petty-cash.expenses.show', $expense) }}" wire:navigate.hover class="font-medium text-slate-900 hover:text-blue-700">{{ $expense->expense_number }}</a><p class="mt-0.5 text-[11px] text-slate-400">{{ $expense->user?->name ?? '-' }}</p></td>
                             <td class="whitespace-nowrap px-3 py-4 text-slate-600">{{ $expense->date?->translatedFormat('d M Y') }}</td>
-                            <td class="px-3 py-4 text-slate-600">{{ $expense->category?->name ?? '-' }}</td>
+                            <td class="px-3 py-4 text-slate-600">{{ $expense->category?->name ?? '-' }}<span class="ml-1 text-[10px] font-semibold {{ $expense->isBon() ? 'text-amber-700' : 'text-emerald-700' }}">· {{ $expense->isBon() ? 'BON' : 'Selesai' }}</span></td>
                             <td class="px-3 py-4 text-slate-700">{{ $expense->recipient }}</td>
                             <td class="max-w-[15rem] px-3 py-4"><p class="line-clamp-2 text-xs text-slate-600">{{ $expense->description }}</p></td>
                             <td class="whitespace-nowrap px-3 py-4 text-right font-semibold tabular-nums text-rose-600">Rp {{ number_format((float) $expense->amount, 0, ',', '.') }}</td>

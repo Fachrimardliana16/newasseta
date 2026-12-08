@@ -104,13 +104,18 @@ class AdminRolePermissionsSeeder extends Seeder
             ])
             ->get();
 
+        $pettyVerify = Permission::query()
+            ->where('guard_name', 'web')
+            ->where('name', 'verify_petty_cash::expense')
+            ->get();
+
         $facilityManagement = Permission::query()
             ->where('guard_name', 'web')
             ->whereIn('name', ['view_all_facility_care', 'complete_facility_care', 'create_facility_care'])
             ->get();
 
         foreach (['kasubag', 'kabag', 'direksi', 'kanit', 'kacab', 'kasie_teknis', 'kasie_umum'] as $managementRole) {
-            Role::findOrCreate($managementRole, 'web')->givePermissionTo($agendaManagement->merge($facilityManagement));
+            Role::findOrCreate($managementRole, 'web')->givePermissionTo($agendaManagement->merge($facilityManagement)->merge($pettyVerify));
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

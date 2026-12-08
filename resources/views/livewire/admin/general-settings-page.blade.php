@@ -57,6 +57,33 @@
 
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="border-b border-slate-100 pb-4">
+                <h2 class="text-sm font-semibold text-slate-900">Batas &amp; Notifikasi Saldo</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Batas adalah saldo maksimal. Deposit berikutnya dibatasi sampai saldo mencapai batas. Isi 0 untuk tidak membatasi.</p>
+            </div>
+            <div class="mt-5 grid gap-4 sm:grid-cols-3">
+                <div>
+                    <label for="petty-cash-max-balance" class="mb-1.5 block text-sm font-medium text-slate-700">Batas Saldo Kas Kecil</label>
+                    <input id="petty-cash-max-balance" type="number" min="0" wire:model="form.petty_cash_max_balance" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    <p class="mt-1.5 text-xs text-slate-500">Contoh: 100000000 untuk Rp 100 juta.</p>
+                    @error('form.petty_cash_max_balance') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label for="petty-cash-low-threshold" class="mb-1.5 block text-sm font-medium text-slate-700">Ambang Saldo Kas Kecil Menipis</label>
+                    <input id="petty-cash-low-threshold" type="number" min="0" wire:model="form.petty_cash_low_balance_threshold" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    <p class="mt-1.5 text-xs text-slate-500">Tampilkan peringatan bila saldo ≤ angka ini. 0 = nonaktif.</p>
+                    @error('form.petty_cash_low_balance_threshold') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label for="fuel-low-threshold" class="mb-1.5 block text-sm font-medium text-slate-700">Ambang Saldo BBM Menipis</label>
+                    <input id="fuel-low-threshold" type="number" min="0" wire:model="form.fuel_low_balance_threshold" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    <p class="mt-1.5 text-xs text-slate-500">Berlaku per jenis BBM. 0 = nonaktif.</p>
+                    @error('form.fuel_low_balance_threshold') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                </div>
+            </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="border-b border-slate-100 pb-4">
                 <h2 class="text-sm font-semibold text-slate-900">Palet Warna</h2>
                 <p class="mt-0.5 text-xs text-slate-500">Nilai CSS color untuk identitas visual aplikasi.</p>
             </div>

@@ -126,10 +126,12 @@ class DepositForm extends Component
         $oldAmount = (float) ($this->deposit?->amount ?? 0);
         $newAmount = (float) ($this->form['amount'] ?: 0);
         $projected = $balance - ($this->deposit ? $oldAmount : 0) + $newAmount;
+        $capacity = PettyCashLedgerService::depositCapacity($oldAmount);
 
         return view('livewire.petty-cash.deposit-form', [
             'balance' => $balance,
             'projected' => $projected,
+            'capacity' => $capacity,
         ]);
     }
 }

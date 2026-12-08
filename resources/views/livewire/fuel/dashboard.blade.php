@@ -1,4 +1,10 @@
 <div class="space-y-5">
+    @if ($anyLow)
+        <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <strong>Saldo BBM menipis.</strong> Saldo sudah berada pada atau di bawah ambang Rp {{ number_format($lowThreshold, 0, ',', '.') }}. Segera ajukan deposit.
+        </div>
+    @endif
+
     <div class="flex flex-wrap items-end justify-between gap-3">
         @unless ($embedded)
             <div>

@@ -1,4 +1,10 @@
 <div class="space-y-5">
+    @if ($isLowBalance)
+        <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <strong>Saldo kas kecil menipis.</strong> Saldo Rp {{ number_format($summary['cash'], 0, ',', '.') }} sudah berada pada atau di bawah ambang Rp {{ number_format($lowThreshold, 0, ',', '.') }}. Segera ajukan pengisian kas.
+        </div>
+    @endif
+
     <div class="flex flex-wrap items-end justify-between gap-3">
         @unless ($embedded)
             <div class="flex items-center gap-2">
@@ -17,8 +23,10 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+    <div class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
         <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-[10px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Saldo Kas Kecil</p><p class="mt-2 break-words text-lg font-semibold leading-tight tabular-nums {{ $balance < 0 ? 'text-rose-600' : 'text-slate-900' }} sm:text-2xl">Rp {{ number_format($balance, 0, ',', '.') }}</p><p class="mt-0.5 text-[10px] text-slate-500 sm:text-xs">Saldo tersedia</p></div>
+        <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 shadow-sm"><p class="text-[10px] font-medium uppercase tracking-wide text-amber-700 sm:text-xs">BON Belum SPJ</p><p class="mt-2 break-words text-lg font-semibold leading-tight tabular-nums text-amber-800 sm:text-2xl">Rp {{ number_format($summary['bon'], 0, ',', '.') }}</p><p class="mt-0.5 text-[10px] text-amber-700 sm:text-xs">{{ $summary['bon_count'] }} BON menunggu verifikasi</p></div>
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 shadow-sm"><p class="text-[10px] font-medium uppercase tracking-wide text-emerald-700 sm:text-xs">Sudah SPJ</p><p class="mt-2 break-words text-lg font-semibold leading-tight tabular-nums text-emerald-800 sm:text-2xl">Rp {{ number_format($summary['spj'], 0, ',', '.') }}</p><p class="mt-0.5 text-[10px] text-emerald-700 sm:text-xs">Pengeluaran terverifikasi</p></div>
         <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-[10px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Pengisian Bulan Ini</p><p class="mt-2 break-words text-lg font-semibold leading-tight tabular-nums text-emerald-700 sm:text-2xl">Rp {{ number_format($depositsMonth, 0, ',', '.') }}</p><p class="mt-0.5 text-[10px] text-slate-500 sm:text-xs">Dana masuk</p></div>
         <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-[10px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Pengeluaran Bulan Ini</p><p class="mt-2 break-words text-lg font-semibold leading-tight tabular-nums text-rose-600 sm:text-2xl">Rp {{ number_format($expensesMonth, 0, ',', '.') }}</p><p class="mt-0.5 text-[10px] text-slate-500 sm:text-xs">{{ $expenseCount }} transaksi</p></div>
         <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-[10px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Total Aktivitas</p><p class="mt-2 text-lg font-semibold tabular-nums text-slate-900 sm:text-2xl">{{ $depositCount + $expenseTotalCount }}</p><p class="mt-0.5 text-[10px] text-slate-500 sm:text-xs">{{ $depositCount }} pengisian · {{ $expenseTotalCount }} pengeluaran</p></div>

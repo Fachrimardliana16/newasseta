@@ -70,6 +70,7 @@ class PermissionsSeeder extends Seeder
             'view_all_agenda',
             'view_all_facility_care',
             'complete_facility_care',
+            'verify_petty_cash::expense',
             'page_ManageGeneral',
             'page_ManageMail',
             'page_ManualBook',

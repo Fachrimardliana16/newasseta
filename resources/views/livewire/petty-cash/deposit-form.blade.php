@@ -20,8 +20,11 @@
                     <label for="amount" class="block text-sm font-medium text-slate-700">Nominal Pengisian <span class="text-rose-500">*</span></label>
                     <div class="relative mt-1.5">
                         <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-400">Rp</span>
-                        <input id="amount" type="number" min="1" step="1" wire:model.live.debounce.300ms="form.amount" class="block w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm font-semibold tabular-nums shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        <input id="amount" type="number" min="1" step="1" wire:model.live.debounce.300ms="form.amount" @if ($capacity !== null) max="{{ (int) $capacity }}" @endif class="block w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm font-semibold tabular-nums shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     </div>
+                    @if ($capacity !== null)
+                        <p class="mt-1.5 text-xs text-slate-500">Maksimal deposit berikutnya: <span class="font-semibold text-slate-700">Rp {{ number_format($capacity, 0, ',', '.') }}</span> (batas saldo Rp {{ number_format(\App\Services\Fuel\PettyCashLedgerService::maxBalance(), 0, ',', '.') }}).</p>
+                    @endif
                     @error('form.amount') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div class="sm:col-span-2">
