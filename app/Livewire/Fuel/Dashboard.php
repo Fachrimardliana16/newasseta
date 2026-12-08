@@ -7,6 +7,7 @@ use App\Models\FuelTransaction;
 use App\Models\FuelType;
 use App\Models\FuelVehicle;
 use App\Services\Fuel\FuelLedgerService;
+use App\Settings\GeneralSettings;
 use App\Support\Wib;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
@@ -28,9 +29,10 @@ class Dashboard extends Component
     public function render()
     {
         $startOfMonth = now()->startOfMonth();
+        $lowThreshold = (int) app(GeneralSettings::class)->fuel_low_balance_threshold;
         $fuelTypes = FuelType::query()->orderBy('name')->get();
 
-        $cards = $fuelTypes->map(function (FuelType $type) use ($startOfMonth): array {
+        $cards = $fuelTypes->map(function (FuelType $type) use ($startOfMonth, $lowThreshold): array {
             $latest = FuelLedgerService::latestBalance($type->getKey());
             $remaining = (float) ($latest?->remaining_balance ?? 0);
             $max = (float) $type->max_deposit;
@@ -47,11 +49,12 @@ class Dashboard extends Component
                 'percent' => $percent,
                 'usage_month' => $usage,
                 'capacity' => FuelLedgerService::depositCapacity($type, $remaining),
-                'is_low' => $max > 0 && $percent <= 20,
+                'is_low' => $lowThreshold > 0 && $remaining <= $lowThreshold,
             ];
         });
 
         $totalBalance = (float) $cards->sum('remaining');
+        $anyLow = $cards->contains(fn (array $card): bool => $card['is_low']);
         $depositsMonth = (float) FuelBalance::query()
             ->whereBetween('date', [$startOfMonth->toDateString(), Wib::now()->toDateString()])
             ->sum('deposit_amount');
@@ -98,6 +101,8 @@ class Dashboard extends Component
 
         return view('livewire.fuel.dashboard', [
             'cards' => $cards,
+            'anyLow' => $anyLow,
+            'lowThreshold' => $lowThreshold,
             'totalBalance' => $totalBalance,
             'depositsMonth' => $depositsMonth,
             'usageMonth' => $usageMonth,

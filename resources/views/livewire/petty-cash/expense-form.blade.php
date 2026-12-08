@@ -67,34 +67,14 @@
                 @endif
             </section>
 
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                <h2 class="text-sm font-semibold text-slate-900">Bukti Pengeluaran</h2>
-                <p class="mt-0.5 text-xs text-slate-500">Nota toko atau dokumen permintaan yang mendukung pengeluaran.</p>
-                <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                    @foreach ([['receipt', 'Nota / Bukti', $receiptUpload, 'removeReceipt'], ['request_document', 'Form Permintaan', $documentUpload, 'removeDocument']] as [$key, $label, $upload, $remove])
-                        <div class="rounded-xl border border-slate-200 p-4">
-                            <p class="text-sm font-medium text-slate-800">{{ $label }}</p>
-                            @if ($form[$key])
-                                <div class="mt-2 flex items-center gap-2 rounded-lg bg-slate-50 p-2">
-                                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($form[$key]) }}" alt="{{ $label }}" class="h-12 w-12 rounded-lg object-cover">
-                                    <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($form[$key]) }}" target="_blank" class="min-w-0 flex-1 truncate text-xs font-medium text-blue-700">Lihat</a>
-                                    <button type="button" wire:click="{{ $remove }}" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Hapus {{ $label }}">×</button>
-                                </div>
-                            @endif
-                            <div class="mt-3 grid grid-cols-2 gap-2">
-                                <label class="flex cursor-pointer items-center justify-center rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">Unggah<input type="file" wire:model="{{ $key === 'receipt' ? 'receiptUpload' : 'documentUpload' }}" accept="image/jpeg,image/png,image/webp" class="sr-only"></label>
-                                <label class="flex cursor-pointer items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 hover:bg-blue-100">Kamera<input type="file" wire:model="{{ $key === 'receipt' ? 'receiptUpload' : 'documentUpload' }}" accept="image/*" capture="environment" class="sr-only"></label>
-                            </div>
-                            <div wire:loading wire:target="{{ $key === 'receipt' ? 'receiptUpload' : 'documentUpload' }}" class="mt-2 text-xs text-blue-700">Mengunggah…</div>
-                            @error($key === 'receipt' ? 'receiptUpload' : 'documentUpload') <p class="mt-2 text-xs text-rose-600">{{ $message }}</p> @enderror
-                        </div>
-                    @endforeach
-                </div>
+            <section class="rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm sm:p-6">
+                <h2 class="text-sm font-semibold text-amber-900">BON Kas Kecil</h2>
+                <p class="mt-1 text-xs leading-relaxed text-amber-800">Pengeluaran ini dicatat sebagai BON. Unggah nota/struk dan form permintaan yang sudah disetujui pada saat <strong>Verifikasi SPJ</strong>, bukan di sini.</p>
             </section>
 
             <div class="flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
                 <a href="{{ $expense ? route('app.petty-cash.expenses.show', $expense) : route('app.petty-cash.expenses.index') }}" wire:navigate class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Batal</a>
-                <button type="submit" wire:loading.attr="disabled" @disabled($available <= 0) class="rounded-xl bg-blue-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50">Simpan Pengeluaran</button>
+                <button type="submit" wire:loading.attr="disabled" @disabled($available <= 0) class="rounded-xl bg-blue-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50">Simpan BON</button>
             </div>
         </div>
 

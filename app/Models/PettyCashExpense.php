@@ -12,11 +12,26 @@ class PettyCashExpense extends Model
 {
     use CreatesAgenda, HasFactory, SoftDeletes;
 
+    public const STATUS_BON = 'bon';
+
+    public const STATUS_SELESAI = 'selesai';
+
+    public const STATUSES = [
+        self::STATUS_BON => 'BON',
+        self::STATUS_SELESAI => 'Selesai',
+    ];
+
     protected $table = 'petty_cash_expenses';
 
     protected $fillable = [
         'expense_number',
         'date',
+        'status',
+        'verified_by',
+        'verified_at',
+        'verification_note',
+        'spj_receipt',
+        'spj_request_document',
         'category_id',
         'amount',
         'recipient',
@@ -29,6 +44,7 @@ class PettyCashExpense extends Model
     protected $casts = [
         'date' => 'date',
         'amount' => 'decimal:2',
+        'verified_at' => 'datetime',
     ];
 
     public function category(): BelongsTo
@@ -39,5 +55,15 @@ class PettyCashExpense extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function verifiedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    public function isBon(): bool
+    {
+        return $this->status === self::STATUS_BON;
     }
 }

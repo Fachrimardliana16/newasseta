@@ -13,6 +13,7 @@ use App\Http\Controllers\Fuel\FuelVehicleImportTemplateController;
 use App\Http\Controllers\MaintenanceInvoiceController;
 use App\Http\Controllers\MutationDocumentController;
 use App\Http\Controllers\PettyCash\PettyCashReportController;
+use App\Http\Controllers\PettyCash\PettyCashSpjDocumentController;
 use App\Http\Controllers\PublicAgendaController;
 use App\Http\Controllers\PurchaseInvoiceController;
 use App\Http\Controllers\ReportVerificationController;
@@ -78,6 +79,7 @@ use App\Livewire\PettyCash\ExpenseForm as PettyCashExpenseForm;
 use App\Livewire\PettyCash\ExpenseShow as PettyCashExpenseShow;
 use App\Livewire\PettyCash\ExpensesIndex as PettyCashExpensesIndex;
 use App\Livewire\PettyCash\MasterCategoriesIndex as PettyCashCategoriesIndex;
+use App\Livewire\PettyCash\SpjVerificationIndex as PettyCashSpjVerificationIndex;
 use App\Livewire\Profile;
 use App\Livewire\Purchases\PurchaseProcess;
 use App\Livewire\Records\AssetDisposalForm;
@@ -322,6 +324,9 @@ Route::prefix('app')->name('app.')->group(function () {
             Route::get('expenses/create', PettyCashExpenseForm::class)->middleware('can:create_petty_cash::expense')->name('expenses.create');
             Route::get('expenses/{expense}/edit', PettyCashExpenseForm::class)->middleware('can:update_petty_cash::expense')->name('expenses.edit');
             Route::get('expenses/{expense}', PettyCashExpenseShow::class)->middleware('can:view_petty_cash::expense')->name('expenses.show');
+            Route::get('expenses/{expense}/spj/{type}', [PettyCashSpjDocumentController::class, 'show'])->middleware('can:view_petty_cash::expense')->name('expenses.spj-document');
+
+            Route::get('spj', PettyCashSpjVerificationIndex::class)->middleware('can:verify_petty_cash::expense')->name('spj.index');
 
             Route::get('categories', PettyCashCategoriesIndex::class)->middleware('can:view_any_petty_cash::category')->name('categories');
 

@@ -7,9 +7,11 @@ use App\Models\PettyCashCategory;
 use App\Models\PettyCashDeposit;
 use App\Models\PettyCashExpense;
 use App\Models\User;
+use App\Settings\GeneralSettings;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 final class PettyCashLedgerService
@@ -34,6 +36,48 @@ final class PettyCashLedgerService
         );
     }
 
+    public static function bonTotal(): float
+    {
+        return round((float) PettyCashExpense::query()->where('status', PettyCashExpense::STATUS_BON)->sum('amount'), 2);
+    }
+
+    public static function spjTotal(): float
+    {
+        return round((float) PettyCashExpense::query()->where('status', PettyCashExpense::STATUS_SELESAI)->sum('amount'), 2);
+    }
+
+    /**
+     * @return array{cash: float, bon: float, spj: float, bon_count: int}
+     */
+    public static function summary(): array
+    {
+        return [
+            'cash' => self::balance(),
+            'bon' => self::bonTotal(),
+            'spj' => self::spjTotal(),
+            'bon_count' => (int) PettyCashExpense::query()->where('status', PettyCashExpense::STATUS_BON)->count(),
+        ];
+    }
+
+    public static function maxBalance(): float
+    {
+        return (float) app(GeneralSettings::class)->petty_cash_max_balance;
+    }
+
+    /**
+     * Maximum next deposit. Null means no cap is configured.
+     */
+    public static function depositCapacity(float $replacingAmount = 0): ?float
+    {
+        $max = self::maxBalance();
+
+        if ($max <= 0) {
+            return null;
+        }
+
+        return max(0, $max - (self::balance() - $replacingAmount));
+    }
+
     /**
      * @param  array{date: string, amount: float|int|string, description?: string|null, receipt?: string|null}  $data
      */
@@ -47,6 +91,7 @@ final class PettyCashLedgerService
 
             self::assertAmount($amount);
             self::assertDate($date);
+            self::assertDepositCapacity($amount);
 
             return PettyCashDeposit::query()->create([
                 'deposit_number' => self::nextDepositNumber($date),
@@ -72,6 +117,7 @@ final class PettyCashLedgerService
 
             self::assertAmount($amount);
             self::assertDate($date);
+            self::assertDepositCapacity($amount, (float) $deposit->amount);
 
             $newBalance = self::balance() - (float) $deposit->amount + $amount;
 
@@ -127,12 +173,13 @@ final class PettyCashLedgerService
             return PettyCashExpense::query()->create([
                 'expense_number' => self::nextExpenseNumber($date),
                 'date' => $date->toDateString(),
+                'status' => PettyCashExpense::STATUS_BON,
                 'category_id' => $category->getKey(),
                 'amount' => $amount,
                 'recipient' => trim((string) $data['recipient']),
                 'description' => trim((string) $data['description']),
-                'receipt' => $data['receipt'] ?? null,
-                'request_document' => $data['request_document'] ?? null,
+                'receipt' => null,
+                'request_document' => null,
                 'user_id' => $actor->getKey(),
             ]);
         });
@@ -145,6 +192,12 @@ final class PettyCashLedgerService
     {
         return DB::transaction(function () use ($expense, $data): PettyCashExpense {
             self::lockLedger();
+
+            if (! $expense->isBon()) {
+                throw ValidationException::withMessages([
+                    'expense' => 'Pengeluaran yang sudah diverifikasi tidak dapat diubah.',
+                ]);
+            }
 
             $amount = round((float) $data['amount'], 2);
             $date = Carbon::parse($data['date']);
@@ -161,11 +214,44 @@ final class PettyCashLedgerService
                 'amount' => $amount,
                 'recipient' => trim((string) $data['recipient']),
                 'description' => trim((string) $data['description']),
-                'receipt' => $data['receipt'] ?? null,
-                'request_document' => $data['request_document'] ?? null,
+                'receipt' => null,
+                'request_document' => null,
             ])->save();
 
             return $expense->refresh();
+        });
+    }
+
+    /**
+     * @param  array{spj_receipt: string, spj_request_document: string, verification_note?: string|null}  $data
+     */
+    public static function verifyExpense(PettyCashExpense $expense, array $data, User $actor): PettyCashExpense
+    {
+        return DB::transaction(function () use ($expense, $data, $actor): PettyCashExpense {
+            $locked = PettyCashExpense::query()->lockForUpdate()->findOrFail($expense->getKey());
+
+            if (! Storage::disk('local')->exists($data['spj_receipt']) || ! Storage::disk('local')->exists($data['spj_request_document'])) {
+                throw ValidationException::withMessages([
+                    'expense' => 'Berkas SPJ tidak ditemukan. Silakan unggah ulang.',
+                ]);
+            }
+
+            if ($locked->status !== PettyCashExpense::STATUS_BON) {
+                throw ValidationException::withMessages([
+                    'expense' => 'Pengeluaran ini sudah diverifikasi.',
+                ]);
+            }
+
+            $locked->forceFill([
+                'status' => PettyCashExpense::STATUS_SELESAI,
+                'verified_by' => $actor->getKey(),
+                'verified_at' => now(),
+                'verification_note' => self::nullableText($data['verification_note'] ?? null),
+                'spj_receipt' => $data['spj_receipt'],
+                'spj_request_document' => $data['spj_request_document'],
+            ])->save();
+
+            return $locked->refresh();
         });
     }
 
@@ -180,6 +266,10 @@ final class PettyCashLedgerService
                 'amount' => $expense->amount,
                 'recipient' => $expense->recipient,
                 'description' => $expense->description,
+                'status' => $expense->status,
+                'verified_at' => $expense->verified_at,
+                'spj_receipt' => $expense->spj_receipt,
+                'spj_request_document' => $expense->spj_request_document,
                 'receipt' => $expense->receipt,
                 'request_document' => $expense->request_document,
                 'user_id' => $expense->user_id,
@@ -229,6 +319,17 @@ final class PettyCashLedgerService
     {
         if ($amount <= 0) {
             throw ValidationException::withMessages(['amount' => 'Nominal harus lebih besar dari nol.']);
+        }
+    }
+
+    private static function assertDepositCapacity(float $amount, float $replacingAmount = 0): void
+    {
+        $capacity = self::depositCapacity($replacingAmount);
+
+        if ($capacity !== null && $amount > $capacity) {
+            throw ValidationException::withMessages([
+                'amount' => 'Deposit melebihi batas saldo kas kecil. Maksimal deposit berikutnya Rp '.number_format($capacity, 0, ',', '.').'.',
+            ]);
         }
     }
 

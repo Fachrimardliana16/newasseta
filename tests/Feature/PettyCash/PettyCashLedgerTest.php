@@ -6,6 +6,7 @@ use App\Models\PettyCashCategory;
 use App\Models\PettyCashExpense;
 use App\Models\User;
 use App\Services\Fuel\PettyCashLedgerService;
+use App\Settings\GeneralSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
@@ -41,6 +42,43 @@ class PettyCashLedgerTest extends TestCase
 
         $this->assertMatchesRegularExpression('/^PKK-\d{8}-001$/', $expense->expense_number);
         $this->assertSame(300_000.0, PettyCashLedgerService::balance());
+    }
+
+    public function test_deposit_cap_is_based_on_the_remaining_balance(): void
+    {
+        $settings = app(GeneralSettings::class);
+        $settings->petty_cash_max_balance = 1_000_000;
+        $settings->save();
+
+        PettyCashLedgerService::createDeposit([
+            'date' => now()->toDateString(),
+            'amount' => 600_000,
+        ], $this->actor);
+
+        $this->assertSame(400_000.0, PettyCashLedgerService::depositCapacity());
+
+        $this->expectException(ValidationException::class);
+
+        PettyCashLedgerService::createDeposit([
+            'date' => now()->toDateString(),
+            'amount' => 500_000,
+        ], $this->actor);
+    }
+
+    public function test_a_zero_deposit_cap_means_unlimited(): void
+    {
+        $settings = app(GeneralSettings::class);
+        $settings->petty_cash_max_balance = 0;
+        $settings->save();
+
+        $this->assertNull(PettyCashLedgerService::depositCapacity());
+
+        PettyCashLedgerService::createDeposit([
+            'date' => now()->toDateString(),
+            'amount' => 5_000_000,
+        ], $this->actor);
+
+        $this->assertSame(5_000_000.0, PettyCashLedgerService::balance());
     }
 
     public function test_an_expense_cannot_exceed_the_available_balance(): void

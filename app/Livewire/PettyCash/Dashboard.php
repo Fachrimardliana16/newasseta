@@ -6,6 +6,7 @@ use App\Models\PettyCashCategory;
 use App\Models\PettyCashDeposit;
 use App\Models\PettyCashExpense;
 use App\Services\Fuel\PettyCashLedgerService;
+use App\Settings\GeneralSettings;
 use App\Support\Wib;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -27,6 +28,9 @@ class Dashboard extends Component
     {
         $startOfMonth = Wib::now()->startOfMonth();
         $balance = PettyCashLedgerService::balance();
+        $summary = PettyCashLedgerService::summary();
+        $lowThreshold = (int) app(GeneralSettings::class)->petty_cash_low_balance_threshold;
+        $isLowBalance = $lowThreshold > 0 && $summary['cash'] <= $lowThreshold;
 
         $depositsMonth = (float) PettyCashDeposit::query()
             ->whereBetween('date', [$startOfMonth->toDateString(), Wib::now()->toDateString()])
@@ -75,6 +79,9 @@ class Dashboard extends Component
 
         return view('livewire.petty-cash.dashboard', [
             'balance' => $balance,
+            'summary' => $summary,
+            'lowThreshold' => $lowThreshold,
+            'isLowBalance' => $isLowBalance,
             'depositsMonth' => $depositsMonth,
             'expensesMonth' => $expensesMonth,
             'expenseCount' => $expenseCount,

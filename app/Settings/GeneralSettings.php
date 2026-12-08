@@ -20,6 +20,12 @@ class GeneralSettings extends Settings
 
     public int $atk_low_stock_threshold;
 
+    public int $petty_cash_max_balance;
+
+    public int $petty_cash_low_balance_threshold;
+
+    public int $fuel_low_balance_threshold;
+
     public static function group(): string
     {
         return 'general';

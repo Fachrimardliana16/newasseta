@@ -5,16 +5,12 @@ namespace App\Livewire\PettyCash;
 use App\Models\PettyCashCategory;
 use App\Models\PettyCashExpense;
 use App\Services\Fuel\PettyCashLedgerService;
-use App\Support\AdminActivity;
-use App\Support\ImageUpload;
 use App\Support\Wib;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Throwable;
 
 #[Layout('layouts.app')]
 #[Title('Form Pengeluaran Kas Kecil')]
@@ -85,14 +81,18 @@ class ExpenseForm extends Component
             return;
         }
 
-        $this->validate([
+        if ($this->expense && ! $this->expense->isBon()) {
+            $this->addError('form.amount', 'Pengeluaran yang sudah SPJ tidak dapat diubah.');
+
+            return;
+        }
+
+        $validated = $this->validate([
             'form.date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
             'form.category_id' => ['required', 'integer', 'exists:petty_cash_categories,id'],
             'form.amount' => ['required', 'numeric', 'min:1'],
             'form.recipient' => ['required', 'string', 'max:255'],
             'form.description' => ['required', 'string', 'min:10', 'max:1000'],
-            'receiptUpload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'documentUpload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [
             'form.date.before_or_equal' => 'Tanggal tidak boleh melewati hari ini.',
             'form.category_id.required' => 'Kategori wajib dipilih.',
@@ -102,77 +102,31 @@ class ExpenseForm extends Component
             'form.description.min' => 'Keterangan minimal 10 karakter.',
         ]);
 
-        $oldReceipt = $this->form['receipt'] ?? null;
-        $oldDocument = $this->form['request_document'] ?? null;
-        $storedReceipt = null;
-        $storedDocument = null;
+        $data = [
+            'date' => $validated['form']['date'],
+            'category_id' => $validated['form']['category_id'],
+            'amount' => $validated['form']['amount'],
+            'recipient' => $validated['form']['recipient'],
+            'description' => $validated['form']['description'],
+        ];
 
         try {
-            if ($this->receiptUpload) {
-                $storedReceipt = ImageUpload::store($this->receiptUpload, 'petty-cash/receipts', 'public', 1800);
-            }
-
-            if ($this->documentUpload) {
-                $storedDocument = ImageUpload::store($this->documentUpload, 'petty-cash/documents', 'public', 1800);
-            }
-
-            $data = [
-                'date' => $this->form['date'],
-                'category_id' => $this->form['category_id'],
-                'amount' => $this->form['amount'],
-                'recipient' => $this->form['recipient'],
-                'description' => $this->form['description'],
-                'receipt' => $storedReceipt ?? ($this->removeExistingReceipt ? null : $oldReceipt),
-                'request_document' => $storedDocument ?? ($this->removeExistingDocument ? null : $oldDocument),
-            ];
-
             if ($this->expense) {
                 $expense = PettyCashLedgerService::updateExpense($this->expense, $data);
-                $message = 'Pengeluaran kas kecil berhasil diperbarui.';
+                $message = 'BON kas kecil berhasil diperbarui.';
                 $action = 'updated';
             } else {
                 $expense = PettyCashLedgerService::createExpense($data, auth()->user());
-                $message = 'Pengeluaran kas kecil berhasil dicatat.';
+                $message = 'BON kas kecil berhasil dicatat dan menunggu verifikasi SPJ.';
                 $action = 'created';
             }
         } catch (ValidationException $exception) {
-            if ($storedReceipt) {
-                Storage::disk('public')->delete($storedReceipt);
-            }
-
-            if ($storedDocument) {
-                Storage::disk('public')->delete($storedDocument);
-            }
-
             foreach ($exception->errors() as $key => $messages) {
                 $this->addError('form.'.$key, $messages[0]);
             }
 
             return;
-        } catch (Throwable $exception) {
-            if ($storedReceipt) {
-                Storage::disk('public')->delete($storedReceipt);
-            }
-
-            if ($storedDocument) {
-                Storage::disk('public')->delete($storedDocument);
-            }
-
-            throw $exception;
         }
-
-        if ($oldReceipt && ($storedReceipt || $this->removeExistingReceipt)) {
-            Storage::disk('public')->delete($oldReceipt);
-        }
-
-        if ($oldDocument && ($storedDocument || $this->removeExistingDocument)) {
-            Storage::disk('public')->delete($oldDocument);
-        }
-
-        AdminActivity::log($action, 'Pengeluaran kas kecil '.$action, $expense, [
-            'expense_number' => $expense->expense_number,
-            'amount' => $expense->amount,
-        ]);
 
         session()->flash('status', $message);
 
