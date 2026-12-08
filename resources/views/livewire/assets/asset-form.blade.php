@@ -369,6 +369,40 @@
                     @error('form.desc') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
 
+                @if ($categoryFields !== [])
+                    <div class="rounded-xl border border-slate-100 bg-slate-50/60 p-3">
+                        <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Data Tambahan Kategori</p>
+                        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                            @foreach ($categoryFields as $field)
+                                <div wire:key="category-field-{{ $field['key'] }}">
+                                    <label for="asset-field-{{ $field['key'] }}" class="mb-1.5 block text-xs font-medium text-slate-600">
+                                        {{ $field['label'] }} @if ($field['is_required'])<span class="text-rose-500">*</span>@endif
+                                        @if ($field['unit'])<span class="font-normal text-slate-400">({{ $field['unit'] }})</span>@endif
+                                    </label>
+                                    @if ($field['type'] === 'select')
+                                        <select id="asset-field-{{ $field['key'] }}" wire:model="form.metadata.{{ $field['key'] }}" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                            <option value="">Pilih…</option>
+                                            @foreach ($field['options'] as $option)
+                                                <option value="{{ $option }}">{{ $option }}</option>
+                                            @endforeach
+                                        </select>
+                                    @elseif ($field['type'] === 'date')
+                                        <input id="asset-field-{{ $field['key'] }}" type="date" wire:model="form.metadata.{{ $field['key'] }}" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                    @elseif ($field['type'] === 'number')
+                                        <input id="asset-field-{{ $field['key'] }}" type="number" step="any" wire:model="form.metadata.{{ $field['key'] }}" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                    @else
+                                        <input id="asset-field-{{ $field['key'] }}" type="text" wire:model="form.metadata.{{ $field['key'] }}" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                    @endif
+                                    @if ($field['help_text'])
+                                        <p class="mt-1 text-[10px] text-slate-400">{{ $field['help_text'] }}</p>
+                                    @endif
+                                    @error('form.metadata.'.$field['key']) <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
                 <div class="flex flex-wrap items-center gap-4">
                     <div class="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
                         @if ($photo)

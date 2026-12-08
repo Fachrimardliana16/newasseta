@@ -125,6 +125,7 @@
                 'label' => 'Master',
                 'items' => [
                     ['label' => 'Kategori', 'route' => 'app.master.categories', 'active' => 'app.master.categories', 'icon' => 'categories', 'permission' => 'view_any_master::assets::category'],
+                    ['label' => 'Atribut Kategori', 'route' => 'app.master.categories.fields', 'active' => 'app.master.categories.fields', 'icon' => 'categories', 'permission' => 'view_any_master::assets::category'],
                     ['label' => 'Kondisi', 'route' => 'app.master.conditions', 'active' => 'app.master.conditions', 'icon' => 'conditions', 'permission' => 'view_any_master::assets::condition'],
                     ['label' => 'Status', 'route' => 'app.master.statuses', 'active' => 'app.master.statuses', 'icon' => 'statuses', 'permission' => 'view_any_master::assets::status'],
                     ['label' => 'Lokasi', 'route' => 'app.master.locations', 'active' => 'app.master.locations', 'icon' => 'locations', 'permission' => 'view_any_master::assets::location'],

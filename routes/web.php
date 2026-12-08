@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AssetBarcodeController;
 use App\Http\Controllers\AssetDisposalDocumentController;
+use App\Http\Controllers\AssetDocumentController;
 use App\Http\Controllers\AssetInventoryReportController;
 use App\Http\Controllers\AssetPhotoController;
 use App\Http\Controllers\AssetPurchasePhotoController;
@@ -62,6 +63,7 @@ use App\Livewire\Fuel\VehicleForm;
 use App\Livewire\Fuel\VehicleShow;
 use App\Livewire\Fuel\VehiclesIndex;
 use App\Livewire\ManualBook;
+use App\Livewire\MasterData\AssetCategoryFieldsIndex;
 use App\Livewire\MasterData\MasterCategoriesIndex;
 use App\Livewire\MasterData\MasterConditionsIndex;
 use App\Livewire\MasterData\MasterLocationsIndex;
@@ -265,6 +267,7 @@ Route::prefix('app')->name('app.')->group(function () {
         Route::get('assets/create', AssetForm::class)->middleware('can:create_asset')->name('assets.create');
         Route::get('assets/{asset}/edit', AssetForm::class)->middleware('can:update_asset')->name('assets.edit');
         Route::get('assets/{asset}/photo', AssetPhotoController::class)->middleware('can:view_asset')->name('assets.photo');
+        Route::get('assets/{asset}/documents/{document}', [AssetDocumentController::class, 'show'])->middleware('can:view_asset')->name('assets.documents.download');
         Route::get('assets/{asset}', AssetShow::class)->middleware('can:view_asset')->name('assets.show');
 
         Route::prefix('fuel')->name('fuel.')->group(function () {
@@ -372,6 +375,7 @@ Route::prefix('app')->name('app.')->group(function () {
 
         Route::prefix('master')->name('master.')->group(function () {
             Route::get('categories', MasterCategoriesIndex::class)->middleware('can:view_any_master::assets::category')->name('categories');
+            Route::get('categories/fields', AssetCategoryFieldsIndex::class)->middleware('can:view_any_master::assets::category')->name('categories.fields');
             Route::get('conditions', MasterConditionsIndex::class)->middleware('can:view_any_master::assets::condition')->name('conditions');
             Route::get('statuses', MasterStatusesIndex::class)->middleware('can:view_any_master::assets::status')->name('statuses');
             Route::get('locations', MasterLocationsIndex::class)->middleware('can:view_any_master::assets::location')->name('locations');

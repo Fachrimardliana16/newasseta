@@ -37,7 +37,7 @@ class AssetShow extends Component
     public function mount(Asset $asset): void
     {
         $this->asset = $asset->load([
-            'categoryAsset',
+            'categoryAsset.fields',
             'conditionAsset',
             'assetsStatus',
             'AssetTransactionStatus',

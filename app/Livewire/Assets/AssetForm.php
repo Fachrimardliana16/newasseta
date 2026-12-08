@@ -5,6 +5,7 @@ namespace App\Livewire\Assets;
 use App\Actions\RecordAssetMutationAction;
 use App\Data\RecordAssetMutationData;
 use App\Models\Asset;
+use App\Models\AssetCategoryField;
 use App\Models\AssetMutation;
 use App\Models\AssetTax;
 use App\Models\Employee;
@@ -44,6 +45,9 @@ class AssetForm extends Component
 
     public bool $mapPickerEnabled = false;
 
+    /** @var array<int, array<string, mixed>> */
+    public array $categoryFields = [];
+
     public function mount(?Asset $asset = null): void
     {
         // Livewire may resolve an empty model for the optional parameter on the
@@ -70,17 +74,20 @@ class AssetForm extends Component
             'location_id' => '',
             'sub_location_id' => '',
             'employees_id' => '',
+            'metadata' => is_array($asset?->metadata) ? $asset->metadata : [],
         ];
         $this->advancedPlacement = false;
         $this->mapPickerEnabled = $this->asset !== null
             && ($this->asset->getAttribute('latitude') !== null || $this->asset->getAttribute('longitude') !== null);
         $this->syncTaxes();
+        $this->syncCategoryFields();
     }
 
     public function updated(string $property): void
     {
         if ($property === 'form.category_id') {
             $this->syncTaxes();
+            $this->syncCategoryFields();
         }
 
         if ($property === 'mapPickerEnabled' && ! $this->mapPickerEnabled) {
@@ -146,6 +153,22 @@ class AssetForm extends Component
             $rules['form.map_address'] = ['nullable', 'string', 'max:255'];
         }
 
+        foreach ($this->categoryFields as $field) {
+            $path = 'form.metadata.'.$field['key'];
+            $rules[$path] = [$field['is_required'] ? 'required' : 'nullable'];
+
+            $rules[$path][] = match ($field['type']) {
+                'number' => 'numeric',
+                'date' => 'date',
+                'select' => Rule::in($field['options'] ?? []),
+                default => 'string',
+            };
+
+            if ($field['type'] === 'text') {
+                $rules[$path][] = 'max:2000';
+            }
+        }
+
         foreach ($this->taxes as $index => $tax) {
             if (! ($tax['enabled'] ?? false)) {
                 continue;
@@ -185,6 +208,18 @@ class AssetForm extends Component
         ]);
 
         $data = $validated['form'];
+        $metadata = [];
+
+        foreach ($this->categoryFields as $field) {
+            $value = $data['metadata'][$field['key']] ?? null;
+            $value = is_string($value) ? trim($value) : $value;
+
+            if ($value !== null && $value !== '') {
+                $metadata[$field['key']] = $value;
+            }
+        }
+
+        $data['metadata'] = $metadata !== [] ? $metadata : null;
         $data['desc'] = $data['desc'] ?: null;
         $data['latitude'] = $this->mapPickerEnabled && ($data['latitude'] ?? '') !== '' ? $data['latitude'] : null;
         $data['longitude'] = $this->mapPickerEnabled && ($data['longitude'] ?? '') !== '' ? $data['longitude'] : null;
@@ -248,6 +283,38 @@ class AssetForm extends Component
         return $this->redirectRoute('app.assets.show', ['asset' => $asset], navigate: true);
     }
 
+    private function syncCategoryFields(): void
+    {
+        $categoryId = $this->form['category_id'] ?? null;
+        $existing = is_array($this->form['metadata'] ?? null) ? $this->form['metadata'] : [];
+
+        $this->categoryFields = is_string($categoryId) && $categoryId !== ''
+            ? AssetCategoryField::query()
+                ->where('category_id', $categoryId)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (AssetCategoryField $field): array => [
+                    'key' => $field->key,
+                    'label' => $field->label,
+                    'type' => $field->type,
+                    'unit' => $field->unit,
+                    'help_text' => $field->help_text,
+                    'options' => $field->options ?? [],
+                    'is_required' => $field->is_required,
+                ])
+                ->all()
+            : [];
+
+        $values = [];
+
+        foreach ($this->categoryFields as $field) {
+            $values[$field['key']] = $existing[$field['key']] ?? null;
+        }
+
+        $this->form['metadata'] = $values;
+    }
+
     public function render()
     {
         return view('livewire.assets.asset-form', [
@@ -258,6 +325,7 @@ class AssetForm extends Component
             'subLocations' => MasterOptions::subLocations(),
             'employees' => Employee::query()->with('position')->orderBy('name')->get(),
             'title' => $this->asset ? 'Edit Aset' : 'Tambah Aset',
+            'categoryFields' => $this->categoryFields,
         ]);
     }
 

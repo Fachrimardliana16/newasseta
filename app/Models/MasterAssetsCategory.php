@@ -25,6 +25,11 @@ class MasterAssetsCategory extends Model
         return Attribute::get(fn (): string => trim(($this->kode ? $this->kode.' — ' : '').$this->name));
     }
 
+    public function fields()
+    {
+        return $this->hasMany(AssetCategoryField::class, 'category_id')->orderBy('sort_order')->orderBy('id');
+    }
+
     public function categoryAsset()
     {
         return $this->hasMany(Asset::class, 'category_id');
