@@ -59,6 +59,7 @@ use App\Livewire\Fuel\TransactionsIndex;
 use App\Livewire\Fuel\VehicleForm;
 use App\Livewire\Fuel\VehicleShow;
 use App\Livewire\Fuel\VehiclesIndex;
+use App\Livewire\ManualBook;
 use App\Livewire\MasterData\MasterCategoriesIndex;
 use App\Livewire\MasterData\MasterConditionsIndex;
 use App\Livewire\MasterData\MasterLocationsIndex;
@@ -246,6 +247,7 @@ Route::prefix('app')->name('app.')->group(function () {
     Route::middleware([EnsureAppAuthenticated::class, 'verified'])->group(function () {
         Route::get('/', Dashboard::class)->name('dashboard');
         Route::get('profile', Profile::class)->name('profile');
+        Route::get('manual', ManualBook::class)->name('manual');
 
         Route::get('agenda', AgendaIndex::class)->middleware('can:view_any_agenda')->name('agenda.index');
         Route::get('agenda/create', AgendaForm::class)->middleware('can:create_agenda')->name('agenda.create');
