@@ -35,6 +35,7 @@ yarn-error.log
 /*.md
 !README.md
 !LICENSE.md
+!CHANGELOG.md
 
 # Build artifacts
 *.log
