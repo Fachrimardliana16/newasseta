@@ -596,10 +596,12 @@
                         </ul>
                     </div>
                     <div>
-                        <h3 class="text-sm font-semibold text-slate-900">8.2 Pengingat Pajak &amp; Stok ATK</h3>
+                        <h3 class="text-sm font-semibold text-slate-900">8.2 Pengingat Pajak, Stok ATK, dan Saldo Kas</h3>
                         <ul class="mt-1 list-disc space-y-1 pl-5">
                             <li>Pajak yang mendekati atau melewati jatuh tempo tampil pada dashboard.</li>
                             <li>Stok ATK di bawah batas minimum ditandai pada halaman ATK dan ringkasan dashboard.</li>
+                            <li>Saldo Kas Kecil dan BBM yang berada di bawah ambang tampil sebagai peringatan pada dashboard masing-masing. Ambang diatur di <strong>Panel Admin &gt; Pengaturan Umum</strong>.</li>
+                            <li>Command <code>cash:check-low-balance</code> dijadwalkan setiap pagi untuk mencatat notifikasi saldo menipis bagi pengguna dengan izin Kas Kecil/BBM. Scheduler server harus aktif agar berjalan otomatis.</li>
                         </ul>
                     </div>
                     <div>
@@ -608,7 +610,7 @@
                     </div>
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">8.4 Catatan</h3>
-                        <p class="mt-1">Notifikasi utama saat ini berupa badge, ringkasan dashboard, dan email untuk pengingat pajak bila penjadwalan email di server diaktifkan admin. Pastikan alamat email pengguna benar.</p>
+                        <p class="mt-1">Notifikasi utama saat ini berupa badge, ringkasan dashboard, peringatan saldo kas, dan email untuk pengingat pajak bila penjadwalan email di server diaktifkan admin. Pastikan alamat email pengguna benar dan scheduler server aktif.</p>
                     </div>
                 </div>
             </section>
