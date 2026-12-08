@@ -13,7 +13,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Agenda extends Model
 {
@@ -150,6 +152,24 @@ class Agenda extends Model
         'completed_at' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        static::saved(function (): void {
+            self::bumpDashboardVersion();
+        });
+        static::deleted(function (): void {
+            self::bumpDashboardVersion();
+        });
+        static::restored(function (): void {
+            self::bumpDashboardVersion();
+        });
+    }
+
+    public static function bumpDashboardVersion(): void
+    {
+        Cache::forever('agenda:dashboard-version', (string) Str::uuid());
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -192,7 +212,11 @@ class Agenda extends Model
         return $query
             ->where('start_date', '<=', $date)
             ->where(function (Builder $query) use ($date): void {
-                $query->whereNull('end_date')->orWhere('end_date', '>=', $date);
+                $query
+                    ->where(function (Builder $query) use ($date): void {
+                        $query->whereNull('end_date')->where('start_date', $date);
+                    })
+                    ->orWhere('end_date', '>=', $date);
             });
     }
 
@@ -207,7 +231,15 @@ class Agenda extends Model
         $start = Wib::now()->startOfDay()->toDateString();
         $end = Wib::now()->startOfDay()->addDays($days - 1)->toDateString();
 
-        return $query->pending()->whereBetween('start_date', [$start, $end]);
+        return $query->pending()
+            ->where('start_date', '<=', $end)
+            ->where(function (Builder $query) use ($start): void {
+                $query
+                    ->where(function (Builder $query) use ($start): void {
+                        $query->whereNull('end_date')->where('start_date', '>=', $start);
+                    })
+                    ->orWhere('end_date', '>=', $start);
+            });
     }
 
     public function scopePendingOverdue(Builder $query): Builder

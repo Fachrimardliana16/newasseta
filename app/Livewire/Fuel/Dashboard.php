@@ -7,6 +7,7 @@ use App\Models\FuelTransaction;
 use App\Models\FuelType;
 use App\Models\FuelVehicle;
 use App\Services\Fuel\FuelLedgerService;
+use App\Support\Wib;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -36,7 +37,7 @@ class Dashboard extends Component
             $percent = $max > 0 ? min(100, round($remaining / $max * 100, 1)) : 0;
             $usage = (float) FuelTransaction::query()
                 ->where('fuel_type_id', $type->getKey())
-                ->whereBetween('usage_date', [$startOfMonth->toDateString(), now()->toDateString()])
+                ->whereBetween('usage_date', [$startOfMonth->toDateString(), Wib::now()->toDateString()])
                 ->sum('amount');
 
             return [
@@ -52,16 +53,16 @@ class Dashboard extends Component
 
         $totalBalance = (float) $cards->sum('remaining');
         $depositsMonth = (float) FuelBalance::query()
-            ->whereBetween('date', [$startOfMonth->toDateString(), now()->toDateString()])
+            ->whereBetween('date', [$startOfMonth->toDateString(), Wib::now()->toDateString()])
             ->sum('deposit_amount');
         $usageMonth = (float) FuelTransaction::query()
-            ->whereBetween('usage_date', [$startOfMonth->toDateString(), now()->toDateString()])
+            ->whereBetween('usage_date', [$startOfMonth->toDateString(), Wib::now()->toDateString()])
             ->sum('amount');
         $volumeMonth = (float) FuelTransaction::query()
-            ->whereBetween('usage_date', [$startOfMonth->toDateString(), now()->toDateString()])
+            ->whereBetween('usage_date', [$startOfMonth->toDateString(), Wib::now()->toDateString()])
             ->sum('volume');
         $transactionsMonth = (int) FuelTransaction::query()
-            ->whereBetween('usage_date', [$startOfMonth->toDateString(), now()->toDateString()])
+            ->whereBetween('usage_date', [$startOfMonth->toDateString(), Wib::now()->toDateString()])
             ->count();
 
         $months = collect(range(5, 0))->map(function (int $offset): array {
@@ -81,7 +82,7 @@ class Dashboard extends Component
         $chartMax = max(1, (float) $months->max(fn (array $month): float => max($month['deposit'], $month['usage'])));
 
         $topVehicles = FuelTransaction::query()
-            ->whereBetween('usage_date', [$startOfMonth->toDateString(), now()->toDateString()])
+            ->whereBetween('usage_date', [$startOfMonth->toDateString(), Wib::now()->toDateString()])
             ->selectRaw('license_plate, owner, count(*) as transactions_count, sum(amount) as amount_total')
             ->groupBy('license_plate', 'owner')
             ->orderByDesc('amount_total')

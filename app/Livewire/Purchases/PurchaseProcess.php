@@ -12,6 +12,7 @@ use App\Models\MasterAssetsCondition;
 use App\Models\MasterAssetsStatus;
 use App\Support\ImageUpload;
 use App\Support\MasterOptions;
+use App\Support\Wib;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -74,7 +75,7 @@ class PurchaseProcess extends Component
             ->value('id');
 
         $this->form = [
-            'purchase_date' => now()->toDateString(),
+            'purchase_date' => Wib::now()->toDateString(),
             'funding_source' => 'RKA '.now()->year,
             'condition_id' => $defaultCondition ?? '',
             'status_id' => $defaultStatus ?? '',
@@ -148,7 +149,7 @@ class PurchaseProcess extends Component
         abort_unless(auth()->user()?->can('create_asset::purchase'), 403);
 
         $rules = [
-            'form.purchase_date' => ['required', 'date', 'before_or_equal:today'],
+            'form.purchase_date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
             'form.funding_source' => ['required', 'string', 'max:255'],
             'form.condition_id' => ['required', 'uuid', 'exists:master_assets_condition,id'],
             'form.status_id' => ['required', 'uuid', 'exists:master_assets_status,id'],

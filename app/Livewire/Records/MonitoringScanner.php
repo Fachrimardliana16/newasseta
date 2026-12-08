@@ -7,6 +7,7 @@ use App\Models\AssetMaintenance;
 use App\Models\AssetMonitoring;
 use App\Models\AssetMutation;
 use App\Support\MasterOptions;
+use App\Support\Wib;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -36,7 +37,7 @@ class MonitoringScanner extends Component
         abort_unless(auth()->user()?->can('create_asset::monitoring'), 403);
 
         $this->form = [
-            'monitoring_date' => now()->toDateString(),
+            'monitoring_date' => Wib::now()->toDateString(),
             'new_condition_id' => '',
             'desc' => '',
         ];
@@ -98,7 +99,7 @@ class MonitoringScanner extends Component
         }
 
         $validated = $this->validate([
-            'form.monitoring_date' => ['required', 'date', 'before_or_equal:today'],
+            'form.monitoring_date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
             'form.new_condition_id' => ['required', 'uuid', 'exists:master_assets_condition,id'],
             'form.desc' => ['nullable', 'string', 'max:1000'],
         ]);
@@ -134,7 +135,7 @@ class MonitoringScanner extends Component
         $this->warnings = [];
         $this->scanMessage = '';
         $this->form = [
-            'monitoring_date' => now()->toDateString(),
+            'monitoring_date' => Wib::now()->toDateString(),
             'new_condition_id' => '',
             'desc' => '',
         ];
@@ -222,7 +223,7 @@ class MonitoringScanner extends Component
     {
         $alreadyScannedToday = AssetMonitoring::query()
             ->where('assets_id', $asset->id)
-            ->whereDate('monitoring_date', now()->toDateString())
+            ->whereDate('monitoring_date', Wib::now()->toDateString())
             ->where('desc', 'Monitoring via scan QR Code / pencarian manual')
             ->exists();
 
@@ -231,7 +232,7 @@ class MonitoringScanner extends Component
         }
 
         AssetMonitoring::query()->create([
-            'monitoring_date' => now()->toDateString(),
+            'monitoring_date' => Wib::now()->toDateString(),
             'assets_id' => $asset->id,
             'assets_number' => $asset->assets_number,
             'name' => $asset->name,

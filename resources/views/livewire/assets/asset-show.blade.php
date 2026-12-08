@@ -54,7 +54,7 @@
                 <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">{{ $this->asset->assets_number }}</p>
                 <h1 class="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{{ $this->asset->name }}</h1>
                 <p class="mt-1 text-sm text-slate-500">
-                    {{ $this->asset->categoryAsset?->name ?? '-' }}
+                    {{ $this->asset->categoryAsset?->display_name ?? '-' }}
                     @if ($this->asset->brand) · {{ $this->asset->brand }} @endif
                 </p>
                 <div class="mt-3 flex flex-wrap gap-2">

@@ -217,6 +217,7 @@ class AgendaForm extends Component
         DB::transaction(function () use ($agenda, $data, $wasExisting, $recurrence, $occurrenceDates): void {
             $agenda->fill($data)->save();
             $agenda->assignees()->sync($this->assignees);
+            Agenda::bumpDashboardVersion();
 
             if (! $wasExisting && $recurrence !== Agenda::RECURRENCE_NONE) {
                 $this->createRecurrenceChildren($agenda, $occurrenceDates);
@@ -337,6 +338,7 @@ class AgendaForm extends Component
             ]);
 
             $child->assignees()->sync($this->assignees);
+            Agenda::bumpDashboardVersion();
         }
     }
 

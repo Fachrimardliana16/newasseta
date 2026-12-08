@@ -4,6 +4,7 @@ namespace App\Livewire\Records;
 
 use App\Models\AssetTax;
 use App\Support\ImageUpload;
+use App\Support\Wib;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -28,7 +29,7 @@ class TaxPayForm extends Component
         abort_unless(auth()->user()?->can('update_asset::tax'), 403);
 
         $this->tax = $tax->load(['asset', 'taxType']);
-        $this->payment_date = now()->toDateString();
+        $this->payment_date = Wib::now()->toDateString();
     }
 
     public function save()
@@ -36,7 +37,7 @@ class TaxPayForm extends Component
         abort_unless(auth()->user()?->can('update_asset::tax'), 403);
 
         $this->validate([
-            'payment_date' => ['required', 'date', 'before_or_equal:today'],
+            'payment_date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
             'payment_notes' => ['nullable', 'string', 'max:1000'],
             'proof' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
         ]);

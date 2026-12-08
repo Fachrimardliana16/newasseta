@@ -110,7 +110,7 @@
         >
             <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Agenda Hari Ini</p>
             <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900 sm:text-3xl">{{ number_format($summary['today'], 0, ',', '.') }}</p>
-            <p class="mt-1 text-xs text-slate-500">Scheduled &amp; berlangsung</p>
+            <p class="mt-1 text-xs text-slate-500">{{ $summary['today_pending'] }} belum · {{ $summary['today_completed'] }} selesai</p>
         </button>
 
         <button

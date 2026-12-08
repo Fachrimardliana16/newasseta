@@ -103,7 +103,7 @@
                 <div class="min-w-0 flex-1">
                     <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">{{ $scannedAsset->assets_number }}</p>
                     <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">{{ $scannedAsset->name }}</h2>
-                    <p class="mt-0.5 text-sm text-slate-500">{{ $scannedAsset->categoryAsset?->name ?? '-' }}@if ($scannedAsset->brand) · {{ $scannedAsset->brand }} @endif</p>
+                    <p class="mt-0.5 text-sm text-slate-500">{{ $scannedAsset->categoryAsset?->display_name ?? '-' }}@if ($scannedAsset->brand) · {{ $scannedAsset->brand }} @endif</p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>{{ $scannedAsset->conditionAsset?->name ?? '-' }}</span>
                         <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600"><span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>{{ $scannedAsset->assetsStatus?->name ?? '-' }}</span>

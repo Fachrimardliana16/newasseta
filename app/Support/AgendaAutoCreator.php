@@ -171,7 +171,7 @@ final class AgendaAutoCreator
             $candidates[] = Employee::query()->whereKey($record->requested_by)->value('users_id');
         }
 
-        foreach (['users_id', 'user_id', 'created_by'] as $column) {
+        foreach (['assigned_to', 'users_id', 'user_id', 'created_by'] as $column) {
             $value = $record->getAttribute($column);
 
             if ($value !== null) {

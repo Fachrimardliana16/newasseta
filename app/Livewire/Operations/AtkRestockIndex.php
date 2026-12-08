@@ -6,6 +6,7 @@ use App\Actions\RecordAtkStockMovementAction;
 use App\Models\AtkItem;
 use App\Models\AtkStockMovement;
 use App\Settings\GeneralSettings;
+use App\Support\Wib;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -96,7 +97,7 @@ class AtkRestockIndex extends Component
         }
 
         if ($this->reportTo === '') {
-            $this->reportTo = now()->toDateString();
+            $this->reportTo = Wib::now()->toDateString();
         }
     }
 
@@ -105,7 +106,7 @@ class AtkRestockIndex extends Component
         $this->form = [
             'atk_item_id' => '',
             'quantity' => 1,
-            'movement_date' => now()->toDateString(),
+            'movement_date' => Wib::now()->toDateString(),
             'notes' => '',
         ];
         $this->resetValidation();
@@ -116,7 +117,7 @@ class AtkRestockIndex extends Component
         $validated = $this->validate([
             'form.atk_item_id' => ['required', 'uuid', Rule::exists('atk_items', 'id')],
             'form.quantity' => ['required', 'integer', 'min:1', 'max:1000000'],
-            'form.movement_date' => ['required', 'date', 'before_or_equal:today'],
+            'form.movement_date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
             'form.notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -210,7 +211,7 @@ class AtkRestockIndex extends Component
             'low' => AtkItem::query()->lowStock($lowStockThreshold)->count(),
             'restocked_today' => AtkStockMovement::query()
                 ->where('type', 'in')
-                ->whereDate('movement_date', now()->toDateString())
+                ->whereDate('movement_date', Wib::now()->toDateString())
                 ->count(),
         ];
 

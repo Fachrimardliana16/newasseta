@@ -107,6 +107,31 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
             });
     }
 
+    public function scopeFacilityAssignable(Builder $query): Builder
+    {
+        return $query
+            ->whereNotNull('email_verified_at')
+            ->whereHas('roles', function (Builder $query): void {
+                $query->whereIn('name', ['staff', 'staff_administrasi', 'staff_ob']);
+            });
+    }
+
+    public function isFacilityManager(): bool
+    {
+        return $this->can('view_all_facility_care')
+            || $this->hasAnyRole([
+                'super_admin',
+                'admin',
+                'kasubag',
+                'kabag',
+                'direksi',
+                'kanit',
+                'kacab',
+                'kasie_teknis',
+                'kasie_umum',
+            ]);
+    }
+
     public function isAgendaAssignable(): bool
     {
         return $this->email_verified_at !== null

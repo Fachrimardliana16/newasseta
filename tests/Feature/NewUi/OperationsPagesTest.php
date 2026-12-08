@@ -68,7 +68,7 @@ class OperationsPagesTest extends TestCase
 
         $report = ObWorkReport::query()->where('task', 'Menyapu ruang server')->firstOrFail();
 
-        $this->assertSame('in_progress', $report->status);
+        $this->assertSame('pending', $report->status);
         $this->assertSame($this->user->id, $report->users_id);
         $this->assertSame($this->user->name, $report->officer_name);
 

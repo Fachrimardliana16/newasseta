@@ -5,6 +5,7 @@ namespace App\Livewire\Records;
 use App\Models\Asset;
 use App\Models\AssetMonitoring;
 use App\Support\MasterOptions;
+use App\Support\Wib;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 
@@ -30,7 +31,7 @@ class AssetMonitoringForm extends RecordForm
                             'label' => 'Tanggal Monitoring',
                             'type' => 'date',
                             'required' => true,
-                            'default' => fn () => now()->toDateString(),
+                            'default' => fn () => Wib::now()->toDateString(),
                         ],
                         [
                             'key' => 'assets_id',

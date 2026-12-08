@@ -82,6 +82,7 @@
                         <a href="{{ route('app.agenda.index', ['period' => 'today']) }}" wire:navigate class="rounded-xl bg-white p-3 ring-1 ring-inset ring-slate-200/70 transition hover:ring-blue-200">
                             <p class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Hari Ini</p>
                             <p class="mt-1 text-xl font-semibold tabular-nums text-slate-900">{{ number_format($agendaTodayCount, 0, ',', '.') }}</p>
+                            <p class="mt-0.5 text-[10px] text-slate-400">{{ $agendaTodayCompletedCount }} selesai</p>
                         </a>
                         <a href="{{ route('app.agenda.index', ['period' => 'week']) }}" wire:navigate class="rounded-xl bg-white p-3 ring-1 ring-inset ring-slate-200/70 transition hover:ring-blue-200">
                             <p class="text-[10px] font-medium uppercase tracking-wide text-slate-400">7 Hari</p>

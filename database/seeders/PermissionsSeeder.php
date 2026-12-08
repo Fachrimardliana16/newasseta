@@ -68,6 +68,8 @@ class PermissionsSeeder extends Seeder
         foreach ([
             'approve_asset::requests',
             'view_all_agenda',
+            'view_all_facility_care',
+            'complete_facility_care',
             'page_ManageGeneral',
             'page_ManageMail',
             'page_ManualBook',

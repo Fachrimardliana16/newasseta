@@ -125,7 +125,7 @@
             <x-searchable-select
                 model="category"
                 :value="$category"
-                :options="$categories->pluck('name', 'id')->all()"
+                :options="$categories->pluck('display_name', 'id')->all()"
                 placeholder="Semua kategori"
                 live
             />
@@ -229,7 +229,7 @@
                 <dl class="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-xs">
                     <div class="min-w-0">
                         <dt class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Kategori</dt>
-                        <dd class="mt-0.5 truncate text-slate-700">{{ $asset->categoryAsset?->name ?? '-' }}</dd>
+                        <dd class="mt-0.5 truncate text-slate-700">{{ $asset->categoryAsset?->display_name ?? '-' }}</dd>
                     </div>
                     <div class="min-w-0">
                         <dt class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Pemegang</dt>
@@ -335,9 +335,9 @@
                                 <div class="min-w-0">
                                     <a href="{{ route('app.assets.show', $asset) }}" wire:navigate.hover title="{{ $asset->name }}" class="block truncate text-[13px] font-semibold leading-5 text-slate-900 transition group-hover:text-blue-700">{{ $asset->name }}</a>
                                     <p class="truncate text-[11px] leading-4 text-slate-500" title="{{ $asset->assets_number }}@if ($asset->brand) · {{ $asset->brand }} @endif">{{ $asset->assets_number }}@if ($asset->brand) · {{ $asset->brand }} @endif</p>
-                                    <p class="mt-0.5 flex min-w-0 items-center gap-1 text-[10px] leading-4 text-slate-500" title="{{ $asset->categoryAsset?->name ?? '-' }}">
+                                    <p class="mt-0.5 flex min-w-0 items-center gap-1 text-[10px] leading-4 text-slate-500" title="{{ $asset->categoryAsset?->display_name ?? '-' }}">
                                         <svg class="h-3 w-3 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
-                                        <span class="truncate">{{ $asset->categoryAsset?->name ?? '-' }}</span>
+                                        <span class="truncate">{{ $asset->categoryAsset?->display_name ?? '-' }}</span>
                                     </p>
                                 </div>
                             </td>

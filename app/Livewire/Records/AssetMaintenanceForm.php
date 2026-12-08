@@ -6,6 +6,7 @@ use App\Actions\RecordAssetMaintenanceAction;
 use App\Data\RecordAssetMaintenanceData;
 use App\Models\Asset;
 use App\Models\AssetMaintenance;
+use App\Support\Wib;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 
@@ -31,7 +32,7 @@ class AssetMaintenanceForm extends RecordForm
                             'label' => 'Tanggal Pemeliharaan',
                             'type' => 'date',
                             'required' => true,
-                            'default' => fn () => now()->toDateString(),
+                            'default' => fn () => Wib::now()->toDateString(),
                         ],
                         [
                             'key' => 'assets_id',

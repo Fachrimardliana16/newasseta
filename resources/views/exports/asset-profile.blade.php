@@ -276,7 +276,7 @@
             </tr>
             <tr>
                 <td class="label">Kategori</td>
-                <td class="value">{{ $asset->categoryAsset->name ?? '-' }}</td>
+                <td class="value">{{ $asset->categoryAsset->display_name ?? '-' }}</td>
             </tr>
             <tr>
                 <td class="label">Merk</td>

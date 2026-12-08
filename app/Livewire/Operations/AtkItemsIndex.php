@@ -7,6 +7,7 @@ use App\Models\AtkItem;
 use App\Models\AtkStockMovement;
 use App\Settings\GeneralSettings;
 use App\Support\ImageUpload;
+use App\Support\Wib;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -200,7 +201,7 @@ class AtkItemsIndex extends Component
                     'atk_item_id' => $item->id,
                     'type' => 'in',
                     'quantity' => $initialStock,
-                    'movement_date' => now()->toDateString(),
+                    'movement_date' => Wib::now()->toDateString(),
                     'notes' => 'Saldo awal barang',
                     'users_id' => auth()->id(),
                 ]);
@@ -257,7 +258,7 @@ class AtkItemsIndex extends Component
             'usageForm.atk_item_id' => ['required', 'uuid', Rule::exists('atk_items', 'id')],
             'usageForm.quantity' => ['required', 'integer', 'min:1', 'max:1000000'],
             'usageForm.recipient_name' => ['required', 'string', 'max:255'],
-            'usageForm.movement_date' => ['required', 'date', 'before_or_equal:today'],
+            'usageForm.movement_date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
             'usageForm.notes' => ['nullable', 'string', 'max:1000'],
             'usagePhoto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
@@ -390,7 +391,7 @@ class AtkItemsIndex extends Component
             'atk_item_id' => '',
             'quantity' => 1,
             'recipient_name' => '',
-            'movement_date' => now()->toDateString(),
+            'movement_date' => Wib::now()->toDateString(),
             'notes' => '',
         ];
         $this->usagePhoto = null;

@@ -454,7 +454,7 @@
                         <div class="asset-number">{{ $asset->assets_number }}</div>
                         <div class="asset-name">{{ Str::limit($asset->name, 50) }}</div>
                         <div class="asset-meta">
-                            <span class="asset-category">{{ $asset->categoryAsset->name ?? 'Umum' }}</span>
+                            <span class="asset-category">{{ $asset->categoryAsset->display_name ?? 'Umum' }}</span>
                             @if($asset->brand)
                             <span class="asset-brand">{{ $asset->brand }}</span>
                             @endif

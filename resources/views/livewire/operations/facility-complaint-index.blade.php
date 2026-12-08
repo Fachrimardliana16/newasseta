@@ -65,6 +65,18 @@
                     </div>
 
                     <div>
+                        <label for="complaint-assignee" class="mb-1.5 block text-sm font-medium text-slate-700">Ditugaskan kepada</label>
+                        <select id="complaint-assignee" wire:model="form.assigned_to" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20">
+                            <option value="">Belum ditugaskan</option>
+                            @foreach ($assigneeOptions as $assignee)
+                                <option value="{{ $assignee->id }}">{{ $assignee->name }} ({{ $assignee->username }})</option>
+                            @endforeach
+                        </select>
+                        <p class="mt-1.5 text-xs text-slate-500">Petugas ini yang dapat melihat dan menyelesaikan pengaduan.</p>
+                        @error('form.assigned_to') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
                         <label for="complaint-photo" class="mb-1.5 block text-sm font-medium text-slate-700">Foto Kondisi</label>
                         @if ($photo)
                             <div class="mb-2 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2">

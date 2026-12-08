@@ -6,6 +6,7 @@ use App\Models\PettyCashDeposit;
 use App\Services\Fuel\PettyCashLedgerService;
 use App\Support\AdminActivity;
 use App\Support\ImageUpload;
+use App\Support\Wib;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -38,7 +39,7 @@ class DepositForm extends Component
         );
 
         $this->form = [
-            'date' => $this->deposit?->date?->format('Y-m-d') ?? now()->toDateString(),
+            'date' => $this->deposit?->date?->format('Y-m-d') ?? Wib::now()->toDateString(),
             'amount' => $this->deposit?->amount ?? '',
             'description' => $this->deposit?->description ?? '',
             'receipt' => $this->deposit?->receipt,
@@ -60,7 +61,7 @@ class DepositForm extends Component
         );
 
         $this->validate([
-            'form.date' => ['required', 'date', 'before_or_equal:today'],
+            'form.date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
             'form.amount' => ['required', 'numeric', 'min:1'],
             'form.description' => ['nullable', 'string', 'max:1000'],
             'receiptUpload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
