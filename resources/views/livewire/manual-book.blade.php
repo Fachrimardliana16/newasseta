@@ -241,6 +241,7 @@
                         <div class="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
                             Percobaan login dibatasi 5 kali per menit. Bila berhasil masuk, hitungan otomatis direset. Lupa password? Gunakan tautan <strong>Lupa password</strong> pada halaman login atau hubungi Admin Aplikasi.
                         </div>
+                        <p class="mt-2 text-xs text-slate-500">Belum punya akun? Klik <strong>Daftar di sini</strong> pada halaman login, isi formulir registrasi, lalu tunggu verifikasi Super Admin. Akun belum dapat digunakan sebelum diverifikasi.</p>
                     </div>
 
                     <div>
@@ -529,17 +530,23 @@
 
                 <div class="mt-4 space-y-4 text-sm leading-relaxed text-slate-600">
                     <div>
-                        <h3 class="text-sm font-semibold text-slate-900">7.1 Menambah Pengguna</h3>
+                        <h3 class="text-sm font-semibold text-slate-900">7.1 Registrasi &amp; Verifikasi Pengguna</h3>
+                        <p class="mt-1">Pengguna dapat mendaftar sendiri melalui tautan <strong>Daftar di sini</strong> di halaman login. Akun tersimpan dalam status belum terverifikasi dan belum bisa digunakan. Super Admin membuka <strong>Panel Admin &gt; Pengguna</strong>, lalu menekan tombol <strong>Verifikasi</strong> pada akun tersebut. Setelah diverifikasi, akun otomatis mendapat role Staff dan dapat masuk. Role dapat disesuaikan kemudian melalui Ubah Pengguna.</p>
+                        <p class="mt-1 text-xs text-slate-500">Formulir registrasi dilindungi pembatasan percobaan, honeypot, dan validasi password. Verifikasi hanya dapat dilakukan Super Admin; tautan email tidak mengaktifkan akun secara mandiri.</p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-900">7.2 Menambah Pengguna dari Panel Admin</h3>
                         <ol class="mt-1 list-decimal space-y-1.5 pl-5">
                             <li>Buka <strong>Panel Admin &gt; Pengguna</strong>, lalu klik tambah pengguna.</li>
                             <li>Isi username, email, nama depan dan belakang.</li>
-                            <li>Tentukan role pengguna.</li>
+                            <li>Tentukan role pengguna dan centang verifikasi bila akun langsung aktif.</li>
                             <li>Isi password dan konfirmasi, lalu simpan.</li>
                             <li>Bagikan username dan password awal secara aman; minta pengguna menggantinya melalui menu profil.</li>
                         </ol>
                     </div>
                     <div>
-                        <h3 class="text-sm font-semibold text-slate-900">7.2 Role &amp; Permission</h3>
+                        <h3 class="text-sm font-semibold text-slate-900">7.3 Role &amp; Permission</h3>
                         <ul class="mt-1 list-disc space-y-1 pl-5">
                             <li>Buka <strong>Panel Admin &gt; Role &amp; Permission</strong>.</li>
                             <li>Setiap role memiliki daftar izin yang menentukan menu dan aksi yang dapat dilakukan.</li>
@@ -548,7 +555,7 @@
                         </ul>
                     </div>
                     <div>
-                        <h3 class="text-sm font-semibold text-slate-900">7.3 Menonaktifkan / Menghapus Pengguna</h3>
+                        <h3 class="text-sm font-semibold text-slate-900">7.4 Menonaktifkan / Menghapus Pengguna</h3>
                         <ul class="mt-1 list-disc space-y-1 pl-5">
                             <li>Hapus pengguna dari <strong>Panel Admin &gt; Pengguna</strong>. Sistem menolak penghapusan bila pengguna masih terhubung dengan data penting.</li>
                             <li>Sebelum menghapus, pindahkan atau selesaikan data yang masih menjadi tanggung jawab pengguna.</li>
@@ -556,7 +563,7 @@
                         </ul>
                     </div>
                     <div>
-                        <h3 class="text-sm font-semibold text-slate-900">7.4 Master Pegawai &amp; Organisasi</h3>
+                        <h3 class="text-sm font-semibold text-slate-900">7.5 Master Pegawai &amp; Organisasi</h3>
                         <p class="mt-1">Data pegawai, bagian, sub bagian, jabatan, serta cabang &amp; unit dikelola dari Panel Admin. Data ini dipakai saat menempatkan aset dan menugaskan pekerjaan.</p>
                     </div>
                 </div>

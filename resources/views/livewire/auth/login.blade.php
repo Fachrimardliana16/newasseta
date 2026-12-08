@@ -82,7 +82,9 @@
         </form>
 
         <div class="mt-5 border-t border-slate-100 pt-4 text-center text-[11px] leading-relaxed text-slate-500">
-            Registrasi akun hanya dapat dilakukan oleh <span class="font-semibold text-slate-700">Super Admin</span> atau <span class="font-semibold text-slate-700">Admin</span> melalui panel administrasi.
+            Belum punya akun?
+            <a href="{{ route('app.register') }}" wire:navigate class="font-semibold text-blue-700 transition hover:text-blue-900">Daftar di sini</a>
+            <span class="mt-1 block text-slate-400">Akun baru aktif setelah diverifikasi Super Admin.</span>
         </div>
     </div>
 

@@ -336,7 +336,7 @@ class AdminPanelTest extends TestCase
         ]);
     }
 
-    public function test_email_verification_link_marks_the_email_as_verified(): void
+    public function test_email_verification_link_does_not_verify_an_account(): void
     {
         $user = User::factory()->create([
             'username' => 'belum-verifikasi',
@@ -353,7 +353,7 @@ class AdminPanelTest extends TestCase
             ->get($url)
             ->assertRedirect(route('app.dashboard'));
 
-        $this->assertNotNull($user->fresh()->email_verified_at);
+        $this->assertNull($user->fresh()->email_verified_at);
     }
 
     public function test_general_settings_can_update_atk_low_stock_threshold(): void

@@ -157,12 +157,10 @@
                             </td>
                             <td class="px-4 py-3 align-top">
                                 <div class="flex items-center justify-end gap-1">
-                                    @if (! $user->email_verified_at)
-                                        @can('update_user')
-                                            <button type="button" wire:click="verifyEmail('{{ $user->id }}')" wire:confirm="Verifikasi email {{ $user->email }}?" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-700" title="Verifikasi email" aria-label="Verifikasi email {{ $user->username }}">
-                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                            </button>
-                                        @endcan
+                                    @if (! $user->email_verified_at && $isSuperAdmin)
+                                        <button type="button" wire:click="verifyEmail('{{ $user->id }}')" wire:confirm="Verifikasi akun {{ $user->username }}?" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-700" title="Verifikasi akun" aria-label="Verifikasi akun {{ $user->username }}">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        </button>
                                     @endif
                                     @can('update_user')
                                         <a href="{{ route('app.admin.users.edit', $user) }}" wire:navigate class="rounded-lg p-1.5 text-slate-400 transition hover:bg-blue-50 hover:text-blue-700" title="Ubah pengguna" aria-label="Ubah pengguna {{ $user->username }}">
@@ -225,10 +223,8 @@
                     @endif
                 </div>
                 <div class="mt-3 flex items-center justify-end gap-1 border-t border-slate-100 pt-3">
-                    @if (! $user->email_verified_at)
-                        @can('update_user')
-                            <button type="button" wire:click="verifyEmail('{{ $user->id }}')" wire:confirm="Verifikasi email {{ $user->email }}?" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">Verifikasi</button>
-                        @endcan
+                    @if (! $user->email_verified_at && $isSuperAdmin)
+                        <button type="button" wire:click="verifyEmail('{{ $user->id }}')" wire:confirm="Verifikasi akun {{ $user->username }}?" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">Verifikasi</button>
                     @endif
                     @can('update_user')
                         <a href="{{ route('app.admin.users.edit', $user) }}" wire:navigate class="rounded-lg p-2 text-slate-500 hover:bg-blue-50 hover:text-blue-700" aria-label="Ubah pengguna {{ $user->username }}">

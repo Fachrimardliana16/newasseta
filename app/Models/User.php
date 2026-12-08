@@ -100,14 +100,17 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
      */
     public function scopeAgendaAssignable(Builder $query): Builder
     {
-        return $query->whereHas('roles', function (Builder $query): void {
-            $query->whereIn('name', self::AGENDA_ASSIGNABLE_ROLES);
-        });
+        return $query
+            ->whereNotNull('email_verified_at')
+            ->whereHas('roles', function (Builder $query): void {
+                $query->whereIn('name', self::AGENDA_ASSIGNABLE_ROLES);
+            });
     }
 
     public function isAgendaAssignable(): bool
     {
-        return $this->hasAnyRole(self::AGENDA_ASSIGNABLE_ROLES);
+        return $this->email_verified_at !== null
+            && $this->hasAnyRole(self::AGENDA_ASSIGNABLE_ROLES);
     }
 
     /**

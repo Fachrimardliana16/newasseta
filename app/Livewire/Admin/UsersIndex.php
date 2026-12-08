@@ -132,17 +132,36 @@ class UsersIndex extends Component
 
     public function verifyEmail(string $id): void
     {
-        abort_unless(auth()->user()?->can('update_user'), 403);
+        abort_unless(auth()->user()?->isSuperAdmin(), 403);
 
         $user = User::query()->findOrFail($id);
+
+        if ($user->hasVerifiedEmail()) {
+            $this->flashType = 'success';
+            $this->flashMessage = 'Akun '.$user->username.' sudah diverifikasi.';
+
+            return;
+        }
+
         $user->forceFill(['email_verified_at' => now()])->save();
 
-        AdminActivity::log('verification_verified', 'Email pengguna diverifikasi admin', $user, [
+        if ($user->roles()->count() === 0) {
+            $staffRole = Role::query()
+                ->where('name', 'staff')
+                ->where('guard_name', 'web')
+                ->first();
+
+            if ($staffRole !== null) {
+                $user->assignRole($staffRole);
+            }
+        }
+
+        AdminActivity::log('verification_verified', 'Akun pengguna diverifikasi super admin', $user, [
             'username' => $user->username,
         ]);
 
         $this->flashType = 'success';
-        $this->flashMessage = 'Email '.$user->username.' berhasil diverifikasi.';
+        $this->flashMessage = 'Akun '.$user->username.' berhasil diverifikasi.';
     }
 
     public function delete(string $id): void
