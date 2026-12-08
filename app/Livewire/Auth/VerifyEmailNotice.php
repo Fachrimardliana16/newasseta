@@ -7,7 +7,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.guest')]
-#[Title('Verifikasi Email')]
+#[Title('Menunggu Verifikasi — Asseta')]
 class VerifyEmailNotice extends Component
 {
     public function render()

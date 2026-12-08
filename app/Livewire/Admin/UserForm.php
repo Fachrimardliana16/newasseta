@@ -3,9 +3,9 @@
 namespace App\Livewire\Admin;
 
 use App\Models\User;
-use App\Settings\MailSettings;
 use App\Support\AdminActivity;
 use App\Support\ImageUpload;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -46,7 +46,7 @@ class UserForm extends Component
     public function mount(?User $user = null): void
     {
         $actor = auth()->user();
-        $this->user = $user;
+        $this->user = $user?->exists ? $user : null;
 
         if ($this->user) {
             abort_unless($actor?->can('update_user'), 403);
@@ -89,7 +89,12 @@ class UserForm extends Component
         $isEditing = (bool) ($this->user?->exists);
         abort_unless(auth()->user()?->can($isEditing ? 'update_user' : 'create_user'), 403);
 
-        $currentRoleId = $isEditing ? $this->user?->roles->first()?->getKey() : null;
+        $actor = auth()->user();
+        $canVerifyAccount = $actor instanceof User && $actor->isSuperAdmin();
+
+        $currentRoleId = $isEditing && $this->user !== null
+            ? $this->user->roles->first()?->getKey()
+            : null;
         $requestedRoleId = $this->canManageRoles ? ($this->form['role_id'] ?? null) : $currentRoleId;
         $roleWillChange = $this->canManageRoles && (string) $requestedRoleId !== (string) $currentRoleId;
 
@@ -127,13 +132,13 @@ class UserForm extends Component
 
         if (! $isEditing) {
             $data['password'] = $this->form['password'];
-            $data['email_verified_at'] = $this->form['verify_email_now'] ? now() : null;
+            $data['email_verified_at'] = $canVerifyAccount && $this->form['verify_email_now'] ? now() : null;
         }
 
         $user = $isEditing ? $this->user : new User;
         $user->fill($data);
 
-        if ($isEditing && $this->form['verify_email_now'] && ! $user->email_verified_at) {
+        if ($isEditing && $canVerifyAccount && $this->form['verify_email_now'] && ! $user->email_verified_at) {
             $user->email_verified_at = now();
         }
 
@@ -182,31 +187,11 @@ class UserForm extends Component
             }
         }
 
-        if (! $isEditing && ! $user->email_verified_at && ! $this->sendVerificationEmail($user)) {
-            session()->flash('error', $this->flashMessage);
+        if (! $isEditing && ! $user->email_verified_at) {
+            session()->flash('status', 'Pengguna dibuat. Akun menunggu verifikasi Super Admin sebelum dapat digunakan.');
         }
 
         $this->redirectRoute('app.admin.users.index', navigate: true);
-    }
-
-    public function resendVerification(): void
-    {
-        abort_unless(auth()->user()?->can('update_user') && $this->user, 403);
-
-        if ($this->user->email_verified_at) {
-            $this->flashType = 'success';
-            $this->flashMessage = 'Email pengguna sudah terverifikasi.';
-
-            return;
-        }
-
-        if ($this->sendVerificationEmail($this->user)) {
-            AdminActivity::log('verification_resent', 'Email verifikasi dikirim ulang', $this->user, [
-                'email' => $this->user->email,
-            ]);
-            $this->flashType = 'success';
-            $this->flashMessage = 'Email verifikasi berhasil dikirim ke '.$this->user->email.'.';
-        }
     }
 
     public function updatePassword(): void
@@ -260,23 +245,8 @@ class UserForm extends Component
         }
     }
 
-    private function sendVerificationEmail(User $user): bool
-    {
-        try {
-            app(MailSettings::class)->loadMailSettingsToConfig();
-            $user->sendEmailVerificationNotification();
-
-            return true;
-        } catch (\Throwable $exception) {
-            $this->flashType = 'error';
-            $this->flashMessage = 'Email verifikasi gagal dikirim: '.$exception->getMessage();
-
-            return false;
-        }
-    }
-
     /**
-     * @return \Illuminate\Database\Eloquent\Collection<int, Role>
+     * @return Collection<int, Role>
      */
     private function allowedRoles()
     {
@@ -296,6 +266,7 @@ class UserForm extends Component
             'roles' => $this->allowedRoles(),
             'avatarUrl' => $this->user?->getFirstMediaUrl('avatars', 'thumb'),
             'editing' => (bool) ($this->user?->exists),
+            'canVerifyAccount' => (bool) auth()->user()?->isSuperAdmin(),
             'needsRolePassword' => $needsRolePassword,
             'currentRoleName' => $this->user?->roles->first()?->getAttribute('name'),
             'roleLabel' => fn (?string $name) => $name ? Str::headline($name) : 'Tanpa role',

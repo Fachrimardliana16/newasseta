@@ -125,7 +125,7 @@
                     </div>
                 @endif
 
-                @if (! $editing)
+                @if (! $editing && $canVerifyAccount)
                     <label class="mt-4 flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
                         <input type="checkbox" wire:model="form.verify_email_now" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
                         <span>
@@ -159,13 +159,6 @@
                             <dd class="font-medium text-slate-700">{{ $user->created_at?->format('d M Y') ?? '-' }}</dd>
                         </div>
                     </dl>
-
-                    @if (! $user->email_verified_at)
-                        <button type="button" wire:click="resendVerification" wire:loading.attr="disabled" wire:target="resendVerification" class="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 disabled:cursor-wait disabled:opacity-60">
-                            <span wire:loading.remove wire:target="resendVerification">Kirim Ulang Verifikasi</span>
-                            <span wire:loading wire:target="resendVerification">Mengirim…</span>
-                        </button>
-                    @endif
                 </section>
             @endif
 

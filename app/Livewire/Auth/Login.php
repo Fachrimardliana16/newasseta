@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Auth;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -50,13 +51,24 @@ class Login extends Component
             ]);
         }
 
+        $user = Auth::user();
+
+        if (! $user instanceof User || ! $user->hasVerifiedEmail()) {
+            Auth::logout();
+            session()->invalidate();
+            session()->regenerateToken();
+
+            throw ValidationException::withMessages([
+                'username' => 'Akun Anda belum diverifikasi oleh Super Admin. Hubungi admin untuk mengaktifkan akun.',
+            ]);
+        }
+
         RateLimiter::clear($throttleKey);
         session()->regenerate();
 
-        $user = Auth::user();
-        $user?->forceFill(['last_login_at' => now()])->saveQuietly();
+        $user->forceFill(['last_login_at' => now()])->saveQuietly();
 
-        if ($user?->hasRole('staff_ob') && ! $user->hasAnyRole(['super_admin', 'admin', 'staff_administrasi'])) {
+        if ($user->hasRole('staff_ob') && ! $user->hasAnyRole(['super_admin', 'admin', 'staff_administrasi'])) {
             session()->forget('url.intended');
 
             return redirect()->route('app.ob-reports');

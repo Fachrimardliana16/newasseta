@@ -41,6 +41,7 @@ use App\Livewire\Assets\AssetMapIndex;
 use App\Livewire\Assets\AssetShow;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
+use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Auth\VerifyEmailNotice;
 use App\Livewire\Dashboard;
@@ -198,29 +199,24 @@ Route::middleware(['auth'])->group(function () {
 Route::get('/asset/scan/{id}', [AssetBarcodeController::class, 'scanRedirect'])
     ->name('asset.scan');
 
-// Email verification links sent by the new Blade UI.
+// Account verification is handled by a Super Admin in the admin panel. Signed
+// email links can no longer activate an account on their own.
 Route::get('/email/verify/{id}/{hash}', function (Request $request, string $id, string $hash) {
     $user = User::query()->findOrFail($id);
 
     abort_unless(hash_equals(sha1($user->getEmailForVerification()), $hash), 403);
 
-    if (! $user->hasVerifiedEmail()) {
-        $user->markEmailAsVerified();
-    }
-
     return redirect()
         ->route(Auth::check() ? 'app.dashboard' : 'app.login')
-        ->with('status', 'Email berhasil diverifikasi.');
+        ->with('status', 'Verifikasi akun dilakukan oleh Super Admin. Hubungi admin bila akun Anda belum aktif.');
 })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
 
 Route::get('/app/email/verify', VerifyEmailNotice::class)
     ->middleware(EnsureAppAuthenticated::class)
     ->name('verification.notice');
 
-Route::post('/email/verification-notification', function (Request $request) {
-    $request->user()?->sendEmailVerificationNotification();
-
-    return back()->with('status', 'Tautan verifikasi baru sudah dikirim.');
+Route::post('/email/verification-notification', function () {
+    return back()->with('status', 'Verifikasi akun dilakukan oleh Super Admin. Hubungi admin bila akun Anda belum aktif.');
 })->middleware([EnsureAppAuthenticated::class, 'throttle:6,1'])->name('verification.send');
 
 /*
@@ -235,6 +231,7 @@ Route::prefix('app')->group(function () {
 
 Route::prefix('app')->name('app.')->group(function () {
     Route::get('login', Login::class)->name('login');
+    Route::get('register', Register::class)->name('register');
 
     Route::post('logout', function (Request $request) {
         Auth::logout();

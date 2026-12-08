@@ -159,7 +159,7 @@
                 <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
                     <div>
                         <h2 class="text-base font-semibold text-slate-900">Akun User Baru</h2>
-                        <p class="mt-0.5 text-xs text-slate-500">Akun langsung diverifikasi dan dipilih untuk pegawai ini.</p>
+                        <p class="mt-0.5 text-xs text-slate-500">{{ auth()->user()?->isSuperAdmin() ? 'Akun langsung diverifikasi dan dipilih untuk pegawai ini.' : 'Akun dibuat untuk pegawai ini dan menunggu verifikasi Super Admin.' }}</p>
                     </div>
                     <button type="button" wire:click="closeUserModal" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label="Tutup"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>

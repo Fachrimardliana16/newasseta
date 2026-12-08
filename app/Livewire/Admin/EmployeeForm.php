@@ -10,6 +10,7 @@ use App\Models\MasterSubDepartments;
 use App\Models\User;
 use App\Support\AdminActivity;
 use App\Support\MasterOptions;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -147,7 +148,7 @@ class EmployeeForm extends Component
             'firstname' => $validated['userForm']['firstname'],
             'lastname' => $validated['userForm']['lastname'],
             'password' => $validated['userForm']['password'],
-            'email_verified_at' => now(),
+            'email_verified_at' => $actor->isSuperAdmin() ? now() : null,
         ]);
 
         $user->syncRoles([$role->name]);
@@ -304,7 +305,7 @@ class EmployeeForm extends Component
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Collection<int, Role>
+     * @return Collection<int, Role>
      */
     private function allowedRoles()
     {
