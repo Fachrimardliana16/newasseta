@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -78,6 +79,12 @@ class AgendaIndex extends Component
     public string $completionNotes = '';
 
     public $completionPhoto = null;
+
+    public bool $shareOpen = false;
+
+    public ?string $shareAgendaId = null;
+
+    public string $shareUrl = '';
 
     public string $flashMessage = '';
 
@@ -311,6 +318,62 @@ class AgendaIndex extends Component
         $this->flashMessage = 'Agenda "'.$agenda->title.'" dibuka kembali.';
     }
 
+    public function openShare(string $id): void
+    {
+        $user = auth()->user();
+        abort_unless($user instanceof User, 403);
+
+        abort_unless($user->isAgendaManager() && $user->can('update_agenda'), 403);
+
+        $agenda = Agenda::query()->findOrFail($id);
+
+        if ($agenda->share_token === null) {
+            $agenda->forceFill(['share_token' => $this->newShareToken()])->save();
+
+            AdminActivity::log('shared', 'Tautan publik agenda dibuat', $agenda, [
+                'title' => $agenda->title,
+                'start_date' => $agenda->start_date->toDateString(),
+            ]);
+        }
+
+        $this->shareAgendaId = (string) $agenda->getKey();
+        $this->shareUrl = route('agenda.public', $agenda->share_token);
+        $this->shareOpen = true;
+
+        $this->closeModal();
+        $this->resetValidation();
+    }
+
+    public function closeShare(): void
+    {
+        $this->shareOpen = false;
+        $this->shareAgendaId = null;
+        $this->shareUrl = '';
+        $this->resetValidation();
+    }
+
+    public function revokeShare(): void
+    {
+        $user = auth()->user();
+        abort_unless($user instanceof User, 403);
+
+        abort_unless($user->isAgendaManager() && $user->can('update_agenda'), 403);
+        abort_if($this->shareAgendaId === null, 403);
+
+        $agenda = Agenda::query()->findOrFail($this->shareAgendaId);
+        $agenda->forceFill(['share_token' => null])->save();
+
+        AdminActivity::log('share_revoked', 'Tautan publik agenda dicabut', $agenda, [
+            'title' => $agenda->title,
+            'start_date' => $agenda->start_date->toDateString(),
+        ]);
+
+        $this->closeShare();
+
+        $this->flashType = 'success';
+        $this->flashMessage = 'Tautan publik agenda "'.$agenda->title.'" dicabut.';
+    }
+
     public function delete(string $id): void
     {
         $user = auth()->user();
@@ -331,10 +394,11 @@ class AgendaIndex extends Component
             $agenda->recurrenceChildren()->update([
                 'deleted_by' => $user->getKey(),
                 'deleted_at' => now(),
+                'share_token' => null,
             ]);
         }
 
-        $agenda->forceFill(['deleted_by' => $user->getKey()])->saveQuietly();
+        $agenda->forceFill(['deleted_by' => $user->getKey(), 'share_token' => null])->saveQuietly();
         $agenda->delete();
 
         $this->flashType = 'success';
@@ -448,6 +512,10 @@ class AgendaIndex extends Component
             ? Agenda::query()->find($this->completingId)
             : null;
 
+        $shareAgenda = $this->shareOpen && $this->shareAgendaId !== null
+            ? Agenda::query()->find($this->shareAgendaId)
+            : null;
+
         return view('livewire.agenda.agenda-index', [
             'weeks' => $weeks,
             'weekdayLabels' => self::WEEKDAY_SHORT,
@@ -480,7 +548,17 @@ class AgendaIndex extends Component
             'modalTitle' => $modalTitle,
             'modalAgendas' => $modalAgendas,
             'completionAgenda' => $completionAgenda,
+            'shareAgenda' => $shareAgenda,
         ]);
+    }
+
+    private function newShareToken(): string
+    {
+        do {
+            $token = Str::random(64);
+        } while (Agenda::withTrashed()->where('share_token', $token)->exists());
+
+        return $token;
     }
 
     /**

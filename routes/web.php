@@ -13,6 +13,7 @@ use App\Http\Controllers\Fuel\FuelVehicleImportTemplateController;
 use App\Http\Controllers\MaintenanceInvoiceController;
 use App\Http\Controllers\MutationDocumentController;
 use App\Http\Controllers\PettyCash\PettyCashReportController;
+use App\Http\Controllers\PublicAgendaController;
 use App\Http\Controllers\PurchaseInvoiceController;
 use App\Http\Controllers\ReportVerificationController;
 use App\Http\Middleware\EnsureAdminAccess;
@@ -135,6 +136,13 @@ Route::get('/v/{code}', [ReportVerificationController::class, 'showByCode'])
 Route::get('/verifikasi-laporan', [ReportVerificationController::class, 'show'])
     ->middleware('signed')
     ->name('reports.verify');
+
+// Public agenda share link. The token is a random 64-character secret; the
+// public page only exposes agenda details, never completion proof or assignees.
+Route::get('/agenda/{token}', PublicAgendaController::class)
+    ->where('token', '[A-Za-z0-9]{64}')
+    ->middleware('throttle:60,1')
+    ->name('agenda.public');
 
 // Asset Routes
 Route::middleware(['auth'])->group(function () {

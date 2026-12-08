@@ -370,6 +370,9 @@
                                     <button type="button" wire:click="reopen('{{ $agenda->getKey() }}')" wire:confirm="Buka kembali agenda ini? Bukti penyelesaian yang tersimpan akan dihapus." class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50">Buka Kembali</button>
                                 @endif
                                 @if ($canManage)
+                                    <button type="button" wire:click="openShare('{{ $agenda->getKey() }}')" class="rounded-lg border border-blue-200 px-2.5 py-1.5 text-[11px] font-semibold text-blue-700 transition hover:bg-blue-50">Bagikan</button>
+                                @endif
+                                @if ($canManage)
                                     <a href="{{ route('app.agenda.edit', $agenda) }}" wire:navigate class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50">Edit</a>
                                 @endif
                                 @if ($canDelete)
@@ -455,6 +458,66 @@
                         <button type="submit" wire:loading.attr="disabled" wire:target="submitCompletion" class="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-60">Simpan &amp; Selesaikan</button>
                     </div>
                 </form>
+            </div>
+        </div>
+    @endif
+
+    @if ($shareOpen && $shareAgenda)
+        <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="share-modal-title" wire:click.self="closeShare">
+            <div class="w-full max-w-md overflow-hidden rounded-t-3xl bg-white shadow-xl sm:rounded-2xl">
+                <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                    <div class="min-w-0">
+                        <h2 id="share-modal-title" class="text-sm font-semibold text-slate-900">Bagikan Agenda</h2>
+                        <p class="mt-0.5 truncate text-xs text-slate-500">{{ $shareAgenda->title }}</p>
+                    </div>
+                    <button type="button" wire:click="closeShare" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <div
+                    class="space-y-3 p-4"
+                    x-data="{
+                        copied: false,
+                        copy() {
+                            const input = this.$refs.shareUrl;
+                            const done = () => {
+                                this.copied = true;
+                                setTimeout(() => { this.copied = false; }, 2000);
+                            };
+
+                            input.focus();
+                            input.select();
+                            input.setSelectionRange(0, input.value.length);
+
+                            if (navigator.clipboard && window.isSecureContext) {
+                                navigator.clipboard.writeText(input.value).then(done).catch(() => {
+                                    document.execCommand('copy');
+                                    done();
+                                });
+                            } else {
+                                document.execCommand('copy');
+                                done();
+                            }
+                        }
+                    }"
+                >
+                    <p class="text-xs leading-relaxed text-slate-500">Siapa pun yang memiliki tautan ini dapat melihat agenda tanpa perlu masuk. Bukti penyelesaian dan data penugasan tidak ditampilkan.</p>
+
+                    <div class="flex gap-2">
+                        <input x-ref="shareUrl" type="text" readonly value="{{ $shareUrl }}" class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        <button type="button" @click="copy()" class="shrink-0 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 transition hover:bg-blue-100" x-text="copied ? 'Tersalin' : 'Salin'">Salin</button>
+                    </div>
+
+                    <a href="{{ $shareUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-900">Buka halaman publik</a>
+
+                    <p class="text-[10px] leading-relaxed text-slate-400">Tautan ini bersifat rahasia. Cabut kapan saja agar tidak bisa diakses lagi.</p>
+                </div>
+
+                <div class="flex justify-end gap-2 border-t border-slate-100 p-4">
+                    <button type="button" wire:click="revokeShare" wire:confirm="Cabut tautan publik agenda ini? Tautan lama tidak akan bisa dibuka lagi." class="rounded-xl border border-rose-200 px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50">Cabut Tautan</button>
+                    <button type="button" wire:click="closeShare" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50">Tutup</button>
+                </div>
             </div>
         </div>
     @endif
