@@ -389,16 +389,16 @@
                             >
                                 @php $headerAvatar = auth()->user()?->getFirstMediaUrl('avatars', 'thumb'); @endphp
                                 <span class="relative inline-flex shrink-0 items-center justify-center">
-                                    <span class="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-blue-600 to-blue-900 text-xs font-semibold text-white shadow-sm ring-2 ring-white">
+                                    <span class="profile-avatar-ring flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-blue-600 to-blue-900 text-xs font-semibold text-white shadow-sm ring-2">
                                         @if ($headerAvatar)
                                             <img src="{{ $headerAvatar }}" alt="{{ auth()->user()?->name }}" class="h-full w-full object-cover">
                                         @else
                                             {{ strtoupper(substr(auth()->user()?->firstname ?? 'U', 0, 1)) }}
                                         @endif
                                     </span>
-                                    <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-400 shadow-sm" aria-hidden="true"></span>
+                                    <span class="profile-status-dot absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 bg-emerald-400 shadow-sm" aria-hidden="true"></span>
                                 </span>
-                                <span class="hidden max-w-[150px] truncate text-sm font-medium leading-none text-slate-700 sm:block">{{ auth()->user()?->name }}</span>
+                                <span class="hidden max-w-[150px] truncate py-0.5 text-sm font-medium capitalize leading-normal text-slate-700 sm:block">{{ auth()->user()?->name }}</span>
                                 <svg class="hidden h-4 w-4 shrink-0 text-slate-400 sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
                             </button>
 
