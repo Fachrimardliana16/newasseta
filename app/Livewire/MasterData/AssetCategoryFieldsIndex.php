@@ -29,6 +29,8 @@ class AssetCategoryFieldsIndex extends Component
 
     public string $flashType = 'success';
 
+    public bool $boundaryEnabled = false;
+
     public function mount(): void
     {
         abort_unless(auth()->user()?->can('view_any_master::assets::category'), 403);
@@ -38,6 +40,7 @@ class AssetCategoryFieldsIndex extends Component
         }
 
         $this->resetForm();
+        $this->syncBoundaryFlag();
     }
 
     public function updatedCategoryId(): void
@@ -45,6 +48,29 @@ class AssetCategoryFieldsIndex extends Component
         $this->formOpen = false;
         $this->editingId = null;
         $this->resetForm();
+        $this->syncBoundaryFlag();
+    }
+
+    public function toggleBoundary(): void
+    {
+        abort_unless(auth()->user()?->can('update_master::assets::category'), 403);
+        abort_if($this->categoryId === '', 403);
+
+        $category = MasterAssetsCategory::query()->findOrFail($this->categoryId);
+        $category->boundary_enabled = ! $category->boundary_enabled;
+        $category->save();
+
+        $this->boundaryEnabled = $category->boundary_enabled;
+
+        AdminActivity::log('updated', 'Pengaturan batas polygon kategori aset diperbarui', $category, [
+            'category_id' => $category->getKey(),
+            'boundary_enabled' => $category->boundary_enabled,
+        ]);
+
+        $this->flashType = 'success';
+        $this->flashMessage = $category->boundary_enabled
+            ? 'Editor batas polygon diaktifkan untuk kategori ini.'
+            : 'Editor batas polygon dinonaktifkan untuk kategori ini.';
     }
 
     public function openCreate(): void
@@ -192,6 +218,14 @@ class AssetCategoryFieldsIndex extends Component
             'fields' => $fields,
             'types' => AssetCategoryField::TYPES,
         ]);
+    }
+
+    private function syncBoundaryFlag(): void
+    {
+        $this->boundaryEnabled = $this->categoryId !== ''
+            && (bool) MasterAssetsCategory::query()
+                ->whereKey($this->categoryId)
+                ->value('boundary_enabled');
     }
 
     private function resetForm(): void

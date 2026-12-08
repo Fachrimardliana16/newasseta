@@ -3,6 +3,7 @@
 namespace App\Livewire\Assets;
 
 use App\Models\Asset;
+use App\Support\GeoBoundary;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -26,8 +27,11 @@ class AssetMapIndex extends Component
                 'latestMutation.AssetsMutationemployee',
                 'latestMutation.AssetsMutationlocation',
             ])
-            ->whereNotNull('latitude')
-            ->whereNotNull('longitude')
+            ->where(function ($query): void {
+                $query->where(function ($query): void {
+                    $query->whereNotNull('latitude')->whereNotNull('longitude');
+                })->orWhereNotNull('boundary_geojson');
+            })
             ->orderBy('name')
             ->get()
             ->map(function (Asset $asset): array {
@@ -35,6 +39,7 @@ class AssetMapIndex extends Component
                 $holder = $mutation?->AssetsMutationemployee?->name
                     ?? $mutation?->AssetsMutationlocation?->name
                     ?? 'Di Gudang';
+                $boundary = $asset->boundaryPoints();
 
                 return [
                     'id' => (string) $asset->getKey(),
@@ -45,8 +50,10 @@ class AssetMapIndex extends Component
                     'status' => $asset->assetsStatus?->name,
                     'holder' => $holder,
                     'address' => $asset->map_address,
-                    'latitude' => (float) $asset->latitude,
-                    'longitude' => (float) $asset->longitude,
+                    'latitude' => $asset->latitude !== null && $asset->longitude !== null ? (float) $asset->latitude : null,
+                    'longitude' => $asset->latitude !== null && $asset->longitude !== null ? (float) $asset->longitude : null,
+                    'boundary' => $boundary,
+                    'area' => count($boundary) >= 3 ? GeoBoundary::areaSquareMeters($boundary) : null,
                     'url' => route('app.assets.show', $asset),
                 ];
             })
@@ -56,6 +63,7 @@ class AssetMapIndex extends Component
             'mapAssets' => $mapAssets,
             'unmappedCount' => Asset::query()
                 ->where(fn ($query) => $query->whereNull('latitude')->orWhereNull('longitude'))
+                ->whereNull('boundary_geojson')
                 ->count(),
         ]);
     }

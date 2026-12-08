@@ -128,6 +128,30 @@
         @endif
     </section>
 
+    @php
+        $boundaryPoints = $this->asset->boundaryPoints();
+        $boundaryArea = $this->asset->boundaryAreaSquareMeters();
+    @endphp
+    @if (count($boundaryPoints) >= 3)
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Batas Area</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Polygon batas aset yang tersimpan.</p>
+                </div>
+                @if ($boundaryArea)
+                    <span class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">Luas ± {{ number_format($boundaryArea, 0, ',', '.') }} m²</span>
+                @endif
+            </div>
+
+            <div class="mt-4" x-data x-init="window.initAssetBoundaryView($el, @js($boundaryPoints))">
+                <div wire:ignore class="overflow-hidden rounded-2xl border border-slate-200">
+                    <div data-boundary-view class="h-72 w-full bg-slate-100 sm:h-80"></div>
+                </div>
+            </div>
+        </section>
+    @endif
+
     <livewire:assets.asset-documents :asset="$this->asset" />
 
     @if ($latestMutation)

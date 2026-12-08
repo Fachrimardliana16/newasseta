@@ -241,6 +241,39 @@
             @endif
         </section>
 
+        @if ($boundaryEnabled)
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75l5.25 16.5 3.75-6.75 6.75 6.75 4.5-16.5z"/></svg>
+                    </span>
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900">Batas Area (Polygon)</h2>
+                        <p class="text-xs text-slate-500">Opsional. Klik peta untuk menggambar batas area aset ini.</p>
+                    </div>
+                </div>
+
+                <div wire:key="asset-boundary-editor-{{ $form['category_id'] ?? '' }}" class="mt-4" x-data x-init="window.initAssetBoundaryEditor($el, @js($boundaryPoints), $wire)">
+                    <div wire:ignore>
+                        <div class="overflow-hidden rounded-2xl border border-slate-200">
+                            <div data-boundary-editor class="h-72 w-full bg-slate-100 sm:h-96"></div>
+                        </div>
+
+                        <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                            <p data-boundary-status class="text-xs text-slate-500">Klik peta untuk menambahkan titik batas.</p>
+                            <div class="flex items-center gap-3">
+                                <button type="button" data-boundary-undo class="text-xs font-medium text-slate-600 hover:underline">Batalkan titik</button>
+                                <button type="button" data-boundary-clear class="text-xs font-medium text-rose-600 hover:underline">Hapus semua</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="mt-2 text-[11px] leading-relaxed text-slate-400">Minimal 3 titik yang berbeda, maksimal 500 titik. Polygon disimpan sebagai GeoJSON; pin lokasi tetap dapat dipakai bersamaan.</p>
+                    @error('boundaryPoints') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                </div>
+            </section>
+        @endif
+
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">

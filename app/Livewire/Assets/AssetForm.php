@@ -9,7 +9,10 @@ use App\Models\AssetCategoryField;
 use App\Models\AssetMutation;
 use App\Models\AssetTax;
 use App\Models\Employee;
+use App\Models\MasterAssetsCategory;
 use App\Models\MasterTaxType;
+use App\Rules\ValidBoundary;
+use App\Support\GeoBoundary;
 use App\Support\ImageUpload;
 use App\Support\MasterOptions;
 use App\Support\Wib;
@@ -48,6 +51,11 @@ class AssetForm extends Component
     /** @var array<int, array<string, mixed>> */
     public array $categoryFields = [];
 
+    /** @var array<int, array{lat: float, lng: float}> */
+    public array $boundaryPoints = [];
+
+    public bool $boundaryEnabled = false;
+
     public function mount(?Asset $asset = null): void
     {
         // Livewire may resolve an empty model for the optional parameter on the
@@ -81,6 +89,7 @@ class AssetForm extends Component
             && ($this->asset->getAttribute('latitude') !== null || $this->asset->getAttribute('longitude') !== null);
         $this->syncTaxes();
         $this->syncCategoryFields();
+        $this->syncBoundary(loadExisting: true);
     }
 
     public function updated(string $property): void
@@ -88,6 +97,7 @@ class AssetForm extends Component
         if ($property === 'form.category_id') {
             $this->syncTaxes();
             $this->syncCategoryFields();
+            $this->syncBoundary();
         }
 
         if ($property === 'mapPickerEnabled' && ! $this->mapPickerEnabled) {
@@ -169,6 +179,10 @@ class AssetForm extends Component
             }
         }
 
+        if ($this->boundaryEnabled) {
+            $rules['boundaryPoints'] = ['array', 'max:'.GeoBoundary::MAX_POINTS, new ValidBoundary];
+        }
+
         foreach ($this->taxes as $index => $tax) {
             if (! ($tax['enabled'] ?? false)) {
                 continue;
@@ -220,6 +234,7 @@ class AssetForm extends Component
         }
 
         $data['metadata'] = $metadata !== [] ? $metadata : null;
+        $data['boundary_geojson'] = $this->boundaryEnabled ? GeoBoundary::toGeoJson($this->boundaryPoints) : null;
         $data['desc'] = $data['desc'] ?: null;
         $data['latitude'] = $this->mapPickerEnabled && ($data['latitude'] ?? '') !== '' ? $data['latitude'] : null;
         $data['longitude'] = $this->mapPickerEnabled && ($data['longitude'] ?? '') !== '' ? $data['longitude'] : null;
@@ -313,6 +328,19 @@ class AssetForm extends Component
         }
 
         $this->form['metadata'] = $values;
+    }
+
+    private function syncBoundary(bool $loadExisting = false): void
+    {
+        $categoryId = $this->form['category_id'] ?? null;
+        $category = is_string($categoryId) && $categoryId !== ''
+            ? MasterAssetsCategory::query()->find($categoryId)
+            : null;
+
+        $this->boundaryEnabled = (bool) $category?->boundary_enabled;
+        $this->boundaryPoints = $this->boundaryEnabled && $loadExisting
+            ? $this->asset?->boundaryPoints() ?? []
+            : [];
     }
 
     public function render()

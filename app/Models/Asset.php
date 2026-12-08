@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\GeoBoundary;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -39,6 +40,7 @@ class Asset extends Model
         'latitude',
         'longitude',
         'map_address',
+        'boundary_geojson',
         'metadata',
         'users_id',
         'created_by',
@@ -51,8 +53,24 @@ class Asset extends Model
         'book_value_expiry' => 'date',
         'latitude' => 'float',
         'longitude' => 'float',
+        'boundary_geojson' => 'array',
         'metadata' => 'array',
     ];
+
+    /**
+     * @return array<int, array{lat: float, lng: float}>
+     */
+    public function boundaryPoints(): array
+    {
+        return GeoBoundary::fromGeoJson($this->getAttribute('boundary_geojson'));
+    }
+
+    public function boundaryAreaSquareMeters(): ?float
+    {
+        $points = $this->boundaryPoints();
+
+        return count($points) >= 3 ? GeoBoundary::areaSquareMeters($points) : null;
+    }
 
     /**
      * Search names/brands with the full-text index and asset numbers by prefix.

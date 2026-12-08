@@ -103,6 +103,145 @@
             component.set('form.longitude', '');
         };
 
+        window.initAssetBoundaryEditor = function (root, points, component) {
+            window.ensureLeaflet().then(function (L) {
+                var element = root.querySelector('[data-boundary-editor]');
+                if (!element || element._leaflet_id) return;
+
+                var vertices = (Array.isArray(points) ? points : [])
+                    .map(function (point) { return [Number(point.lat), Number(point.lng)]; })
+                    .filter(function (point) { return Number.isFinite(point[0]) && Number.isFinite(point[1]); });
+
+                var status = root.querySelector('[data-boundary-status]');
+                var map = L.map(element, { scrollWheelZoom: true }).setView([-7.388, 109.363], 12);
+                addTileLayer(L, map);
+
+                var markers = L.featureGroup().addTo(map);
+                var polygon = null;
+
+                function areaSquareMeters(ring) {
+                    if (ring.length < 3) return 0;
+
+                    var meanLat = ring.reduce(function (sum, point) { return sum + point[0]; }, 0) / ring.length * Math.PI / 180;
+                    var radius = 6378137;
+                    var cos = Math.cos(meanLat);
+                    var projected = ring.map(function (point) {
+                        return [
+                            point[1] * Math.PI / 180 * radius * cos,
+                            point[0] * Math.PI / 180 * radius,
+                        ];
+                    });
+                    var total = 0;
+
+                    for (var index = 0; index < projected.length; index++) {
+                        var next = (index + 1) % projected.length;
+                        total += projected[index][0] * projected[next][1] - projected[next][0] * projected[index][1];
+                    }
+
+                    return Math.abs(total) / 2;
+                }
+
+                function render(notify) {
+                    markers.clearLayers();
+
+                    vertices.forEach(function (point, index) {
+                        L.circleMarker(point, {
+                            radius: 5,
+                            color: '#1d4ed8',
+                            fillColor: '#3b82f6',
+                            fillOpacity: 1,
+                        }).bindTooltip(String(index + 1)).addTo(markers);
+                    });
+
+                    if (polygon) {
+                        map.removeLayer(polygon);
+                        polygon = null;
+                    }
+
+                    if (vertices.length >= 3) {
+                        polygon = L.polygon(vertices, {
+                            color: '#1d4ed8',
+                            weight: 2,
+                            fillColor: '#3b82f6',
+                            fillOpacity: 0.2,
+                        }).addTo(map);
+                    }
+
+                    if (status) {
+                        status.textContent = vertices.length < 3
+                            ? vertices.length + ' titik — minimal 3 titik'
+                            : vertices.length + ' titik — luas ± ' + Math.round(areaSquareMeters(vertices)).toLocaleString('id-ID') + ' m²';
+                    }
+
+                    if (notify) {
+                        component.set('boundaryPoints', vertices.map(function (point) {
+                            return { lat: Number(point[0].toFixed(7)), lng: Number(point[1].toFixed(7)) };
+                        }));
+                    }
+                }
+
+                map.on('click', function (event) {
+                    if (vertices.length >= 500) return;
+
+                    vertices.push([event.latlng.lat, event.latlng.lng]);
+                    render(true);
+                });
+
+                var undo = root.querySelector('[data-boundary-undo]');
+                if (undo) {
+                    undo.addEventListener('click', function () {
+                        vertices.pop();
+                        render(true);
+                    });
+                }
+
+                var clear = root.querySelector('[data-boundary-clear]');
+                if (clear) {
+                    clear.addEventListener('click', function () {
+                        vertices = [];
+                        render(true);
+                    });
+                }
+
+                if (vertices.length >= 2) {
+                    map.fitBounds(L.latLngBounds(vertices).pad(0.25));
+                }
+
+                render(false);
+                window.setTimeout(function () { map.invalidateSize(); }, 120);
+            }).catch(function (error) {
+                console.warn(error);
+            });
+        };
+
+        window.initAssetBoundaryView = function (root, points) {
+            window.ensureLeaflet().then(function (L) {
+                var element = root.querySelector('[data-boundary-view]');
+                if (!element || element._leaflet_id) return;
+
+                var vertices = (Array.isArray(points) ? points : [])
+                    .map(function (point) { return [Number(point.lat), Number(point.lng)]; })
+                    .filter(function (point) { return Number.isFinite(point[0]) && Number.isFinite(point[1]); });
+
+                if (vertices.length < 3) return;
+
+                var map = L.map(element, { scrollWheelZoom: true });
+                addTileLayer(L, map);
+
+                var polygon = L.polygon(vertices, {
+                    color: '#1d4ed8',
+                    weight: 2,
+                    fillColor: '#3b82f6',
+                    fillOpacity: 0.2,
+                }).addTo(map);
+
+                map.fitBounds(polygon.getBounds().pad(0.2));
+                window.setTimeout(function () { map.invalidateSize(); }, 120);
+            }).catch(function (error) {
+                console.warn(error);
+            });
+        };
+
         window.initAssetMap = function (root, assets) {
             window.ensureLeaflet().then(function (L) {
                 var element = root.querySelector('[data-asset-map]');
@@ -112,11 +251,10 @@
                 addTileLayer(L, map);
                 L.control.scale({ imperial: false }).addTo(map);
 
-                var markers = {};
+                var layers = {};
                 var group = L.featureGroup();
 
-                assets.forEach(function (asset) {
-                    var marker = L.marker([asset.latitude, asset.longitude]);
+                function buildPopup(asset) {
                     var popup = document.createElement('div');
                     popup.className = 'asset-map-popup';
 
@@ -135,6 +273,7 @@
                         ['Kondisi', asset.condition],
                         ['Penanggung jawab', asset.holder],
                         ['Alamat', asset.address],
+                        ['Luas area', asset.area ? Math.round(asset.area).toLocaleString('id-ID') + ' m²' : null],
                     ].forEach(function (row) {
                         if (! row[1]) return;
 
@@ -150,28 +289,71 @@
                     link.textContent = 'Lihat detail aset';
                     popup.appendChild(link);
 
-                    marker.bindPopup(popup, { maxWidth: 300 });
-                    marker.bindTooltip(asset.name, { direction: 'top', offset: [0, -28] });
-                    marker.addTo(group);
+                    return popup;
+                }
 
-                    markers[asset.id] = marker;
+                assets.forEach(function (asset) {
+                    var popup = buildPopup(asset);
+                    var layer = null;
+
+                    if (asset.latitude !== null && asset.longitude !== null) {
+                        var marker = L.marker([asset.latitude, asset.longitude]);
+                        marker.bindPopup(popup, { maxWidth: 300 });
+                        marker.bindTooltip(asset.name, { direction: 'top', offset: [0, -28] });
+                        marker.addTo(group);
+                        layer = marker;
+                    }
+
+                    if (Array.isArray(asset.boundary) && asset.boundary.length >= 3) {
+                        var polygon = L.polygon(asset.boundary.map(function (point) {
+                            return [point.lat, point.lng];
+                        }), {
+                            color: '#1d4ed8',
+                            weight: 2,
+                            fillColor: '#3b82f6',
+                            fillOpacity: 0.18,
+                        });
+
+                        if (!layer) {
+                            polygon.bindPopup(popup, { maxWidth: 300 });
+                            layer = polygon;
+                        }
+
+                        polygon.bindTooltip(asset.name, { sticky: true });
+                        polygon.addTo(group);
+                    }
+
+                    if (layer) {
+                        layers[asset.id] = layer;
+                    }
                 });
 
                 group.addTo(map);
 
-                if (assets.length === 1) {
-                    map.setView([assets[0].latitude, assets[0].longitude], 16);
-                } else if (assets.length > 1) {
-                    map.fitBounds(group.getBounds().pad(0.18));
+                var bounds = group.getBounds();
+
+                if (bounds.isValid()) {
+                    if (assets.length === 1 && layers[assets[0].id] && typeof layers[assets[0].id].getLatLng === 'function') {
+                        map.setView(layers[assets[0].id].getLatLng(), 16);
+                    } else {
+                        map.fitBounds(bounds.pad(0.18));
+                    }
                 }
 
                 window.focusAssetMarker = function (id) {
-                    var marker = markers[id];
+                    var layer = layers[id];
 
-                    if (!marker) return;
+                    if (!layer) return;
 
-                    map.setView(marker.getLatLng(), 16, { animate: true });
-                    marker.openPopup();
+                    if (typeof layer.getLatLng === 'function') {
+                        map.setView(layer.getLatLng(), 16, { animate: true });
+                    } else {
+                        map.fitBounds(layer.getBounds().pad(0.15), { animate: true });
+                    }
+
+                    if (layer.openPopup) {
+                        layer.openPopup();
+                    }
                 };
 
                 window.setTimeout(function () { map.invalidateSize(); }, 120);

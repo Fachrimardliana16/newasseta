@@ -27,6 +27,26 @@
         </select>
     </section>
 
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5">
+                <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75l5.25 16.5 3.75-6.75 6.75 6.75 4.5-16.5z"/></svg>
+                </span>
+                <div>
+                    <p class="text-sm font-semibold text-slate-900">Batas Area (Polygon)</p>
+                    <p class="mt-0.5 text-xs text-slate-500">Aktifkan agar aset kategori ini dapat memiliki batas area di peta. Satu aset menyimpan satu polygon.</p>
+                </div>
+            </div>
+            <button type="button" wire:click="toggleBoundary" aria-pressed="{{ $boundaryEnabled ? 'true' : 'false' }}" class="inline-flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition {{ $boundaryEnabled ? 'border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100' : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100' }}">
+                <span class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition {{ $boundaryEnabled ? 'bg-indigo-600' : 'bg-slate-300' }}">
+                    <span class="absolute left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition {{ $boundaryEnabled ? 'translate-x-4' : '' }}"></span>
+                </span>
+                {{ $boundaryEnabled ? 'Aktif' : 'Nonaktif' }}
+            </button>
+        </div>
+    </section>
+
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[720px] text-left text-sm">
