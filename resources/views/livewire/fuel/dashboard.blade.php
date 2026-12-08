@@ -155,7 +155,7 @@
                             <div class="h-full rounded-full {{ $card['is_low'] ? 'bg-rose-500' : 'bg-blue-700' }}" style="width: {{ min(100, $card['percent']) }}%"></div>
                         </div>
                         <div class="mt-2 flex items-center justify-between gap-2 text-[10px] text-slate-500">
-                            <span>{{ $card['percent'] }}% terisi · kapasitas Rp {{ number_format($card['capacity'], 0, ',', '.') }}</span>
+                            <span>{{ $card['percent'] }}% terisi · {{ $card['capacity'] === null ? 'tanpa batas' : 'kapasitas Rp '.number_format($card['capacity'], 0, ',', '.') }}</span>
                             @if ($card['is_low'])
                                 <span class="font-semibold text-rose-600">Saldo menipis</span>
                             @endif
