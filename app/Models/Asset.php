@@ -39,6 +39,7 @@ class Asset extends Model
         'latitude',
         'longitude',
         'map_address',
+        'metadata',
         'users_id',
         'created_by',
         'updated_by',
@@ -50,6 +51,7 @@ class Asset extends Model
         'book_value_expiry' => 'date',
         'latitude' => 'float',
         'longitude' => 'float',
+        'metadata' => 'array',
     ];
 
     /**
@@ -91,6 +93,11 @@ class Asset extends Model
                 ->orWhere('assets.name', 'like', $prefix)
                 ->orWhere('assets.brand', 'like', $prefix);
         });
+    }
+
+    public function documents()
+    {
+        return $this->hasMany(AssetDocument::class, 'asset_id');
     }
 
     public function categoryAsset(): BelongsTo

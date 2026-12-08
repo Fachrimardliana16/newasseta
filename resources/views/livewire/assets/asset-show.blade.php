@@ -106,7 +106,29 @@
         @if ($this->asset->desc)
             <p class="mt-5 border-t border-slate-100 pt-4 text-sm text-slate-600">{{ $this->asset->desc }}</p>
         @endif
+
+        @php
+            $extraFields = $this->asset->categoryAsset?->fields ?? collect();
+            $extraMetadata = $this->asset->metadata ?? [];
+        @endphp
+        @if ($extraFields->contains(fn ($field) => $field->show_in_detail && array_key_exists($field->key, $extraMetadata)))
+            <div class="mt-5 border-t border-slate-100 pt-4">
+                <h3 class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Data Tambahan</h3>
+                <dl class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($extraFields as $field)
+                        @if ($field->show_in_detail && array_key_exists($field->key, $extraMetadata))
+                            <div>
+                                <dt class="text-[10px] uppercase tracking-wide text-slate-400">{{ $field->label }}</dt>
+                                <dd class="mt-0.5 text-sm font-medium text-slate-800">{{ $extraMetadata[$field->key] }}{{ $field->unit ? ' '.$field->unit : '' }}</dd>
+                            </div>
+                        @endif
+                    @endforeach
+                </dl>
+            </div>
+        @endif
     </section>
+
+    <livewire:assets.asset-documents :asset="$this->asset" />
 
     @if ($latestMutation)
         <section class="rounded-2xl border border-slate-200 border-l-4 border-l-blue-500 bg-slate-50 p-5 shadow-sm sm:p-6">

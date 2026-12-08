@@ -344,6 +344,8 @@ class AssetPagesTest extends TestCase
 
     public function test_asset_pages_show_the_category_code_before_its_name(): void
     {
+        $this->actingAs($this->user);
+
         Livewire::test(AssetIndex::class)
             ->assertSee('3101 — Peralatan');
 
