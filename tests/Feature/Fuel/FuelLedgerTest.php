@@ -227,6 +227,21 @@ class FuelLedgerTest extends TestCase
         $this->assertSame(50_000.0, (float) FuelBalance::query()->latest('id')->first()->remaining_balance);
     }
 
+    public function test_a_zero_deposit_cap_means_unlimited(): void
+    {
+        $this->fuelType->update(['max_deposit' => 0]);
+
+        $this->assertNull(FuelLedgerService::depositCapacity($this->fuelType));
+
+        $balance = FuelLedgerService::createDeposit([
+            'fuel_type_id' => $this->fuelType->getKey(),
+            'date' => now()->toDateString(),
+            'deposit_amount' => 5_000_000,
+        ], $this->actor);
+
+        $this->assertSame(5_000_000.0, (float) $balance->remaining_balance);
+    }
+
     public function test_a_vehicle_registered_for_another_fuel_type_is_rejected(): void
     {
         FuelLedgerService::createDeposit([

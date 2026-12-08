@@ -42,10 +42,10 @@
                     <label for="deposit_amount" class="block text-sm font-medium text-slate-700">Jumlah Deposit <span class="text-rose-500">*</span></label>
                     <div class="relative mt-1.5">
                         <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-400">Rp</span>
-                        <input id="deposit_amount" type="number" min="1" step="1" max="{{ max(0, (int) $editableCapacity) }}" wire:model.live.debounce.300ms="form.deposit_amount" placeholder="0" class="block w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm font-semibold tabular-nums shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        <input id="deposit_amount" type="number" min="1" step="1" @if ($editableCapacity !== null) max="{{ max(0, (int) $editableCapacity) }}" @endif wire:model.live.debounce.300ms="form.deposit_amount" placeholder="0" class="block w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm font-semibold tabular-nums shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     </div>
                     @if ($selectedType)
-                        <p class="mt-1.5 text-xs text-slate-500">Maksimal yang bisa {{ $balance ? 'diisi' : 'ditambahkan' }}: <span class="font-semibold text-slate-700">Rp {{ number_format($editableCapacity, 0, ',', '.') }}</span></p>
+                        <p class="mt-1.5 text-xs text-slate-500">Maksimal yang bisa {{ $balance ? 'diisi' : 'ditambahkan' }}: <span class="font-semibold text-slate-700">{{ $editableCapacity === null ? 'Tidak dibatasi' : 'Rp '.number_format($editableCapacity, 0, ',', '.') }}</span></p>
                     @endif
                     @error('form.deposit_amount') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
@@ -86,11 +86,11 @@
                     </div>
                     <div>
                         <dt class="text-xs text-slate-500">Batas Maksimal</dt>
-                        <dd class="mt-0.5 text-sm font-medium tabular-nums text-slate-700">Rp {{ number_format((float) ($selectedType?->max_deposit ?? 0), 0, ',', '.') }}</dd>
+                        <dd class="mt-0.5 text-sm font-medium tabular-nums text-slate-700">{{ (float) ($selectedType?->max_deposit ?? 0) > 0 ? 'Rp '.number_format((float) $selectedType->max_deposit, 0, ',', '.') : 'Tidak dibatasi' }}</dd>
                     </div>
                     <div>
                         <dt class="text-xs text-slate-500">Sisa Kapasitas</dt>
-                        <dd class="mt-0.5 text-sm font-medium tabular-nums {{ $capacity > 0 ? 'text-emerald-700' : 'text-rose-600' }}">Rp {{ number_format($capacity, 0, ',', '.') }}</dd>
+                        <dd class="mt-0.5 text-sm font-medium tabular-nums {{ $capacity === null ? 'text-slate-700' : ($capacity > 0 ? 'text-emerald-700' : 'text-rose-600') }}">{{ $capacity === null ? 'Tidak dibatasi' : 'Rp '.number_format($capacity, 0, ',', '.') }}</dd>
                     </div>
                 </dl>
             </section>

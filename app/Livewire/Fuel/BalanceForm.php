@@ -47,7 +47,7 @@ class BalanceForm extends Component
 
         if ($fuelType) {
             $capacity = FuelLedgerService::depositCapacity($fuelType);
-            $this->form['deposit_amount'] = $capacity > 0 ? $capacity : '';
+            $this->form['deposit_amount'] = $capacity !== null && $capacity > 0 ? $capacity : '';
         }
     }
 
@@ -120,7 +120,9 @@ class BalanceForm extends Component
         $newAmount = (float) ($this->form['deposit_amount'] ?: 0);
         $projectedRemaining = max(0, $latestRemaining - ($this->balance ? $oldAmount : 0) + $newAmount);
         $capacity = $selectedType ? FuelLedgerService::depositCapacity($selectedType, $latestRemaining) : 0;
-        $editableCapacity = $this->balance ? $oldAmount + $capacity : $capacity;
+        $editableCapacity = $this->balance
+            ? ($capacity === null ? null : $oldAmount + $capacity)
+            : $capacity;
 
         return view('livewire.fuel.balance-form', [
             'fuelTypes' => $fuelTypes,

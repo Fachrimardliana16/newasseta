@@ -44,7 +44,7 @@
                 </div>
                 <div class="p-5">
                     <dt class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Sisa Kapasitas</dt>
-                    <dd class="mt-1 text-sm font-semibold tabular-nums {{ $capacity > 0 ? 'text-emerald-700' : 'text-rose-600' }}">Rp {{ number_format($capacity, 0, ',', '.') }}</dd>
+                    <dd class="mt-1 text-sm font-semibold tabular-nums {{ $capacity === null ? 'text-slate-700' : ($capacity > 0 ? 'text-emerald-700' : 'text-rose-600') }}">{{ $capacity === null ? 'Tidak dibatasi' : 'Rp '.number_format($capacity, 0, ',', '.') }}</dd>
                 </div>
             </dl>
         </section>

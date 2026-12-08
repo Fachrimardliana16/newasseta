@@ -74,9 +74,9 @@ final class FuelLedgerService
                 throw ValidationException::withMessages(['date' => 'Tanggal deposit tidak boleh melewati hari ini.']);
             }
 
-            if ((float) $fuelType->max_deposit > 0 && $amount > $capacity) {
+            if ((float) $fuelType->max_deposit > 0 && $amount > (float) $capacity) {
                 throw ValidationException::withMessages([
-                    'deposit_amount' => 'Deposit melebihi kapasitas. Maksimal yang bisa ditambahkan Rp '.number_format($capacity, 0, ',', '.').'.',
+                    'deposit_amount' => 'Deposit melebihi kapasitas. Maksimal yang bisa ditambahkan Rp '.number_format((float) $capacity, 0, ',', '.').'.',
                 ]);
             }
 
@@ -323,12 +323,16 @@ final class FuelLedgerService
         });
     }
 
-    public static function depositCapacity(FuelType $fuelType, ?float $lastRemaining = null): float
+    /**
+     * Remaining deposit capacity. A max_deposit of zero or less means the
+     * fuel type is unlimited, so there is no capacity figure.
+     */
+    public static function depositCapacity(FuelType $fuelType, ?float $lastRemaining = null): ?float
     {
         $max = (float) $fuelType->max_deposit;
 
         if ($max <= 0) {
-            return 0.0;
+            return null;
         }
 
         return max(0, round($max - ($lastRemaining ?? (float) (self::latestBalance($fuelType->getKey())?->remaining_balance ?? 0)), 2));
