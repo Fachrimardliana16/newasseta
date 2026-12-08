@@ -31,7 +31,7 @@
         <div class="relative">
             <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-100">
                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
-                Manual Book · Versi 1.0
+                Manual Book · Versi 1.1
             </span>
 
             <p class="mt-5 text-[11px] font-semibold uppercase tracking-[0.3em] text-blue-300">Manual Book</p>
@@ -284,6 +284,8 @@
                             <li>Aset lainnya sesuai kebutuhan organisasi.</li>
                         </ul>
                         <p class="mt-1 text-xs text-slate-500">Kategori menentukan jenis pajak yang tersedia saat menambah aset.</p>
+                        <p class="mt-1"><strong>Atribut kategori:</strong> buka <strong>Master &gt; Atribut Kategori</strong> untuk menambah field khusus per kategori, misalnya luas tanah, nomor sertifikat, atau tanggal sertifikat. Field dapat ditandai wajib, ditampilkan di detail, dan disertakan di PDF profil aset.</p>
+                        <p class="mt-1"><strong>Batas area:</strong> pada halaman Atribut Kategori, aktifkan <strong>Batas Area (Polygon)</strong> untuk kategori yang perlu digambar batasnya di peta, umumnya Tanah. Satu aset hanya menyimpan satu polygon.</p>
                     </div>
 
                     <div>
@@ -296,6 +298,9 @@
                             <li>Unggah foto aset (JPG/PNG/WebP, maksimal 5 MB). Foto otomatis dikompres ke WebP.</li>
                             <li>Isi pajak yang muncul sesuai kategori, beserta nominal dan jatuh temponya.</li>
                             <li>Bila ingin langsung menempatkan aset, aktifkan <strong>Penempatan awal</strong> lalu pilih lokasi, sub lokasi, dan penanggung jawab. Koordinat peta bersifat opsional.</li>
+                            <li>Jika kategori memiliki atribut tambahan, lengkapi field yang muncul pada bagian <strong>Data Tambahan</strong>.</li>
+                            <li>Untuk kategori berbatas area, aktifkan bagian peta dan klik titik-titik batas pada <strong>Batas Area (Polygon)</strong>. Minimal 3 titik; gunakan tombol batalkan titik atau hapus semua bila perlu. Luas area ditampilkan otomatis sebagai perkiraan.</li>
+                            <li>Dokumen pendukung seperti sertifikat dapat diunggah pada bagian <strong>Dokumen Pendukung</strong> di halaman detail aset. Dokumen bersifat privat dan hanya dapat dibuka pengguna berizin.</li>
                             <li>Klik <strong>Simpan</strong>.</li>
                         </ol>
                         <div class="mt-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800">
@@ -308,8 +313,8 @@
                         <ul class="mt-1 list-disc space-y-1 pl-5">
                             <li>Gunakan kolom pencarian untuk mencari nomor aset, nama, atau merek.</li>
                             <li>Filter berdasarkan kategori, kondisi, status, dan lokasi.</li>
-                            <li>Klik baris aset untuk membuka detail: informasi aset, foto, riwayat mutasi, pemeliharaan, pajak, dan dokumen terkait.</li>
-                            <li>Gunakan <strong>Peta Aset</strong> untuk melihat sebaran aset, atau <strong>Laporan Inventaris</strong> untuk rekap.</li>
+                            <li>Klik baris aset untuk membuka detail: informasi aset, foto, data tambahan per kategori, batas area, dokumen pendukung, riwayat mutasi, pemeliharaan, dan pajak.</li>
+                            <li>Gunakan <strong>Peta Aset</strong> untuk melihat sebaran aset bertitik maupun aset yang hanya memiliki batas area, atau <strong>Laporan Inventaris</strong> untuk rekap.</li>
                             <li>Cetak QR/barcode aset dari halaman detail untuk mempermudah pemindaian.</li>
                         </ul>
                     </div>
@@ -453,6 +458,8 @@
                         <h3 class="text-sm font-semibold text-slate-900">5.6 Kas BBM</h3>
                         <ul class="mt-1 list-disc space-y-1 pl-5">
                             <li><strong>Saldo &amp; Deposit:</strong> catat saldo awal, deposit, dan mutasi saldo BBM. Surat permintaan BBM dapat diekspor ke PDF.</li>
+                            <li>Setiap jenis BBM memiliki batas saldo (<strong>max deposit</strong>). Deposit berikutnya dibatasi sesuai sisa saldo jenis BBM tersebut, dan form menampilkan kapasitas maksimalnya.</li>
+                            <li>Dashboard menampilkan peringatan bila saldo BBM sudah mendekati ambang menipis.</li>
                             <li><strong>Transaksi BBM:</strong> catat pengisian/pemakaian BBM, kendaraan, nominal, dan unggah struk/invoice.</li>
                             <li><strong>Kendaraan BBM:</strong> kelola data kendaraan operasional.</li>
                             <li><strong>Master BBM:</strong> atur jenis kendaraan, jenis BBM, produk BBM, dan pengaturan dokumen perusahaan.</li>
@@ -463,18 +470,23 @@
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">5.7 Kas Kecil</h3>
                         <ul class="mt-1 list-disc space-y-1 pl-5">
-                            <li><strong>Pengisian Kas:</strong> catat deposit/pengisian kas kecil dan unggah bukti.</li>
-                            <li><strong>Pengeluaran Kas:</strong> catat pengeluaran, kategori, penerima, dan unggah struk/dokumen.</li>
+                            <li><strong>Pengisian Kas:</strong> catat deposit/pengisian kas kecil dan unggah bukti. Batas saldo kas kecil diatur di <strong>Panel Admin &gt; Pengaturan Umum</strong>; deposit berikutnya tidak boleh melebihi batas dikurangi saldo saat ini.</li>
+                            <li><strong>Pengeluaran Kas:</strong> input pengeluaran baru tersimpan sebagai <strong>BON</strong>. BON langsung mengurangi saldo kas, tetapi belum dianggap selesai secara administrasi.</li>
+                            <li><strong>Verifikasi SPJ:</strong> buka menu Kas Kecil &gt; Verifikasi SPJ untuk melihat daftar BON. Saat verifikasi, unggah foto nota/struk dan form permintaan yang sudah disetujui; setelah disimpan status berubah menjadi <strong>Selesai</strong>.</li>
+                            <li>Verifikasi hanya dapat dilakukan pengguna dengan izin verifikasi (admin/manajemen). Pengeluaran yang sudah selesai terkunci dari edit biasa.</li>
+                            <li>Dashboard membedakan saldo kas fisik, total BON belum SPJ, dan total yang sudah SPJ. Peringatan muncul bila saldo kas kecil mendekati ambang menipis.</li>
                             <li><strong>Kategori Kas Kecil:</strong> kelola kategori pengeluaran.</li>
-                            <li>Arsip pengeluaran dan laporan buku kas tersedia, termasuk ekspor PDF.</li>
+                            <li>Arsip pengeluaran dan laporan buku kas tersedia, termasuk status BON/Selesai dan ekspor PDF.</li>
                         </ul>
                     </div>
 
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">5.8 Facility Care</h3>
                         <ul class="mt-1 list-disc space-y-1 pl-5">
-                            <li><strong>Laporan Facility Care:</strong> catat pekerjaan kebersihan/utilitas, petugas, lokasi, status, dan foto.</li>
-                            <li><strong>Pengaduan Fasilitas:</strong> catat keluhan/kerusakan fasilitas, unggah foto, lalu tindak lanjuti sampai selesai.</li>
+                            <li><strong>Laporan Facility Care:</strong> catat pekerjaan kebersihan/utilitas, petugas, lokasi, status, dan foto. Tentukan <strong>Ditugaskan kepada</strong> staf pelaksana.</li>
+                            <li><strong>Pengaduan Fasilitas:</strong> catat keluhan/kerusakan fasilitas, unggah foto, dan tugaskan penanggung jawab, lalu tindak lanjuti sampai selesai.</li>
+                            <li>Staff hanya melihat laporan/pengaduan yang ia buat atau yang ditugaskan kepadanya. Pengguna dengan akses manajemen melihat seluruh data.</li>
+                            <li>Tombol <strong>Selesaikan</strong> pada kolom aksi hanya tersedia bagi petugas yang ditugaskan, pembuat laporan, atau manajer.</li>
                             <li>Pengguna dengan role Staff OB langsung diarahkan ke halaman ini setelah login.</li>
                         </ul>
                     </div>

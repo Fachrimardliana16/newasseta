@@ -6,12 +6,12 @@
                 Kembali ke Data Aset
             </a>
             <h1 class="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900">Peta Aset</h1>
-            <p class="mt-1 text-sm text-slate-500">Sebaran aset yang sudah memiliki titik koordinat. Klik marker atau kartu aset untuk melihat datanya.</p>
+            <p class="mt-1 text-sm text-slate-500">Sebaran aset yang sudah memiliki titik koordinat atau batas area. Klik marker/polygon atau kartu aset untuk melihat datanya.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">{{ $mapAssets->count() }} aset di peta</span>
             @if ($unmappedCount > 0)
-                <span class="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700">{{ $unmappedCount }} belum ada titik</span>
+                <span class="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700">{{ $unmappedCount }} belum ada titik/area</span>
             @endif
         </div>
     </div>
@@ -47,6 +47,9 @@
                             <a href="{{ $mapAsset['url'] }}" @click.stop class="shrink-0 text-[11px] font-semibold text-blue-700 hover:underline">Detail</a>
                         </div>
                         <p class="mt-2 truncate text-xs text-slate-600">{{ $mapAsset['category'] ?? '-' }} · {{ $mapAsset['holder'] }}</p>
+                        @if ($mapAsset['area'])
+                            <p class="mt-1 text-[11px] font-medium text-indigo-600">Luas area ± {{ number_format($mapAsset['area'], 0, ',', '.') }} m²</p>
+                        @endif
                         @if ($mapAsset['address'])
                             <p class="mt-1 truncate text-[11px] text-slate-400">{{ $mapAsset['address'] }}</p>
                         @endif
@@ -54,7 +57,7 @@
                 @empty
                     <div class="px-3 py-10 text-center">
                         <p class="text-sm font-semibold text-slate-700">Belum ada aset bertitik peta</p>
-                        <p class="mt-1 text-xs leading-relaxed text-slate-500">Buka aset, edit, lalu klik peta pada section Lokasi Peta untuk menyimpan koordinat.</p>
+                        <p class="mt-1 text-xs leading-relaxed text-slate-500">Buka aset, edit, lalu tandai lokasi atau gambar batas area pada bagian peta.</p>
                         <a href="{{ route('app.assets.index') }}" class="mt-3 inline-flex rounded-xl bg-blue-900 px-3 py-2 text-xs font-semibold text-white">Buka Data Aset</a>
                     </div>
                 @endforelse
@@ -64,7 +67,7 @@
 
     @if ($unmappedCount > 0)
         <p class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
-            {{ $unmappedCount }} aset belum memiliki koordinat. Edit aset dan klik lokasinya pada peta agar muncul di halaman ini.
+            {{ $unmappedCount }} aset belum memiliki koordinat maupun batas area. Edit aset dan tandai lokasinya pada peta agar muncul di halaman ini.
         </p>
     @endif
 </div>

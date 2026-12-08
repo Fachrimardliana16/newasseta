@@ -16,9 +16,13 @@ class MasterAssetsCategory extends Model
 
     protected $table = 'master_assets_category';
 
-    protected $fillable = ['kode', 'name', 'desc', 'users_id'];
+    protected $fillable = ['kode', 'name', 'desc', 'boundary_enabled', 'users_id'];
 
     public $timestamps = true;
+
+    protected $casts = [
+        'boundary_enabled' => 'boolean',
+    ];
 
     protected function displayName(): Attribute
     {
