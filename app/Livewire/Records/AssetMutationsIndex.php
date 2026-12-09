@@ -29,7 +29,7 @@ class AssetMutationsIndex extends RecordIndex
             ->whereKey($assetId)
             ->update(['transaction_status_id' => $latest?->transaction_status_id]);
 
-        session()->flash('status', 'Mutasi berhasil dihapus dan status aset disesuaikan.');
+        $this->notify('Mutasi berhasil dihapus dan status aset disesuaikan.');
     }
 
     protected function config(): array

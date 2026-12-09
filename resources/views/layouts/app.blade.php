@@ -99,7 +99,7 @@
                 'label' => 'Kas BBM',
                 'items' => [
                     ['label' => 'Saldo & Deposit', 'route' => 'app.fuel.balances.index', 'active' => 'app.fuel.balances.*', 'icon' => 'fuel_balance', 'permission' => 'view_any_fuel::balance'],
-                    ['label' => 'Transaksi BBM', 'route' => 'app.fuel.transactions.index', 'active' => 'app.fuel.transactions.*', 'icon' => 'fuel_transaction', 'permission' => 'view_any_fuel::transaction'],
+                    ['label' => 'Transaksi BBM', 'route' => 'app.fuel.transactions.index', 'active' => 'app.fuel.transactions.*', 'icon' => 'fuel_transaction', 'permission' => ['view_any_fuel::transaction', 'verify_fuel::transaction']],
                     ['label' => 'Kendaraan BBM', 'route' => 'app.fuel.vehicles.index', 'active' => 'app.fuel.vehicles.*', 'icon' => 'fuel_vehicle', 'permission' => 'view_any_fuel::vehicle'],
                 ],
             ],
@@ -107,9 +107,8 @@
                 'label' => 'Kas Kecil',
                 'items' => [
                     ['label' => 'Pengisian Kas', 'route' => 'app.petty-cash.deposits.index', 'active' => 'app.petty-cash.deposits.*', 'icon' => 'fuel_balance', 'permission' => 'view_any_petty_cash::deposit'],
-                    ['label' => 'Pengeluaran Kas', 'route' => 'app.petty-cash.expenses.index', 'active' => 'app.petty-cash.expenses.*', 'icon' => 'fuel_transaction', 'permission' => 'view_any_petty_cash::expense'],
+                    ['label' => 'Pengeluaran Kas', 'route' => 'app.petty-cash.expenses.index', 'active' => 'app.petty-cash.expenses.*', 'icon' => 'fuel_transaction', 'permission' => ['view_any_petty_cash::expense', 'verify_petty_cash::expense']],
                     ['label' => 'Kategori Kas Kecil', 'route' => 'app.petty-cash.categories', 'active' => 'app.petty-cash.categories', 'icon' => 'categories', 'permission' => 'view_any_petty_cash::category'],
-                    ['label' => 'Verifikasi SPJ', 'route' => 'app.petty-cash.spj.index', 'active' => 'app.petty-cash.spj.*', 'icon' => 'shield', 'permission' => 'verify_petty_cash::expense'],
                 ],
             ],
             [
@@ -220,7 +219,8 @@
             foreach ($groups as &$group) {
                 $group['items'] = array_values(array_filter(
                     $group['items'],
-                    fn (array $item) => empty($item['permission']) || in_array($item['permission'], $permissionNames, true),
+                    fn (array $item) => empty($item['permission'])
+                        || array_intersect((array) $item['permission'], $permissionNames) !== [],
                 ));
             }
 
@@ -445,18 +445,10 @@
                 </div>
             </header>
 
-            <main class="bg-white px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-6">
-                @if (session('status'))
-                    <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                        {{ session('status') }}
-                    </div>
-                @endif
-                @if (session('error'))
-                    <div class="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-                        {{ session('error') }}
-                    </div>
-                @endif
+            @include('partials.app-alerts')
+            <livewire:notifications.notification-strip />
 
+            <main class="bg-white px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-6">
                 {{-- Inline install prompt: pushes content instead of covering cards/actions. --}}
                 <div id="pwa-install-banner" class="mb-4 hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-3 shadow-sm sm:p-4" role="status" aria-live="polite">
                     <div class="flex flex-wrap items-center gap-3">

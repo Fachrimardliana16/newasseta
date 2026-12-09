@@ -33,7 +33,7 @@ class AssetRequestsIndex extends RecordIndex
         $request = AssetRequests::query()->findOrFail($id);
 
         if ($request->purchases()->exists()) {
-            session()->flash('error', 'Permintaan tidak bisa dihapus karena sudah memiliki data pembelian.');
+            $this->notify('Permintaan tidak bisa dihapus karena sudah memiliki data pembelian.', 'error');
 
             return;
         }
@@ -70,14 +70,14 @@ class AssetRequestsIndex extends RecordIndex
 
         if ($request->purchases()->exists()) {
             $this->cancelDelete();
-            session()->flash('error', 'Permintaan tidak bisa dihapus karena sudah memiliki data pembelian.');
+            $this->notify('Permintaan tidak bisa dihapus karena sudah memiliki data pembelian.', 'error');
 
             return;
         }
 
         if (! in_array($request->purchase_status, ['pending', 'cancelled'], true)) {
             $this->cancelDelete();
-            session()->flash('error', 'Permintaan yang sedang diproses tidak dapat dihapus.');
+            $this->notify('Permintaan yang sedang diproses tidak dapat dihapus.', 'error');
 
             return;
         }
@@ -100,7 +100,7 @@ class AssetRequestsIndex extends RecordIndex
             ->log('Permintaan dihapus');
 
         $this->cancelDelete();
-        session()->flash('status', 'Permintaan '.$number.' berhasil dihapus.');
+        $this->notify('Permintaan '.$number.' berhasil dihapus.');
     }
 
     protected function deleteForBulk($record): bool

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Records;
 
+use App\Livewire\Concerns\DispatchesAppNotifications;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -9,6 +10,7 @@ use Livewire\WithPagination;
 
 abstract class RecordIndex extends Component
 {
+    use DispatchesAppNotifications;
     use WithPagination;
 
     #[Url]
@@ -111,7 +113,7 @@ abstract class RecordIndex extends Component
         }
 
         $this->clearSelection();
-        session()->flash('status', $deleted.' data berhasil dihapus.');
+        $this->notify($deleted.' data berhasil dihapus.');
     }
 
     public function requestBulkDelete(): void
@@ -158,7 +160,7 @@ abstract class RecordIndex extends Component
         $this->clearSelection();
         $this->resetPage();
 
-        session()->flash('status', $deleted.' data berhasil dihapus.'.($skipped > 0 ? ' '.$skipped.' data dilewati.' : ''));
+        $this->notify($deleted.' data berhasil dihapus.'.($skipped > 0 ? ' '.$skipped.' data dilewati.' : ''));
     }
 
     public function resetFilters(): void
@@ -181,7 +183,7 @@ abstract class RecordIndex extends Component
         $record = $config['model']::query()->findOrFail($id);
         $record->delete();
 
-        session()->flash('status', 'Data berhasil dihapus.');
+        $this->notify('Data berhasil dihapus.');
     }
 
     public function render()

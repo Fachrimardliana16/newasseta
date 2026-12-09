@@ -2,14 +2,10 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class LowCashBalanceNotification extends Notification implements ShouldQueue
+class LowCashBalanceNotification extends Notification
 {
-    use Queueable;
-
     public function __construct(
         public string $cashType,
         public string $label,
@@ -32,16 +28,21 @@ class LowCashBalanceNotification extends Notification implements ShouldQueue
      */
     public function toArray(object $notifiable): array
     {
+        $state = $this->balance <= 0 ? 'habis' : 'menipis';
+
         return [
             'type' => 'low_cash_balance',
+            'state' => $state,
             'cash_type' => $this->cashType,
             'label' => $this->label,
             'balance' => round($this->balance, 2),
             'threshold' => round($this->threshold, 2),
             'dedupe_key' => $this->dedupeKey,
             'url' => $this->url,
-            'message' => 'Saldo '.$this->label.' tinggal Rp '.number_format($this->balance, 0, ',', '.')
-                .' (ambang Rp '.number_format($this->threshold, 0, ',', '.').'). Segera lakukan pengisian kas.',
+            'message' => $state === 'habis'
+                ? 'Saldo '.$this->label.' habis (Rp 0). Segera lakukan pengisian kas.'
+                : 'Saldo '.$this->label.' menipis: tinggal Rp '.number_format($this->balance, 0, ',', '.')
+                    .' (ambang Rp '.number_format($this->threshold, 0, ',', '.').'). Segera lakukan pengisian kas.',
         ];
     }
 
