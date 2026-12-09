@@ -248,7 +248,10 @@ class ObReportsIndex extends Component
         $data['assigned_to'] = $assigneeId !== '' ? $assigneeId : null;
 
         if (! $isEditing) {
-            $data['officer_name'] = $user->name ?? $data['officer_name'];
+            if (! $user->hasAnyRole(['super_admin', 'admin'])) {
+                $data['officer_name'] = $user->name ?? $data['officer_name'];
+            }
+
             $data['users_id'] = $user->getKey();
             $data['status'] = 'pending';
         } elseif (! $user->isFacilityManager()) {
@@ -374,11 +377,19 @@ class ObReportsIndex extends Component
 
         $this->pageIds = $reports->getCollection()->map(fn ($report): string => (string) $report->id)->all();
 
+        $assigneeOptions = User::query()
+            ->facilityAssignable()
+            ->orderBy('firstname')
+            ->orderBy('lastname')
+            ->get(['id', 'firstname', 'lastname', 'username']);
+
         return view('livewire.operations.ob-reports-index', [
             'reports' => $reports,
             'reportTypes' => self::REPORT_TYPES,
             'categories' => self::CATEGORIES,
-            'assigneeOptions' => User::query()->facilityAssignable()->orderBy('firstname')->orderBy('lastname')->get(['id', 'firstname', 'lastname', 'username']),
+            'assigneeOptions' => $assigneeOptions,
+            'officerOptions' => $assigneeOptions,
+            'canChooseOfficer' => $user->hasAnyRole(['super_admin', 'admin']),
         ]);
     }
 

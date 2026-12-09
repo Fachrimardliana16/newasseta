@@ -51,12 +51,6 @@
         </div>
     @endif
 
-    @if (session('status'))
-        <div class="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-            <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span>{{ session('status') }}</span>
-        </div>
-    @endif
 
     <div class="grid gap-5 xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)] xl:items-start">
         <section id="facility-form" class="{{ $formOpen ? '' : 'hidden' }} xl:sticky xl:top-24 xl:block scroll-mt-24">
@@ -78,12 +72,22 @@
                             <input id="ob-date" type="date" wire:model="form.report_date" max="{{ \App\Support\Wib::now()->toDateString() }}" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                             @error('form.report_date') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                         </div>
-                        <div>
-                            <label for="ob-officer" class="mb-1.5 block text-sm font-medium text-slate-700">Petugas <span class="text-rose-500">*</span></label>
-                            <input id="ob-officer" type="text" wire:model="form.officer_name" readonly class="block w-full cursor-not-allowed rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-600 shadow-sm outline-none">
-                            <p class="mt-1.5 text-xs text-slate-500">Terisi otomatis dari akun yang login.</p>
-                            @error('form.officer_name') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
-                        </div>
+                        @if ($canChooseOfficer)
+                            <div>
+                                <label for="ob-officer" class="mb-1.5 block text-sm font-medium text-slate-700">Petugas <span class="text-rose-500">*</span></label>
+                                <select id="ob-officer" wire:model="form.officer_name" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                    <option value="">Pilih petugas…</option>
+                                    @if ($form['officer_name'] !== '' && ! $officerOptions->contains(fn ($officer) => $officer->name === $form['officer_name']))
+                                        <option value="{{ $form['officer_name'] }}">{{ $form['officer_name'] }}</option>
+                                    @endif
+                                    @foreach ($officerOptions as $officer)
+                                        <option value="{{ $officer->name }}">{{ $officer->name }} ({{ $officer->username }})</option>
+                                    @endforeach
+                                </select>
+                                <p class="mt-1.5 text-xs text-slate-500">Pilih staff yang mengerjakan laporan ini.</p>
+                                @error('form.officer_name') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                            </div>
+                        @endif
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">

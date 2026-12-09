@@ -14,6 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 use Tests\Concerns\GrantsAppPermissions;
 use Tests\TestCase;
 
@@ -90,6 +91,52 @@ class OperationsPagesTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertDatabaseMissing('ob_work_reports', ['id' => $report->id]);
+    }
+
+    public function test_admin_can_choose_the_facility_officer(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::findOrCreate('admin', 'web'));
+        $this->grantAppPermissions($admin);
+
+        $staff = User::factory()->create();
+        $staff->assignRole(Role::findOrCreate('staff_ob', 'web'));
+
+        $this->actingAs($admin);
+
+        Livewire::test(ObReportsIndex::class)
+            ->call('openCreate')
+            ->assertSee('Pilih petugas…')
+            ->set('form.officer_name', $staff->name)
+            ->set('form.location', 'Gudang')
+            ->set('form.task', 'Menata stok gudang')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $report = ObWorkReport::query()->where('task', 'Menata stok gudang')->firstOrFail();
+
+        $this->assertSame($staff->name, $report->officer_name);
+    }
+
+    public function test_staff_officer_field_is_hidden_and_auto_filled(): void
+    {
+        $staff = User::factory()->create();
+        $staff->assignRole(Role::findOrCreate('staff_ob', 'web'));
+        $this->grantAppPermissions($staff);
+
+        $this->actingAs($staff);
+
+        Livewire::test(ObReportsIndex::class)
+            ->call('openCreate')
+            ->assertDontSee('Pilih petugas…')
+            ->set('form.location', 'Lobi')
+            ->set('form.task', 'Membersihkan kaca')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $report = ObWorkReport::query()->where('task', 'Membersihkan kaca')->firstOrFail();
+
+        $this->assertSame($staff->name, $report->officer_name);
     }
 
     public function test_ob_report_can_upload_documentation_photo(): void
