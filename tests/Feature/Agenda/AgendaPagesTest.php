@@ -467,6 +467,21 @@ class AgendaPagesTest extends TestCase
         $this->assertSame(1, Agenda::query()->pendingOverdue()->count());
     }
 
+    public function test_pending_upcoming_does_not_double_count_todays_agendas(): void
+    {
+        $this->createAgenda(['title' => 'Agenda Hari Ini']);
+
+        $this->assertSame(1, Agenda::query()->pendingToday()->count());
+        $this->assertSame(0, Agenda::query()->pendingUpcoming(7)->count());
+
+        $this->createAgenda([
+            'title' => 'Agenda Besok',
+            'start_date' => Wib::now()->addDay()->toDateString(),
+        ]);
+
+        $this->assertSame(1, Agenda::query()->pendingUpcoming(7)->count());
+    }
+
     public function test_multi_day_agenda_started_yesterday_is_counted_today_and_upcoming(): void
     {
         $this->createAgenda([

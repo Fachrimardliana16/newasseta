@@ -210,13 +210,13 @@ class Agenda extends Model
         $date = $date instanceof Carbon ? $date->toDateString() : Carbon::parse($date)->toDateString();
 
         return $query
-            ->where('start_date', '<=', $date)
+            ->whereDate('start_date', '<=', $date)
             ->where(function (Builder $query) use ($date): void {
                 $query
                     ->where(function (Builder $query) use ($date): void {
-                        $query->whereNull('end_date')->where('start_date', $date);
+                        $query->whereNull('end_date')->whereDate('start_date', $date);
                     })
-                    ->orWhere('end_date', '>=', $date);
+                    ->orWhereDate('end_date', '>=', $date);
             });
     }
 
@@ -228,17 +228,17 @@ class Agenda extends Model
     public function scopePendingUpcoming(Builder $query, int $days = 7): Builder
     {
         $days = max(1, $days);
-        $start = Wib::now()->startOfDay()->toDateString();
-        $end = Wib::now()->startOfDay()->addDays($days - 1)->toDateString();
+        $start = Wib::now()->startOfDay()->addDay()->toDateString();
+        $end = Wib::now()->startOfDay()->addDays($days)->toDateString();
 
         return $query->pending()
-            ->where('start_date', '<=', $end)
+            ->whereDate('start_date', '<=', $end)
             ->where(function (Builder $query) use ($start): void {
                 $query
                     ->where(function (Builder $query) use ($start): void {
-                        $query->whereNull('end_date')->where('start_date', '>=', $start);
+                        $query->whereNull('end_date')->whereDate('start_date', '>=', $start);
                     })
-                    ->orWhere('end_date', '>=', $start);
+                    ->orWhereDate('end_date', '>=', $start);
             });
     }
 
@@ -249,9 +249,9 @@ class Agenda extends Model
         return $query->pending()->where(function (Builder $query) use ($today): void {
             $query
                 ->where(function (Builder $query) use ($today): void {
-                    $query->whereNull('end_date')->where('start_date', '<', $today);
+                    $query->whereNull('end_date')->whereDate('start_date', '<', $today);
                 })
-                ->orWhere('end_date', '<', $today);
+                ->orWhereDate('end_date', '<', $today);
         });
     }
 

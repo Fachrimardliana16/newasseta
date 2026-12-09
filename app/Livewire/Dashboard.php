@@ -178,7 +178,7 @@ class Dashboard extends Component
                     ->with('assignees:id,firstname,lastname,username')
                     ->pending()
                     ->where('category', Agenda::CATEGORY_REALISASI_ANGGARAN)
-                    ->where('start_date', '>=', Wib::now()->toDateString())
+                    ->whereDate('start_date', '>=', Wib::now()->toDateString())
                     ->orderBy('start_date')
                     ->orderByRaw('start_time is null')
                     ->orderBy('start_time')

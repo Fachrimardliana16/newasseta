@@ -37,12 +37,18 @@
 - Status dibedakan: **menipis** (masih ada saldo, warna kuning) dan **habis** (saldo Rp 0, warna merah). Banner tampil di halaman Saldo & Deposit BBM, Transaksi BBM, Pengisian Kas Kecil, dan Pengeluaran Kas Kecil.
 - Perpindahan dari menipis ke habis mengirim notifikasi baru pada hari yang sama.
 
-### 4. Facility Care
+### 4. Perbaikan Agenda
+
+- Perbandingan tanggal agenda kini memakai `whereDate`, sehingga konsisten untuk MySQL maupun SQLite yang menyimpan nilai tanggal sebagai datetime.
+- Widget **Agenda Hari Ini** kembali menghitung agenda hari ini dengan benar: total, belum selesai, dan selesai.
+- Widget **7 Hari ke Depan** tidak lagi menghitung agenda hari ini; cakupannya mulai besok sampai 7 hari ke depan.
+
+### 5. Facility Care
 
 - Kolom **Petugas** pada form laporan Facility Care berupa pilihan staff untuk **admin/super admin**.
 - Untuk staff biasa, kolom disembunyikan dan otomatis diisi dengan nama pengguna yang login.
 
-### 5. Manual Book
+### 6. Manual Book
 
 - Manual Book diperbarui ke versi 1.3: tab form aset, mode titik/polygon, luas tanah, dokumen form aset, BON/SPJ BBM, PDF SPJ, notifikasi menipis/habis, dan petugas Facility Care.
 
@@ -171,6 +177,6 @@ php artisan optimize:clear
 
 ## Pengujian
 
-- `365` test lulus (`1616` assertions).
+- `366` test lulus (`1619` assertions).
 - PHPStan tanpa error.
 - Blade view berhasil dikompilasi.

@@ -187,7 +187,7 @@ class AgendaIndex extends Component
                     ->visibleTo($user)
                     ->pending()
                     ->where('category', $category)
-                    ->where('start_date', '>=', Wib::now()->toDateString())
+                    ->whereDate('start_date', '>=', Wib::now()->toDateString())
                     ->orderBy('start_date')
                     ->first();
 
@@ -417,11 +417,11 @@ class AgendaIndex extends Component
         $gridEnd = $monthEnd->copy()->endOfWeek(Carbon::SUNDAY);
 
         $monthEvents = $this->filteredQuery($user)
-            ->where('start_date', '<=', $gridEnd->toDateString())
+            ->whereDate('start_date', '<=', $gridEnd->toDateString())
             ->where(function (Builder $query) use ($gridStart): void {
                 $query->where(function (Builder $query) use ($gridStart): void {
-                    $query->whereNull('end_date')->where('start_date', '>=', $gridStart->toDateString());
-                })->orWhere('end_date', '>=', $gridStart->toDateString());
+                    $query->whereNull('end_date')->whereDate('start_date', '>=', $gridStart->toDateString());
+                })->orWhereDate('end_date', '>=', $gridStart->toDateString());
             })
             ->orderByRaw('start_time is null')
             ->orderBy('start_time')
@@ -506,7 +506,7 @@ class AgendaIndex extends Component
         $nextRealization = (clone $visible)
             ->pending()
             ->where('category', Agenda::CATEGORY_REALISASI_ANGGARAN)
-            ->where('start_date', '>=', Wib::now()->toDateString())
+            ->whereDate('start_date', '>=', Wib::now()->toDateString())
             ->orderBy('start_date')
             ->orderByRaw('start_time is null')
             ->orderBy('start_time')
@@ -579,12 +579,7 @@ class AgendaIndex extends Component
     private function agendasOnDate(User $user, string $date): Collection
     {
         return $this->filteredQuery($user)
-            ->where('start_date', '<=', $date)
-            ->where(function (Builder $query) use ($date): void {
-                $query->where(function (Builder $query) use ($date): void {
-                    $query->whereNull('end_date')->where('start_date', $date);
-                })->orWhere('end_date', '>=', $date);
-            })
+            ->activeOn($date)
             ->orderByRaw('start_time is null')
             ->orderBy('start_time')
             ->orderBy('title')
