@@ -234,12 +234,20 @@ class FuelReportController extends Controller
     {
         abort_unless($request->user()?->can('view_fuel::transaction'), 403);
 
-        $transaction->load(['fuel', 'fuelType', 'vehicle.vehicleType', 'user', 'balance']);
+        $transaction->load(['fuel', 'fuelType', 'vehicle.vehicleType', 'user', 'balance', 'verifiedBy']);
+
+        $requestPath = $transaction->spj_request_document;
+        $requestIsImage = $requestPath !== null
+            && in_array(strtolower(pathinfo($requestPath, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp'], true);
 
         $pdf = $this->pdf('fuel.pdf.transaction-detail', $this->reportData([
             'transaction' => $transaction,
-            'receipt_image' => $this->imageDataUri($transaction->fuel_receipt),
-            'invoice_image' => $this->imageDataUri($transaction->invoice),
+            'receipt_image' => $this->imageDataUri($transaction->spj_receipt, 'local')
+                ?? $this->imageDataUri($transaction->fuel_receipt),
+            'request_image' => ($requestIsImage ? $this->imageDataUri($requestPath, 'local') : null)
+                ?? $this->imageDataUri($transaction->invoice),
+            'request_file_name' => $requestPath !== null ? basename($requestPath) : null,
+            'request_is_pdf' => $requestPath !== null && ! $requestIsImage,
             'title' => 'Detail Transaksi Bahan Bakar',
         ]), 'A4', 'portrait');
 
@@ -391,14 +399,14 @@ class FuelReportController extends Controller
             ->setOption('dpi', 96);
     }
 
-    private function imageDataUri(?string $path): ?string
+    private function imageDataUri(?string $path, string $disk = 'public'): ?string
     {
-        if (! $path || ! Storage::disk('public')->exists($path)) {
+        if (! $path || ! Storage::disk($disk)->exists($path)) {
             return null;
         }
 
-        $mime = Storage::disk('public')->mimeType($path) ?: 'image/jpeg';
-        $bytes = Storage::disk('public')->get($path);
+        $mime = Storage::disk($disk)->mimeType($path) ?: 'image/jpeg';
+        $bytes = Storage::disk($disk)->get($path);
 
         if ($bytes === null) {
             return null;

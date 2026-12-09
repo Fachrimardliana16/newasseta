@@ -4,6 +4,7 @@ namespace App\Livewire\PettyCash;
 
 use App\Models\PettyCashDeposit;
 use App\Services\Fuel\PettyCashLedgerService;
+use App\Services\LowBalanceService;
 use App\Support\AdminActivity;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -215,6 +216,7 @@ class DepositsIndex extends Component
             'deposits' => $deposits,
             'stats' => $stats,
             'balance' => PettyCashLedgerService::balance(),
+            'lowBalances' => app(LowBalanceService::class)->pettyCashAlerts(),
         ]);
     }
 }

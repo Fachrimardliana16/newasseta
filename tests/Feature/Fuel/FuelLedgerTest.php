@@ -94,6 +94,9 @@ class FuelLedgerTest extends TestCase
 
         $transaction = $this->makeTransaction(150_000);
 
+        $this->assertSame(FuelTransaction::STATUS_BON, $transaction->status);
+        $this->assertNull($transaction->fuel_receipt);
+        $this->assertNull($transaction->invoice);
         $this->assertSame(15.0, (float) $transaction->volume);
         $this->assertSame(350_000.0, (float) $transaction->balance->refresh()->remaining_balance);
         $this->assertMatchesRegularExpression('#^\d{3}/KRT-BBM/(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)/\d{4}$#', $transaction->transaction_number);
@@ -181,6 +184,7 @@ class FuelLedgerTest extends TestCase
             'original_id' => (string) $transaction->getKey(),
             'transaction_number' => $number,
             'deletion_reason' => 'Salah input nominal transaksi.',
+            'status' => FuelTransaction::STATUS_BON,
         ]);
         $this->assertSame(500_000.0, (float) FuelBalance::query()->latest('id')->first()->remaining_balance);
     }
@@ -279,6 +283,29 @@ class FuelLedgerTest extends TestCase
         $second = $this->makeTransaction(50_000);
 
         $this->assertSame($number, $second->transaction_number);
+    }
+
+    public function test_a_verified_transaction_cannot_be_updated(): void
+    {
+        FuelLedgerService::createDeposit([
+            'fuel_type_id' => $this->fuelType->getKey(),
+            'date' => now()->toDateString(),
+            'deposit_amount' => 500_000,
+        ], $this->actor);
+
+        $transaction = $this->makeTransaction(100_000);
+        $transaction->update(['status' => FuelTransaction::STATUS_SELESAI]);
+
+        $this->expectException(ValidationException::class);
+
+        FuelLedgerService::updateTransaction($transaction, [
+            'fuel_type_id' => $this->fuelType->getKey(),
+            'fuel_id' => $this->fuel->getKey(),
+            'fuel_vehicle_id' => $this->vehicle->getKey(),
+            'usage_date' => now()->toDateString(),
+            'amount' => 50_000,
+            'usage_description' => 'Perubahan yang seharusnya ditolak setelah verifikasi.',
+        ]);
     }
 
     private function makeTransaction(float $amount): FuelTransaction

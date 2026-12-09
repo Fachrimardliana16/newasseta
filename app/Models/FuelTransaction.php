@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\CreatesAgenda;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +9,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class FuelTransaction extends Model
 {
-    use CreatesAgenda, HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes;
+
+    public const STATUS_BON = 'bon';
+
+    public const STATUS_SELESAI = 'selesai';
+
+    public const STATUSES = [
+        self::STATUS_BON => 'BON',
+        self::STATUS_SELESAI => 'Selesai',
+    ];
 
     protected $table = 'fuel_transactions';
 
@@ -22,6 +30,12 @@ class FuelTransaction extends Model
         'license_plate',
         'owner',
         'usage_date',
+        'status',
+        'verified_by',
+        'verified_at',
+        'verification_note',
+        'spj_receipt',
+        'spj_request_document',
         'fuel_id',
         'fuel_type_id',
         'amount',
@@ -34,9 +48,20 @@ class FuelTransaction extends Model
 
     protected $casts = [
         'usage_date' => 'date',
+        'verified_at' => 'datetime',
         'amount' => 'decimal:2',
         'volume' => 'decimal:2',
     ];
+
+    public function isBon(): bool
+    {
+        return $this->status === self::STATUS_BON;
+    }
+
+    public function verifiedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
 
     public function balance(): BelongsTo
     {

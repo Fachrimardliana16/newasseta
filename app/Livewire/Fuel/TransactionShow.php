@@ -31,6 +31,7 @@ class TransactionShow extends Component
             'vehicle.vehicleType',
             'vehicle.fuelType',
             'user',
+            'verifiedBy',
             'balance',
         ]);
     }

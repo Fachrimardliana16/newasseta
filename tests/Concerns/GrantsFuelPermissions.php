@@ -28,6 +28,8 @@ trait GrantsFuelPermissions
             }
         }
 
+        $names[] = 'verify_fuel::transaction';
+
         foreach ($names as $name) {
             Permission::findOrCreate($name, 'web');
         }

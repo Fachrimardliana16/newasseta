@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\CreatesAgenda;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PettyCashExpense extends Model
 {
-    use CreatesAgenda, HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     public const STATUS_BON = 'bon';
 

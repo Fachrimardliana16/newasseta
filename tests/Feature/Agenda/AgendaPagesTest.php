@@ -624,7 +624,7 @@ class AgendaPagesTest extends TestCase
             ->assertSee('Realisasi RKA Triwulan IV');
     }
 
-    public function test_creating_a_module_record_creates_a_linked_agenda_for_its_staff_owner(): void
+    public function test_petty_cash_deposits_no_longer_create_a_linked_agenda(): void
     {
         $staff = $this->staffUser();
 
@@ -636,36 +636,29 @@ class AgendaPagesTest extends TestCase
             'user_id' => $staff->getKey(),
         ]);
 
-        $agenda = Agenda::query()
+        $this->assertNull(Agenda::query()
             ->where('related_type', PettyCashDeposit::class)
             ->where('related_id', (string) $deposit->getKey())
-            ->first();
-
-        $this->assertNotNull($agenda);
-        $this->assertSame('Pengisian Kas Kecil: KAS-UJI-001', $agenda->title);
-        $this->assertTrue($agenda->isAssignedTo($staff));
-        $this->assertSame('kegiatan', $agenda->category);
-
-        Livewire::test(AgendaIndex::class)
-            ->call('openDay', Wib::now()->toDateString())
-            ->assertSee('Dari Pengisian Kas Kecil');
+            ->first());
     }
 
     public function test_auto_agenda_does_not_assign_admin_users(): void
     {
         $this->user->assignRole(Role::findOrCreate('super_admin', 'web'));
 
-        $deposit = PettyCashDeposit::query()->create([
-            'deposit_number' => 'KAS-UJI-ADMIN',
-            'date' => Wib::now()->toDateString(),
-            'amount' => 500000,
-            'description' => 'Pengisian oleh admin.',
-            'user_id' => $this->user->getKey(),
+        $report = ObWorkReport::query()->create([
+            'report_date' => Wib::now()->toDateString(),
+            'officer_name' => 'Petugas',
+            'location' => 'Lobi',
+            'task' => 'Pemeriksaan rutin',
+            'status' => 'pending',
+            'report_type' => 'complaint',
+            'users_id' => $this->user->getKey(),
         ]);
 
         $agenda = Agenda::query()
-            ->where('related_type', PettyCashDeposit::class)
-            ->where('related_id', (string) $deposit->getKey())
+            ->where('related_type', ObWorkReport::class)
+            ->where('related_id', (string) $report->getKey())
             ->first();
 
         $this->assertNotNull($agenda);

@@ -9,9 +9,11 @@ use App\Models\FuelTransaction;
 use App\Models\FuelType;
 use App\Models\FuelVehicle;
 use App\Models\User;
+use App\Services\LowBalanceNotifier;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 final class FuelLedgerService
@@ -130,7 +132,7 @@ final class FuelLedgerService
      */
     public static function createTransaction(array $data, User $actor): FuelTransaction
     {
-        return DB::transaction(function () use ($data, $actor): FuelTransaction {
+        $transaction = DB::transaction(function () use ($data, $actor): FuelTransaction {
             $fuelType = FuelType::query()->lockForUpdate()->findOrFail($data['fuel_type_id']);
             $balance = self::latestBalance($fuelType->getKey());
 
@@ -186,9 +188,10 @@ final class FuelLedgerService
                 'fuel_type_id' => $fuelType->getKey(),
                 'amount' => $amount,
                 'volume' => round($amount / $price, 2),
+                'status' => FuelTransaction::STATUS_BON,
                 'usage_description' => trim((string) $data['usage_description']),
-                'fuel_receipt' => $data['fuel_receipt'] ?? null,
-                'invoice' => $data['invoice'] ?? null,
+                'fuel_receipt' => null,
+                'invoice' => null,
                 'balance_id' => $balance->getKey(),
             ]);
 
@@ -197,6 +200,10 @@ final class FuelLedgerService
 
             return $transaction->refresh();
         });
+
+        app(LowBalanceNotifier::class)->checkFuel($transaction->fuel_type_id);
+
+        return $transaction;
     }
 
     /**
@@ -204,8 +211,16 @@ final class FuelLedgerService
      */
     public static function updateTransaction(FuelTransaction $transaction, array $data): FuelTransaction
     {
-        return DB::transaction(function () use ($transaction, $data): FuelTransaction {
-            $oldFuelTypeId = (int) $transaction->fuel_type_id;
+        $updated = DB::transaction(function () use ($transaction, $data): FuelTransaction {
+            $locked = FuelTransaction::query()->lockForUpdate()->findOrFail($transaction->getKey());
+
+            if (! $locked->isBon()) {
+                throw ValidationException::withMessages([
+                    'transaction' => 'Transaksi yang sudah diverifikasi tidak dapat diubah.',
+                ]);
+            }
+
+            $oldFuelTypeId = (int) $locked->fuel_type_id;
             $fuelType = FuelType::query()->lockForUpdate()->findOrFail($data['fuel_type_id']);
             $fuel = Fuel::query()->findOrFail($data['fuel_id']);
             $vehicle = FuelVehicle::query()->findOrFail($data['fuel_vehicle_id']);
@@ -235,7 +250,7 @@ final class FuelLedgerService
             }
 
             $balanceId = $oldFuelTypeId === (int) $fuelType->getKey()
-                ? $transaction->balance_id
+                ? $locked->balance_id
                 : self::latestBalance($fuelType->getKey())?->getKey();
 
             if (! $balanceId) {
@@ -244,7 +259,7 @@ final class FuelLedgerService
                 ]);
             }
 
-            $transaction->forceFill([
+            $locked->forceFill([
                 'fuel_vehicle_id' => $vehicle->getKey(),
                 'fuel_vehicle_type_id' => $vehicle->vehicle_type_id,
                 'license_plate' => $vehicle->license_plate,
@@ -255,8 +270,6 @@ final class FuelLedgerService
                 'amount' => $amount,
                 'volume' => round($amount / $price, 2),
                 'usage_description' => trim((string) $data['usage_description']),
-                'fuel_receipt' => $data['fuel_receipt'] ?? null,
-                'invoice' => $data['invoice'] ?? null,
                 'balance_id' => $balanceId,
             ])->save();
 
@@ -268,7 +281,44 @@ final class FuelLedgerService
 
             self::assertLedgerIsValid($fuelType);
 
-            return $transaction->refresh();
+            return $locked->refresh();
+        });
+
+        app(LowBalanceNotifier::class)->checkFuel($updated->fuel_type_id);
+
+        return $updated;
+    }
+
+    /**
+     * @param  array{spj_receipt: string, spj_request_document: string, verification_note?: string|null}  $data
+     */
+    public static function verifyTransaction(FuelTransaction $transaction, array $data, User $actor): FuelTransaction
+    {
+        return DB::transaction(function () use ($transaction, $data, $actor): FuelTransaction {
+            $locked = FuelTransaction::query()->lockForUpdate()->findOrFail($transaction->getKey());
+
+            if (! Storage::disk('local')->exists($data['spj_receipt']) || ! Storage::disk('local')->exists($data['spj_request_document'])) {
+                throw ValidationException::withMessages([
+                    'transaction' => 'Berkas SPJ tidak ditemukan. Silakan unggah ulang.',
+                ]);
+            }
+
+            if (! $locked->isBon()) {
+                throw ValidationException::withMessages([
+                    'transaction' => 'Transaksi ini sudah diverifikasi.',
+                ]);
+            }
+
+            $locked->forceFill([
+                'status' => FuelTransaction::STATUS_SELESAI,
+                'verified_by' => $actor->getKey(),
+                'verified_at' => now(),
+                'verification_note' => trim((string) ($data['verification_note'] ?? '')) ?: null,
+                'spj_receipt' => $data['spj_receipt'],
+                'spj_request_document' => $data['spj_request_document'],
+            ])->save();
+
+            return $locked->refresh();
         });
     }
 
@@ -286,6 +336,10 @@ final class FuelLedgerService
                 'license_plate' => $transaction->license_plate,
                 'owner' => $transaction->owner,
                 'usage_date' => $transaction->usage_date,
+                'status' => $transaction->status,
+                'verified_at' => $transaction->verified_at,
+                'spj_receipt' => $transaction->spj_receipt,
+                'spj_request_document' => $transaction->spj_request_document,
                 'fuel_id' => $transaction->fuel_id,
                 'fuel_type_id' => $transaction->fuel_type_id,
                 'amount' => $transaction->amount,

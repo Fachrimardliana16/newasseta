@@ -172,4 +172,12 @@ class PettyCashPagesTest extends TestCase
             ->get(route('app.petty-cash.dashboard'))
             ->assertRedirect(route('app.dashboard', ['tab' => 'kas-kecil']));
     }
+
+    public function test_the_standalone_spj_menu_is_removed(): void
+    {
+        $this->actingAs($this->user)
+            ->get(route('app.petty-cash.expenses.index'))
+            ->assertOk()
+            ->assertDontSee(route('app.petty-cash.spj.index'), false);
+    }
 }

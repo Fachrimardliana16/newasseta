@@ -37,7 +37,7 @@
                     <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-800">
                         BON ini belum diverifikasi. Foto nota/struk dan form permintaan yang disetujui diunggah saat verifikasi SPJ.
                         @can('verify_petty_cash::expense')
-                            <a href="{{ route('app.petty-cash.spj.index') }}" wire:navigate class="mt-2 block font-semibold text-amber-900 underline">Menuju Verifikasi SPJ</a>
+                            <a href="{{ route('app.petty-cash.expenses.index', ['verify' => $expense->id, 'status' => 'bon']) }}" wire:navigate class="mt-2 block font-semibold text-amber-900 underline">Verifikasi BON ini</a>
                         @endcan
                     </div>
                 @else

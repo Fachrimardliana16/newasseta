@@ -15,7 +15,7 @@
             {{ $transaction ? 'Kembali ke Detail Transaksi' : 'Kembali ke Transaksi BBM' }}
         </a>
         <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{{ $transaction ? 'Ubah Transaksi BBM' : 'Catat Transaksi BBM' }}</h1>
-        <p class="mt-1 text-sm text-slate-500">Pemakaian BBM akan mengurangi saldo jenis BBM yang dipilih dan volume dihitung dari harga produk.</p>
+        <p class="mt-1 text-sm text-slate-500">Pemakaian BBM akan mengurangi saldo dan disimpan sebagai BON sampai diverifikasi SPJ.</p>
     </div>
 
     <form wire:submit="save" class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
@@ -146,8 +146,8 @@
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.076-4.076a1.526 1.526 0 011.037-.443 48.282 48.282 0 005.68-.494c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
                     </span>
                     <div>
-                        <h2 class="text-sm font-semibold text-slate-900">Keterangan &amp; Dokumen</h2>
-                        <p class="text-xs text-slate-500">Jelaskan penggunaan dan lampirkan bukti.</p>
+                        <h2 class="text-sm font-semibold text-slate-900">Keterangan Penggunaan</h2>
+                        <p class="text-xs text-slate-500">Jelaskan penggunaan BBM.</p>
                     </div>
                 </div>
 
@@ -161,66 +161,9 @@
                     @error('form.usage_description') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="mt-5 grid gap-4 sm:grid-cols-2">
-                    <div class="rounded-xl border border-slate-200 p-4">
-                        <p class="text-sm font-medium text-slate-800">Struk BBM</p>
-                        <p class="mt-0.5 text-xs text-slate-500">Foto struk atau nota pembelian.</p>
-
-                        @if ($form['fuel_receipt'])
-                            <div class="mt-3 flex items-center gap-2 rounded-lg bg-slate-50 p-2">
-                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($form['fuel_receipt']) }}" alt="Struk BBM" class="h-12 w-12 rounded-lg object-cover">
-                                <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($form['fuel_receipt']) }}" target="_blank" rel="noopener" class="min-w-0 flex-1 truncate text-xs font-medium text-blue-700">Lihat struk</a>
-                                <button type="button" wire:click="removeReceipt" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Hapus struk">
-                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                                </button>
-                            </div>
-                        @endif
-
-                        <div class="mt-3 grid grid-cols-2 gap-2">
-                            <label class="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50">
-                                <svg class="h-3.5 w-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
-                                Unggah
-                                <input type="file" wire:model="receiptUpload" accept="image/jpeg,image/png,image/webp" class="sr-only">
-                            </label>
-                            <label class="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 transition hover:bg-blue-100">
-                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/></svg>
-                                Kamera
-                                <input type="file" wire:model="receiptUpload" accept="image/*" capture="environment" class="sr-only">
-                            </label>
-                        </div>
-                        <div wire:loading wire:target="receiptUpload" class="mt-2 text-xs font-medium text-blue-700">Mengunggah…</div>
-                        @error('receiptUpload') <p class="mt-2 text-xs text-rose-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div class="rounded-xl border border-slate-200 p-4">
-                        <p class="text-sm font-medium text-slate-800">Form Permintaan</p>
-                        <p class="mt-0.5 text-xs text-slate-500">Dokumen permintaan BBM yang ditandatangani.</p>
-
-                        @if ($form['invoice'])
-                            <div class="mt-3 flex items-center gap-2 rounded-lg bg-slate-50 p-2">
-                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($form['invoice']) }}" alt="Form permintaan" class="h-12 w-12 rounded-lg object-cover">
-                                <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($form['invoice']) }}" target="_blank" rel="noopener" class="min-w-0 flex-1 truncate text-xs font-medium text-blue-700">Lihat form</a>
-                                <button type="button" wire:click="removeInvoice" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Hapus form permintaan">
-                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                                </button>
-                            </div>
-                        @endif
-
-                        <div class="mt-3 grid grid-cols-2 gap-2">
-                            <label class="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50">
-                                <svg class="h-3.5 w-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
-                                Unggah
-                                <input type="file" wire:model="invoiceUpload" accept="image/jpeg,image/png,image/webp" class="sr-only">
-                            </label>
-                            <label class="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 transition hover:bg-blue-100">
-                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/></svg>
-                                Kamera
-                                <input type="file" wire:model="invoiceUpload" accept="image/*" capture="environment" class="sr-only">
-                            </label>
-                        </div>
-                        <div wire:loading wire:target="invoiceUpload" class="mt-2 text-xs font-medium text-blue-700">Mengunggah…</div>
-                        @error('invoiceUpload') <p class="mt-2 text-xs text-rose-600">{{ $message }}</p> @enderror
-                    </div>
+                <div class="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800">
+                    <p class="font-semibold">Transaksi ini disimpan sebagai BON.</p>
+                    <p class="mt-1">Foto nota/struk dan form permintaan yang sudah disetujui diunggah saat <strong>verifikasi SPJ</strong> di halaman Transaksi BBM. Status berubah menjadi <strong>Selesai</strong> setelah diverifikasi.</p>
                 </div>
             </section>
 

@@ -139,6 +139,27 @@ class FuelPagesTest extends TestCase
         }
     }
 
+    public function test_low_balance_warning_is_shown_on_fuel_pages(): void
+    {
+        $this->actingAs($this->user);
+
+        Livewire::test(BalancesIndex::class)
+            ->assertSee('Saldo BBM Premium Uji menipis')
+            ->assertSee('Segera ajukan deposit');
+
+        Livewire::test(TransactionsIndex::class)
+            ->assertSee('Saldo BBM Premium Uji menipis');
+
+        FuelType::query()->create([
+            'name' => 'Solar Kosong',
+            'max_deposit' => 1_000_000,
+            'is_active' => true,
+        ]);
+
+        Livewire::test(BalancesIndex::class)
+            ->assertSee('Saldo BBM Solar Kosong habis');
+    }
+
     public function test_a_user_without_fuel_permissions_is_forbidden(): void
     {
         $user = User::factory()->create();
@@ -216,6 +237,24 @@ class FuelPagesTest extends TestCase
 
         $this->assertDatabaseCount('fuel_transactions', 2);
         $this->assertSame(350_000.0, (float) $this->balance->refresh()->remaining_balance);
+
+        $created = FuelTransaction::query()
+            ->where('usage_description', 'Perjalanan tambahan untuk pengujian form transaksi.')
+            ->firstOrFail();
+
+        $this->assertSame(FuelTransaction::STATUS_BON, $created->status);
+        $this->assertNull($created->fuel_receipt);
+        $this->assertNull($created->invoice);
+    }
+
+    public function test_the_transaction_form_explains_the_bon_and_spj_workflow(): void
+    {
+        $this->actingAs($this->user);
+
+        Livewire::test(TransactionForm::class)
+            ->assertSee('disimpan sebagai BON')
+            ->assertSee('verifikasi SPJ')
+            ->assertDontSeeHtml('type="file"');
     }
 
     public function test_a_vehicle_can_be_created_from_the_form(): void

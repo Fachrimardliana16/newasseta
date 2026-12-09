@@ -5,6 +5,7 @@ namespace App\Livewire\Fuel;
 use App\Models\FuelBalance;
 use App\Models\FuelType;
 use App\Services\Fuel\FuelLedgerService;
+use App\Services\LowBalanceService;
 use App\Support\AdminActivity;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -156,6 +157,7 @@ class BalancesIndex extends Component
             'stats' => $stats,
             'fuelTypes' => $fuelTypes,
             'latestByType' => $latestByType,
+            'lowBalances' => app(LowBalanceService::class)->fuelAlerts(),
         ]);
     }
 }

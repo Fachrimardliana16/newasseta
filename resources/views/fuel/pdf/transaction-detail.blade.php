@@ -48,8 +48,10 @@
             <td>
                 <div class="box">
                     <div class="box-title">Form Permintaan</div>
-                    @if ($invoice_image)
-                        <img src="{{ $invoice_image }}" alt="Form permintaan" class="document-image">
+                    @if ($request_image)
+                        <img src="{{ $request_image }}" alt="Form permintaan" class="document-image">
+                    @elseif ($request_is_pdf)
+                        <p class="muted">Form permintaan terlampir dalam format PDF ({{ $request_file_name }}). Buka dokumen melalui aplikasi.</p>
                     @else
                         <p class="muted">Tidak dilampirkan.</p>
                     @endif

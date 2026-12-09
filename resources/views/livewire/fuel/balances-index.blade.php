@@ -61,6 +61,8 @@
         </div>
     </div>
 
+    @include('partials.low-balance-alerts', ['lowBalances' => $lowBalances])
+
     @if ($flashMessage !== '')
         <div class="rounded-xl border px-4 py-3 text-sm {{ $flashType === 'error' ? 'border-rose-200 bg-rose-50 text-rose-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800' }}">
             {{ $flashMessage }}

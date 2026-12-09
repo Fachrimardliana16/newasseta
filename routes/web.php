@@ -10,6 +10,7 @@ use App\Http\Controllers\AssetRequestDocumentController;
 use App\Http\Controllers\AtkUsagePhotoController;
 use App\Http\Controllers\ExportPdfController;
 use App\Http\Controllers\Fuel\FuelReportController;
+use App\Http\Controllers\Fuel\FuelSpjDocumentController;
 use App\Http\Controllers\Fuel\FuelVehicleImportTemplateController;
 use App\Http\Controllers\MaintenanceInvoiceController;
 use App\Http\Controllers\MutationDocumentController;
@@ -81,7 +82,6 @@ use App\Livewire\PettyCash\ExpenseForm as PettyCashExpenseForm;
 use App\Livewire\PettyCash\ExpenseShow as PettyCashExpenseShow;
 use App\Livewire\PettyCash\ExpensesIndex as PettyCashExpensesIndex;
 use App\Livewire\PettyCash\MasterCategoriesIndex as PettyCashCategoriesIndex;
-use App\Livewire\PettyCash\SpjVerificationIndex as PettyCashSpjVerificationIndex;
 use App\Livewire\Profile;
 use App\Livewire\Purchases\PurchaseProcess;
 use App\Livewire\Records\AssetDisposalForm;
@@ -280,10 +280,11 @@ Route::prefix('app')->name('app.')->group(function () {
             Route::get('balances/{balance}/edit', BalanceForm::class)->middleware('can:update_fuel::balance')->name('balances.edit');
             Route::get('balances/{balance}', BalanceShow::class)->middleware('can:view_fuel::balance')->name('balances.show');
 
-            Route::get('transactions', TransactionsIndex::class)->middleware('can:view_any_fuel::transaction')->name('transactions.index');
+            Route::get('transactions', TransactionsIndex::class)->middleware('can:view_fuel_transactions')->name('transactions.index');
             Route::get('transactions/archive', ArchivedTransactionsIndex::class)->middleware('can:view_any_fuel::transaction')->name('transactions.archive');
             Route::get('transactions/create', TransactionForm::class)->middleware('can:create_fuel::transaction')->name('transactions.create');
             Route::get('transactions/{transaction}/edit', TransactionForm::class)->middleware('can:update_fuel::transaction')->name('transactions.edit');
+            Route::get('transactions/{transaction}/spj/{type}', [FuelSpjDocumentController::class, 'show'])->middleware('can:view_fuel::transaction')->name('transactions.spj-document');
             Route::get('transactions/{transaction}', TransactionShow::class)->middleware('can:view_fuel::transaction')->name('transactions.show');
 
             Route::get('vehicles', VehiclesIndex::class)->middleware('can:view_any_fuel::vehicle')->name('vehicles.index');
@@ -322,14 +323,16 @@ Route::prefix('app')->name('app.')->group(function () {
             Route::get('deposits/{deposit}/edit', PettyCashDepositForm::class)->middleware('can:update_petty_cash::deposit')->name('deposits.edit');
             Route::get('deposits/{deposit}/letter', [PettyCashReportController::class, 'depositRequestLetter'])->middleware('can:view_petty_cash::deposit')->name('deposits.letter');
 
-            Route::get('expenses', PettyCashExpensesIndex::class)->middleware('can:view_any_petty_cash::expense')->name('expenses.index');
+            Route::get('expenses', PettyCashExpensesIndex::class)->middleware('can:view_petty_cash_expenses')->name('expenses.index');
             Route::get('expenses/archive', PettyCashArchivedExpensesIndex::class)->middleware('can:view_any_petty_cash::expense')->name('expenses.archive');
             Route::get('expenses/create', PettyCashExpenseForm::class)->middleware('can:create_petty_cash::expense')->name('expenses.create');
             Route::get('expenses/{expense}/edit', PettyCashExpenseForm::class)->middleware('can:update_petty_cash::expense')->name('expenses.edit');
             Route::get('expenses/{expense}', PettyCashExpenseShow::class)->middleware('can:view_petty_cash::expense')->name('expenses.show');
             Route::get('expenses/{expense}/spj/{type}', [PettyCashSpjDocumentController::class, 'show'])->middleware('can:view_petty_cash::expense')->name('expenses.spj-document');
 
-            Route::get('spj', PettyCashSpjVerificationIndex::class)->middleware('can:verify_petty_cash::expense')->name('spj.index');
+            Route::get('spj', fn () => redirect()->route('app.petty-cash.expenses.index', ['status' => 'bon']))
+                ->middleware('can:verify_petty_cash::expense')
+                ->name('spj.index');
 
             Route::get('categories', PettyCashCategoriesIndex::class)->middleware('can:view_any_petty_cash::category')->name('categories');
 

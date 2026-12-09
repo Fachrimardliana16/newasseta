@@ -8,34 +8,20 @@ use App\Models\FuelType;
 use App\Models\FuelVehicle;
 use App\Services\Fuel\FuelLedgerService;
 use App\Support\AdminActivity;
-use App\Support\ImageUpload;
 use App\Support\Wib;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
-use Livewire\WithFileUploads;
-use Throwable;
 
 #[Layout('layouts.app')]
 #[Title('Form Transaksi BBM')]
 class TransactionForm extends Component
 {
-    use WithFileUploads;
-
     public ?FuelTransaction $transaction = null;
 
     /** @var array<string, mixed> */
     public array $form = [];
-
-    public $receiptUpload = null;
-
-    public $invoiceUpload = null;
-
-    public bool $removeExistingReceipt = false;
-
-    public bool $removeExistingInvoice = false;
 
     public function mount(?FuelTransaction $transaction = null): void
     {
@@ -46,6 +32,8 @@ class TransactionForm extends Component
             403,
         );
 
+        abort_if($this->transaction !== null && ! $this->transaction->isBon(), 403);
+
         $this->form = [
             'fuel_type_id' => $this->transaction?->fuel_type_id ?? '',
             'fuel_id' => $this->transaction?->fuel_id ?? '',
@@ -54,8 +42,6 @@ class TransactionForm extends Component
             'amount' => $this->transaction?->amount ?? '',
             'volume' => $this->transaction?->volume ?? '',
             'usage_description' => $this->transaction?->usage_description ?? '',
-            'fuel_receipt' => $this->transaction?->fuel_receipt,
-            'invoice' => $this->transaction?->invoice,
         ];
 
         if (! $this->transaction && ($vehicleId = request()->query('vehicle'))) {
@@ -87,20 +73,6 @@ class TransactionForm extends Component
         $this->syncVolume();
     }
 
-    public function removeReceipt(): void
-    {
-        $this->removeExistingReceipt = (bool) $this->form['fuel_receipt'];
-        $this->form['fuel_receipt'] = null;
-        $this->receiptUpload = null;
-    }
-
-    public function removeInvoice(): void
-    {
-        $this->removeExistingInvoice = (bool) $this->form['invoice'];
-        $this->form['invoice'] = null;
-        $this->invoiceUpload = null;
-    }
-
     public function save()
     {
         abort_unless(
@@ -129,8 +101,6 @@ class TransactionForm extends Component
             'form.usage_date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
             'form.amount' => ['required', 'numeric', 'min:1'],
             'form.usage_description' => ['required', 'string', 'min:10', 'max:1000'],
-            'receiptUpload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'invoiceUpload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ];
 
         $this->validate($rules, [
@@ -143,31 +113,16 @@ class TransactionForm extends Component
             'form.usage_description.min' => 'Keterangan penggunaan minimal 10 karakter.',
         ]);
 
-        $storedReceipt = null;
-        $storedInvoice = null;
-        $oldReceipt = $this->form['fuel_receipt'] ?? null;
-        $oldInvoice = $this->form['invoice'] ?? null;
+        $data = [
+            'fuel_type_id' => $this->form['fuel_type_id'],
+            'fuel_id' => $this->form['fuel_id'],
+            'fuel_vehicle_id' => $this->form['fuel_vehicle_id'],
+            'usage_date' => $this->form['usage_date'],
+            'amount' => $this->form['amount'],
+            'usage_description' => $this->form['usage_description'],
+        ];
 
         try {
-            if ($this->receiptUpload) {
-                $storedReceipt = ImageUpload::store($this->receiptUpload, 'fuel/receipts', 'public', 1800);
-            }
-
-            if ($this->invoiceUpload) {
-                $storedInvoice = ImageUpload::store($this->invoiceUpload, 'fuel/invoices', 'public', 1800);
-            }
-
-            $data = [
-                'fuel_type_id' => $this->form['fuel_type_id'],
-                'fuel_id' => $this->form['fuel_id'],
-                'fuel_vehicle_id' => $this->form['fuel_vehicle_id'],
-                'usage_date' => $this->form['usage_date'],
-                'amount' => $this->form['amount'],
-                'usage_description' => $this->form['usage_description'],
-                'fuel_receipt' => $storedReceipt ?? ($this->removeExistingReceipt ? null : $oldReceipt),
-                'invoice' => $storedInvoice ?? ($this->removeExistingInvoice ? null : $oldInvoice),
-            ];
-
             if ($this->transaction) {
                 $transaction = FuelLedgerService::updateTransaction($this->transaction, $data);
                 $message = 'Transaksi BBM berhasil diperbarui.';
@@ -178,38 +133,12 @@ class TransactionForm extends Component
                 $action = 'created';
             }
         } catch (ValidationException $exception) {
-            if ($storedReceipt) {
-                Storage::disk('public')->delete($storedReceipt);
-            }
-
-            if ($storedInvoice) {
-                Storage::disk('public')->delete($storedInvoice);
-            }
-
             foreach ($exception->errors() as $key => $messages) {
                 $field = str_starts_with($key, 'form.') ? $key : 'form.'.$key;
                 $this->addError($field, $messages[0]);
             }
 
             return;
-        } catch (Throwable $exception) {
-            if ($storedReceipt) {
-                Storage::disk('public')->delete($storedReceipt);
-            }
-
-            if ($storedInvoice) {
-                Storage::disk('public')->delete($storedInvoice);
-            }
-
-            throw $exception;
-        }
-
-        if ($oldReceipt && ($storedReceipt || $this->removeExistingReceipt)) {
-            Storage::disk('public')->delete($oldReceipt);
-        }
-
-        if ($oldInvoice && ($storedInvoice || $this->removeExistingInvoice)) {
-            Storage::disk('public')->delete($oldInvoice);
         }
 
         AdminActivity::log($action, 'Transaksi BBM '.$action, $transaction, [

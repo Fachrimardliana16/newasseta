@@ -2,14 +2,13 @@
 
 namespace App\Providers;
 
-// use Illuminate\Support\Facades\Gate;
-
 use App\Models\AssetRequestItem;
 use App\Models\ExceptionRecord;
 use App\Policies\ActivityPolicy;
 use App\Policies\AssetRequestItemPolicy;
 use App\Policies\ExceptionPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Gate;
 use Spatie\Activitylog\Models\Activity;
 
 class AuthServiceProvider extends ServiceProvider
@@ -31,6 +30,14 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::define('view_petty_cash_expenses', static function ($user): bool {
+            return $user->can('view_any_petty_cash::expense')
+                || $user->can('verify_petty_cash::expense');
+        });
+
+        Gate::define('view_fuel_transactions', static function ($user): bool {
+            return $user->can('view_any_fuel::transaction')
+                || $user->can('verify_fuel::transaction');
+        });
     }
 }

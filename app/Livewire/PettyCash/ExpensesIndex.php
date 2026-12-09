@@ -2,20 +2,29 @@
 
 namespace App\Livewire\PettyCash;
 
+use App\Livewire\Concerns\DispatchesAppNotifications;
 use App\Models\PettyCashCategory;
 use App\Models\PettyCashExpense;
 use App\Services\Fuel\PettyCashLedgerService;
+use App\Services\LowBalanceService;
 use App\Support\AdminActivity;
+use App\Support\ImageUpload;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Throwable;
 
 #[Layout('layouts.app')]
 #[Title('Pengeluaran Kas Kecil')]
 class ExpensesIndex extends Component
 {
+    use DispatchesAppNotifications;
+    use WithFileUploads;
     use WithPagination;
 
     #[Url]
@@ -29,6 +38,9 @@ class ExpensesIndex extends Component
 
     #[Url]
     public string $end_date = '';
+
+    #[Url]
+    public string $status = '';
 
     #[Url]
     public string $sort = 'date';
@@ -63,13 +75,22 @@ class ExpensesIndex extends Component
 
     public string $deletePassword = '';
 
-    public string $flashMessage = '';
+    #[Url(as: 'verify')]
+    public ?string $verifyingId = null;
 
-    public string $flashType = 'success';
+    public $spjReceipt = null;
+
+    public $spjRequestDocument = null;
+
+    public string $verificationNote = '';
 
     public function mount(): void
     {
-        abort_unless(auth()->user()?->can('view_any_petty_cash::expense'), 403);
+        abort_unless(auth()->user()?->can('view_petty_cash_expenses'), 403);
+
+        if ($this->status !== '' && ! array_key_exists($this->status, PettyCashExpense::STATUSES)) {
+            $this->status = '';
+        }
     }
 
     public function updated(string $property): void
@@ -78,7 +99,11 @@ class ExpensesIndex extends Component
             $this->perPage = 10;
         }
 
-        if (in_array($property, ['q', 'category', 'start_date', 'end_date', 'perPage'], true)) {
+        if ($property === 'status' && $this->status !== '' && ! array_key_exists($this->status, PettyCashExpense::STATUSES)) {
+            $this->status = '';
+        }
+
+        if (in_array($property, ['q', 'category', 'start_date', 'end_date', 'status', 'perPage'], true)) {
             $this->clearSelection();
             $this->resetPage();
         }
@@ -102,7 +127,7 @@ class ExpensesIndex extends Component
 
     public function resetFilters(): void
     {
-        $this->reset('q', 'category', 'start_date', 'end_date');
+        $this->reset('q', 'category', 'start_date', 'end_date', 'status');
         $this->clearSelection();
         $this->resetPage();
     }
@@ -170,8 +195,7 @@ class ExpensesIndex extends Component
 
         $this->cancelDelete();
         $this->resetPage();
-        $this->flashType = 'success';
-        $this->flashMessage = 'Pengeluaran '.($number ?: '#'.$expense->getKey()).' dihapus dan saldo dikembalikan.';
+        $this->notify('Pengeluaran '.($number ?: '#'.$expense->getKey()).' dihapus dan saldo dikembalikan.');
     }
 
     public function requestBulkDelete(): void
@@ -220,8 +244,85 @@ class ExpensesIndex extends Component
         $this->cancelBulkDelete();
         $this->clearSelection();
         $this->resetPage();
-        $this->flashType = 'success';
-        $this->flashMessage = $deleted.' pengeluaran dihapus dan saldo sudah dikembalikan.';
+        $this->notify($deleted.' pengeluaran dihapus dan saldo sudah dikembalikan.');
+    }
+
+    public function openVerify(string $id): void
+    {
+        abort_unless(auth()->user()?->can('verify_petty_cash::expense'), 403);
+
+        $expense = PettyCashExpense::query()->findOrFail($id);
+        abort_unless($expense->isBon(), 403);
+
+        $this->verifyingId = (string) $expense->getKey();
+        $this->spjReceipt = null;
+        $this->spjRequestDocument = null;
+        $this->verificationNote = '';
+        $this->resetValidation();
+    }
+
+    public function cancelVerify(): void
+    {
+        $this->verifyingId = null;
+        $this->spjReceipt = null;
+        $this->spjRequestDocument = null;
+        $this->verificationNote = '';
+        $this->resetValidation();
+    }
+
+    public function submitVerify(): void
+    {
+        $user = auth()->user();
+        abort_unless($user?->can('verify_petty_cash::expense'), 403);
+        abort_if($this->verifyingId === null, 403);
+
+        $expense = PettyCashExpense::query()->findOrFail($this->verifyingId);
+        abort_unless($expense->isBon(), 403);
+
+        $this->validate([
+            'spjReceipt' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'spjRequestDocument' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
+            'verificationNote' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'spjReceipt.required' => 'Foto nota/bukti/struk wajib diunggah.',
+            'spjRequestDocument.required' => 'Form permintaan yang disetujui wajib diunggah.',
+        ]);
+
+        $storedReceipt = null;
+        $storedDocument = null;
+
+        try {
+            $storedReceipt = ImageUpload::store($this->spjReceipt, 'petty-cash/spj', 'local', 1800);
+            $storedDocument = $this->spjRequestDocument->store('petty-cash/spj', 'local');
+
+            PettyCashLedgerService::verifyExpense($expense, [
+                'spj_receipt' => $storedReceipt,
+                'spj_request_document' => $storedDocument,
+                'verification_note' => $this->verificationNote,
+            ], $user);
+
+            AdminActivity::log('verified', 'SPJ kas kecil diverifikasi', $expense, [
+                'expense_number' => $expense->expense_number,
+                'amount' => $expense->amount,
+            ]);
+        } catch (ValidationException $exception) {
+            $this->cleanup($storedReceipt, $storedDocument);
+
+            foreach ($exception->errors() as $key => $messages) {
+                $this->addError('verificationNote', $messages[0]);
+            }
+
+            return;
+        } catch (Throwable $exception) {
+            $this->cleanup($storedReceipt, $storedDocument);
+
+            throw $exception;
+        }
+
+        $this->cancelVerify();
+        $this->resetPage();
+
+        $this->notify('SPJ '.$expense->expense_number.' berhasil diverifikasi.');
     }
 
     public function render()
@@ -229,6 +330,7 @@ class ExpensesIndex extends Component
         $sort = in_array($this->sort, ['date', 'amount', 'created_at'], true) ? $this->sort : 'date';
         $direction = $this->direction === 'asc' ? 'asc' : 'desc';
         $perPage = in_array($this->perPage, [10, 25, 50], true) ? $this->perPage : 10;
+        $status = array_key_exists($this->status, PettyCashExpense::STATUSES) ? $this->status : '';
 
         $base = PettyCashExpense::query()
             ->when($this->q !== '', function ($query): void {
@@ -241,7 +343,8 @@ class ExpensesIndex extends Component
             })
             ->when($this->category !== '', fn ($query) => $query->where('category_id', $this->category))
             ->when($this->start_date !== '', fn ($query) => $query->whereDate('date', '>=', $this->start_date))
-            ->when($this->end_date !== '', fn ($query) => $query->whereDate('date', '<=', $this->end_date));
+            ->when($this->end_date !== '', fn ($query) => $query->whereDate('date', '<=', $this->end_date))
+            ->when($status !== '', fn ($query) => $query->where('status', $status));
 
         $stats = (clone $base)
             ->selectRaw('count(*) as expenses_count, coalesce(sum(amount), 0) as amount_total')
@@ -256,11 +359,38 @@ class ExpensesIndex extends Component
             ->map(fn (PettyCashExpense $expense): string => (string) $expense->getKey())
             ->all();
 
+        $bonStats = PettyCashExpense::query()
+            ->where('status', PettyCashExpense::STATUS_BON)
+            ->selectRaw('count(*) as bon_count, coalesce(sum(amount), 0) as bon_total')
+            ->first();
+
+        $canVerify = (bool) auth()->user()?->can('verify_petty_cash::expense');
+        $verifyingExpense = $canVerify && $this->verifyingId !== null
+            ? PettyCashExpense::query()->with(['category', 'user'])->find($this->verifyingId)
+            : null;
+
+        if ($verifyingExpense !== null && ! $verifyingExpense->isBon()) {
+            $verifyingExpense = null;
+        }
+
         return view('livewire.petty-cash.expenses-index', [
             'expenses' => $expenses,
             'stats' => $stats,
             'categories' => PettyCashCategory::query()->orderBy('name')->get(),
             'balance' => PettyCashLedgerService::balance(),
+            'bonTotal' => (float) ($bonStats->bon_total ?? 0),
+            'bonCount' => (int) ($bonStats->bon_count ?? 0),
+            'verifyingExpense' => $verifyingExpense,
+            'lowBalances' => app(LowBalanceService::class)->pettyCashAlerts(),
         ]);
+    }
+
+    private function cleanup(?string $receipt, ?string $document): void
+    {
+        foreach ([$receipt, $document] as $path) {
+            if ($path !== null) {
+                Storage::disk('local')->delete($path);
+            }
+        }
     }
 }

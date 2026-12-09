@@ -69,7 +69,7 @@
 
             <section class="rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm sm:p-6">
                 <h2 class="text-sm font-semibold text-amber-900">BON Kas Kecil</h2>
-                <p class="mt-1 text-xs leading-relaxed text-amber-800">Pengeluaran ini dicatat sebagai BON. Unggah nota/struk dan form permintaan yang sudah disetujui pada saat <strong>Verifikasi SPJ</strong>, bukan di sini.</p>
+                <p class="mt-1 text-xs leading-relaxed text-amber-800">Pengeluaran ini dicatat sebagai BON. Unggah nota/struk dan form permintaan yang sudah disetujui saat verifikasi di halaman <strong>Pengeluaran Kas Kecil</strong>, bukan di sini.</p>
             </section>
 
             <div class="flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">

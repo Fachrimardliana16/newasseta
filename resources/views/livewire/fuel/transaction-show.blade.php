@@ -8,6 +8,9 @@
             <div class="mt-2 flex flex-wrap items-center gap-2">
                 <h1 class="text-2xl font-semibold tracking-tight text-slate-900">{{ $transaction->transaction_number ?: '#'.$transaction->id }}</h1>
                 <span class="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700">{{ $transaction->fuelType?->name ?? 'BBM' }}</span>
+                <span class="rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ring-1 ring-inset {{ $transaction->isBon() ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-emerald-50 text-emerald-700 ring-emerald-200' }}">
+                    {{ $transaction->isBon() ? 'BON — Menunggu SPJ' : 'Selesai — Terverifikasi' }}{{ ! $transaction->isBon() && $transaction->verified_at === null ? ' (data lama)' : '' }}
+                </span>
             </div>
             <p class="mt-1 text-sm text-slate-500">{{ $transaction->usage_date?->translatedFormat('d F Y') }} · dicatat oleh {{ $transaction->user?->name ?? '-' }}</p>
         </div>
@@ -17,7 +20,9 @@
                 PDF
             </a>
             @can('update_fuel::transaction')
-                <a href="{{ route('app.fuel.transactions.edit', $transaction) }}" wire:navigate.hover class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">Edit</a>
+                @if ($transaction->isBon())
+                    <a href="{{ route('app.fuel.transactions.edit', $transaction) }}" wire:navigate.hover class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">Edit</a>
+                @endif
             @endcan
             @can('delete_fuel::transaction')
                 <button type="button" wire:click="requestDelete" class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm font-medium text-rose-600 shadow-sm transition hover:bg-rose-50">Hapus</button>
@@ -54,31 +59,49 @@
 
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <div class="flex items-center justify-between gap-2">
-                    <h2 class="text-sm font-semibold text-slate-900">Dokumen Pendukung</h2>
-                    <p class="text-xs text-slate-400">Struk &amp; form permintaan</p>
+                    <h2 class="text-sm font-semibold text-slate-900">Dokumen SPJ</h2>
+                    <p class="text-xs text-slate-400">{{ $transaction->isBon() ? 'Menunggu verifikasi' : 'Terverifikasi' }}</p>
                 </div>
-                <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <p class="text-xs font-medium text-slate-500">Struk BBM</p>
-                        @if ($transaction->fuel_receipt)
-                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->fuel_receipt) }}" target="_blank" rel="noopener" class="mt-2 block overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->fuel_receipt) }}" alt="Struk BBM" class="h-44 w-full object-contain">
-                            </a>
-                        @else
-                            <div class="mt-2 flex h-44 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-xs text-slate-400">Tidak ada struk</div>
-                        @endif
+
+                @if ($transaction->isBon())
+                    <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-800">
+                        BON ini belum diverifikasi. Foto nota/struk dan form permintaan yang disetujui diunggah saat verifikasi SPJ.
+                        @can('verify_fuel::transaction')
+                            <a href="{{ route('app.fuel.transactions.index', ['status' => 'bon', 'verify' => $transaction->id]) }}" wire:navigate class="mt-2 block font-semibold text-amber-900 underline">Verifikasi BON ini</a>
+                        @endcan
                     </div>
-                    <div>
-                        <p class="text-xs font-medium text-slate-500">Form Permintaan</p>
-                        @if ($transaction->invoice)
-                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->invoice) }}" target="_blank" rel="noopener" class="mt-2 block overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->invoice) }}" alt="Form permintaan BBM" class="h-44 w-full object-contain">
-                            </a>
-                        @else
-                            <div class="mt-2 flex h-44 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-xs text-slate-400">Tidak ada form</div>
-                        @endif
+                @else
+                    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500">Nota / Bukti / Struk</p>
+                            @if ($transaction->spj_receipt)
+                                <a href="{{ route('app.fuel.transactions.spj-document', [$transaction, 'receipt']) }}" target="_blank" rel="noopener" class="mt-2 block overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                                    <img src="{{ route('app.fuel.transactions.spj-document', [$transaction, 'receipt']) }}" alt="Nota SPJ BBM" class="h-44 w-full object-contain">
+                                </a>
+                            @elseif ($transaction->fuel_receipt)
+                                <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->fuel_receipt) }}" target="_blank" rel="noopener" class="mt-2 block overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->fuel_receipt) }}" alt="Struk BBM" class="h-44 w-full object-contain">
+                                </a>
+                                <p class="mt-1 text-[10px] text-slate-400">Dokumen lama (sebelum verifikasi SPJ).</p>
+                            @else
+                                <div class="mt-2 flex h-44 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-xs text-slate-400">Tidak ada struk</div>
+                            @endif
+                        </div>
+                        <div>
+                            <p class="text-xs font-medium text-slate-500">Form Permintaan</p>
+                            @if ($transaction->spj_request_document)
+                                <a href="{{ route('app.fuel.transactions.spj-document', [$transaction, 'request_document']) }}" target="_blank" rel="noopener" class="mt-2 flex h-44 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-blue-700">Buka Dokumen</a>
+                            @elseif ($transaction->invoice)
+                                <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->invoice) }}" target="_blank" rel="noopener" class="mt-2 flex h-44 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-blue-700">Buka Dokumen Lama</a>
+                            @else
+                                <div class="mt-2 flex h-44 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-xs text-slate-400">Tidak ada form</div>
+                            @endif
+                        </div>
                     </div>
-                </div>
+                    @if (! $transaction->spj_receipt && ! $transaction->spj_request_document && ! $transaction->fuel_receipt && ! $transaction->invoice)
+                        <p class="mt-3 text-xs text-slate-400">Transaksi lama ini tidak memiliki dokumen SPJ.</p>
+                    @endif
+                @endif
             </section>
         </div>
 
@@ -87,6 +110,10 @@
                 <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Detail Transaksi</p>
                 <dl class="mt-4 space-y-3 text-sm">
                     <div class="flex items-start justify-between gap-3"><dt class="text-slate-500">Nomor</dt><dd class="text-right font-medium text-slate-800">{{ $transaction->transaction_number ?: '-' }}</dd></div>
+                    <div class="flex items-start justify-between gap-3"><dt class="text-slate-500">Status</dt><dd class="text-right font-medium {{ $transaction->isBon() ? 'text-amber-700' : 'text-emerald-700' }}">{{ $transaction->isBon() ? 'BON' : 'Selesai' }}{{ ! $transaction->isBon() && $transaction->verified_at === null ? ' (data lama)' : '' }}</dd></div>
+                    @if ($transaction->verified_at)
+                        <div class="flex items-start justify-between gap-3"><dt class="text-slate-500">Diverifikasi</dt><dd class="text-right font-medium text-slate-800">{{ $transaction->verifiedBy?->name ?? '-' }}<br><span class="text-[11px] font-normal text-slate-500">{{ $transaction->verified_at->format('d M Y H:i') }}</span></dd></div>
+                    @endif
                     <div class="flex items-start justify-between gap-3"><dt class="text-slate-500">Tanggal</dt><dd class="text-right font-medium text-slate-800">{{ $transaction->usage_date?->translatedFormat('d M Y') }}</dd></div>
                     <div class="flex items-start justify-between gap-3"><dt class="text-slate-500">Jenis Kendaraan</dt><dd class="text-right font-medium text-slate-800">{{ $transaction->vehicle?->vehicleType?->name ?? '-' }}</dd></div>
                     <div class="flex items-start justify-between gap-3"><dt class="text-slate-500">Merk / Model</dt><dd class="text-right font-medium text-slate-800">{{ $transaction->vehicle?->brand ?: '-' }} {{ $transaction->vehicle?->vehicle_model ? '/ '.$transaction->vehicle->vehicle_model : '' }}</dd></div>
@@ -95,6 +122,9 @@
                     <div class="flex items-start justify-between gap-3"><dt class="text-slate-500">Harga satuan</dt><dd class="text-right font-medium tabular-nums text-slate-800">{{ $transaction->fuel && (float) $transaction->fuel->price > 0 ? 'Rp '.number_format((float) $transaction->fuel->price, 0, ',', '.') : '-' }}</dd></div>
                     <div class="flex items-start justify-between gap-3"><dt class="text-slate-500">Dibuat</dt><dd class="text-right font-medium text-slate-800">{{ $transaction->created_at?->format('d M Y H:i') }}</dd></div>
                 </dl>
+                @if ($transaction->verification_note)
+                    <p class="mt-4 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">{{ $transaction->verification_note }}</p>
+                @endif
             </section>
 
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

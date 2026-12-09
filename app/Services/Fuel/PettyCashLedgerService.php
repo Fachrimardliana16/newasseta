@@ -7,6 +7,7 @@ use App\Models\PettyCashCategory;
 use App\Models\PettyCashDeposit;
 use App\Models\PettyCashExpense;
 use App\Models\User;
+use App\Services\LowBalanceNotifier;
 use App\Settings\GeneralSettings;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
@@ -158,7 +159,7 @@ final class PettyCashLedgerService
      */
     public static function createExpense(array $data, User $actor): PettyCashExpense
     {
-        return DB::transaction(function () use ($data, $actor): PettyCashExpense {
+        $expense = DB::transaction(function () use ($data, $actor): PettyCashExpense {
             self::lockLedger();
 
             $amount = round((float) $data['amount'], 2);
@@ -183,6 +184,10 @@ final class PettyCashLedgerService
                 'user_id' => $actor->getKey(),
             ]);
         });
+
+        app(LowBalanceNotifier::class)->checkPettyCash();
+
+        return $expense;
     }
 
     /**
@@ -190,7 +195,7 @@ final class PettyCashLedgerService
      */
     public static function updateExpense(PettyCashExpense $expense, array $data): PettyCashExpense
     {
-        return DB::transaction(function () use ($expense, $data): PettyCashExpense {
+        $updated = DB::transaction(function () use ($expense, $data): PettyCashExpense {
             self::lockLedger();
 
             if (! $expense->isBon()) {
@@ -220,6 +225,10 @@ final class PettyCashLedgerService
 
             return $expense->refresh();
         });
+
+        app(LowBalanceNotifier::class)->checkPettyCash();
+
+        return $updated;
     }
 
     /**

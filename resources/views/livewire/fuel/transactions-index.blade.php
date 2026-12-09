@@ -6,7 +6,7 @@
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Transaksi BBM</h1>
-            <p class="mt-1 text-sm text-slate-500">Pemakaian bahan bakar kendaraan, saldo, dan dokumen pendukung.</p>
+            <p class="mt-1 text-sm text-slate-500">Pemakaian bahan bakar kendaraan, status BON/Selesai, dan verifikasi SPJ.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <p class="mr-1 text-xs text-slate-400">{{ $transactions->total() }} transaksi</p>
@@ -17,6 +17,7 @@
                     <span class="rounded-full bg-blue-900 px-1.5 py-0.5 text-[10px] font-semibold text-white">{{ $activeFilters }}</span>
                 @endif
             </button>
+            @can('view_any_fuel::transaction')
             <x-report-download-modal
                 title="Laporan Transaksi BBM"
                 description="Pilih laporan dan filter transaksi yang ingin dicetak."
@@ -53,6 +54,7 @@
                     ['name' => 'end_date', 'label' => 'Sampai Tanggal', 'type' => 'date', 'value' => $end_date],
                 ]"
             />
+            @endcan
             @can('create_fuel::transaction')
                 <a href="{{ route('app.fuel.transactions.create') }}" wire:navigate.hover class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
@@ -62,11 +64,24 @@
         </div>
     </div>
 
-    @if ($flashMessage !== '')
-        <div class="rounded-xl border px-4 py-3 text-sm {{ $flashType === 'error' ? 'border-rose-200 bg-rose-50 text-rose-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800' }}">{{ $flashMessage }}</div>
-    @endif
+    @include('partials.low-balance-alerts', ['lowBalances' => $lowBalances])
 
-    <div class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+    <div class="flex flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
+        @foreach ([['value' => '', 'label' => 'Semua'], ['value' => 'bon', 'label' => 'BON'], ['value' => 'selesai', 'label' => 'Selesai']] as $tab)
+            <button type="button" wire:click="$set('status', '{{ $tab['value'] }}')" @class([
+                'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition',
+                'bg-blue-900 text-white shadow-sm' => $status === $tab['value'],
+                'text-slate-600 hover:bg-slate-50' => $status !== $tab['value'],
+            ])>
+                {{ $tab['label'] }}
+                @if ($tab['value'] === 'bon' && $bonCount > 0)
+                    <span class="rounded-full px-1.5 py-0.5 text-[10px] font-semibold {{ $status === 'bon' ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-700' }}">{{ number_format($bonCount, 0, ',', '.') }}</span>
+                @endif
+            </button>
+        @endforeach
+    </div>
+
+    <div class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-5">
         <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <p class="text-[10px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Total Pemakaian</p>
             <p class="mt-2 break-words text-lg font-semibold leading-tight tabular-nums text-slate-900 sm:text-2xl">Rp {{ number_format((float) ($stats->amount_total ?? 0), 0, ',', '.') }}</p>
@@ -88,6 +103,11 @@
             <p class="mt-2 break-words text-lg font-semibold leading-tight tabular-nums text-slate-900 sm:text-2xl">Rp {{ number_format($avg, 0, ',', '.') }}</p>
             <p class="mt-0.5 text-[10px] text-slate-500 sm:text-xs">Per transaksi</p>
         </div>
+        <button type="button" wire:click="$set('status', 'bon')" class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-left shadow-sm transition hover:border-amber-300 hover:bg-amber-100/60">
+            <p class="text-[10px] font-medium uppercase tracking-wide text-amber-700 sm:text-xs">BON Belum SPJ</p>
+            <p class="mt-2 break-words text-lg font-semibold leading-tight tabular-nums text-amber-900 sm:text-2xl">Rp {{ number_format($bonTotal, 0, ',', '.') }}</p>
+            <p class="mt-0.5 text-[10px] text-amber-700 sm:text-xs">{{ number_format($bonCount, 0, ',', '.') }} transaksi menunggu verifikasi</p>
+        </button>
     </div>
 
     <div x-cloak x-show="filtersOpen" x-transition class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -130,7 +150,9 @@
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-3">
                 <button type="button" wire:click="resetFilters" class="text-xs font-medium text-slate-500 hover:text-slate-800">Reset filter</button>
+                @can('view_any_fuel::transaction')
                 <a href="{{ route('app.fuel.transactions.archive') }}" wire:navigate class="text-xs font-medium text-slate-500 hover:text-slate-800">Arsip transaksi dihapus →</a>
+                @endcan
             </div>
             <div class="flex items-center gap-2 text-xs text-slate-500">
                 <span>Tampilkan</span>
@@ -145,15 +167,15 @@
     </div>
 
     @if ($selected !== [])
+        @can('delete_fuel::transaction')
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3">
             <p class="text-sm font-medium text-blue-900">{{ count($selected) }} transaksi dipilih</p>
             <div class="flex items-center gap-2">
                 <button type="button" wire:click="clearSelection" class="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800 transition hover:bg-blue-50">Batal pilih</button>
-                @can('delete_fuel::transaction')
-                    <button type="button" wire:click="requestBulkDelete" class="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700">Hapus terpilih</button>
-                @endcan
+                <button type="button" wire:click="requestBulkDelete" class="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700">Hapus terpilih</button>
             </div>
         </div>
+        @endcan
     @endif
 
     {{-- Mobile cards --}}
@@ -161,10 +183,16 @@
         @forelse ($transactions as $transaction)
             <article wire:key="trx-mobile-{{ $transaction->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start gap-2.5">
+                    @can('delete_fuel::transaction')
                     <input type="checkbox" value="{{ $transaction->id }}" wire:model.live="selected" aria-label="Pilih transaksi {{ $transaction->transaction_number }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
+                    @endcan
                     <div class="min-w-0 flex-1">
+                        @can('view_fuel::transaction')
                         <a href="{{ route('app.fuel.transactions.show', $transaction) }}" wire:navigate.hover class="block truncate text-sm font-semibold text-slate-900">{{ $transaction->transaction_number ?: '#'.$transaction->id }}</a>
-                        <p class="mt-0.5 text-xs text-slate-500">{{ $transaction->usage_date?->translatedFormat('d M Y') }} · {{ $transaction->fuelType?->name }}</p>
+                        @else
+                        <span class="block truncate text-sm font-semibold text-slate-900">{{ $transaction->transaction_number ?: '#'.$transaction->id }}</span>
+                        @endcan
+                        <p class="mt-0.5 text-xs text-slate-500">{{ $transaction->usage_date?->translatedFormat('d M Y') }} · {{ $transaction->fuelType?->name }} · <span class="font-semibold {{ $transaction->isBon() ? 'text-amber-700' : 'text-emerald-700' }}">{{ $transaction->isBon() ? 'BON' : 'Selesai' }}{{ ! $transaction->isBon() && $transaction->verified_at === null ? ' (data lama)' : '' }}</span></p>
                         <p class="mt-2 truncate text-sm font-medium text-slate-800">{{ $transaction->license_plate }} <span class="font-normal text-slate-500">· {{ $transaction->owner }}</span></p>
                     </div>
                     <div class="shrink-0 text-right">
@@ -172,18 +200,35 @@
                         <p class="mt-0.5 text-[11px] tabular-nums text-slate-500">{{ number_format((float) $transaction->volume, 2, ',', '.') }} L</p>
                     </div>
                 </div>
+                @can('view_fuel::transaction')
                 <div class="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3">
                     @if ($transaction->fuel_receipt)
-                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->fuel_receipt) }}" target="_blank" rel="noopener" class="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-medium text-slate-600">Struk</a>
+                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->fuel_receipt) }}" target="_blank" rel="noopener" class="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-medium text-slate-600">Struk (lama)</a>
                     @endif
                     @if ($transaction->invoice)
-                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->invoice) }}" target="_blank" rel="noopener" class="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-medium text-slate-600">Form Permintaan</a>
+                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->invoice) }}" target="_blank" rel="noopener" class="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-medium text-slate-600">Form Permintaan (lama)</a>
+                    @endif
+                    @if ($transaction->spj_receipt)
+                        <a href="{{ route('app.fuel.transactions.spj-document', [$transaction, 'receipt']) }}" target="_blank" rel="noopener" class="rounded-lg bg-emerald-50 px-2 py-1 text-[10px] font-medium text-emerald-700">Nota SPJ</a>
+                    @endif
+                    @if ($transaction->spj_request_document)
+                        <a href="{{ route('app.fuel.transactions.spj-document', [$transaction, 'request_document']) }}" target="_blank" rel="noopener" class="rounded-lg bg-emerald-50 px-2 py-1 text-[10px] font-medium text-emerald-700">Form SPJ</a>
                     @endif
                 </div>
+                @endcan
                 <div class="mt-3 flex gap-2">
+                    @can('verify_fuel::transaction')
+                        @if ($transaction->isBon())
+                            <button type="button" wire:click="openVerify('{{ $transaction->id }}')" class="flex-1 rounded-xl bg-emerald-700 px-3 py-2 text-center text-xs font-semibold text-white shadow-sm">Verifikasi</button>
+                        @endif
+                    @endcan
+                    @can('view_fuel::transaction')
                     <a href="{{ route('app.fuel.transactions.show', $transaction) }}" wire:navigate.hover class="flex-1 rounded-xl bg-blue-50 px-3 py-2 text-center text-xs font-semibold text-blue-800">Detail</a>
+                    @endcan
                     @can('update_fuel::transaction')
-                        <a href="{{ route('app.fuel.transactions.edit', $transaction) }}" wire:navigate.hover class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600">Edit</a>
+                        @if ($transaction->isBon())
+                            <a href="{{ route('app.fuel.transactions.edit', $transaction) }}" wire:navigate.hover class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600">Edit</a>
+                        @endif
                     @endcan
                     @can('delete_fuel::transaction')
                         <button type="button" wire:click="requestDelete('{{ $transaction->id }}')" class="rounded-xl border border-rose-200 px-3 py-2 text-xs font-medium text-rose-600">Hapus</button>
@@ -210,7 +255,9 @@
                 <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                     <tr>
                         <th class="w-10 py-3.5 pl-6 pr-2">
+                            @can('delete_fuel::transaction')
                             <input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua transaksi di halaman ini">
+                            @endcan
                         </th>
                         <th class="px-3 py-3.5">
                             <button type="button" wire:click="sortBy('transaction_number')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Nomor @if ($sort === 'transaction_number')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button>
@@ -232,10 +279,16 @@
                     @forelse ($transactions as $transaction)
                         <tr wire:key="trx-row-{{ $transaction->id }}" class="transition hover:bg-slate-50/60">
                             <td class="py-4 pl-6 pr-2 align-top">
+                                @can('delete_fuel::transaction')
                                 <input type="checkbox" value="{{ $transaction->id }}" wire:model.live="selected" class="mt-1 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih transaksi {{ $transaction->transaction_number }}">
+                                @endcan
                             </td>
                             <td class="whitespace-nowrap px-3 py-4 align-top">
+                                @can('view_fuel::transaction')
                                 <a href="{{ route('app.fuel.transactions.show', $transaction) }}" wire:navigate.hover class="font-medium text-slate-900 hover:text-blue-700">{{ $transaction->transaction_number ?: '#'.$transaction->id }}</a>
+                                @else
+                                <span class="font-medium text-slate-900">{{ $transaction->transaction_number ?: '#'.$transaction->id }}</span>
+                                @endcan
                                 <p class="mt-0.5 text-[11px] text-slate-400">{{ $transaction->user?->name ?? '-' }}</p>
                             </td>
                             <td class="whitespace-nowrap px-3 py-4 align-top text-slate-600">{{ $transaction->usage_date?->translatedFormat('d M Y') }}</td>
@@ -246,6 +299,7 @@
                             <td class="px-3 py-4 align-top">
                                 <p class="text-slate-800">{{ $transaction->fuel?->name ?? '-' }}</p>
                                 <p class="mt-0.5 text-[11px] text-slate-500">{{ $transaction->fuelType?->name }}</p>
+                                <p class="mt-0.5 text-[10px] font-semibold {{ $transaction->isBon() ? 'text-amber-700' : 'text-emerald-700' }}">{{ $transaction->isBon() ? 'BON' : 'Selesai' }}{{ ! $transaction->isBon() && $transaction->verified_at === null ? ' (data lama)' : '' }}</p>
                             </td>
                             <td class="whitespace-nowrap px-3 py-4 text-right align-top">
                                 <p class="font-semibold tabular-nums text-slate-900">Rp {{ number_format((float) $transaction->amount, 0, ',', '.') }}</p>
@@ -256,33 +310,56 @@
                             </td>
                             <td class="px-3 py-4 text-center align-top">
                                 <div class="flex items-center justify-center gap-1">
+                                    @can('view_fuel::transaction')
                                     @if ($transaction->fuel_receipt)
-                                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->fuel_receipt) }}" target="_blank" rel="noopener" title="Lihat struk" aria-label="Lihat struk" class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition hover:bg-blue-50 hover:text-blue-700">
+                                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->fuel_receipt) }}" target="_blank" rel="noopener" title="Lihat struk (dokumen lama)" aria-label="Lihat struk" class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition hover:bg-blue-50 hover:text-blue-700">
                                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
                                         </a>
                                     @endif
                                     @if ($transaction->invoice)
-                                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->invoice) }}" target="_blank" rel="noopener" title="Lihat form permintaan" aria-label="Lihat form permintaan" class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition hover:bg-blue-50 hover:text-blue-700">
+                                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->invoice) }}" target="_blank" rel="noopener" title="Lihat form permintaan (dokumen lama)" aria-label="Lihat form permintaan" class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition hover:bg-blue-50 hover:text-blue-700">
                                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
                                         </a>
                                     @endif
-                                    @if (! $transaction->fuel_receipt && ! $transaction->invoice)
+                                    @if ($transaction->spj_receipt)
+                                        <a href="{{ route('app.fuel.transactions.spj-document', [$transaction, 'receipt']) }}" target="_blank" rel="noopener" title="Nota SPJ" aria-label="Nota SPJ" class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                                        </a>
+                                    @endif
+                                    @if ($transaction->spj_request_document)
+                                        <a href="{{ route('app.fuel.transactions.spj-document', [$transaction, 'request_document']) }}" target="_blank" rel="noopener" title="Form permintaan SPJ" aria-label="Form permintaan SPJ" class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 3h6m-6-6h3M6.75 3.75h10.5a1.5 1.5 0 011.5 1.5v13.5a1.5 1.5 0 01-1.5 1.5H6.75a1.5 1.5 0 01-1.5-1.5V5.25a1.5 1.5 0 011.5-1.5z"/></svg>
+                                        </a>
+                                    @endif
+                                    @if (! $transaction->fuel_receipt && ! $transaction->invoice && ! $transaction->spj_receipt && ! $transaction->spj_request_document)
                                         <span class="text-xs text-slate-300">—</span>
                                     @endif
+                                    @endcan
                                 </div>
                             </td>
                             <td class="whitespace-nowrap py-4 pl-3 pr-6 text-right align-top">
                                 <div class="flex items-center justify-end gap-1">
+                                    @can('verify_fuel::transaction')
+                                        @if ($transaction->isBon())
+                                            <button type="button" wire:click="openVerify('{{ $transaction->id }}')" title="Verifikasi SPJ" aria-label="Verifikasi SPJ" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-emerald-50 hover:text-emerald-700">
+                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+                                            </button>
+                                        @endif
+                                    @endcan
+                                    @can('view_fuel::transaction')
                                     <a href="{{ route('app.fuel.reports.transaction-detail', $transaction) }}" target="_blank" rel="noopener" title="PDF transaksi" aria-label="PDF transaksi" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-emerald-50 hover:text-emerald-700">
                                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
                                     </a>
                                     <a href="{{ route('app.fuel.transactions.show', $transaction) }}" wire:navigate.hover title="Detail" aria-label="Detail" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-blue-700">
                                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                     </a>
+                                    @endcan
                                     @can('update_fuel::transaction')
+                                        @if ($transaction->isBon())
                                         <a href="{{ route('app.fuel.transactions.edit', $transaction) }}" wire:navigate.hover title="Edit" aria-label="Edit" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900">
                                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                                         </a>
+                                        @endif
                                     @endcan
                                     @can('delete_fuel::transaction')
                                         <button type="button" wire:click="requestDelete('{{ $transaction->id }}')" title="Hapus" aria-label="Hapus" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-rose-50 hover:text-rose-600">
@@ -350,6 +427,57 @@
                     <div class="flex justify-end gap-2">
                         <button type="button" wire:click="cancelBulkDelete" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Batal</button>
                         <button type="submit" wire:loading.attr="disabled" wire:target="confirmBulkDelete" class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:cursor-wait disabled:opacity-60">Hapus Semua</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
+    @if ($verifyingTransaction)
+        <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="fuel-spj-modal-title" wire:click.self="cancelVerify">
+            <div class="max-h-[92vh] w-full max-w-lg overflow-hidden rounded-t-3xl bg-white shadow-xl sm:rounded-2xl">
+                <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                    <div class="min-w-0">
+                        <h2 id="fuel-spj-modal-title" class="text-sm font-semibold text-slate-900">Verifikasi SPJ BBM</h2>
+                        <p class="mt-0.5 truncate text-xs text-slate-500">{{ $verifyingTransaction->transaction_number }} · {{ $verifyingTransaction->license_plate }}</p>
+                        <p class="mt-0.5 text-sm font-semibold text-slate-900">Rp {{ number_format((float) $verifyingTransaction->amount, 0, ',', '.') }}</p>
+                    </div>
+                    <button type="button" wire:click="cancelVerify" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <form wire:submit="submitVerify" class="max-h-[75vh] space-y-4 overflow-y-auto p-4">
+                    <div>
+                        <label for="fuel-spj-receipt" class="mb-1.5 block text-xs font-semibold text-slate-700">Foto Nota / Bukti / Struk <span class="text-rose-500">*</span></label>
+                        @if ($spjReceipt)
+                            <div class="mb-2 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2">
+                                <img src="{{ $spjReceipt->temporaryUrl() }}" alt="Pratinjau nota" class="h-14 w-14 rounded-lg object-cover">
+                                <span class="min-w-0 flex-1 truncate text-xs text-slate-600">{{ $spjReceipt->getClientOriginalName() }}</span>
+                                <button type="button" wire:click="$set('spjReceipt', null)" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Hapus nota">×</button>
+                            </div>
+                        @endif
+                        <input id="fuel-spj-receipt" type="file" wire:model="spjReceipt" accept="image/jpeg,image/png,image/webp" class="block w-full cursor-pointer rounded-xl border border-slate-300 bg-white text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200">
+                        <div wire:loading wire:target="spjReceipt" class="mt-1 text-xs text-blue-700">Mengunggah…</div>
+                        @error('spjReceipt') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="fuel-spj-request-document" class="mb-1.5 block text-xs font-semibold text-slate-700">Form Permintaan yang Disetujui <span class="text-rose-500">*</span></label>
+                        <input id="fuel-spj-request-document" type="file" wire:model="spjRequestDocument" accept="application/pdf,image/jpeg,image/png,image/webp" class="block w-full cursor-pointer rounded-xl border border-slate-300 bg-white text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200">
+                        <div wire:loading wire:target="spjRequestDocument" class="mt-1 text-xs text-blue-700">Mengunggah…</div>
+                        @error('spjRequestDocument') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="fuel-spj-note" class="mb-1.5 block text-xs font-semibold text-slate-700">Catatan Verifikasi</label>
+                        <textarea id="fuel-spj-note" rows="2" wire:model="verificationNote" maxlength="1000" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="Opsional…"></textarea>
+                        @error('verificationNote') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="flex justify-end gap-2 border-t border-slate-100 pt-3">
+                        <button type="button" wire:click="cancelVerify" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Batal</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="submitVerify" class="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60">Verifikasi &amp; Selesaikan</button>
                     </div>
                 </form>
             </div>

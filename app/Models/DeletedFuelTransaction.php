@@ -21,6 +21,10 @@ class DeletedFuelTransaction extends Model
         'license_plate',
         'owner',
         'usage_date',
+        'status',
+        'verified_at',
+        'spj_receipt',
+        'spj_request_document',
         'fuel_id',
         'fuel_type_id',
         'amount',
@@ -36,6 +40,7 @@ class DeletedFuelTransaction extends Model
 
     protected $casts = [
         'usage_date' => 'date',
+        'verified_at' => 'datetime',
         'amount' => 'decimal:2',
         'volume' => 'decimal:2',
         'deleted_at' => 'datetime',
