@@ -1,5 +1,65 @@
 # Changelog ASSETA
 
+## 2026-12-09 — Detailing aset, BON/SPJ BBM, notifikasi kas, dan Facility Care
+
+### 1. Aset
+
+- Tiga field akuntansi manual: **Nomor Akun**, **Tanggal Transaksi**, dan **Bukti** — tampil di form, detail, daftar aset, laporan inventaris HTML/PDF/Word, dan Cetak Profil.
+- Seeder atribut kategori mengisi field detailing bawaan:
+  - **Tanah:** luas, status/nomor/tanggal sertifikat, batas utara/selatan/timur/barat.
+  - **Instalasi Pompa:** kapasitas, head, daya, merek/model, nomor seri.
+  - **IPA/IPAM:** kapasitas produksi, volume reservoir, jumlah bak.
+  - **Transmisi & Distribusi:** diameter, panjang, material, tahun pemasangan.
+  - **Bangunan & Gedung:** luas bangunan, jumlah lantai, tahun bangun/renovasi, nomor PBG/IMB.
+  - **Peralatan:** merek/model, nomor seri, daya/tegangan, jadwal kalibrasi.
+  - **Kendaraan:** nomor rangka, nomor mesin, tahun, BPKB/STNK, pajak berikutnya, odometer.
+  - **Inventaris Kantor:** bahan, ukuran, warna.
+- **Luas Tanah** terisi otomatis dari polygon bila kosong; nilai manual selalu menang dan tampil di detail serta PDF profil.
+- Dokumen pendukung dapat diunggah dari **form tambah/edit aset** (maks. 10 file, PDF/JPG/PNG/WebP, 10 MB) selain dari halaman detail.
+- Form aset memakai tab **Informasi Dasar / Peta & Area / Nilai & Pajak / Foto & Dokumen**; **Status & Kondisi** berada di kolom kanan Informasi Dasar.
+- Peta memiliki toggle **Aktif/Nonaktif** dan pilihan ringkas **Titik / Polygon**; tampilan kedua mode diseragamkan.
+- Field kategori memakai gaya form biasa seperti **Bukti** dan dirender sebagai input teks (keyboard angka pada perangkat seluler).
+
+### 2. Kas Kecil dan BBM
+
+- Verifikasi SPJ kas kecil disatukan ke halaman **Pengeluaran Kas** (tab BON/kartu BON Belum SPJ); menu Verifikasi SPJ terpisah dihapus dan URL lama dialihkan.
+- Transaksi BBM baru tersimpan sebagai **BON**; verifikasi SPJ mewajibkan foto nota/struk dan form permintaan yang disetujui, lalu status menjadi **Selesai**.
+- Izin baru `verify_fuel::transaction` untuk role manajemen.
+- Transaksi terverifikasi terkunci dari edit; penghapusan mengarsipkan status, verifier, dan path SPJ.
+- PDF detail transaksi BBM menampilkan foto struk BBM dan form permintaan dari dokumen SPJ privat.
+- Transaksi/deposit BBM dan pengisian/pengeluaran kas kecil **tidak lagi membuat agenda otomatis**; agenda lama tetap tersimpan.
+
+### 3. Notifikasi
+
+- Area notifikasi global di bawah navbar menampilkan pesan sesi, toast hasil aksi Livewire, dan maksimal tiga notifikasi database terbaru dengan tombol tandai dibaca.
+- Verifikasi SPJ menampilkan pesan seperti **“SPJ 002/KRT-BBM/XII/2026 berhasil diverifikasi.”**
+- Saldo kas kecil/BBM yang turun sampai ambang langsung mengirim notifikasi database ke pengguna berizin, tanpa menunggu command harian atau queue worker.
+- Status dibedakan: **menipis** (masih ada saldo, warna kuning) dan **habis** (saldo Rp 0, warna merah). Banner tampil di halaman Saldo & Deposit BBM, Transaksi BBM, Pengisian Kas Kecil, dan Pengeluaran Kas Kecil.
+- Perpindahan dari menipis ke habis mengirim notifikasi baru pada hari yang sama.
+
+### 4. Facility Care
+
+- Kolom **Petugas** pada form laporan Facility Care berupa pilihan staff untuk **admin/super admin**.
+- Untuk staff biasa, kolom disembunyikan dan otomatis diisi dengan nama pengguna yang login.
+
+### 5. Manual Book
+
+- Manual Book diperbarui ke versi 1.3: tab form aset, mode titik/polygon, luas tanah, dokumen form aset, BON/SPJ BBM, PDF SPJ, notifikasi menipis/habis, dan petugas Facility Care.
+
+---
+
+## Migrasi baru (2026-12-09)
+
+| Migrasi | Isi |
+| --- | --- |
+| `2026_12_08_000010_add_accounting_fields_to_assets_table.php` | Nomor akun, tanggal transaksi, dan bukti akuntansi pada aset |
+| `2026_12_09_000001_enable_tanah_boundary_and_luas_field.php` | Polygon default kategori Tanah dan field `luas_tanah` |
+| `2026_12_09_000002_add_verification_to_fuel_transactions.php` | Status, verifier, catatan, dan path SPJ transaksi BBM |
+| `2026_12_09_000003_add_fuel_verification_permission.php` | Izin `verify_fuel::transaction` |
+| `2026_12_09_000004_seed_asset_category_detail_fields.php` | Field detailing bawaan untuk 8 kategori aset |
+
+---
+
 ## 2026-12-08 — Rilis perbaikan agenda, kas, aset, dan peta
 
 Dokumen ini merangkum perubahan yang baru saja digabung ke `main`.
@@ -85,7 +145,7 @@ Dokumen ini merangkum perubahan yang baru saja digabung ke `main`.
 
 ## Halaman dan route baru
 
-- `/app/petty-cash/spj` — Verifikasi SPJ kas kecil.
+- `/app/petty-cash/spj` — dialihkan ke Pengeluaran Kas Kecil (tab BON).
 - `/app/master/categories/fields` — Atribut Kategori Aset.
 - Unduh dokumen aset melalui route `app.assets.documents.download` (wajib login dan berizin).
 
@@ -106,11 +166,11 @@ php artisan optimize:clear
 * * * * * cd /path/ke/aplikasi && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-- Setelah deploy, aktifkan **Batas Area (Polygon)** pada kategori Tanah melalui **Master → Atribut Kategori**.
+- Kategori Tanah sudah aktif polygon secara default; field detailing kategori sudah di-seed. Penyesuaian dapat dilakukan melalui **Master → Atribut Kategori**.
 - Sesuaikan batas saldo kas dan ambang notifikasi melalui **Panel Admin → Pengaturan Umum** dan Master BBM.
 
 ## Pengujian
 
-- `301` test lulus (`1340` assertions).
+- `365` test lulus (`1616` assertions).
 - PHPStan tanpa error.
 - Blade view berhasil dikompilasi.

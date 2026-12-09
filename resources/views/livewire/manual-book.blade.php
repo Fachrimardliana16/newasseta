@@ -31,7 +31,7 @@
         <div class="relative">
             <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-100">
                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
-                Manual Book · Versi 1.1
+                Manual Book · Versi 1.3
             </span>
 
             <p class="mt-5 text-[11px] font-semibold uppercase tracking-[0.3em] text-blue-300">Manual Book</p>
@@ -285,7 +285,9 @@
                         </ul>
                         <p class="mt-1 text-xs text-slate-500">Kategori menentukan jenis pajak yang tersedia saat menambah aset.</p>
                         <p class="mt-1"><strong>Atribut kategori:</strong> buka <strong>Master &gt; Atribut Kategori</strong> untuk menambah field khusus per kategori, misalnya luas tanah, nomor sertifikat, atau tanggal sertifikat. Field dapat ditandai wajib, ditampilkan di detail, dan disertakan di PDF profil aset.</p>
-                        <p class="mt-1"><strong>Batas area:</strong> pada halaman Atribut Kategori, aktifkan <strong>Batas Area (Polygon)</strong> untuk kategori yang perlu digambar batasnya di peta, umumnya Tanah. Satu aset hanya menyimpan satu polygon.</p>
+                        <p class="mt-1"><strong>Field bawaan:</strong> Tanah (luas, status/nomor/tanggal sertifikat, batas utara/selatan/timur/barat); Instalasi Pompa (kapasitas, head, daya, merek/model, nomor seri); IPA/IPAM (kapasitas produksi, volume reservoir, jumlah bak); Transmisi &amp; Distribusi (diameter, panjang, material, tahun pemasangan); Bangunan &amp; Gedung (luas, jumlah lantai, tahun bangun/renovasi, nomor PBG/IMB); Peralatan (merek/model, nomor seri, daya/tegangan, kalibrasi); Kendaraan (nomor rangka, nomor mesin, tahun, BPKB/STNK, pajak berikutnya, odometer); Inventaris Kantor (bahan, ukuran, warna).</p>
+                        <p class="mt-1"><strong>Batas area:</strong> pada halaman Atribut Kategori, aktifkan <strong>Batas Area (Polygon)</strong> untuk kategori yang perlu digambar batasnya di peta, umumnya Tanah. Satu aset hanya menyimpan satu polygon. Kategori Tanah sudah aktif secara default.</p>
+                        <p class="mt-1"><strong>Luas tanah:</strong> kategori Tanah otomatis memiliki field <strong>Luas Tanah</strong> (m²). Bila dikosongkan, nilainya diisi otomatis dari polygon saat aset disimpan; isi manual bila angka resmi berbeda. Nilai tampil di detail aset dan Cetak Profil.</p>
                     </div>
 
                     <div>
@@ -299,13 +301,15 @@
                             <li>Isi pajak yang muncul sesuai kategori, beserta nominal dan jatuh temponya.</li>
                             <li>Bila ingin langsung menempatkan aset, aktifkan <strong>Penempatan awal</strong> lalu pilih lokasi, sub lokasi, dan penanggung jawab. Koordinat peta bersifat opsional.</li>
                             <li>Jika kategori memiliki atribut tambahan, lengkapi field yang muncul pada bagian <strong>Data Tambahan</strong>.</li>
-                            <li>Untuk kategori berbatas area, aktifkan bagian peta dan klik titik-titik batas pada <strong>Batas Area (Polygon)</strong>. Minimal 3 titik; gunakan tombol batalkan titik atau hapus semua bila perlu. Luas area ditampilkan otomatis sebagai perkiraan.</li>
-                            <li>Dokumen pendukung seperti sertifikat dapat diunggah pada bagian <strong>Dokumen Pendukung</strong> di halaman detail aset. Dokumen bersifat privat dan hanya dapat dibuka pengguna berizin.</li>
+                            <li>Form aset terbagi menjadi tab <strong>Informasi Dasar</strong>, <strong>Peta &amp; Area</strong>, <strong>Nilai &amp; Pajak</strong>, dan <strong>Foto &amp; Dokumen</strong>.</li>
+                            <li>Aktifkan toggle <strong>Lokasi Peta</strong>, lalu pilih <strong>Titik</strong> atau <strong>Polygon</strong> di sebelahnya. Mode Titik menaruh satu pin; mode Polygon menggambar batas area. Minimal 3 titik; gunakan tombol batalkan titik atau hapus semua bila perlu. Bila kategori memiliki field <strong>Luas Tanah</strong>, nilainya terisi otomatis dari polygon saat disimpan; nilai manual selalu dipakai bila diisi. Field luas berada di tab Informasi Dasar dan berupa input teks.</li>
+                            <li>Dokumen pendukung seperti sertifikat dapat diunggah pada bagian <strong>Dokumen Pendukung</strong> di form tambah/edit maupun di halaman detail aset. Format PDF/JPG/PNG/WebP, maksimal 10 MB per file dan 10 file per penyimpanan. Dokumen bersifat privat dan hanya dapat dibuka pengguna berizin.</li>
                             <li>Klik <strong>Simpan</strong>.</li>
                         </ol>
                         <div class="mt-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800">
                             Penempatan awal akan tercatat sebagai mutasi pertama aset. Pastikan lokasi, sub lokasi, dan penanggung jawab sudah benar.
                         </div>
+                        <p class="mt-2"><strong>Data akuntansi:</strong> isi <strong>Nomor Akun</strong>, <strong>Tanggal Transaksi</strong>, dan <strong>Bukti</strong> bila aset sudah tercatat di pembukuan. Ketiganya opsional dan tampil di daftar aset, detail aset, laporan inventaris, serta Cetak Profil.</p>
                     </div>
 
                     <div>
@@ -324,6 +328,8 @@
                         <ol class="mt-1 list-decimal space-y-1.5 pl-5">
                             <li>Buka detail aset, lalu klik <strong>Edit</strong>.</li>
                             <li>Perbarui data yang berubah. Nomor aset tetap harus unik.</li>
+                            <li>Perbarui nomor akun, tanggal transaksi, atau bukti akuntansi bila terjadi perubahan pencatatan.</li>
+                            <li>Tambahkan dokumen pendukung baru pada bagian <strong>Dokumen Pendukung</strong> bila diperlukan; hapus atau ganti judul dokumen melalui halaman detail aset.</li>
                             <li>Ganti foto bila perlu; foto lama akan dihapus setelah penyimpanan berhasil.</li>
                             <li>Klik <strong>Simpan</strong>. Perubahan data tercatat pada log aktivitas.</li>
                         </ol>
@@ -460,7 +466,10 @@
                             <li><strong>Saldo &amp; Deposit:</strong> catat saldo awal, deposit, dan mutasi saldo BBM. Surat permintaan BBM dapat diekspor ke PDF.</li>
                             <li>Setiap jenis BBM memiliki batas saldo (<strong>max deposit</strong>). Deposit berikutnya dibatasi sesuai sisa saldo jenis BBM tersebut, dan form menampilkan kapasitas maksimalnya.</li>
                             <li>Dashboard menampilkan peringatan bila saldo BBM sudah mendekati ambang menipis.</li>
-                            <li><strong>Transaksi BBM:</strong> catat pengisian/pemakaian BBM, kendaraan, nominal, dan unggah struk/invoice.</li>
+                            <li><strong>Transaksi BBM:</strong> catat pengisian/pemakaian BBM, kendaraan, dan nominal. Transaksi baru tersimpan sebagai <strong>BON</strong> dan langsung mengurangi saldo BBM.</li>
+                            <li><strong>Verifikasi SPJ BBM:</strong> buka halaman Transaksi BBM, pilih tab <strong>BON</strong> (atau klik kartu BON Belum SPJ), lalu klik <strong>Verifikasi</strong> pada baris transaksi. Unggah <strong>foto nota/struk</strong> dan <strong>form permintaan BBM yang sudah disetujui</strong>; setelah disimpan status berubah menjadi <strong>Selesai</strong> dan transaksi terkunci dari edit. Verifikasi hanya dapat dilakukan pengguna dengan izin verifikasi (admin/manajemen).</li>
+                            <li>Transaksi dan deposit BBM tidak membuat agenda otomatis. Agenda BBM yang sudah ada tetap tersimpan.</li>
+                            <li>PDF detail transaksi menampilkan foto struk BBM dan form permintaan dari dokumen SPJ. Form permintaan berformat PDF ditampilkan sebagai nama dokumen untuk dibuka melalui aplikasi.</li>
                             <li><strong>Kendaraan BBM:</strong> kelola data kendaraan operasional.</li>
                             <li><strong>Master BBM:</strong> atur jenis kendaraan, jenis BBM, produk BBM, dan pengaturan dokumen perusahaan.</li>
                             <li>Laporan tersedia dalam bentuk buku kas, rekap saldo, transaksi per kendaraan, dan PDF.</li>
@@ -472,18 +481,19 @@
                         <ul class="mt-1 list-disc space-y-1 pl-5">
                             <li><strong>Pengisian Kas:</strong> catat deposit/pengisian kas kecil dan unggah bukti. Batas saldo kas kecil diatur di <strong>Panel Admin &gt; Pengaturan Umum</strong>; deposit berikutnya tidak boleh melebihi batas dikurangi saldo saat ini.</li>
                             <li><strong>Pengeluaran Kas:</strong> input pengeluaran baru tersimpan sebagai <strong>BON</strong>. BON langsung mengurangi saldo kas, tetapi belum dianggap selesai secara administrasi.</li>
-                            <li><strong>Verifikasi SPJ:</strong> buka menu Kas Kecil &gt; Verifikasi SPJ untuk melihat daftar BON. Saat verifikasi, unggah foto nota/struk dan form permintaan yang sudah disetujui; setelah disimpan status berubah menjadi <strong>Selesai</strong>.</li>
+                            <li><strong>Verifikasi SPJ:</strong> di halaman Kas Kecil &gt; Pengeluaran Kas, pilih tab <strong>BON</strong> (atau klik kartu BON Belum SPJ), lalu klik <strong>Verifikasi</strong> pada baris BON. Unggah foto nota/struk dan form permintaan yang sudah disetujui; setelah disimpan status berubah menjadi <strong>Selesai</strong>.</li>
                             <li>Verifikasi hanya dapat dilakukan pengguna dengan izin verifikasi (admin/manajemen). Pengeluaran yang sudah selesai terkunci dari edit biasa.</li>
                             <li>Dashboard membedakan saldo kas fisik, total BON belum SPJ, dan total yang sudah SPJ. Peringatan muncul bila saldo kas kecil mendekati ambang menipis.</li>
                             <li><strong>Kategori Kas Kecil:</strong> kelola kategori pengeluaran.</li>
                             <li>Arsip pengeluaran dan laporan buku kas tersedia, termasuk status BON/Selesai dan ekspor PDF.</li>
+                            <li>Pengisian dan pengeluaran kas kecil tidak membuat agenda otomatis; agenda lama tetap tersimpan.</li>
                         </ul>
                     </div>
 
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">5.8 Facility Care</h3>
                         <ul class="mt-1 list-disc space-y-1 pl-5">
-                            <li><strong>Laporan Facility Care:</strong> catat pekerjaan kebersihan/utilitas, petugas, lokasi, status, dan foto. Tentukan <strong>Ditugaskan kepada</strong> staf pelaksana.</li>
+                            <li><strong>Laporan Facility Care:</strong> catat pekerjaan kebersihan/utilitas, petugas, lokasi, status, dan foto. Tentukan <strong>Ditugaskan kepada</strong> staf pelaksana. Kolom <strong>Petugas</strong> berupa pilihan staff untuk admin/super admin; staff lain otomatis memakai namanya dan kolom disembunyikan.</li>
                             <li><strong>Pengaduan Fasilitas:</strong> catat keluhan/kerusakan fasilitas, unggah foto, dan tugaskan penanggung jawab, lalu tindak lanjuti sampai selesai.</li>
                             <li>Staff hanya melihat laporan/pengaduan yang ia buat atau yang ditugaskan kepadanya. Pengguna dengan akses manajemen melihat seluruh data.</li>
                             <li>Tombol <strong>Selesaikan</strong> pada kolom aksi hanya tersedia bagi petugas yang ditugaskan, pembuat laporan, atau manajer.</li>
@@ -605,12 +615,22 @@
                         </ul>
                     </div>
                     <div>
-                        <h3 class="text-sm font-semibold text-slate-900">8.3 Pemasangan Aplikasi (PWA)</h3>
+                        <h3 class="text-sm font-semibold text-slate-900">8.3 Notifikasi di Bawah Navbar</h3>
+                        <ul class="mt-1 list-disc space-y-1 pl-5">
+                            <li>Pesan setelah menyimpan atau menghapus data, serta peringatan hasil aksi, tampil di area tepat di bawah navbar. Pesan aksi otomatis hilang setelah beberapa detik.</li>
+                            <li>Notifikasi database yang belum dibaca tampil maksimal tiga item terbaru di area yang sama, lengkap dengan waktu dan tautan aman (hanya tautan internal aplikasi).</li>
+                            <li>Gunakan tombol <strong>Tandai dibaca</strong> pada satu notifikasi atau <strong>Tandai semua dibaca</strong> untuk membersihkan area.</li>
+                            <li>Setelah pengeluaran kas kecil atau transaksi BBM membuat saldo mencapai ambang menipis, notifikasi saldo langsung muncul tanpa menunggu command harian. Banner peringatan juga tampil di halaman Saldo &amp; Deposit BBM, Transaksi BBM, Pengisian Kas Kecil, dan Pengeluaran Kas Kecil.</li>
+                            <li>Pesan seperti <strong>“SPJ … berhasil diverifikasi.”</strong> tampil pada area ini setelah verifikasi SPJ.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-900">8.4 Pemasangan Aplikasi (PWA)</h3>
                         <p class="mt-1">Saat membuka aplikasi di browser yang mendukung, muncul ajakan <strong>Pasang Asseta</strong>. Setelah dipasang, aplikasi dapat dibuka dari layar utama seperti aplikasi biasa. Halaman offline sederhana tersedia bila koneksi terputus.</p>
                     </div>
                     <div>
-                        <h3 class="text-sm font-semibold text-slate-900">8.4 Catatan</h3>
-                        <p class="mt-1">Notifikasi utama saat ini berupa badge, ringkasan dashboard, peringatan saldo kas, dan email untuk pengingat pajak bila penjadwalan email di server diaktifkan admin. Pastikan alamat email pengguna benar dan scheduler server aktif.</p>
+                        <h3 class="text-sm font-semibold text-slate-900">8.5 Catatan</h3>
+                        <p class="mt-1">Notifikasi utama berupa area di bawah navbar (pesan aksi dan notifikasi database), badge menu, ringkasan dashboard, peringatan saldo kas, dan email pengingat pajak bila penjadwalan email di server diaktifkan admin. Pastikan alamat email pengguna benar dan scheduler/queue server aktif.</p>
                     </div>
                 </div>
             </section>

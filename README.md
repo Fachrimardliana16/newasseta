@@ -11,7 +11,10 @@ Repositori ini berisi UI aplikasi di `/app` dan panel administrasi di `/app/admi
 - Permintaan barang dengan approval lima tahap.
 - Pembelian barang dari permintaan; aset hasil pembelian langsung masuk Data Aset.
 - Mutasi, monitoring (termasuk scanner QR), pemeliharaan, penghapusan, dan pajak aset.
-- Agenda & kegiatan dengan tampilan kalender bulanan, penugasan ke banyak staff, pengulangan (harian, mingguan, 2 mingguan, bulanan, tahunan, kustom), pengingat pajak, peringatan, dan jadwal realisasi RKA. Catatan dari modul permintaan barang, pembelian, mutasi, monitoring, pemeliharaan, penghapusan, pajak aset, saldo & deposit BBM, transaksi BBM, Facility Care, kas kecil, dan ATK otomatis masuk agenda. Dashboard menampilkan agenda yang ditugaskan kepada staff, dan badge agenda hari ini tampil di menu.
+- Atribut tambahan per kategori aset (termasuk **Luas Tanah** dengan isian otomatis dari polygon), polygon batas area, dan dokumen pendukung privat yang dapat diunggah dari form tambah/edit maupun halaman detail aset.
+- Agenda & kegiatan dengan tampilan kalender bulanan, penugasan ke banyak staff, pengulangan (harian, mingguan, 2 mingguan, bulanan, tahunan, kustom), pengingat pajak, peringatan, dan jadwal realisasi RKA. Catatan dari modul permintaan barang, pembelian, mutasi, monitoring, pemeliharaan, penghapusan, pajak aset, Facility Care, dan ATK otomatis masuk agenda. Transaksi/deposit BBM dan kas kecil tidak membuat agenda otomatis. Dashboard menampilkan agenda yang ditugaskan kepada staff, dan badge agenda hari ini tampil di menu.
+- Kas BBM dengan saldo/deposit, transaksi berstatus **BON**, verifikasi SPJ (foto nota/struk + form permintaan yang disetujui), serta laporan PDF.
+- Area notifikasi global di bawah navbar untuk pesan aksi dan notifikasi database yang belum dibaca.
 - Laporan Facility Care untuk pekerjaan rutin dan pengaduan fasilitas.
 - Pengambilan ATK dengan foto verifikasi barang dan pengambil, halaman Stock ATK, laporan pengambilan dalam modal dengan filter tanggal dan analisa, serta notifikasi stok menipis di dashboard (ambang dapat diatur di Pengaturan Umum).
 - Cetak/unduh daftar inventaris per lokasi dan sub lokasi (Word `.docx`) dari halaman master Lokasi dan Sub Lokasi.
