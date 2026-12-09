@@ -20,7 +20,28 @@
         </div>
     </div>
 
-    <form wire:submit="save" class="space-y-5">
+    <form
+        wire:submit="save"
+        class="space-y-5"
+        x-data="{ tab: 'utama' }"
+        x-init="$watch('tab', () => setTimeout(() => window.dispatchEvent(new Event('resize')), 80))"
+    >
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
+            <div class="flex min-w-max gap-1">
+                @foreach ([
+                    ['key' => 'utama', 'label' => 'Informasi Dasar'],
+                    ['key' => 'lokasi', 'label' => 'Peta & Area'],
+                    ['key' => 'nilai', 'label' => 'Nilai & Pajak'],
+                    ['key' => 'dokumen', 'label' => 'Foto & Dokumen'],
+                ] as $tab)
+                    <button type="button" @click="tab = '{{ $tab['key'] }}'" :class="tab === '{{ $tab['key'] }}' ? 'bg-blue-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'" class="rounded-xl px-3.5 py-2 text-xs font-semibold transition">{{ $tab['label'] }}</button>
+                @endforeach
+            </div>
+        </div>
+
+        <div x-show="tab === 'utama'" class="space-y-5">
+        <div class="grid items-start gap-5 lg:grid-cols-3">
+        <div class="lg:col-span-2">
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
@@ -59,9 +80,56 @@
                     />
                     @error('form.category_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
+
+                <div>
+                    <label for="account_number" class="block text-sm font-medium text-slate-700">Nomor Akun</label>
+                    <input id="account_number" type="text" maxlength="255" wire:model="form.account_number" placeholder="Contoh: 1.1.01.04" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    @error('form.account_number') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="accounting_transaction_date" class="block text-sm font-medium text-slate-700">Tanggal Transaksi</label>
+                    <input id="accounting_transaction_date" type="date" wire:model="form.accounting_transaction_date" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    @error('form.accounting_transaction_date') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label for="accounting_proof" class="block text-sm font-medium text-slate-700">Bukti</label>
+                    <input id="accounting_proof" type="text" maxlength="255" wire:model="form.accounting_proof" placeholder="Contoh: Kuitansi No. 123" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    @error('form.accounting_proof') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                </div>
+
+                @foreach ($categoryFields as $field)
+                    <div class="sm:col-span-2" wire:key="category-field-{{ $field['key'] }}">
+                        <label for="asset-field-{{ $field['key'] }}" class="block text-sm font-medium text-slate-700">
+                            {{ $field['label'] }} @if ($field['is_required'])<span class="text-rose-500">*</span>@endif
+                            @if ($field['unit'])<span class="font-normal text-slate-400">({{ $field['unit'] }})</span>@endif
+                        </label>
+                        @if ($field['type'] === 'select')
+                            <select id="asset-field-{{ $field['key'] }}" wire:model="form.metadata.{{ $field['key'] }}" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                <option value="">Pilih…</option>
+                                @foreach ($field['options'] as $option)
+                                    <option value="{{ $option }}">{{ $option }}</option>
+                                @endforeach
+                            </select>
+                        @elseif ($field['type'] === 'date')
+                            <input id="asset-field-{{ $field['key'] }}" type="date" wire:model="form.metadata.{{ $field['key'] }}" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        @elseif ($field['type'] === 'number')
+                            <input id="asset-field-{{ $field['key'] }}" type="text" inputmode="decimal" wire:model="form.metadata.{{ $field['key'] }}" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        @else
+                            <input id="asset-field-{{ $field['key'] }}" type="text" wire:model="form.metadata.{{ $field['key'] }}" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        @endif
+                        @if ($field['help_text'])
+                            <p class="mt-1.5 text-xs text-slate-500">{{ $field['help_text'] }}</p>
+                        @endif
+                        @error('form.metadata.'.$field['key']) <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                @endforeach
             </div>
         </section>
+        </div>
 
+        <div>
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
@@ -103,6 +171,8 @@
                 </div>
             </div>
         </section>
+        </div>
+        </div>
 
         @if (! $this->asset)
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
@@ -185,8 +255,10 @@
                 @endif
             </section>
         @endif
+        </div>
 
-<section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div x-show="tab === 'lokasi'" class="space-y-5" x-cloak>
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
                 <div class="flex items-center gap-2">
                     <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
@@ -194,86 +266,87 @@
                     </span>
                     <div>
                         <h2 class="text-sm font-semibold text-slate-900">Lokasi Peta</h2>
-                        <p class="text-xs text-slate-500">Aktifkan hanya jika aset perlu ditampilkan pada Peta Aset.</p>
+                        <p class="text-xs text-slate-500">Aktifkan lalu pilih titik atau polygon.</p>
                     </div>
                 </div>
 
-                <label class="inline-flex shrink-0 cursor-pointer select-none items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-                    <span class="text-xs font-semibold {{ $mapPickerEnabled ? 'text-blue-700' : 'text-slate-500' }}">{{ $mapPickerEnabled ? 'Aktif' : 'Nonaktif' }}</span>
-                    <input type="checkbox" wire:model.live="mapPickerEnabled" class="peer sr-only">
-                    <span class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-slate-200 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition after:content-[''] peer-checked:bg-blue-700 peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-500"></span>
-                </label>
+                <div class="flex flex-wrap items-center gap-2">
+                    @if ($mapPickerEnabled)
+                        <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 text-xs font-semibold">
+                            <button type="button" wire:click="$set('boundaryMode', 'point')" @class(['rounded-lg px-2.5 py-1.5 transition', 'bg-blue-900 text-white shadow-sm' => $boundaryMode === 'point', 'text-slate-600' => $boundaryMode !== 'point'])>Titik</button>
+                            <button type="button" wire:click="$set('boundaryMode', 'polygon')" @class(['rounded-lg px-2.5 py-1.5 transition', 'bg-blue-900 text-white shadow-sm' => $boundaryMode === 'polygon', 'text-slate-600' => $boundaryMode !== 'polygon'])>Polygon</button>
+                        </div>
+                    @endif
+
+                    <label class="inline-flex shrink-0 cursor-pointer select-none items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                        <span class="text-xs font-semibold {{ $mapPickerEnabled ? 'text-blue-700' : 'text-slate-500' }}">{{ $mapPickerEnabled ? 'Aktif' : 'Nonaktif' }}</span>
+                        <input type="checkbox" wire:model.live="mapPickerEnabled" class="peer sr-only">
+                        <span class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-slate-200 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition after:content-[''] peer-checked:bg-blue-700 peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-500"></span>
+                    </label>
+                </div>
             </div>
 
             @if (! $mapPickerEnabled)
                 <div class="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3">
-                    <p class="text-xs leading-relaxed text-slate-500">Aset ini tidak akan ditampilkan di halaman <strong class="text-slate-700">Peta Aset</strong>. Aktifkan toggle di atas jika ingin menyimpan titik koordinat.</p>
+                    <p class="text-xs leading-relaxed text-slate-500">Aset ini tidak akan ditampilkan di halaman <strong class="text-slate-700">Peta Aset</strong>. Aktifkan toggle di atas untuk menyimpan titik atau polygon.</p>
                 </div>
             @else
-                <div class="mt-5" x-data x-init="window.initAssetMapPicker($el, @js($form['latitude'] ?? null), @js($form['longitude'] ?? null), $wire)">
-                    <div wire:ignore class="overflow-hidden rounded-2xl border border-slate-200">
-                        <div data-map-picker class="h-64 w-full bg-slate-100 sm:h-72"></div>
-                    </div>
+                <div class="mt-5">
+                    @if ($boundaryMode === 'point')
+                        <div x-data x-init="window.initAssetMapPicker($el, @js($form['latitude'] ?? null), @js($form['longitude'] ?? null), $wire)">
+                            <div wire:ignore class="overflow-hidden rounded-2xl border border-slate-200">
+                                <div data-map-picker class="h-64 w-full bg-slate-100 sm:h-72"></div>
+                            </div>
 
-                    <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
-                        <p class="text-xs text-slate-500">Klik sekali pada peta untuk menaruh pin. Klik titik lain untuk memindahkan pin.</p>
-                        <button type="button" @click="window.clearAssetMapPicker($el, $wire)" class="text-xs font-medium text-rose-600 hover:underline">Hapus pin</button>
-                    </div>
+                            <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                                <p class="text-xs text-slate-500">Klik peta untuk menaruh pin; klik titik lain untuk memindahkan.</p>
+                                <button type="button" @click="window.clearAssetMapPicker($el, $wire)" class="text-xs font-medium text-rose-600 hover:underline">Hapus pin</button>
+                            </div>
 
-                    <div class="mt-4 grid gap-4 sm:grid-cols-3">
-                        <div>
-                            <label for="asset-latitude" class="block text-xs font-medium text-slate-600">Latitude</label>
-                            <input id="asset-latitude" type="text" wire:model="form.latitude" readonly placeholder="Belum dipilih" class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-600 shadow-sm outline-none">
-                            @error('form.latitude') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                            <p class="mt-2 text-[11px] leading-relaxed text-slate-400">Satu titik lokasi disimpan sebagai pin. Anda dapat mengganti ke mode Polygon kapan saja.</p>
+
+                            <div class="mt-4 grid gap-4 sm:grid-cols-3">
+                                <div>
+                                    <label for="asset-latitude" class="block text-xs font-medium text-slate-600">Latitude</label>
+                                    <input id="asset-latitude" type="text" wire:model="form.latitude" readonly placeholder="Belum dipilih" class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-600 shadow-sm outline-none">
+                                    @error('form.latitude') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
+                                    <label for="asset-longitude" class="block text-xs font-medium text-slate-600">Longitude</label>
+                                    <input id="asset-longitude" type="text" wire:model="form.longitude" readonly placeholder="Belum dipilih" class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-600 shadow-sm outline-none">
+                                    @error('form.longitude') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
+                                    <label for="asset-map-address" class="block text-xs font-medium text-slate-600">Alamat / Patokan</label>
+                                    <input id="asset-map-address" type="text" wire:model="form.map_address" placeholder="Contoh: Gedung A, lantai 2" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                    @error('form.map_address') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                                </div>
+                            </div>
                         </div>
-                        <div>
-                            <label for="asset-longitude" class="block text-xs font-medium text-slate-600">Longitude</label>
-                            <input id="asset-longitude" type="text" wire:model="form.longitude" readonly placeholder="Belum dipilih" class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-600 shadow-sm outline-none">
-                            @error('form.longitude') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    @else
+                        <div wire:key="asset-boundary-editor-{{ $form['category_id'] ?? '' }}" x-data x-init="window.initAssetBoundaryEditor($el, @js($boundaryPoints), $wire)">
+                            <div wire:ignore class="overflow-hidden rounded-2xl border border-slate-200">
+                                <div data-boundary-editor class="h-64 w-full bg-slate-100 sm:h-72"></div>
+                            </div>
+
+                            <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                                <p data-boundary-status class="text-xs text-slate-500">Klik peta untuk menambahkan titik batas.</p>
+                                <div class="flex items-center gap-3">
+                                    <button type="button" data-boundary-undo class="text-xs font-medium text-slate-600 hover:underline">Batalkan titik</button>
+                                    <button type="button" data-boundary-clear class="text-xs font-medium text-rose-600 hover:underline">Hapus semua</button>
+                                </div>
+                            </div>
+
+                            <p class="mt-2 text-[11px] leading-relaxed text-slate-400">Minimal 3 titik yang berbeda, maksimal 500 titik. Polygon disimpan sebagai GeoJSON.</p>
+                            @error('boundaryPoints') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                         </div>
-                        <div>
-                            <label for="asset-map-address" class="block text-xs font-medium text-slate-600">Alamat / Patokan</label>
-                            <input id="asset-map-address" type="text" wire:model="form.map_address" placeholder="Contoh: Gedung A, lantai 2" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                            @error('form.map_address') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
+                    @endif
                 </div>
             @endif
         </section>
+        </div>
 
-        @if ($boundaryEnabled)
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75l5.25 16.5 3.75-6.75 6.75 6.75 4.5-16.5z"/></svg>
-                    </span>
-                    <div>
-                        <h2 class="text-sm font-semibold text-slate-900">Batas Area (Polygon)</h2>
-                        <p class="text-xs text-slate-500">Opsional. Klik peta untuk menggambar batas area aset ini.</p>
-                    </div>
-                </div>
-
-                <div wire:key="asset-boundary-editor-{{ $form['category_id'] ?? '' }}" class="mt-4" x-data x-init="window.initAssetBoundaryEditor($el, @js($boundaryPoints), $wire)">
-                    <div wire:ignore>
-                        <div class="overflow-hidden rounded-2xl border border-slate-200">
-                            <div data-boundary-editor class="h-72 w-full bg-slate-100 sm:h-96"></div>
-                        </div>
-
-                        <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
-                            <p data-boundary-status class="text-xs text-slate-500">Klik peta untuk menambahkan titik batas.</p>
-                            <div class="flex items-center gap-3">
-                                <button type="button" data-boundary-undo class="text-xs font-medium text-slate-600 hover:underline">Batalkan titik</button>
-                                <button type="button" data-boundary-clear class="text-xs font-medium text-rose-600 hover:underline">Hapus semua</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <p class="mt-2 text-[11px] leading-relaxed text-slate-400">Minimal 3 titik yang berbeda, maksimal 500 titik. Polygon disimpan sebagai GeoJSON; pin lokasi tetap dapat dipakai bersamaan.</p>
-                    @error('boundaryPoints') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                </div>
-            </section>
-        @endif
-
+        <div x-show="tab === 'nilai'" class="space-y-5" x-cloak>
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
@@ -383,7 +456,9 @@
                 </p>
             </section>
         @endif
+        </div>
 
+        <div x-show="tab === 'dokumen'" class="space-y-5" x-cloak>
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
@@ -401,40 +476,6 @@
                     <textarea id="desc" rows="4" wire:model="form.desc" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"></textarea>
                     @error('form.desc') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
-
-                @if ($categoryFields !== [])
-                    <div class="rounded-xl border border-slate-100 bg-slate-50/60 p-3">
-                        <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Data Tambahan Kategori</p>
-                        <div class="mt-3 grid gap-3 sm:grid-cols-2">
-                            @foreach ($categoryFields as $field)
-                                <div wire:key="category-field-{{ $field['key'] }}">
-                                    <label for="asset-field-{{ $field['key'] }}" class="mb-1.5 block text-xs font-medium text-slate-600">
-                                        {{ $field['label'] }} @if ($field['is_required'])<span class="text-rose-500">*</span>@endif
-                                        @if ($field['unit'])<span class="font-normal text-slate-400">({{ $field['unit'] }})</span>@endif
-                                    </label>
-                                    @if ($field['type'] === 'select')
-                                        <select id="asset-field-{{ $field['key'] }}" wire:model="form.metadata.{{ $field['key'] }}" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                                            <option value="">Pilih…</option>
-                                            @foreach ($field['options'] as $option)
-                                                <option value="{{ $option }}">{{ $option }}</option>
-                                            @endforeach
-                                        </select>
-                                    @elseif ($field['type'] === 'date')
-                                        <input id="asset-field-{{ $field['key'] }}" type="date" wire:model="form.metadata.{{ $field['key'] }}" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                                    @elseif ($field['type'] === 'number')
-                                        <input id="asset-field-{{ $field['key'] }}" type="number" step="any" wire:model="form.metadata.{{ $field['key'] }}" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                                    @else
-                                        <input id="asset-field-{{ $field['key'] }}" type="text" wire:model="form.metadata.{{ $field['key'] }}" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                                    @endif
-                                    @if ($field['help_text'])
-                                        <p class="mt-1 text-[10px] text-slate-400">{{ $field['help_text'] }}</p>
-                                    @endif
-                                    @error('form.metadata.'.$field['key']) <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
 
                 <div class="flex flex-wrap items-center gap-4">
                     <div class="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
@@ -467,6 +508,50 @@
                 </div>
             </div>
         </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                </span>
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Dokumen Pendukung</h2>
+                    <p class="text-xs text-slate-500">Sertifikat, bukti kepemilikan, atau dokumen lain. Disimpan privat dan hanya dapat dibuka pengguna berizin.</p>
+                </div>
+            </div>
+
+            @if ($this->asset && $this->asset->documents->isNotEmpty())
+                <div class="mt-4 divide-y divide-slate-100">
+                    @foreach ($this->asset->documents as $item)
+                        <div class="flex flex-wrap items-center gap-2 py-2.5">
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-sm font-medium text-slate-800">{{ $item->title }}</p>
+                                <p class="text-[11px] text-slate-500">{{ $item->created_at?->format('d M Y') }}</p>
+                            </div>
+                            <a href="{{ route('app.assets.documents.download', [$this->asset, $item]) }}" target="_blank" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50">Buka</a>
+                        </div>
+                    @endforeach
+                </div>
+                <p class="mt-1 text-[11px] text-slate-400">Untuk menghapus dokumen, gunakan bagian Dokumen Pendukung di halaman detail aset.</p>
+            @endif
+
+            <div class="mt-4">
+                <label for="document-uploads" class="block text-sm font-medium text-slate-700">Tambah Dokumen</label>
+                <input id="document-uploads" type="file" wire:model="documentUploads" multiple accept="application/pdf,image/jpeg,image/png,image/webp" class="mt-1.5 block w-full cursor-pointer rounded-xl border border-slate-300 bg-white text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200">
+                <p class="mt-1 text-xs text-slate-500">PDF, JPG, PNG, atau WebP. Maksimal 10 file per penyimpanan, 10 MB per file. Judul otomatis memakai nama file.</p>
+                <div wire:loading wire:target="documentUploads" class="mt-1 text-xs font-medium text-blue-700">Mengunggah…</div>
+                @error('documentUploads') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                @error('documentUploads.*') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                @if ($documentUploads !== [])
+                    <ul class="mt-2 space-y-1 text-xs text-slate-600">
+                        @foreach ($documentUploads as $file)
+                            <li class="truncate">• {{ $file->getClientOriginalName() }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        </section>
+        </div>
 
         <div class="flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
             <a href="{{ route('app.assets.index') }}" wire:navigate class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50">

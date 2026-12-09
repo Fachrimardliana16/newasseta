@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             EmployeeSeeder::class,
             MasterCabangUnitSeeder::class,
             AssetCategorySeeder::class,
+            AssetCategoryFieldSeeder::class,
             AssetConditionSeeder::class,
             AssetsStatusSeeder::class,
             AssetTransactionStatusSeeder::class,

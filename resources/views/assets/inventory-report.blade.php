@@ -164,16 +164,19 @@
                     <table>
                         <thead>
                             <tr>
-                                <th style="width:28px;">No</th>
-                                <th style="width:92px;">Kode Aset</th>
+                                <th style="width:26px;">No</th>
+                                <th style="width:72px;">Kode Aset</th>
                                 <th>Nama Aset</th>
-                                <th style="width:105px;">Kategori</th>
-                                <th style="width:70px;">Merk</th>
-                                <th style="width:80px;">Kondisi</th>
-                                <th style="width:72px;">Status</th>
-                                <th style="width:115px;">Penanggung Jawab</th>
-                                <th style="width:95px;">Harga</th>
-                                <th style="width:72px;">Perolehan</th>
+                                <th style="width:76px;">Kategori</th>
+                                <th style="width:50px;">Merk</th>
+                                <th style="width:58px;">Kondisi</th>
+                                <th style="width:54px;">Status</th>
+                                <th style="width:86px;">Penanggung Jawab</th>
+                                <th style="width:72px;">No. Akun</th>
+                                <th style="width:58px;">Tgl Transaksi</th>
+                                <th style="width:78px;">Bukti</th>
+                                <th style="width:72px;">Harga</th>
+                                <th style="width:58px;">Perolehan</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -187,6 +190,9 @@
                                     <td>{{ $asset->conditionAsset?->name ?? '-' }}</td>
                                     <td>{{ $asset->assetsStatus?->name ?? '-' }}</td>
                                     <td>{{ $asset->latestMutation?->AssetsMutationemployee?->name ?? '-' }}</td>
+                                    <td>{{ $asset->account_number ?: '-' }}</td>
+                                    <td>{{ $asset->accounting_transaction_date?->format('d/m/Y') ?? '-' }}</td>
+                                    <td>{{ $asset->accounting_proof ?: '-' }}</td>
                                     <td class="num">Rp {{ number_format((float) $asset->price, 0, ',', '.') }}</td>
                                     <td>{{ $asset->purchase_date?->format('d/m/Y') ?? '-' }}</td>
                                 </tr>
@@ -194,7 +200,7 @@
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="8">Subtotal {{ $subLocationName }} ({{ $rows->count() }} aset)</td>
+                                <td colspan="11">Subtotal {{ $subLocationName }} ({{ $rows->count() }} aset)</td>
                                 <td class="num">Rp {{ number_format($subValue, 0, ',', '.') }}</td>
                                 <td></td>
                             </tr>

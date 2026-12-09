@@ -88,9 +88,10 @@ class AssetBoundaryTest extends TestCase
     public function test_a_boundary_is_saved_as_geojson_and_shown_on_the_detail_page(): void
     {
         Livewire::test(AssetForm::class)
-            ->set('form.category_id', $this->category->getKey())
-            ->set('boundaryPoints', $this->square())
             ->set($this->fillBaseForm())
+            ->set('form.category_id', $this->category->getKey())
+            ->set('boundaryMode', 'polygon')
+            ->set('boundaryPoints', $this->square())
             ->call('save')
             ->assertHasNoErrors();
 
@@ -105,31 +106,33 @@ class AssetBoundaryTest extends TestCase
             ->assertSee('m²');
     }
 
-    public function test_a_category_without_boundary_support_ignores_polygon_points(): void
+    public function test_a_category_without_the_boundary_flag_can_still_use_polygon_mode(): void
     {
         $this->category->update(['boundary_enabled' => false]);
 
         Livewire::test(AssetForm::class)
-            ->set('form.category_id', $this->category->getKey())
-            ->set('boundaryPoints', $this->square())
             ->set($this->fillBaseForm())
+            ->set('form.category_id', $this->category->getKey())
+            ->set('boundaryMode', 'polygon')
+            ->set('boundaryPoints', $this->square())
             ->call('save')
             ->assertHasNoErrors();
 
         $asset = Asset::query()->where('assets_number', 'TANAH-POLY-001')->firstOrFail();
-        $this->assertNull($asset->boundary_geojson);
-        $this->assertSame([], $asset->boundaryPoints());
+        $this->assertSame('Polygon', $asset->boundary_geojson['type']);
+        $this->assertGreaterThan(1000, (float) $asset->boundaryAreaSquareMeters());
     }
 
     public function test_a_polygon_needs_at_least_three_distinct_points(): void
     {
         Livewire::test(AssetForm::class)
+            ->set($this->fillBaseForm())
             ->set('form.category_id', $this->category->getKey())
+            ->set('boundaryMode', 'polygon')
             ->set('boundaryPoints', [
                 ['lat' => -7.7800, 'lng' => 110.3600],
                 ['lat' => -7.7800, 'lng' => 110.3610],
             ])
-            ->set($this->fillBaseForm())
             ->call('save')
             ->assertHasErrors(['boundaryPoints']);
 
@@ -139,13 +142,14 @@ class AssetBoundaryTest extends TestCase
     public function test_collinear_points_are_rejected(): void
     {
         Livewire::test(AssetForm::class)
+            ->set($this->fillBaseForm())
             ->set('form.category_id', $this->category->getKey())
+            ->set('boundaryMode', 'polygon')
             ->set('boundaryPoints', [
                 ['lat' => -7.7800, 'lng' => 110.3600],
                 ['lat' => -7.7805, 'lng' => 110.3605],
                 ['lat' => -7.7810, 'lng' => 110.3610],
             ])
-            ->set($this->fillBaseForm())
             ->call('save')
             ->assertHasErrors(['boundaryPoints']);
 
@@ -180,6 +184,68 @@ class AssetBoundaryTest extends TestCase
         Livewire::test(AssetMapIndex::class)
             ->assertSee('Tanah Berpolygon')
             ->assertSee('Luas area');
+    }
+
+    public function test_an_existing_polygon_is_preserved_when_the_category_no_longer_supports_boundaries(): void
+    {
+        Livewire::test(AssetForm::class)
+            ->set($this->fillBaseForm())
+            ->set('form.category_id', $this->category->getKey())
+            ->set('boundaryMode', 'polygon')
+            ->set('boundaryPoints', $this->square())
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $asset = Asset::query()->where('assets_number', 'TANAH-POLY-001')->firstOrFail();
+        $this->category->update(['boundary_enabled' => false]);
+
+        Livewire::test(AssetForm::class, ['asset' => $asset])
+            ->set('form.name', 'Tanah Diperbarui')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $asset->refresh();
+
+        $this->assertSame('Tanah Diperbarui', $asset->name);
+        $this->assertSame('Polygon', $asset->boundary_geojson['type']);
+        $this->assertGreaterThan(1000, (float) $asset->boundaryAreaSquareMeters());
+    }
+
+    public function test_the_form_offers_point_or_polygon_mode(): void
+    {
+        Livewire::test(AssetForm::class)
+            ->set('form.category_id', $this->category->getKey())
+            ->set('mapPickerEnabled', true)
+            ->assertSee('Lokasi Peta')
+            ->assertSee('Titik')
+            ->assertSee('Polygon')
+            ->assertSee('Peta & Area');
+    }
+
+    public function test_switching_to_point_mode_removes_the_polygon(): void
+    {
+        Livewire::test(AssetForm::class)
+            ->set($this->fillBaseForm())
+            ->set('form.category_id', $this->category->getKey())
+            ->set('boundaryMode', 'polygon')
+            ->set('boundaryPoints', $this->square())
+            ->set('boundaryMode', 'point')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $asset = Asset::query()->where('assets_number', 'TANAH-POLY-001')->firstOrFail();
+        $this->assertNull($asset->boundary_geojson);
+    }
+
+    public function test_point_or_polygon_mode_is_available_for_every_category(): void
+    {
+        $this->category->update(['boundary_enabled' => false]);
+
+        Livewire::test(AssetForm::class)
+            ->set('form.category_id', $this->category->getKey())
+            ->set('mapPickerEnabled', true)
+            ->assertSee('Titik')
+            ->assertSee('Polygon');
     }
 
     public function test_only_a_category_manager_can_toggle_the_boundary_editor(): void

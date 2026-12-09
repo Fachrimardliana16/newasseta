@@ -124,6 +124,25 @@ class AssetInventoryReportTest extends TestCase
             ->assertDontSee('Aset Sub Kedua');
     }
 
+    public function test_inventory_report_shows_accounting_fields(): void
+    {
+        $location = $this->makeLocation('Lokasi Akuntansi');
+        $subLocation = $this->makeSubLocation($location, 'Sub Akuntansi');
+        $this->makePlacedAsset('AST-INV-ACC', 'Aset Akuntansi', $location, $subLocation, [
+            'account_number' => '1.1.01.04',
+            'accounting_transaction_date' => '2026-02-01',
+            'accounting_proof' => 'Kuitansi No. 123',
+        ]);
+
+        $this->get(route('app.assets.inventory'))
+            ->assertOk()
+            ->assertSee('No. Akun')
+            ->assertSee('Tgl Transaksi')
+            ->assertSee('1.1.01.04')
+            ->assertSee('01/02/2026')
+            ->assertSee('Kuitansi No. 123');
+    }
+
     public function test_inventory_report_can_be_downloaded_as_verified_a4_pdf(): void
     {
         $location = $this->makeLocation('Lokasi Unduh PDF');
@@ -149,7 +168,11 @@ class AssetInventoryReportTest extends TestCase
     {
         $location = $this->makeLocation('Lokasi Unduh');
         $subLocation = $this->makeSubLocation($location, 'Sub Unduh');
-        $this->makePlacedAsset('AST-INV-201', 'Aset Unduh Word', $location, $subLocation);
+        $this->makePlacedAsset('AST-INV-201', 'Aset Unduh Word', $location, $subLocation, [
+            'account_number' => '1.1.01.04',
+            'accounting_transaction_date' => '2026-02-01',
+            'accounting_proof' => 'Kuitansi No. 123',
+        ]);
 
         $response = $this->get(route('app.assets.inventory', ['download' => 1]));
 
@@ -179,6 +202,13 @@ class AssetInventoryReportTest extends TestCase
         $this->assertStringContainsString('Aset Unduh Word', $document);
         $this->assertStringContainsString('Lokasi Unduh', $document);
         $this->assertStringContainsString('Sub Unduh', $document);
+        $this->assertStringContainsString('No. Akun', $document);
+        $this->assertStringContainsString('1.1.01.04', $document);
+        $this->assertStringContainsString('Kuitansi No. 123', $document);
+
+        preg_match_all('/<w:gridCol w:w="(\d+)"\/>/', $document, $gridColumns);
+        $this->assertCount(13, $gridColumns[1]);
+        $this->assertSame(14900, array_sum(array_map('intval', $gridColumns[1])));
 
         $zip->close();
     }
@@ -206,8 +236,9 @@ class AssetInventoryReportTest extends TestCase
         string $name,
         MasterAssetsLocation $location,
         MasterAssetsSubLocation $subLocation,
+        array $overrides = [],
     ): Asset {
-        $asset = Asset::create([
+        $asset = Asset::create(array_merge([
             'assets_number' => $number,
             'name' => $name,
             'category_id' => $this->category->id,
@@ -221,7 +252,7 @@ class AssetInventoryReportTest extends TestCase
             'status_id' => $this->status->id,
             'transaction_status_id' => $this->outgoing->id,
             'users_id' => $this->user->id,
-        ]);
+        ], $overrides));
 
         AssetMutation::create([
             'mutations_number' => 'MUT-INV-'.$number,

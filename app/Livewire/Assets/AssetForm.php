@@ -6,12 +6,13 @@ use App\Actions\RecordAssetMutationAction;
 use App\Data\RecordAssetMutationData;
 use App\Models\Asset;
 use App\Models\AssetCategoryField;
+use App\Models\AssetDocument;
 use App\Models\AssetMutation;
 use App\Models\AssetTax;
 use App\Models\Employee;
-use App\Models\MasterAssetsCategory;
 use App\Models\MasterTaxType;
 use App\Rules\ValidBoundary;
+use App\Services\AssetDocumentService;
 use App\Support\GeoBoundary;
 use App\Support\ImageUpload;
 use App\Support\MasterOptions;
@@ -25,6 +26,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Throwable;
 
@@ -41,6 +43,9 @@ class AssetForm extends Component
 
     public $photo = null;
 
+    /** @var array<int, TemporaryUploadedFile> */
+    public array $documentUploads = [];
+
     public bool $advancedPlacement = false;
 
     /** @var array<int, array<string, mixed>> */
@@ -54,7 +59,7 @@ class AssetForm extends Component
     /** @var array<int, array{lat: float, lng: float}> */
     public array $boundaryPoints = [];
 
-    public bool $boundaryEnabled = false;
+    public string $boundaryMode = 'point';
 
     public function mount(?Asset $asset = null): void
     {
@@ -75,6 +80,9 @@ class AssetForm extends Component
             'brand' => $asset?->brand ?? '',
             'book_value' => $asset?->book_value ?? '',
             'book_value_expiry' => $asset?->book_value_expiry?->format('Y-m-d') ?? now()->addYears(5)->toDateString(),
+            'account_number' => $asset?->account_number ?? '',
+            'accounting_transaction_date' => $asset?->accounting_transaction_date?->format('Y-m-d') ?? '',
+            'accounting_proof' => $asset?->accounting_proof ?? '',
             'desc' => $asset?->desc ?? '',
             'latitude' => $asset?->latitude ?? '',
             'longitude' => $asset?->longitude ?? '',
@@ -90,6 +98,26 @@ class AssetForm extends Component
         $this->syncTaxes();
         $this->syncCategoryFields();
         $this->syncBoundary(loadExisting: true);
+        $this->boundaryMode = count($this->boundaryPoints) >= 3 ? 'polygon' : 'point';
+
+        if ($this->boundaryMode === 'polygon') {
+            $this->mapPickerEnabled = true;
+        }
+    }
+
+    public function updatedBoundaryMode(string $mode): void
+    {
+        $this->mapPickerEnabled = true;
+
+        if ($mode === 'point') {
+            $this->boundaryPoints = [];
+        } else {
+            $this->form['latitude'] = '';
+            $this->form['longitude'] = '';
+            $this->form['map_address'] = '';
+        }
+
+        $this->resetValidation(['boundaryPoints', 'form.latitude', 'form.longitude', 'form.map_address']);
     }
 
     public function updated(string $property): void
@@ -104,10 +132,12 @@ class AssetForm extends Component
             $this->form['latitude'] = '';
             $this->form['longitude'] = '';
             $this->form['map_address'] = '';
+            $this->boundaryPoints = [];
             $this->resetValidation([
                 'form.latitude',
                 'form.longitude',
                 'form.map_address',
+                'boundaryPoints',
             ]);
 
             return;
@@ -153,8 +183,13 @@ class AssetForm extends Component
             'form.brand' => ['required', 'string', 'max:255'],
             'form.book_value' => ['required', 'numeric', 'min:0'],
             'form.book_value_expiry' => ['required', 'date', 'after_or_equal:form.purchase_date'],
+            'form.account_number' => ['nullable', 'string', 'max:255'],
+            'form.accounting_transaction_date' => ['nullable', 'date'],
+            'form.accounting_proof' => ['nullable', 'string', 'max:255'],
             'form.desc' => ['nullable', 'string', 'max:2000'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'documentUploads' => ['array', 'max:10'],
+            'documentUploads.*' => ['file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
         ];
 
         if ($this->mapPickerEnabled) {
@@ -179,7 +214,7 @@ class AssetForm extends Component
             }
         }
 
-        if ($this->boundaryEnabled) {
+        if ($this->mapPickerEnabled && $this->boundaryMode === 'polygon') {
             $rules['boundaryPoints'] = ['array', 'max:'.GeoBoundary::MAX_POINTS, new ValidBoundary];
         }
 
@@ -222,6 +257,19 @@ class AssetForm extends Component
         ]);
 
         $data = $validated['form'];
+
+        $accountNumber = trim((string) ($data['account_number'] ?? ''));
+        $data['account_number'] = $accountNumber !== '' ? $accountNumber : null;
+
+        // MySQL rejects an empty string for DATE columns, so store null instead.
+        $accountingDate = is_string($data['accounting_transaction_date'] ?? null)
+            ? trim($data['accounting_transaction_date'])
+            : null;
+        $data['accounting_transaction_date'] = $accountingDate !== '' ? $accountingDate : null;
+
+        $accountingProof = trim((string) ($data['accounting_proof'] ?? ''));
+        $data['accounting_proof'] = $accountingProof !== '' ? $accountingProof : null;
+
         $metadata = [];
 
         foreach ($this->categoryFields as $field) {
@@ -233,12 +281,25 @@ class AssetForm extends Component
             }
         }
 
+        $polygonMode = $this->mapPickerEnabled && $this->boundaryMode === 'polygon';
+        $boundaryPoints = $polygonMode ? $this->boundaryPoints : [];
+        $hasLuasTanah = collect($this->categoryFields)->contains(
+            fn (array $field): bool => $field['key'] === 'luas_tanah',
+        );
+
+        if ($polygonMode && $hasLuasTanah && ! array_key_exists('luas_tanah', $metadata) && count($boundaryPoints) >= 3) {
+            $metadata['luas_tanah'] = (string) round(GeoBoundary::areaSquareMeters($boundaryPoints), 2);
+        }
+
         $data['metadata'] = $metadata !== [] ? $metadata : null;
-        $data['boundary_geojson'] = $this->boundaryEnabled ? GeoBoundary::toGeoJson($this->boundaryPoints) : null;
+        $data['boundary_geojson'] = $polygonMode
+            ? GeoBoundary::toGeoJson($this->boundaryPoints)
+            : null;
         $data['desc'] = $data['desc'] ?: null;
-        $data['latitude'] = $this->mapPickerEnabled && ($data['latitude'] ?? '') !== '' ? $data['latitude'] : null;
-        $data['longitude'] = $this->mapPickerEnabled && ($data['longitude'] ?? '') !== '' ? $data['longitude'] : null;
-        $data['map_address'] = $this->mapPickerEnabled ? (($data['map_address'] ?? '') ?: null) : null;
+        $pointMode = $this->mapPickerEnabled && $this->boundaryMode === 'point';
+        $data['latitude'] = $pointMode && ($data['latitude'] ?? '') !== '' ? $data['latitude'] : null;
+        $data['longitude'] = $pointMode && ($data['longitude'] ?? '') !== '' ? $data['longitude'] : null;
+        $data['map_address'] = $pointMode ? (($data['map_address'] ?? '') ?: null) : null;
         $data['users_id'] = $this->asset?->users_id ?? auth()->id();
         $data['updated_by'] = auth()->id();
 
@@ -257,25 +318,36 @@ class AssetForm extends Component
             $data['img'] = $newPhoto;
         }
 
+        /** @var array<int, AssetDocument> $storedDocuments */
+        $storedDocuments = [];
+
         try {
-            $asset = DB::transaction(function () use ($data): Asset {
+            $asset = DB::transaction(function () use ($data, &$storedDocuments): Asset {
                 if ($this->asset) {
                     $this->asset->fill($data)->save();
+                    $asset = $this->asset;
+                } else {
+                    $data['created_by'] = auth()->id();
 
-                    return $this->asset;
+                    $asset = Asset::create($data);
+                    $this->placeInitially($asset);
+                    $this->createAssetTaxes($asset);
                 }
 
-                $data['created_by'] = auth()->id();
-
-                $asset = Asset::create($data);
-                $this->placeInitially($asset);
-                $this->createAssetTaxes($asset);
+                if ($this->documentUploads !== []) {
+                    $storedDocuments = app(AssetDocumentService::class)
+                        ->storeMany($asset, $this->documentUploads, auth()->user());
+                }
 
                 return $asset;
             });
         } catch (Throwable $exception) {
             if ($newPhoto !== null) {
                 Storage::disk('local')->delete($newPhoto);
+            }
+
+            foreach ($storedDocuments as $document) {
+                Storage::disk($document->disk)->delete($document->file_path);
             }
 
             throw $exception;
@@ -332,13 +404,7 @@ class AssetForm extends Component
 
     private function syncBoundary(bool $loadExisting = false): void
     {
-        $categoryId = $this->form['category_id'] ?? null;
-        $category = is_string($categoryId) && $categoryId !== ''
-            ? MasterAssetsCategory::query()->find($categoryId)
-            : null;
-
-        $this->boundaryEnabled = (bool) $category?->boundary_enabled;
-        $this->boundaryPoints = $this->boundaryEnabled && $loadExisting
+        $this->boundaryPoints = $loadExisting
             ? $this->asset?->boundaryPoints() ?? []
             : [];
     }

@@ -312,6 +312,67 @@ class AssetPagesTest extends TestCase
             ->assertSee('Mutasi (0)');
     }
 
+    public function test_the_asset_list_shows_accounting_fields(): void
+    {
+        $this->laptop->update([
+            'account_number' => '1.1.01.04',
+            'accounting_transaction_date' => '2026-02-01',
+            'accounting_proof' => 'Kuitansi No. 123',
+        ]);
+
+        $this->actingAs($this->user)
+            ->get('/app/assets')
+            ->assertOk()
+            ->assertSee('No. Akun')
+            ->assertSee('Tgl Transaksi')
+            ->assertSee('Bukti')
+            ->assertSee('1.1.01.04')
+            ->assertSee('01/02/2026')
+            ->assertSee('Kuitansi No. 123');
+    }
+
+    public function test_the_asset_detail_shows_accounting_fields(): void
+    {
+        $this->laptop->update([
+            'account_number' => '1.1.01.04',
+            'accounting_transaction_date' => '2026-02-01',
+            'accounting_proof' => 'Kuitansi No. 123',
+        ]);
+
+        $this->actingAs($this->user)
+            ->get(route('app.assets.show', $this->laptop))
+            ->assertOk()
+            ->assertSee('Informasi Akuntansi')
+            ->assertSee('Nomor Akun')
+            ->assertSee('1.1.01.04')
+            ->assertSee('01 Feb 2026')
+            ->assertSee('Kuitansi No. 123');
+    }
+
+    public function test_the_asset_profile_pdf_contains_accounting_fields(): void
+    {
+        $this->laptop->update([
+            'account_number' => '1.1.01.04',
+            'accounting_transaction_date' => '2026-02-01',
+            'accounting_proof' => 'Kuitansi No. 123',
+        ]);
+
+        $this->actingAs($this->user)
+            ->get(route('export.asset-profile', $this->laptop->id))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+
+        $html = view('exports.asset-profile', [
+            'asset' => $this->laptop->fresh(),
+            'selectedSections' => ['asset_info'],
+            'qrCode' => null,
+        ])->render();
+
+        $this->assertStringContainsString('Nomor Akun', $html);
+        $this->assertStringContainsString('1.1.01.04', $html);
+        $this->assertStringContainsString('Kuitansi No. 123', $html);
+    }
+
     public function test_the_asset_detail_shows_a_missing_record_as_404(): void
     {
         $this->actingAs($this->user)

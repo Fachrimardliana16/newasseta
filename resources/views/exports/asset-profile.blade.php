@@ -327,6 +327,37 @@
                 <td class="label">Tanggal Pembelian</td>
                 <td class="value">{{ $asset->purchase_date ? \Carbon\Carbon::parse($asset->purchase_date)->format('d F Y') : '-' }}</td>
             </tr>
+            <tr>
+                <td class="label">Nomor Akun</td>
+                <td class="value">{{ $asset->account_number ?: '-' }}</td>
+            </tr>
+            <tr>
+                <td class="label">Tanggal Transaksi</td>
+                <td class="value">{{ $asset->accounting_transaction_date ? \Carbon\Carbon::parse($asset->accounting_transaction_date)->format('d F Y') : '-' }}</td>
+            </tr>
+            <tr>
+                <td class="label">Bukti</td>
+                <td class="value">{{ $asset->accounting_proof ?: '-' }}</td>
+            </tr>
+            @php
+                $polygonArea = $asset->boundaryAreaSquareMeters();
+                $extraFields = $asset->categoryAsset?->fields ?? collect();
+                $extraMetadata = is_array($asset->metadata) ? $asset->metadata : [];
+            @endphp
+            @if($polygonArea !== null)
+            <tr>
+                <td class="label">Luas Area (Polygon)</td>
+                <td class="value">± {{ number_format($polygonArea, 2, ',', '.') }} m²</td>
+            </tr>
+            @endif
+            @foreach($extraFields as $field)
+                @if($field->show_in_pdf && array_key_exists($field->key, $extraMetadata))
+                <tr>
+                    <td class="label">{{ $field->label }}</td>
+                    <td class="value">{{ $extraMetadata[$field->key] }}{{ $field->unit ? ' '.$field->unit : '' }}</td>
+                </tr>
+                @endif
+            @endforeach
             @if($asset->desc)
             <tr>
                 <td class="label">Deskripsi</td>

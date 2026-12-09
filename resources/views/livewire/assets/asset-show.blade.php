@@ -107,6 +107,24 @@
             <p class="mt-5 border-t border-slate-100 pt-4 text-sm text-slate-600">{{ $this->asset->desc }}</p>
         @endif
 
+        <div class="mt-5 border-t border-slate-100 pt-4">
+            <h3 class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Informasi Akuntansi</h3>
+            <dl class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div>
+                    <dt class="text-[10px] uppercase tracking-wide text-slate-400">Nomor Akun</dt>
+                    <dd class="mt-0.5 text-sm font-medium text-slate-800">{{ $this->asset->account_number ?: '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[10px] uppercase tracking-wide text-slate-400">Tanggal Transaksi</dt>
+                    <dd class="mt-0.5 text-sm font-medium text-slate-800">{{ $this->asset->accounting_transaction_date?->format('d M Y') ?? '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[10px] uppercase tracking-wide text-slate-400">Bukti</dt>
+                    <dd class="mt-0.5 text-sm font-medium text-slate-800">{{ $this->asset->accounting_proof ?: '-' }}</dd>
+                </div>
+            </dl>
+        </div>
+
         @php
             $extraFields = $this->asset->categoryAsset?->fields ?? collect();
             $extraMetadata = $this->asset->metadata ?? [];

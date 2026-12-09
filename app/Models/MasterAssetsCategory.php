@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property-read string $display_name
@@ -29,7 +30,7 @@ class MasterAssetsCategory extends Model
         return Attribute::get(fn (): string => trim(($this->kode ? $this->kode.' — ' : '').$this->name));
     }
 
-    public function fields()
+    public function fields(): HasMany
     {
         return $this->hasMany(AssetCategoryField::class, 'category_id')->orderBy('sort_order')->orderBy('id');
     }

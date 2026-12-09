@@ -29,6 +29,12 @@
         </div>
     @endif
 
+    @if ($documents->isEmpty())
+        <p class="mt-4 rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-400">
+            {{ $canUpload ? 'Belum ada dokumen. Unggah sertifikat atau dokumen pendukung di bawah.' : 'Belum ada dokumen pendukung.' }}
+        </p>
+    @endif
+
     @if ($canUpload)
         <form wire:submit="upload" class="mt-4 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
             <p class="text-xs font-semibold text-slate-700">Tambah dokumen (opsional)</p>

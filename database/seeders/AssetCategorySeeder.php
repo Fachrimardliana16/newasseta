@@ -63,14 +63,26 @@ class AssetCategorySeeder extends Seeder
         ];
 
         foreach ($categories as $category) {
+            $exists = DB::table('master_assets_category')
+                ->where('kode', $category['kode'])
+                ->exists();
+
+            $values = [
+                'name' => $category['name'],
+                'desc' => $category['desc'],
+                'users_id' => $userId,
+            ];
+
+            // Tanah gets polygon support by default on fresh installs only, so a
+            // later seed run does not override an administrator's toggle.
+            if (! $exists && $category['kode'] === '3101') {
+                $values['boundary_enabled'] = true;
+            }
+
             $this->upsertMasterRow(
                 'master_assets_category',
                 ['kode' => $category['kode']],
-                [
-                    'name' => $category['name'],
-                    'desc' => $category['desc'],
-                    'users_id' => $userId,
-                ],
+                $values,
             );
         }
     }

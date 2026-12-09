@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Assets;
 
+use App\Livewire\Concerns\DispatchesAppNotifications;
 use App\Models\Asset;
 use App\Support\MasterOptions;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,6 +17,7 @@ use Livewire\WithPagination;
 #[Title('Data Aset')]
 class AssetIndex extends Component
 {
+    use DispatchesAppNotifications;
     use WithPagination;
 
     #[Url]
@@ -127,7 +129,7 @@ class AssetIndex extends Component
         $this->clearSelection();
         $this->resetPage();
 
-        session()->flash('status', $deleted.' aset berhasil dihapus.');
+        $this->notify($deleted.' aset berhasil dihapus.');
     }
 
     public function sortBy(string $column): void
@@ -197,7 +199,7 @@ class AssetIndex extends Component
         $this->cancelDelete();
         $this->resetPage();
 
-        session()->flash('status', 'Aset '.$number.' berhasil dihapus.');
+        $this->notify('Aset '.$number.' berhasil dihapus.');
     }
 
     public function render()

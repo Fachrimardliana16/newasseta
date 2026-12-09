@@ -98,6 +98,97 @@ class AssetCrudTest extends TestCase
         $this->assertSame($this->user->id, $asset->created_by);
     }
 
+    public function test_asset_can_be_created_with_accounting_fields(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class)
+            ->set('form.assets_number', 'AST-ACC-0001')
+            ->set('form.name', 'Aset Akuntansi')
+            ->set('form.category_id', $this->category->id)
+            ->set('form.status_id', $this->status->id)
+            ->set('form.condition_id', $this->condition->id)
+            ->set('form.purchase_date', '2026-01-15')
+            ->set('form.price', '12000000')
+            ->set('form.funding_source', 'RKA 2026')
+            ->set('form.brand', 'Dell')
+            ->set('form.book_value', '9000000')
+            ->set('form.book_value_expiry', '2031-01-15')
+            ->set('form.account_number', '1.1.01.04')
+            ->set('form.accounting_transaction_date', '2026-02-01')
+            ->set('form.accounting_proof', 'Kuitansi No. 123')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $asset = Asset::query()->where('assets_number', 'AST-ACC-0001')->firstOrFail();
+
+        $this->assertSame('1.1.01.04', $asset->account_number);
+        $this->assertSame('2026-02-01', $asset->accounting_transaction_date->format('Y-m-d'));
+        $this->assertSame('Kuitansi No. 123', $asset->accounting_proof);
+    }
+
+    public function test_accounting_fields_are_optional_and_empty_values_are_stored_as_null(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class)
+            ->set('form.assets_number', 'AST-ACC-0002')
+            ->set('form.name', 'Aset Tanpa Akuntansi')
+            ->set('form.category_id', $this->category->id)
+            ->set('form.status_id', $this->status->id)
+            ->set('form.condition_id', $this->condition->id)
+            ->set('form.purchase_date', '2026-01-15')
+            ->set('form.price', '12000000')
+            ->set('form.funding_source', 'RKA 2026')
+            ->set('form.brand', 'Dell')
+            ->set('form.book_value', '9000000')
+            ->set('form.book_value_expiry', '2031-01-15')
+            ->set('form.account_number', '   ')
+            ->set('form.accounting_transaction_date', '')
+            ->set('form.accounting_proof', '')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $asset = Asset::query()->where('assets_number', 'AST-ACC-0002')->firstOrFail();
+
+        $this->assertNull($asset->account_number);
+        $this->assertNull($asset->accounting_transaction_date);
+        $this->assertNull($asset->accounting_proof);
+    }
+
+    public function test_accounting_transaction_date_must_be_a_valid_date(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class)
+            ->set('form.assets_number', 'AST-ACC-0003')
+            ->set('form.name', 'Aset Tanggal Salah')
+            ->set('form.category_id', $this->category->id)
+            ->set('form.status_id', $this->status->id)
+            ->set('form.condition_id', $this->condition->id)
+            ->set('form.purchase_date', '2026-01-15')
+            ->set('form.price', '12000000')
+            ->set('form.funding_source', 'RKA 2026')
+            ->set('form.brand', 'Dell')
+            ->set('form.book_value', '9000000')
+            ->set('form.book_value_expiry', '2031-01-15')
+            ->set('form.accounting_transaction_date', 'bukan-tanggal')
+            ->call('save')
+            ->assertHasErrors('form.accounting_transaction_date');
+    }
+
+    public function test_edit_form_prefills_accounting_fields(): void
+    {
+        $asset = $this->makeAsset([
+            'account_number' => '1.1.01.04',
+            'accounting_transaction_date' => '2026-02-01',
+            'accounting_proof' => 'Kuitansi No. 123',
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class, ['asset' => $asset])
+            ->assertSet('form.account_number', '1.1.01.04')
+            ->assertSet('form.accounting_transaction_date', '2026-02-01')
+            ->assertSet('form.accounting_proof', 'Kuitansi No. 123');
+    }
+
     public function test_asset_can_be_created_with_map_coordinates(): void
     {
         Livewire::actingAs($this->user)

@@ -34,6 +34,9 @@ class Asset extends Model
         'brand',
         'book_value',
         'book_value_expiry',
+        'account_number',
+        'accounting_transaction_date',
+        'accounting_proof',
         'status_id',
         'transaction_status_id',
         'desc',
@@ -51,6 +54,7 @@ class Asset extends Model
     protected $casts = [
         'purchase_date' => 'date',
         'book_value_expiry' => 'date',
+        'accounting_transaction_date' => 'date',
         'latitude' => 'float',
         'longitude' => 'float',
         'boundary_geojson' => 'array',

@@ -200,8 +200,9 @@ final class AssetInventoryWordDocument
      */
     private function assetTable(Collection $assets, string $subLocationName, float $subValue): string
     {
-        $widths = [500, 1300, 3000, 1700, 1200, 1300, 1100, 2000, 1600, 1200];
-        $headers = ['No', 'Kode Aset', 'Nama Aset', 'Kategori', 'Merk', 'Kondisi', 'Status', 'Penanggung Jawab', 'Harga', 'Perolehan'];
+        $widths = [450, 1150, 2300, 1300, 950, 950, 850, 1400, 1250, 950, 1300, 1250, 800];
+        $headers = ['No', 'Kode Aset', 'Nama Aset', 'Kategori', 'Merk', 'Kondisi', 'Status', 'Penanggung Jawab', 'No. Akun', 'Tgl Transaksi', 'Bukti', 'Harga', 'Perolehan'];
+        $rightAlignedColumns = [11, 12];
 
         $xml = '<w:tbl><w:tblPr><w:tblW w:w="14900" w:type="dxa"/>'
             .'<w:tblBorders>'
@@ -219,7 +220,7 @@ final class AssetInventoryWordDocument
         $xml .= '</w:tblGrid><w:tr><w:trPr><w:tblHeader/></w:trPr>';
 
         foreach ($headers as $index => $header) {
-            $xml .= $this->cell($header, $widths[$index], true, '1E3A8A', 'FFFFFF', $index >= 8 ? 'right' : 'left');
+            $xml .= $this->cell($header, $widths[$index], true, '1E3A8A', 'FFFFFF', in_array($index, $rightAlignedColumns, true) ? 'right' : 'left');
         }
 
         $xml .= '</w:tr>';
@@ -234,14 +235,17 @@ final class AssetInventoryWordDocument
                 (string) ($asset->conditionAsset?->name ?? '-'),
                 (string) ($asset->assetsStatus?->name ?? '-'),
                 (string) ($asset->latestMutation?->AssetsMutationemployee?->name ?? '-'),
+                (string) ($asset->account_number ?: '-'),
+                $asset->accounting_transaction_date?->format('d/m/Y') ?? '-',
+                (string) ($asset->accounting_proof ?: '-'),
                 'Rp '.number_format((float) $asset->price, 0, ',', '.'),
-                $asset->purchase_date?->format('d/m/Y') ?? '-',
+                $asset->purchase_date->format('d/m/Y'),
             ];
 
             $xml .= '<w:tr>';
 
             foreach ($values as $column => $value) {
-                $xml .= $this->cell($value, $widths[$column], false, null, null, $column >= 8 ? 'right' : 'left');
+                $xml .= $this->cell($value, $widths[$column], false, null, null, in_array($column, $rightAlignedColumns, true) ? 'right' : 'left');
             }
 
             $xml .= '</w:tr>';
@@ -256,6 +260,9 @@ final class AssetInventoryWordDocument
             '',
             '',
             '',
+            '',
+            '',
+            '',
             'Rp '.number_format($subValue, 0, ',', '.'),
             '',
         ];
@@ -263,7 +270,7 @@ final class AssetInventoryWordDocument
         $xml .= '<w:tr>';
 
         foreach ($subtotal as $column => $value) {
-            $xml .= $this->cell($value, $widths[$column], true, 'F1F5F9', null, $column === 8 ? 'right' : 'left');
+            $xml .= $this->cell($value, $widths[$column], true, 'F1F5F9', null, $column === 11 ? 'right' : 'left');
         }
 
         $xml .= '</w:tr></w:tbl>';

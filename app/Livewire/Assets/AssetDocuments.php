@@ -4,8 +4,7 @@ namespace App\Livewire\Assets;
 
 use App\Models\Asset;
 use App\Models\AssetDocument;
-use App\Support\AdminActivity;
-use Illuminate\Support\Facades\Storage;
+use App\Services\AssetDocumentService;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -42,31 +41,13 @@ class AssetDocuments extends Component
             'document' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
-        $file = $this->document;
-        $path = $file->store('asset-documents/'.$this->asset->getKey(), 'local');
-
-        if ($path === false) {
-            $this->addError('document', 'Dokumen gagal disimpan. Silakan coba lagi.');
-
-            return;
-        }
-
-        $assetDocument = AssetDocument::query()->create([
-            'asset_id' => $this->asset->getKey(),
-            'title' => $this->title,
-            'type' => $this->type ?: null,
-            'file_path' => $path,
-            'file_name' => $file->getClientOriginalName(),
-            'mime_type' => $file->getMimeType(),
-            'size' => $file->getSize(),
-            'disk' => 'local',
-            'uploaded_by' => auth()->id(),
-        ]);
-
-        AdminActivity::log('uploaded', 'Dokumen aset diunggah', $assetDocument, [
-            'asset_id' => $this->asset->getKey(),
-            'title' => $this->title,
-        ]);
+        app(AssetDocumentService::class)->store(
+            $this->asset,
+            $this->document,
+            $this->title,
+            $this->type ?: null,
+            auth()->user(),
+        );
 
         $this->reset('title', 'type', 'document');
         $this->flashType = 'success';
@@ -81,8 +62,7 @@ class AssetDocuments extends Component
             ->where('asset_id', $this->asset->getKey())
             ->findOrFail($id);
 
-        Storage::disk($document->disk)->delete($document->file_path);
-        $document->delete();
+        app(AssetDocumentService::class)->delete($document);
 
         $this->flashType = 'success';
         $this->flashMessage = 'Dokumen dihapus.';

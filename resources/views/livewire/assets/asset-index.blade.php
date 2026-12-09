@@ -235,6 +235,18 @@
                         <dt class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Pemegang</dt>
                         <dd class="mt-0.5 truncate text-slate-700">{{ $holder }}</dd>
                     </div>
+                    <div class="min-w-0">
+                        <dt class="text-[10px] font-medium uppercase tracking-wide text-slate-400">No. Akun</dt>
+                        <dd class="mt-0.5 truncate text-slate-700">{{ $asset->account_number ?: '-' }}</dd>
+                    </div>
+                    <div class="min-w-0">
+                        <dt class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Tgl Transaksi</dt>
+                        <dd class="mt-0.5 truncate text-slate-700">{{ $asset->accounting_transaction_date?->format('d/m/Y') ?? '-' }}</dd>
+                    </div>
+                    <div class="col-span-2 min-w-0">
+                        <dt class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Bukti</dt>
+                        <dd class="mt-0.5 truncate text-slate-700">{{ $asset->accounting_proof ?: '-' }}</dd>
+                    </div>
                 </dl>
 
                 <div class="mt-3 flex gap-2">
@@ -272,14 +284,17 @@
             <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">{{ number_format($assets->total(), 0, ',', '.') }} aset</span>
         </div>
         <div class="w-full overflow-x-auto">
-            <table class="w-full table-fixed divide-y divide-slate-100 text-sm">
+            <table class="w-full min-w-[1180px] table-fixed divide-y divide-slate-100 text-sm">
                 <colgroup>
-                    <col class="w-11">
-                    <col class="w-[35%]">
-                    <col class="w-[16%]">
-                    <col class="w-[20%]">
-                    <col class="w-[12%]">
-                    <col class="w-[104px]">
+                    <col class="w-[4%]">
+                    <col class="w-[25%]">
+                    <col class="w-[10%]">
+                    <col class="w-[13%]">
+                    <col class="w-[11%]">
+                    <col class="w-[10%]">
+                    <col class="w-[10%]">
+                    <col class="w-[8%]">
+                    <col class="w-[9%]">
                 </colgroup>
                 <thead class="bg-slate-50/80 text-left text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">
                     <tr>
@@ -292,6 +307,9 @@
                         </th>
                         <th scope="col" class="px-3 py-3">Kondisi</th>
                         <th scope="col" class="px-3 py-3">Status / Pemegang</th>
+                        <th scope="col" class="px-3 py-3" title="Nomor Akun">No. Akun</th>
+                        <th scope="col" class="px-3 py-3" title="Tanggal Transaksi">Tgl Transaksi</th>
+                        <th scope="col" class="px-3 py-3">Bukti</th>
                         <th scope="col" class="px-3 py-3 text-right">
                             <button type="button" wire:click="sortBy('price')" class="inline-flex items-center gap-1 transition hover:text-slate-800">
                                 Harga
@@ -359,6 +377,13 @@
                                     </p>
                                 </div>
                             </td>
+                            <td class="px-3 py-3 align-middle">
+                                <span class="block truncate text-[11px] text-slate-700" title="{{ $asset->account_number ?: '-' }}">{{ $asset->account_number ?: '-' }}</span>
+                            </td>
+                            <td class="whitespace-nowrap px-3 py-3 align-middle text-[11px] text-slate-600">{{ $asset->accounting_transaction_date?->format('d/m/Y') ?? '-' }}</td>
+                            <td class="px-3 py-3 align-middle">
+                                <span class="block truncate text-[11px] text-slate-600" title="{{ $asset->accounting_proof ?: '-' }}">{{ $asset->accounting_proof ?: '-' }}</span>
+                            </td>
                             <td class="px-3 py-3 text-right align-middle">
                                 <p class="truncate text-[13px] font-semibold tabular-nums text-slate-900" title="Rp {{ number_format((float) $asset->price, 0, ',', '.') }}">{{ $formatAssetValue((float) $asset->price) }}</p>
                             </td>
@@ -384,7 +409,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-16 text-center">
+                            <td colspan="9" class="px-6 py-16 text-center">
                                 <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
                                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
                                 </div>
