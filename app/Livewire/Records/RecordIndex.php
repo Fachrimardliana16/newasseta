@@ -42,6 +42,13 @@ abstract class RecordIndex extends Component
 
     abstract protected function config(): array;
 
+    public function mount(): void
+    {
+        // Route middleware (can:view_any_*) is not re-applied to Livewire update
+        // requests, so the component must enforce it itself.
+        abort_unless(auth()->user()?->can('view_any_'.$this->config()['permission']), 403);
+    }
+
     public function updated(string $property): void
     {
         if ($property === 'perPage' && ! in_array($this->perPage, [10, 25, 50], true)) {
@@ -107,7 +114,7 @@ abstract class RecordIndex extends Component
         $model = $config['model'];
         $deleted = 0;
 
-        foreach ($model::query()->whereIn('id', $this->selected)->get() as $record) {
+        foreach ($this->scopedQuery()->whereIn('id', $this->selected)->get() as $record) {
             $record->delete();
             $deleted++;
         }
@@ -152,7 +159,7 @@ abstract class RecordIndex extends Component
         $deleted = 0;
         $skipped = 0;
 
-        foreach ($model::query()->whereIn('id', $this->selected)->get() as $record) {
+        foreach ($this->scopedQuery()->whereIn('id', $this->selected)->get() as $record) {
             $this->deleteForBulk($record) ? $deleted++ : $skipped++;
         }
 
@@ -180,13 +187,17 @@ abstract class RecordIndex extends Component
             403,
         );
 
-        $record = $config['model']::query()->findOrFail($id);
+        $record = $this->scopedQuery()->findOrFail($id);
         $record->delete();
 
         $this->notify('Data berhasil dihapus.');
     }
 
-    public function render()
+    /**
+     * Base query with the ownership scope applied. Used by every action that
+     * loads a record by id so a user cannot act on another user's data.
+     */
+    protected function scopedQuery(): Builder
     {
         $config = $this->config();
         $model = $config['model'];
@@ -196,6 +207,16 @@ abstract class RecordIndex extends Component
         if (! empty($config['scope_to_user']) && auth()->user() !== null) {
             $query->visibleTo(auth()->user());
         }
+
+        return $query;
+    }
+
+    public function render()
+    {
+        $config = $this->config();
+        $model = $config['model'];
+
+        $query = $this->scopedQuery();
 
         if (trim($this->q) !== '') {
             $scope = $config['search_scope'] ?? null;

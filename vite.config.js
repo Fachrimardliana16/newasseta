@@ -4,7 +4,7 @@ import laravel, { refreshPaths } from 'laravel-vite-plugin'
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/css/app-ui.css', 'resources/js/app.js'],
+            input: ['resources/css/app-ui.css'],
             refresh: [
                 ...refreshPaths,
                 'app/Livewire/**',
@@ -13,13 +13,6 @@ export default defineConfig({
     ],
     build: {
         chunkSizeWarningLimit: 1000,
-        rollupOptions: {
-            output: {
-                manualChunks: {
-                    'vendor': ['axios'],
-                },
-            },
-        },
         minify: 'terser',
         terserOptions: {
             compress: {

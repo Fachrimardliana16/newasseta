@@ -2,15 +2,15 @@
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
             <a href="{{ route('app.monitorings.index') }}" wire:navigate class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                 Kembali ke Monitoring
             </a>
             <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">Scan &amp; Monitoring Aset</h1>
-            <p class="mt-1 text-sm text-slate-500">Scan QR Code atau masukkan nomor aset, lalu catat kondisi terbarunya.</p>
+            <p class="hidden mt-1 text-sm text-slate-500 sm:block">Scan QR atau masukkan nomor aset.</p>
         </div>
         @if ($showAssetInfo)
             <button type="button" wire:click="resetScan" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v6h6M20 20v-6h-6M5.5 16.5A8.5 8.5 0 0019 12M18.5 7.5A8.5 8.5 0 005 12"/></svg>
+                <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v6h6M20 20v-6h-6M5.5 16.5A8.5 8.5 0 0019 12M18.5 7.5A8.5 8.5 0 005 12"/></svg>
                 Scan Aset Lain
             </button>
         @endif
@@ -25,7 +25,7 @@
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" x-data="monitoringScanner()" x-init="init()">
         <div class="flex items-start gap-3 border-b border-slate-100 pb-4">
             <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.5h4.5v4.5h-4.5zM15.75 4.5h4.5v4.5h-4.5zM3.75 15h4.5v4.5h-4.5zM15.75 15h4.5v4.5h-4.5zM12 4.5v15M4.5 12h15"/></svg>
+                <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.5h4.5v4.5h-4.5zM15.75 4.5h4.5v4.5h-4.5zM3.75 15h4.5v4.5h-4.5zM15.75 15h4.5v4.5h-4.5zM12 4.5v15M4.5 12h15"/></svg>
             </span>
             <div>
                 <h2 class="text-sm font-semibold text-slate-900">QR Code / Barcode</h2>
@@ -37,9 +37,9 @@
             <div>
                 <div class="relative flex min-h-[280px] items-center justify-center overflow-hidden rounded-2xl bg-slate-900">
                     <div id="qr-reader-monitoring" class="w-full" x-show="cameraActive" x-cloak></div>
-                    <div x-show="! cameraActive" x-cloak class="flex flex-col items-center px-6 py-12 text-center text-slate-400">
-                        <svg class="h-14 w-14 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3.75h-3v3M17.25 3.75h3v3M6.75 20.25h-3v-3M17.25 20.25h3v-3M7.5 12h9M12 7.5v9"/></svg>
-                        <p class="mt-3 text-sm font-medium text-slate-300">Kamera belum aktif</p>
+                    <div x-show="! cameraActive" x-cloak class="flex flex-col items-center px-6 py-12 text-center text-slate-500">
+                        <svg aria-hidden="true" focusable="false" class="h-14 w-14 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3.75h-3v3M17.25 3.75h3v3M6.75 20.25h-3v-3M17.25 20.25h3v-3M7.5 12h9M12 7.5v9"/></svg>
+                        <p class="mt-3 text-sm font-medium text-slate-400">Kamera belum aktif</p>
                         <p class="mt-1 text-xs text-slate-500">Klik tombol di bawah untuk mulai scan.</p>
                     </div>
                 </div>
@@ -51,8 +51,8 @@
                     class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition disabled:cursor-wait disabled:opacity-60"
                     :class="cameraActive ? 'bg-rose-600 hover:bg-rose-700' : 'bg-blue-900 hover:bg-blue-800'"
                 >
-                    <svg x-show="! cameraActive" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/></svg>
-                    <svg x-show="cameraActive" x-cloak class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 7.5h13.5v9H5.25z"/></svg>
+                    <svg aria-hidden="true" focusable="false" x-show="! cameraActive" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/></svg>
+                    <svg aria-hidden="true" focusable="false" x-show="cameraActive" x-cloak class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 7.5h13.5v9H5.25z"/></svg>
                     <span x-text="cameraActive ? 'Stop Kamera' : 'Mulai Scan QR Code'">Mulai Scan QR Code</span>
                 </button>
 
@@ -96,19 +96,19 @@
                     @if ($scannedAsset->photoUrl())
                         <img src="{{ $scannedAsset->photoUrl() }}" alt="{{ $scannedAsset->name }}" class="h-full w-full object-cover">
                     @else
-                        <svg class="h-10 w-10 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A1.5 1.5 0 0021.75 19.5V4.5A1.5 1.5 0 0020.25 3H3.75A1.5 1.5 0 002.25 4.5v15A1.5 1.5 0 003.75 21z"/></svg>
+                        <svg aria-hidden="true" focusable="false" class="h-10 w-10 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A1.5 1.5 0 0021.75 19.5V4.5A1.5 1.5 0 0020.25 3H3.75A1.5 1.5 0 002.25 4.5v15A1.5 1.5 0 003.75 21z"/></svg>
                     @endif
                 </div>
 
                 <div class="min-w-0 flex-1">
-                    <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">{{ $scannedAsset->assets_number }}</p>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-slate-500">{{ $scannedAsset->assets_number }}</p>
                     <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">{{ $scannedAsset->name }}</h2>
                     <p class="mt-0.5 text-sm text-slate-500">{{ $scannedAsset->categoryAsset?->display_name ?? '-' }}@if ($scannedAsset->brand) · {{ $scannedAsset->brand }} @endif</p>
                     <div class="mt-3 flex flex-wrap gap-2">
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>{{ $scannedAsset->conditionAsset?->name ?? '-' }}</span>
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600"><span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>{{ $scannedAsset->assetsStatus?->name ?? '-' }}</span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>{{ $scannedAsset->conditionAsset?->name ?? '-' }}</span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600"><span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>{{ $scannedAsset->assetsStatus?->name ?? '-' }}</span>
                         @if ($latestMutation)
-                            <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-medium text-indigo-700">{{ $latestMutation->transactionStatus?->name ?? 'Mutasi' }}</span>
+                            <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700">{{ $latestMutation->transactionStatus?->name ?? 'Mutasi' }}</span>
                         @endif
                     </div>
                 </div>
@@ -118,19 +118,19 @@
 
             <dl class="mt-5 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                    <dt class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Harga Beli</dt>
+                    <dt class="text-xs font-medium uppercase tracking-wide text-slate-500">Harga Beli</dt>
                     <dd class="mt-1 text-sm font-semibold text-slate-900">Rp {{ number_format((float) $scannedAsset->price, 0, ',', '.') }}</dd>
                 </div>
                 <div>
-                    <dt class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Nilai Buku</dt>
+                    <dt class="text-xs font-medium uppercase tracking-wide text-slate-500">Nilai Buku</dt>
                     <dd class="mt-1 text-sm font-semibold text-slate-900">Rp {{ number_format((float) $scannedAsset->book_value, 0, ',', '.') }}</dd>
                 </div>
                 <div>
-                    <dt class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Habis Nilai Buku</dt>
+                    <dt class="text-xs font-medium uppercase tracking-wide text-slate-500">Habis Nilai Buku</dt>
                     <dd class="mt-1 text-sm font-medium text-slate-900">{{ $scannedAsset->book_value_expiry?->format('d M Y') ?? '-' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Pemegang Saat Ini</dt>
+                    <dt class="text-xs font-medium uppercase tracking-wide text-slate-500">Pemegang Saat Ini</dt>
                     <dd class="mt-1 text-sm font-medium text-slate-900">{{ $latestMutation?->AssetsMutationemployee?->name ?? $latestMutation?->AssetsMutationlocation?->name ?? 'Di Gudang' }}</dd>
                 </div>
             </dl>
@@ -159,12 +159,12 @@
             <form wire:submit="saveMonitoring" class="mt-5 space-y-4">
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <label for="monitoring-date" class="block text-sm font-medium text-slate-700">Tanggal Monitoring <span class="text-rose-500">*</span></label>
+                        <label for="monitoring-date" class="block text-sm font-medium text-slate-700">Tanggal Monitoring <span class="text-rose-600">*</span></label>
                         <input id="monitoring-date" type="date" max="{{ now()->toDateString() }}" wire:model="form.monitoring_date" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                         @error('form.monitoring_date') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label for="new-condition" class="block text-sm font-medium text-slate-700">Kondisi Baru <span class="text-rose-500">*</span></label>
+                        <label for="new-condition" class="block text-sm font-medium text-slate-700">Kondisi Baru <span class="text-rose-600">*</span></label>
                         <select id="new-condition" wire:model="form.new_condition_id" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                             <option value="">Pilih kondisi…</option>
                             @foreach ($conditions as $condition)
@@ -192,7 +192,7 @@
 
         <div class="grid gap-4 lg:grid-cols-3">
             <details class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <summary class="cursor-pointer text-sm font-semibold text-slate-900">Riwayat Mutasi <span class="ml-1 text-xs font-normal text-slate-400">({{ $mutations->count() }})</span></summary>
+                <summary class="cursor-pointer text-sm font-semibold text-slate-900">Riwayat Mutasi <span class="ml-1 text-xs font-normal text-slate-500">({{ $mutations->count() }})</span></summary>
                 <div class="mt-3 space-y-2">
                     @forelse ($mutations as $mutation)
                         <div class="rounded-lg border border-slate-100 px-3 py-2 text-xs">
@@ -206,7 +206,7 @@
             </details>
 
             <details class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <summary class="cursor-pointer text-sm font-semibold text-slate-900">Riwayat Monitoring <span class="ml-1 text-xs font-normal text-slate-400">({{ $monitorings->count() }})</span></summary>
+                <summary class="cursor-pointer text-sm font-semibold text-slate-900">Riwayat Monitoring <span class="ml-1 text-xs font-normal text-slate-500">({{ $monitorings->count() }})</span></summary>
                 <div class="mt-3 space-y-2">
                     @forelse ($monitorings as $monitoring)
                         <div class="rounded-lg border border-slate-100 px-3 py-2 text-xs">
@@ -220,7 +220,7 @@
             </details>
 
             <details class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <summary class="cursor-pointer text-sm font-semibold text-slate-900">Riwayat Pemeliharaan <span class="ml-1 text-xs font-normal text-slate-400">({{ $maintenances->count() }})</span></summary>
+                <summary class="cursor-pointer text-sm font-semibold text-slate-900">Riwayat Pemeliharaan <span class="ml-1 text-xs font-normal text-slate-500">({{ $maintenances->count() }})</span></summary>
                 <div class="mt-3 space-y-2">
                     @forelse ($maintenances as $maintenance)
                         <div class="rounded-lg border border-slate-100 px-3 py-2 text-xs">

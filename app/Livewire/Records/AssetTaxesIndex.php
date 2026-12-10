@@ -24,6 +24,7 @@ class AssetTaxesIndex extends RecordIndex
             'create_route' => 'app.taxes.create',
             'edit_route' => 'app.taxes.edit',
             'pay_route' => 'app.taxes.pay',
+            'delete' => true,
             'report' => [
                 'route' => 'export.asset-tax',
                 'title' => 'Laporan Pembayaran Pajak Aset',

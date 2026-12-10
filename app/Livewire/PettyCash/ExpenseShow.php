@@ -6,6 +6,7 @@ use App\Models\PettyCashExpense;
 use App\Services\Fuel\PettyCashLedgerService;
 use App\Support\AdminActivity;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -13,6 +14,7 @@ use Livewire\Component;
 #[Title('Detail Pengeluaran Kas Kecil')]
 class ExpenseShow extends Component
 {
+    #[Locked]
     public PettyCashExpense $expense;
 
     public bool $deleteOpen = false;

@@ -6,6 +6,7 @@ use App\Models\FuelTransaction;
 use App\Services\Fuel\FuelLedgerService;
 use App\Support\AdminActivity;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -13,6 +14,7 @@ use Livewire\Component;
 #[Title('Detail Transaksi BBM')]
 class TransactionShow extends Component
 {
+    #[Locked]
     public FuelTransaction $transaction;
 
     public bool $deleteOpen = false;

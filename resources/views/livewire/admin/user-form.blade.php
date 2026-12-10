@@ -9,15 +9,15 @@
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
             <a href="{{ route('app.admin.users.index') }}" wire:navigate class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800">
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                <svg aria-hidden="true" focusable="false" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                 Kembali ke Pengguna
             </a>
             <h1 class="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900">{{ $editing ? 'Ubah Pengguna' : 'Pengguna Baru' }}</h1>
-            <p class="mt-1 text-sm text-slate-500">{{ $editing ? 'Perbarui profil, role, avatar, atau password pengguna.' : 'Buat akun pengguna dan tetapkan satu role akses.' }}</p>
+            <p class="hidden mt-1 text-sm text-slate-500 sm:block">{{ $editing ? 'Perbarui profil, role, avatar, atau password pengguna.' : 'Buat akun pengguna dan tetapkan satu role akses.' }}</p>
         </div>
         @if ($editing && auth()->user()->can('delete_user') && $user->id !== auth()->id() && (! $user->hasRole('super_admin') || auth()->user()->isSuperAdmin()))
             <button type="button" wire:click="deleteUser" wire:confirm="Hapus pengguna {{ $user->username }}? Tindakan ini tidak dapat dibatalkan." class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-100">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916"/></svg>
+                <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916"/></svg>
                 Hapus
             </button>
         @endif
@@ -54,22 +54,22 @@
 
             <div class="mt-5 grid gap-4 sm:grid-cols-2">
                 <div>
-                    <label for="user-username" class="mb-1.5 block text-sm font-medium text-slate-700">Username <span class="text-rose-500">*</span></label>
+                    <label for="user-username" class="mb-1.5 block text-sm font-medium text-slate-700">Username <span class="text-rose-600">*</span></label>
                     <input id="user-username" type="text" wire:model="form.username" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @error('form.username') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="user-email" class="mb-1.5 block text-sm font-medium text-slate-700">Email <span class="text-rose-500">*</span></label>
-                    <input id="user-email" type="email" wire:model="form.email" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    <label for="user-email" class="mb-1.5 block text-sm font-medium text-slate-700">Email <span class="text-rose-600">*</span></label>
+                    <input id="user-email" type="email" inputmode="email" wire:model="form.email" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @error('form.email') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="user-firstname" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Depan <span class="text-rose-500">*</span></label>
+                    <label for="user-firstname" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Depan <span class="text-rose-600">*</span></label>
                     <input id="user-firstname" type="text" wire:model="form.firstname" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @error('form.firstname') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="user-lastname" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Belakang <span class="text-rose-500">*</span></label>
+                    <label for="user-lastname" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Belakang <span class="text-rose-600">*</span></label>
                     <input id="user-lastname" type="text" wire:model="form.lastname" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @error('form.lastname') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
@@ -78,12 +78,12 @@
             @if (! $editing)
                 <div class="mt-5 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
                     <div>
-                        <label for="user-password" class="mb-1.5 block text-sm font-medium text-slate-700">Password <span class="text-rose-500">*</span></label>
+                        <label for="user-password" class="mb-1.5 block text-sm font-medium text-slate-700">Password <span class="text-rose-600">*</span></label>
                         <input id="user-password" type="password" wire:model="form.password" autocomplete="new-password" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                         @error('form.password') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label for="user-password-confirmation" class="mb-1.5 block text-sm font-medium text-slate-700">Konfirmasi Password <span class="text-rose-500">*</span></label>
+                        <label for="user-password-confirmation" class="mb-1.5 block text-sm font-medium text-slate-700">Konfirmasi Password <span class="text-rose-600">*</span></label>
                         <input id="user-password-confirmation" type="password" wire:model="form.password_confirmation" autocomplete="new-password" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                         @error('form.password_confirmation') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
@@ -110,7 +110,7 @@
                 @else
                     <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
                         <p class="text-sm font-semibold text-slate-800">{{ $roleLabel($currentRoleName) }}</p>
-                        <p class="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+                        <p class="mt-0.5 text-xs leading-relaxed text-slate-500">
                             {{ $isSelf ? 'Role akun Anda sendiri tidak dapat diubah dari halaman ini.' : 'Hanya super admin yang dapat mengubah role pengguna.' }}
                         </p>
                     </div>
@@ -118,9 +118,9 @@
 
                 @if ($needsRolePassword)
                     <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
-                        <label for="admin-password-role" class="mb-1.5 block text-xs font-semibold text-amber-900">Konfirmasi password Anda <span class="text-rose-500">*</span></label>
+                        <label for="admin-password-role" class="mb-1.5 block text-xs font-semibold text-amber-900">Konfirmasi password Anda <span class="text-rose-600">*</span></label>
                         <input id="admin-password-role" type="password" wire:model="adminPassword" autocomplete="current-password" class="block w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20">
-                        <p class="mt-1 text-[11px] text-amber-800">Diperlukan karena perubahan role adalah aksi sensitif.</p>
+                        <p class="mt-1 text-xs text-amber-800">Diperlukan karena perubahan role adalah aksi sensitif.</p>
                         @error('adminPassword') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                 @endif
@@ -130,7 +130,7 @@
                         <input type="checkbox" wire:model="form.verify_email_now" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
                         <span>
                             <span class="block text-xs font-semibold text-slate-700">Verifikasi email sekarang</span>
-                            <span class="mt-0.5 block text-[11px] text-slate-500">Email langsung dianggap terverifikasi.</span>
+                            <span class="mt-0.5 block text-xs text-slate-500">Email langsung dianggap terverifikasi.</span>
                         </span>
                     </label>
                 @endif
@@ -164,7 +164,7 @@
 
             <div class="flex flex-col gap-2">
                 <button type="submit" wire:loading.attr="disabled" wire:target="save,photo" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60">
-                    <svg wire:loading.remove wire:target="save" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                    <svg aria-hidden="true" focusable="false" wire:loading.remove wire:target="save" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                     <span wire:loading.remove wire:target="save">{{ $editing ? 'Simpan Perubahan' : 'Buat Pengguna' }}</span>
                     <span wire:loading wire:target="save">Menyimpan…</span>
                 </button>

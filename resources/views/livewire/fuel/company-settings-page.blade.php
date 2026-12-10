@@ -2,7 +2,7 @@
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Pengaturan Dokumen</h1>
-            <p class="mt-1 text-sm text-slate-500">Kop instansi, logo, kontak, dan tanda tangan untuk dokumen BBM dan Kas Kecil.</p>
+            <p class="hidden mt-1 text-sm text-slate-500 sm:block">Kop, logo, kontak, dan tanda tangan dokumen.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             @can('view_any_fuel::signature')
@@ -21,7 +21,7 @@
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
                     <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21"/></svg>
+                        <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21"/></svg>
                     </span>
                     <div>
                         <h2 class="text-sm font-semibold text-slate-900">Identitas Instansi</h2>
@@ -40,7 +40,7 @@
                         <input id="company_type" type="text" wire:model="form.company_type" placeholder="Perusahaan Daerah Air Minum" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     </div>
                     <div class="sm:col-span-2">
-                        <label for="company_name" class="block text-sm font-medium text-slate-700">Nama Instansi <span class="text-rose-500">*</span></label>
+                        <label for="company_name" class="block text-sm font-medium text-slate-700">Nama Instansi <span class="text-rose-600">*</span></label>
                         <input id="company_name" type="text" wire:model="form.company_name" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                         @error('form.company_name') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
@@ -79,7 +79,7 @@
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
                     <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/></svg>
+                        <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/></svg>
                     </span>
                     <div>
                         <h2 class="text-sm font-semibold text-slate-900">Kontak &amp; Media</h2>
@@ -93,7 +93,7 @@
                     </div>
                     <div>
                         <label for="email" class="block text-sm font-medium text-slate-700">Email</label>
-                        <input id="email" type="email" wire:model="form.email" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-blue-500">
+                        <input id="email" type="email" inputmode="email" wire:model="form.email" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-blue-500">
                         @error('form.email') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                     <div class="sm:col-span-2">
@@ -139,14 +139,14 @@
 
         <aside class="space-y-4">
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Logo Instansi</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Logo Instansi</p>
                 <div class="mt-4 flex h-32 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 p-3">
                     @if ($logoUpload)
                         <img src="{{ $logoUpload->temporaryUrl() }}" alt="Pratinjau logo" class="max-h-full max-w-full object-contain">
                     @elseif ($logoUrl)
                         <img src="{{ $logoUrl }}" alt="Logo instansi" class="max-h-full max-w-full object-contain">
                     @else
-                        <p class="text-xs text-slate-400">Belum ada logo</p>
+                        <p class="text-xs text-slate-500">Belum ada logo</p>
                     @endif
                 </div>
                 <label class="mt-3 flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50">
@@ -158,21 +158,21 @@
                     <button type="button" wire:click="removeLogo" class="mt-2 w-full rounded-xl px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50">Hapus logo</button>
                 @endif
                 @error('logoUpload') <p class="mt-2 text-xs text-rose-600">{{ $message }}</p> @enderror
-                <p class="mt-2 text-[11px] text-slate-500">JPG/PNG/WebP, maksimal 2 MB.</p>
+                <p class="mt-2 text-xs text-slate-500">JPG/PNG/WebP, maksimal 2 MB.</p>
             </section>
 
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between gap-2">
-                    <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Tanda Tangan</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Tanda Tangan</p>
                     @can('view_any_fuel::signature')
-                        <a href="{{ route('app.fuel.signatures.index') }}" wire:navigate class="text-[11px] font-semibold text-blue-700">Kelola</a>
+                        <a href="{{ route('app.fuel.signatures.index') }}" wire:navigate class="text-xs font-semibold text-blue-700">Kelola</a>
                     @endcan
                 </div>
                 <div class="mt-3 space-y-2">
                     @forelse ($signatures as $signature)
                         <div class="rounded-xl border border-slate-100 px-3 py-2.5">
                             <p class="text-xs font-semibold text-slate-800">{{ $signature->name }}</p>
-                            <p class="mt-0.5 text-[10px] text-slate-500">{{ $signature->position }} · {{ $signature->title }}</p>
+                            <p class="mt-0.5 text-xs text-slate-500">{{ $signature->position }} · {{ $signature->title }}</p>
                         </div>
                     @empty
                         <p class="py-4 text-center text-xs text-slate-500">Belum ada tanda tangan.</p>

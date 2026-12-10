@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Spatie\Permission\Models\Role;
@@ -22,6 +23,7 @@ use Spatie\Permission\Models\Role;
 #[Title('Form Pegawai')]
 class EmployeeForm extends Component
 {
+    #[Locked]
     public ?Employee $employee = null;
 
     /** @var array<string, mixed> */
@@ -132,7 +134,7 @@ class EmployeeForm extends Component
         $validated = $this->validate([
             'adminPassword' => ['required', 'current_password'],
             'userForm.username' => ['required', 'string', 'max:255', Rule::unique('users', 'username')],
-            'userForm.email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
+            'userForm.email' => ['required', 'bail', 'safe_email', Rule::unique('users', 'email')],
             'userForm.firstname' => ['required', 'string', 'max:255'],
             'userForm.lastname' => ['required', 'string', 'max:255'],
             'userForm.role_id' => ['required', 'integer', Rule::in($this->allowedRoles()->pluck('id')->all())],
@@ -168,6 +170,10 @@ class EmployeeForm extends Component
 
     public function savePosition(): void
     {
+        // Creating a master position is a master-data write, not an employee
+        // write; enforce the matching permission on the action itself.
+        abort_unless(auth()->user()?->can('create_master::employee::position'), 403);
+
         $validated = $this->validate([
             'positionForm.name' => ['required', 'string', 'max:255', Rule::unique('master_employee_position', 'name')],
             'positionForm.desc' => ['nullable', 'string', 'max:500'],

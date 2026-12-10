@@ -4,6 +4,7 @@ namespace App\Livewire\Records;
 
 use App\Models\AssetRequests;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -19,6 +20,7 @@ class RequestApproval extends Component
         'direktur_utama' => 'Direktur Utama',
     ];
 
+    #[Locked]
     public AssetRequests $request;
 
     /** @var array<string, bool> */

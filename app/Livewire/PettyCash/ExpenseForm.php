@@ -8,6 +8,7 @@ use App\Services\Fuel\PettyCashLedgerService;
 use App\Support\Wib;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -18,6 +19,7 @@ class ExpenseForm extends Component
 {
     use WithFileUploads;
 
+    #[Locked]
     public ?PettyCashExpense $expense = null;
 
     /** @var array<string, mixed> */
@@ -90,7 +92,7 @@ class ExpenseForm extends Component
         $validated = $this->validate([
             'form.date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
             'form.category_id' => ['required', 'integer', 'exists:petty_cash_categories,id'],
-            'form.amount' => ['required', 'numeric', 'min:1'],
+            'form.amount' => ['required', 'bail', 'safe_numeric', 'numeric', 'min:1'],
             'form.recipient' => ['required', 'string', 'max:255'],
             'form.description' => ['required', 'string', 'min:10', 'max:1000'],
         ], [

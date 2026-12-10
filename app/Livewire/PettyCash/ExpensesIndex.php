@@ -12,6 +12,7 @@ use App\Support\ImageUpload;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -67,6 +68,7 @@ class ExpensesIndex extends Component
 
     public bool $deleteOpen = false;
 
+    #[Locked]
     public ?string $deletingId = null;
 
     public string $deletingNumber = '';
@@ -76,6 +78,7 @@ class ExpensesIndex extends Component
     public string $deletePassword = '';
 
     #[Url(as: 'verify')]
+    #[Locked]
     public ?string $verifyingId = null;
 
     public $spjReceipt = null;

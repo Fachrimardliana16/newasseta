@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\FuelTransaction;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 
 class FuelSpjDocumentController extends Controller
 {
@@ -22,11 +23,23 @@ class FuelSpjDocumentController extends Controller
         abort_unless($disk->exists($path), 404);
 
         $contents = $disk->get($path);
-        $mime = $disk->mimeType($path) ?: 'application/octet-stream';
+        $mime = strtolower((string) ($disk->mimeType($path) ?: 'application/octet-stream'));
+
+        // Only allow inert types: an uploaded file must never be rendered as
+        // HTML/SVG, which would turn it into stored XSS on our own origin.
+        $safeMime = match (true) {
+            $mime === 'application/pdf' => 'application/pdf',
+            str_starts_with($mime, 'image/') && $mime !== 'image/svg+xml' => $mime,
+            default => 'application/octet-stream',
+        };
 
         return response($contents, 200, [
-            'Content-Type' => $mime,
-            'Content-Disposition' => 'inline; filename="'.basename($path).'"',
+            'Content-Type' => $safeMime,
+            'Content-Disposition' => HeaderUtils::makeDisposition(
+                HeaderUtils::DISPOSITION_INLINE,
+                basename($path),
+                'dokumen',
+            ),
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store',
         ]);

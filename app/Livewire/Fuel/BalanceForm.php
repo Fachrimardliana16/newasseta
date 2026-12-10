@@ -9,6 +9,7 @@ use App\Support\AdminActivity;
 use App\Support\Wib;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -16,6 +17,7 @@ use Livewire\Component;
 #[Title('Form Deposit BBM')]
 class BalanceForm extends Component
 {
+    #[Locked]
     public ?FuelBalance $balance = null;
 
     /** @var array<string, mixed> */
@@ -61,7 +63,7 @@ class BalanceForm extends Component
         $rules = [
             'form.fuel_type_id' => ['required', 'integer', 'exists:fuel_types,id'],
             'form.date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
-            'form.deposit_amount' => ['required', 'numeric', 'min:1'],
+            'form.deposit_amount' => ['required', 'bail', 'safe_numeric', 'numeric', 'min:1'],
         ];
 
         $this->validate($rules, [

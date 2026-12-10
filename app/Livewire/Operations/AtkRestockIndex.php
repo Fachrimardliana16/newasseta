@@ -46,6 +46,8 @@ class AtkRestockIndex extends Component
 
     public function mount(): void
     {
+        abort_unless(auth()->user()?->can('view_any_atk'), 403);
+
         $this->resetForm();
 
         if ($this->reportOpen) {
@@ -114,6 +116,8 @@ class AtkRestockIndex extends Component
 
     public function save(): void
     {
+        abort_unless(auth()->user()?->can('create_atk'), 403);
+
         $validated = $this->validate([
             'form.atk_item_id' => ['required', 'uuid', Rule::exists('atk_items', 'id')],
             'form.quantity' => ['required', 'integer', 'min:1', 'max:1000000'],
@@ -153,6 +157,8 @@ class AtkRestockIndex extends Component
 
     public function render()
     {
+        abort_unless(auth()->user()?->can('view_any_atk'), 403);
+
         $lowStockThreshold = (int) app(GeneralSettings::class)->atk_low_stock_threshold;
 
         $itemOptions = AtkItem::query()

@@ -6,6 +6,7 @@ use App\Support\AdminActivity;
 use App\Support\MasterOptions;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -33,6 +34,7 @@ abstract class MasterDataIndex extends Component
 
     public bool $showModal = false;
 
+    #[Locked]
     public ?string $editingId = null;
 
     /** @var array<string, mixed> */
@@ -120,12 +122,16 @@ abstract class MasterDataIndex extends Component
 
     public function openCreate(): void
     {
+        abort_unless(auth()->user()?->can('create_'.$this->config()['permission']), 403);
+
         $this->resetForm();
         $this->showModal = true;
     }
 
     public function openEdit(string $id): void
     {
+        abort_unless(auth()->user()?->can('update_'.$this->config()['permission']), 403);
+
         $record = $this->model()::query()->findOrFail($id);
 
         $this->editingId = (string) $record->getKey();
@@ -229,10 +235,7 @@ abstract class MasterDataIndex extends Component
                 return;
             }
 
-            $snapshot = $record->only(array_map(fn (array $field) => $field['key'], $this->fields()));
             $record->delete();
-
-            AdminActivity::log('deleted', class_basename($record).' dihapus', $record, $snapshot);
 
             MasterOptions::forget();
 
@@ -362,12 +365,14 @@ abstract class MasterDataIndex extends Component
         $rules = [($field['required'] ?? false) ? 'required' : 'nullable'];
         $type = $field['type'] ?? 'text';
 
-        $rules[] = match ($type) {
-            'number' => 'numeric',
+        foreach ((array) match ($type) {
+            'number' => ['bail', 'safe_numeric', 'numeric'],
             'toggle' => 'boolean',
             'select' => 'string',
             default => 'string',
-        };
+        } as $rule) {
+            $rules[] = $rule;
+        }
 
         if (isset($field['max'])) {
             $rules[] = 'max:'.$field['max'];

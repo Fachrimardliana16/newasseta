@@ -6,9 +6,9 @@
     <title>{{ $title ?? 'Masuk — Asseta' }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    @include('partials.theme')
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     @include('partials.pwa')
+    @include('partials.theme')
     @vite('resources/css/app-ui.css')
     @livewireStyles
 </head>
@@ -23,12 +23,12 @@
                 <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-lg font-bold tracking-tight text-blue-900 shadow-lg shadow-blue-950/30">A</span>
                 <div>
                     <p class="text-[15px] font-semibold tracking-tight">Asseta</p>
-                    <p class="text-[10px] font-medium uppercase tracking-[0.2em] text-blue-300">Manajemen Aset</p>
+                    <p class="text-xs font-medium uppercase tracking-[0.2em] text-blue-300">Manajemen Aset</p>
                 </div>
             </div>
 
             <div class="relative max-w-lg">
-                <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-100">
+                <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-blue-100">
                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
                     Sistem Terintegrasi
                 </span>
@@ -42,7 +42,7 @@
                 </ul>
             </div>
 
-            <div class="relative flex items-center justify-between gap-4 border-t border-white/10 pt-5 text-[11px] text-blue-200/70">
+            <div class="relative flex items-center justify-between gap-4 border-t border-white/10 pt-5 text-xs text-blue-200/70">
                 <span>© {{ now()->year }} Asseta</span>
                 <span class="inline-flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span> Aman, cepat, terukur</span>
             </div>
@@ -55,10 +55,10 @@
                     onclick="window.appToggleTheme()"
                     aria-label="Ganti mode gelap atau terang"
                     title="Ganti tema"
-                    class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white/90 text-slate-500 shadow-sm backdrop-blur transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    class="tap-target flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white/90 text-slate-500 shadow-sm backdrop-blur transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
-                    <svg class="theme-icon-moon h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
-                    <svg class="theme-icon-sun h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+                    <svg aria-hidden="true" focusable="false" class="theme-icon-moon h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
+                    <svg aria-hidden="true" focusable="false" class="theme-icon-sun h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
                 </button>
             </div>
 
@@ -75,6 +75,7 @@
         </main>
     </div>
 
+    @include('partials.dialog-a11y')
     @livewireScripts
 </body>
 </html>

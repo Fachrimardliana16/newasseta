@@ -24,6 +24,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -36,6 +37,7 @@ class AssetForm extends Component
 {
     use WithFileUploads;
 
+    #[Locked]
     public ?Asset $asset = null;
 
     /** @var array<string, mixed> */
@@ -178,10 +180,10 @@ class AssetForm extends Component
             'form.status_id' => ['required', 'uuid', 'exists:master_assets_status,id'],
             'form.condition_id' => ['required', 'uuid', 'exists:master_assets_condition,id'],
             'form.purchase_date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
-            'form.price' => ['required', 'numeric', 'min:0'],
+            'form.price' => ['required', 'bail', 'safe_numeric', 'numeric', 'min:0'],
             'form.funding_source' => ['required', 'string', 'max:255'],
             'form.brand' => ['required', 'string', 'max:255'],
-            'form.book_value' => ['required', 'numeric', 'min:0'],
+            'form.book_value' => ['required', 'bail', 'safe_numeric', 'numeric', 'min:0'],
             'form.book_value_expiry' => ['required', 'date', 'after_or_equal:form.purchase_date'],
             'form.account_number' => ['nullable', 'string', 'max:255'],
             'form.accounting_transaction_date' => ['nullable', 'date'],
@@ -193,8 +195,8 @@ class AssetForm extends Component
         ];
 
         if ($this->mapPickerEnabled) {
-            $rules['form.latitude'] = ['nullable', 'numeric', 'between:-90,90', 'required_with:form.longitude'];
-            $rules['form.longitude'] = ['nullable', 'numeric', 'between:-180,180', 'required_with:form.latitude'];
+            $rules['form.latitude'] = ['nullable', 'bail', 'safe_numeric', 'numeric', 'between:-90,90', 'required_with:form.longitude'];
+            $rules['form.longitude'] = ['nullable', 'bail', 'safe_numeric', 'numeric', 'between:-180,180', 'required_with:form.latitude'];
             $rules['form.map_address'] = ['nullable', 'string', 'max:255'];
         }
 
@@ -202,12 +204,14 @@ class AssetForm extends Component
             $path = 'form.metadata.'.$field['key'];
             $rules[$path] = [$field['is_required'] ? 'required' : 'nullable'];
 
-            $rules[$path][] = match ($field['type']) {
-                'number' => 'numeric',
+            foreach ((array) match ($field['type']) {
+                'number' => ['bail', 'safe_numeric', 'numeric'],
                 'date' => 'date',
                 'select' => Rule::in($field['options'] ?? []),
                 default => 'string',
-            };
+            } as $rule) {
+                $rules[$path][] = $rule;
+            }
 
             if ($field['type'] === 'text') {
                 $rules[$path][] = 'max:2000';
@@ -232,7 +236,7 @@ class AssetForm extends Component
                         ->where('is_active', true),
                 ),
             ];
-            $rules['taxes.'.$index.'.tax_amount'] = ['required', 'numeric', 'min:0.01'];
+            $rules['taxes.'.$index.'.tax_amount'] = ['required', 'bail', 'safe_numeric', 'numeric', 'min:0.01'];
             $rules['taxes.'.$index.'.due_date'] = ['required', 'date'];
         }
 

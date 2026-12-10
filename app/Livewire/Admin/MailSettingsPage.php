@@ -86,8 +86,12 @@ class MailSettingsPage extends Component
             $this->flashType = 'success';
             $this->flashMessage = 'Email uji berhasil dikirim ke '.$validated['form']['mail_to'].'.';
         } catch (\Throwable $exception) {
+            report($exception);
+
+            // SMTP errors can echo credentials or internal hostnames, so the
+            // details stay in the log and only a generic message is shown.
             $this->flashType = 'error';
-            $this->flashMessage = 'Email uji gagal dikirim: '.$exception->getMessage();
+            $this->flashMessage = 'Email uji gagal dikirim. Periksa konfigurasi SMTP dan lihat log aplikasi untuk detailnya.';
         }
     }
 

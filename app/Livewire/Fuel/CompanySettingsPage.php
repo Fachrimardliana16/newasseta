@@ -70,7 +70,7 @@ class CompanySettingsPage extends Component
 
         $this->validate([
             'form.company_name' => ['required', 'string', 'max:255'],
-            'form.email' => ['nullable', 'email', 'max:255'],
+            'form.email' => ['nullable', 'bail', 'safe_email'],
             'form.website' => ['nullable', 'string', 'max:255'],
             'form.postal_code' => ['nullable', 'string', 'max:10'],
             'form.phone_number' => ['nullable', 'string', 'max:50'],

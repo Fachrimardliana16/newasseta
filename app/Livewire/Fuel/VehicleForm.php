@@ -8,6 +8,7 @@ use App\Models\FuelVehicleType;
 use App\Support\AdminActivity;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -15,6 +16,7 @@ use Livewire\Component;
 #[Title('Form Kendaraan BBM')]
 class VehicleForm extends Component
 {
+    #[Locked]
     public ?FuelVehicle $vehicle = null;
 
     /** @var array<string, mixed> */

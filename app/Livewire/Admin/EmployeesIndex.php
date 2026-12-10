@@ -10,6 +10,7 @@ use App\Support\AdminActivity;
 use App\Support\MasterOptions;
 use Illuminate\Database\QueryException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -50,6 +51,7 @@ class EmployeesIndex extends Component
     /** @var array<int, string> */
     public array $pageIds = [];
 
+    #[Locked]
     public ?Employee $viewing = null;
 
     public string $flashMessage = '';
@@ -121,6 +123,8 @@ class EmployeesIndex extends Component
 
     public function openView(string $id): void
     {
+        abort_unless(auth()->user()?->can('view_any_employee'), 403);
+
         $this->viewing = Employee::query()
             ->with(['department', 'subDepartment', 'position', 'cabangUnit', 'user'])
             ->findOrFail($id);

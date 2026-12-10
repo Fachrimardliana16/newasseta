@@ -7,11 +7,7 @@ import forms from '@tailwindcss/forms'
 export default {
     content: [
         './app/Livewire/**/*.php',
-        './resources/views/livewire/**/*.blade.php',
-        './resources/views/layouts/**/*.blade.php',
-        './resources/views/components/**/*.blade.php',
-        './resources/views/partials/**/*.blade.php',
-        './resources/views/reports/**/*.blade.php',
+        './resources/views/**/*.blade.php',
     ],
     theme: {
         extend: {

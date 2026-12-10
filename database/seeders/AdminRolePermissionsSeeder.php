@@ -15,6 +15,11 @@ class AdminRolePermissionsSeeder extends Seeder
             ->where('guard_name', 'web')
             ->get()
             ->reject(function (Permission $permission): bool {
+                // Deletion is reserved for the Super Admin role.
+                if (str_starts_with($permission->name, 'delete') || str_starts_with($permission->name, 'force_delete')) {
+                    return true;
+                }
+
                 if (in_array($permission->name, ['page_ManageGeneral', 'page_ManageMail'], true)) {
                     return true;
                 }
@@ -59,7 +64,7 @@ class AdminRolePermissionsSeeder extends Seeder
         ];
 
         foreach ($staffAdminResources as $resource) {
-            foreach (['view', 'view_any', 'create', 'update', 'delete', 'delete_any'] as $action) {
+            foreach (['view', 'view_any', 'create', 'update'] as $action) {
                 $staffAdminNames[] = $action.'_'.$resource;
             }
         }
@@ -98,8 +103,6 @@ class AdminRolePermissionsSeeder extends Seeder
                 'view_agenda',
                 'create_agenda',
                 'update_agenda',
-                'delete_agenda',
-                'delete_any_agenda',
                 'view_all_agenda',
             ])
             ->get();

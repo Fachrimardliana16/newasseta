@@ -1,11 +1,11 @@
 <div class="mx-auto max-w-4xl space-y-6">
     <div>
         <a href="{{ route('app.dashboard') }}" wire:navigate class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             Kembali ke Dashboard
         </a>
         <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">Profil Saya</h1>
-        <p class="mt-1 text-sm text-slate-500">Perbarui data akun dan keamanan akun Anda.</p>
+        <p class="hidden mt-1 text-sm text-slate-500 sm:block">Data akun dan keamanan akun.</p>
     </div>
 
     <form wire:submit="saveProfile" class="space-y-5">
@@ -43,7 +43,7 @@
 
             <div class="mt-5 grid gap-4 sm:grid-cols-2">
                 <div>
-                    <label for="firstname" class="block text-sm font-medium text-slate-700">Nama Depan <span class="text-rose-500">*</span></label>
+                    <label for="firstname" class="block text-sm font-medium text-slate-700">Nama Depan <span class="text-rose-600">*</span></label>
                     <input id="firstname" type="text" wire:model="form.firstname" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @error('form.firstname') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
@@ -53,13 +53,13 @@
                     @error('form.lastname') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="username" class="block text-sm font-medium text-slate-700">Username <span class="text-rose-500">*</span></label>
+                    <label for="username" class="block text-sm font-medium text-slate-700">Username <span class="text-rose-600">*</span></label>
                     <input id="username" type="text" wire:model="form.username" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @error('form.username') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="email" class="block text-sm font-medium text-slate-700">Email <span class="text-rose-500">*</span></label>
-                    <input id="email" type="email" wire:model="form.email" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    <label for="email" class="block text-sm font-medium text-slate-700">Email <span class="text-rose-600">*</span></label>
+                    <input id="email" type="email" inputmode="email" wire:model="form.email" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @error('form.email') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
             </div>
@@ -89,17 +89,17 @@
 
             <div class="mt-5 grid gap-4 sm:grid-cols-3">
                 <div>
-                    <label for="current-password" class="block text-sm font-medium text-slate-700">Password Saat Ini <span class="text-rose-500">*</span></label>
+                    <label for="current-password" class="block text-sm font-medium text-slate-700">Password Saat Ini <span class="text-rose-600">*</span></label>
                     <input id="current-password" type="password" wire:model="currentPassword" autocomplete="current-password" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @error('currentPassword') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="new-password" class="block text-sm font-medium text-slate-700">Password Baru <span class="text-rose-500">*</span></label>
+                    <label for="new-password" class="block text-sm font-medium text-slate-700">Password Baru <span class="text-rose-600">*</span></label>
                     <input id="new-password" type="password" wire:model="newPassword" autocomplete="new-password" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @error('newPassword') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="new-password-confirmation" class="block text-sm font-medium text-slate-700">Konfirmasi Password <span class="text-rose-500">*</span></label>
+                    <label for="new-password-confirmation" class="block text-sm font-medium text-slate-700">Konfirmasi Password <span class="text-rose-600">*</span></label>
                     <input id="new-password-confirmation" type="password" wire:model="newPasswordConfirmation" autocomplete="new-password" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                 </div>
             </div>

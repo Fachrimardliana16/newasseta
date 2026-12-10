@@ -10,7 +10,7 @@ class AtkUsagePhotoController extends Controller
 {
     public function __invoke(AtkStockMovement $movement): StreamedResponse
     {
-        abort_unless(auth()->check(), 403);
+        abort_unless(auth()->user()?->can('view_any_atk'), 403);
 
         $path = $movement->photo;
 

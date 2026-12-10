@@ -14,6 +14,7 @@ use App\Support\ImageUpload;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -73,6 +74,7 @@ class TransactionsIndex extends Component
 
     public string $bulkPassword = '';
 
+    #[Locked]
     public ?string $deletingId = null;
 
     public string $deletingNumber = '';
@@ -84,6 +86,7 @@ class TransactionsIndex extends Component
     public bool $deleteOpen = false;
 
     #[Url(as: 'verify')]
+    #[Locked]
     public ?string $verifyingId = null;
 
     public $spjReceipt = null;

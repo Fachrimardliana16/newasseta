@@ -211,14 +211,33 @@ class UsersIndex extends Component
             ));
 
         $roles = $this->availableRoles();
-        $roleCounts = $roles->mapWithKeys(fn (Role $role): array => [
-            $role->name => (clone $base)->whereHas('roles', fn ($query) => $query->where('name', $role->name))->count(),
-        ]);
+
+        // One grouped query for all role counts (was one count() per role).
+        $roleCounts = \Illuminate\Support\Facades\DB::table('model_has_roles')
+            ->join('roles', 'roles.id', '=', 'model_has_roles.role_id')
+            ->whereIn('model_has_roles.role_id', $roles->pluck('id'))
+            ->where('model_has_roles.model_type', User::class)
+            ->when(! $actor->isSuperAdmin(), fn ($query) => $query->whereNotIn(
+                'model_has_roles.model_id',
+                \Illuminate\Support\Facades\DB::table('model_has_roles')
+                    ->join('roles as super_roles', 'super_roles.id', '=', 'model_has_roles.role_id')
+                    ->where('super_roles.name', config('app.super_admin_role', 'super_admin'))
+                    ->where('model_has_roles.model_type', User::class)
+                    ->select('model_has_roles.model_id'),
+            ))
+            ->where('model_has_roles.model_id', '!=', $actor->getKey())
+            ->groupBy('roles.name')
+            ->pluck(\Illuminate\Support\Facades\DB::raw('count(*)'), 'roles.name');
+
+        // Single aggregate pass for the three user counters (was 3 count() queries).
+        $statsRow = (clone $base)
+            ->selectRaw('count(*) as total, sum(case when email_verified_at is not null then 1 else 0 end) as verified')
+            ->first();
 
         $stats = [
-            'total' => (clone $base)->count(),
-            'verified' => (clone $base)->whereNotNull('email_verified_at')->count(),
-            'unverified' => (clone $base)->whereNull('email_verified_at')->count(),
+            'total' => (int) ($statsRow->total ?? 0),
+            'verified' => (int) ($statsRow->verified ?? 0),
+            'unverified' => (int) ($statsRow->total ?? 0) - (int) ($statsRow->verified ?? 0),
         ];
 
         $sort = array_key_exists($this->sort, $this->sortableColumns()) ? $this->sort : 'username';

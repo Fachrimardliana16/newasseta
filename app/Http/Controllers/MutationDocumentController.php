@@ -5,11 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\AssetMutation;
 use App\Support\Wib;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
 
 class MutationDocumentController extends Controller
 {
-    public function cetakSerahTerima($id)
+    public function cetakSerahTerima(Request $request, $id)
     {
+        abort_unless($request->user()?->can('view_asset::mutation'), 403);
+
         // Ambil data mutasi dengan relasi
         $mutation = AssetMutation::with([
             'AssetsMutation',

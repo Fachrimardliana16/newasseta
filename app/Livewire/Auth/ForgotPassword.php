@@ -5,6 +5,7 @@ namespace App\Livewire\Auth;
 use App\Settings\MailSettings;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -26,8 +27,20 @@ class ForgotPassword extends Component
 
     public function send(): void
     {
+        $ipKey = 'password-email-ip:'.request()->ip();
+
+        // Without this an attacker can use the reset form as an email bomb and
+        // as an oracle to probe which addresses are registered.
+        if (RateLimiter::tooManyAttempts($ipKey, 5)) {
+            $this->addError('email', 'Terlalu banyak permintaan reset password. Coba lagi dalam '.RateLimiter::availableIn($ipKey).' detik.');
+
+            return;
+        }
+
+        RateLimiter::hit($ipKey, 600);
+
         $validated = $this->validate([
-            'email' => ['required', 'email', 'max:255'],
+            'email' => ['required', 'bail', 'safe_email'],
         ]);
 
         try {

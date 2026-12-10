@@ -43,12 +43,12 @@
     @elseif ($format === 'money_pair')
         <span class="block whitespace-nowrap font-semibold tabular-nums text-slate-900">{{ $money($value) }}</span>
         @if ((float) $secondaryValue > 0)
-            <span class="mt-0.5 block whitespace-nowrap text-[11px] font-medium text-rose-600">
+            <span class="mt-0.5 block whitespace-nowrap text-xs font-medium text-rose-600">
                 {{ $column['secondary_label'] ?? 'Tambahan' }} {{ $money($secondaryValue) }}
             </span>
         @endif
     @elseif ($format === 'code')
-        <span class="inline-flex max-w-full items-center truncate rounded-md bg-slate-100 px-2 py-1 font-mono text-[11px] font-medium text-slate-600" title="{{ $text }}">
+        <span class="inline-flex max-w-full items-center truncate rounded-md bg-slate-100 px-2 py-1 font-mono text-xs font-medium text-slate-600" title="{{ $text }}">
             {{ $text !== '' ? $text : '-' }}
         </span>
     @elseif ($format === 'badge')
@@ -59,30 +59,30 @@
                     ? ucwords(str_replace('_', ' ', $text))
                     : $text);
             @endphp
-            <span class="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium {{ $badgeClass }}">
+            <span class="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium {{ $badgeClass }}">
                 <span class="h-1.5 w-1.5 shrink-0 rounded-full {{ $dotClass }}"></span>
                 <span class="truncate">{{ $badgeLabel }}</span>
             </span>
         @else
-            <span class="text-slate-400">-</span>
+            <span class="text-slate-500">-</span>
         @endif
     @elseif ($format === 'condition_change')
         @if ($text !== '' || $secondaryText !== '')
             <span class="inline-flex flex-wrap items-center gap-1.5">
-                <span class="whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">{{ $text !== '' ? $text : '-' }}</span>
-                <svg class="h-3 w-3 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12h16m-6-6l6 6-6 6"/></svg>
-                <span class="whitespace-nowrap rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-medium text-indigo-700">{{ $secondaryText !== '' ? $secondaryText : '-' }}</span>
+                <span class="whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">{{ $text !== '' ? $text : '-' }}</span>
+                <svg aria-hidden="true" focusable="false" class="h-3 w-3 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12h16m-6-6l6 6-6 6"/></svg>
+                <span class="whitespace-nowrap rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700">{{ $secondaryText !== '' ? $secondaryText : '-' }}</span>
             </span>
         @else
-            <span class="text-slate-400">-</span>
+            <span class="text-slate-500">-</span>
         @endif
     @elseif ($format === 'stacked')
         <span class="block truncate text-slate-700" title="{{ $text }}">{{ $text !== '' ? $text : '-' }}</span>
         @if ($secondaryText !== '')
-            <span class="mt-0.5 block truncate text-[11px] text-slate-400" title="{{ $secondaryText }}">{{ $secondaryText }}</span>
+            <span class="mt-0.5 block truncate text-xs text-slate-500" title="{{ $secondaryText }}">{{ $secondaryText }}</span>
         @endif
     @elseif ($format === 'approval')
-        <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium {{ $value ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">
+        <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium {{ $value ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">
             <span class="h-1.5 w-1.5 rounded-full {{ $value ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
             {{ $value ? 'Disetujui' : 'Belum' }}
         </span>
@@ -93,9 +93,9 @@
             $percent = $total > 0 ? min(100, (int) round(($done / $total) * 100)) : 0;
         @endphp
         <div class="min-w-[92px]">
-            <div class="flex items-center justify-between gap-2 text-[11px]">
+            <div class="flex items-center justify-between gap-2 text-xs">
                 <span class="font-semibold tabular-nums text-slate-700">{{ $done }} / {{ $total }} unit</span>
-                <span class="tabular-nums text-slate-400">{{ $percent }}%</span>
+                <span class="tabular-nums text-slate-500">{{ $percent }}%</span>
             </div>
             <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
                 <div class="h-full rounded-full bg-blue-700" style="width: {{ $percent }}%"></div>

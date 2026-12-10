@@ -29,12 +29,12 @@
         <div class="pointer-events-none absolute -bottom-28 -left-16 h-72 w-72 rounded-full bg-blue-400/15 blur-3xl"></div>
 
         <div class="relative">
-            <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-100">
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-blue-100">
                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
                 Manual Book · Versi 1.3
             </span>
 
-            <p class="mt-5 text-[11px] font-semibold uppercase tracking-[0.3em] text-blue-300">Manual Book</p>
+            <p class="mt-5 text-xs font-semibold uppercase tracking-[0.3em] text-blue-300">Manual Book</p>
             <h1 class="mt-2 max-w-3xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">ASSETA</h1>
             <p class="mt-2 max-w-2xl text-sm leading-relaxed text-blue-100/90 sm:text-base">Aplikasi Sistem Sumber Elektronik Tata Aset<br class="hidden sm:block"> Perumdam Tirta Perwira Kabupaten Purbalingga</p>
 
@@ -43,10 +43,10 @@
             <div class="manual-print-hide mt-6 flex flex-wrap items-center gap-2">
                 <a href="#pendahuluan" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-blue-900 transition hover:bg-blue-50">
                     Mulai Membaca
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5 12 21m0 0-7.5-7.5M12 21V3"/></svg>
+                    <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5 12 21m0 0-7.5-7.5M12 21V3"/></svg>
                 </a>
                 <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/15">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c1.9 1.112 4.18 1.671 6.53 1.671s4.63-.559 6.53-1.671M6.72 13.83A9.04 9.04 0 015.25 9.75c0-3.728 2.954-6.75 6.6-6.75s6.6 3.022 6.6 6.75c0 1.56-.52 3.001-1.397 4.16M6.72 13.829 6.75 21h10.5l.03-7.171M9 7.5h.008v.008H9V7.5zm6 0h.008v.008H15V7.5z"/></svg>
+                    <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c1.9 1.112 4.18 1.671 6.53 1.671s4.63-.559 6.53-1.671M6.72 13.83A9.04 9.04 0 015.25 9.75c0-3.728 2.954-6.75 6.6-6.75s6.6 3.022 6.6 6.75c0 1.56-.52 3.001-1.397 4.16M6.72 13.829 6.75 21h10.5l.03-7.171M9 7.5h.008v.008H9V7.5zm6 0h.008v.008H15V7.5z"/></svg>
                     Cetak / Simpan PDF
                 </button>
             </div>
@@ -55,17 +55,17 @@
 
     <div class="mt-4 grid gap-3 sm:grid-cols-3">
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
-            <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Berlaku untuk</p>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Berlaku untuk</p>
             <p class="mt-1 text-sm font-semibold text-slate-800">Seluruh pengguna aplikasi</p>
             <p class="mt-0.5 text-xs text-slate-500">Menu tampil sesuai role dan izin.</p>
         </div>
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
-            <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Akses manual</p>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Akses manual</p>
             <p class="mt-1 text-sm font-semibold text-slate-800">Menu profil pojok kanan atas</p>
             <p class="mt-0.5 text-xs text-slate-500">Juga tersedia di Panel Admin.</p>
         </div>
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
-            <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Terakhir diperbarui</p>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Terakhir diperbarui</p>
             <p class="mt-1 text-sm font-semibold text-slate-800">Desember 2026</p>
             <p class="mt-0.5 text-xs text-slate-500">Sesuaikan bila ada fitur baru.</p>
         </div>
@@ -73,8 +73,8 @@
 
     <div class="manual-layout mt-6 grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside class="manual-print-hide hidden lg:block">
-            <nav class="sticky top-24 overflow-hidden rounded-2xl border border-slate-200 bg-white p-3">
-                <p class="px-2 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Daftar Isi</p>
+            <nav class="overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 lg:sticky lg:top-24">
+                <p class="px-2 pb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Daftar Isi</p>
                 <div class="space-y-0.5">
                     @foreach ($toc as $item)
                         <a href="#{{ $item['id'] }}" class="block rounded-lg px-2.5 py-2 text-[12px] font-medium text-slate-600 transition hover:bg-blue-50 hover:text-blue-800">{{ $item['label'] }}</a>
@@ -95,7 +95,7 @@
 
             {{-- 1. PENDAHULUAN --}}
             <section id="pendahuluan" class="manual-section scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 1</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 1</p>
                 <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">Pendahuluan</h2>
 
                 <div class="mt-4 space-y-4 text-sm leading-relaxed text-slate-600">
@@ -129,11 +129,11 @@
 
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">1.3 Pengguna yang Dituju</h3>
-                        <div class="mt-2 overflow-x-auto">
-                            <table class="w-full min-w-[32rem] text-left text-xs">
-                                <thead class="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500">
+                        <div class="table-scroll mt-2">
+                            <table class="w-full min-w-[26rem] table-fixed text-left text-xs sm:min-w-[32rem]">
+                                <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                                     <tr>
-                                        <th class="rounded-l-lg px-3 py-2 font-semibold">Pengguna</th>
+                                        <th class="w-[38%] rounded-l-lg px-3 py-2 font-semibold">Pengguna</th>
                                         <th class="rounded-r-lg px-3 py-2 font-semibold">Peran dalam aplikasi</th>
                                     </tr>
                                 </thead>
@@ -169,7 +169,7 @@
 
             {{-- 2. KEBUTUHAN SISTEM --}}
             <section id="kebutuhan-sistem" class="manual-section scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 2</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 2</p>
                 <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">Kebutuhan Sistem</h2>
 
                 <div class="mt-4 space-y-4 text-sm leading-relaxed text-slate-600">
@@ -195,9 +195,9 @@
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">2.3 Akses &amp; Kredensial</h3>
                         <p class="mt-1">Akun dibuat oleh Admin Aplikasi. Setiap pengguna menerima username dan password awal, lalu disarankan mengganti password melalui menu profil.</p>
-                        <div class="mt-2 overflow-x-auto">
-                            <table class="w-full min-w-[34rem] text-left text-xs">
-                                <thead class="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500">
+                        <div class="table-scroll mt-2">
+                            <table class="w-full min-w-[28rem] table-fixed text-left text-xs sm:min-w-[34rem]">
+                                <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                                     <tr>
                                         <th class="rounded-l-lg px-3 py-2 font-semibold">Kelompok role</th>
                                         <th class="rounded-r-lg px-3 py-2 font-semibold">Akses umum</th>
@@ -226,7 +226,7 @@
 
             {{-- 3. MEMULAI --}}
             <section id="memulai" class="manual-section scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 3</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 3</p>
                 <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">Memulai Aplikasi</h2>
 
                 <div class="mt-4 space-y-4 text-sm leading-relaxed text-slate-600">
@@ -269,7 +269,7 @@
 
             {{-- 4. MANAJEMEN ASET --}}
             <section id="manajemen-aset" class="manual-section scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 4</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 4</p>
                 <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">Manajemen Aset</h2>
 
                 <div class="mt-4 space-y-5 text-sm leading-relaxed text-slate-600">
@@ -405,7 +405,7 @@
 
             {{-- 5. PEMELIHARAAN & OPERASIONAL --}}
             <section id="pemeliharaan-operasional" class="manual-section scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 5</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 5</p>
                 <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">Pemeliharaan &amp; Operasional</h2>
 
                 <div class="mt-4 space-y-5 text-sm leading-relaxed text-slate-600">
@@ -514,7 +514,7 @@
 
             {{-- 6. LAPORAN --}}
             <section id="laporan" class="manual-section scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 6</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 6</p>
                 <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">Laporan &amp; Analitik</h2>
 
                 <div class="mt-4 space-y-4 text-sm leading-relaxed text-slate-600">
@@ -546,7 +546,7 @@
 
             {{-- 7. PENGGUNA --}}
             <section id="pengguna" class="manual-section scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 7</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 7</p>
                 <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">Manajemen Pengguna</h2>
                 <p class="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">Bagian ini hanya dapat diakses pengguna dengan izin Panel Admin.</p>
 
@@ -593,7 +593,7 @@
 
             {{-- 8. NOTIFIKASI --}}
             <section id="notifikasi" class="manual-section scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 8</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 8</p>
                 <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">Notifikasi &amp; Pengingat</h2>
 
                 <div class="mt-4 space-y-4 text-sm leading-relaxed text-slate-600">
@@ -637,7 +637,7 @@
 
             {{-- 9. KEAMANAN --}}
             <section id="keamanan" class="manual-section scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 9</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 9</p>
                 <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">Backup &amp; Keamanan Data</h2>
 
                 <div class="mt-4 space-y-4 text-sm leading-relaxed text-slate-600">
@@ -679,7 +679,7 @@
 
             {{-- 10. TROUBLESHOOTING --}}
             <section id="troubleshooting" class="manual-section scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 10</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 10</p>
                 <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">Troubleshooting</h2>
 
                 <div class="mt-4 space-y-3">
@@ -705,12 +705,12 @@
 
             {{-- 11. GLOSARIUM --}}
             <section id="glosarium" class="manual-section scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 11</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 11</p>
                 <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">Glosarium</h2>
 
-                <div class="mt-4 overflow-x-auto">
-                    <table class="w-full min-w-[34rem] text-left text-xs">
-                        <thead class="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500">
+                <div class="table-scroll mt-4">
+                    <table class="w-full min-w-[28rem] table-fixed text-left text-xs sm:min-w-[34rem]">
+                        <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                             <tr>
                                 <th class="rounded-l-lg px-3 py-2 font-semibold">Istilah</th>
                                 <th class="rounded-r-lg px-3 py-2 font-semibold">Arti</th>
@@ -752,7 +752,7 @@
 
             {{-- 12. LAMPIRAN --}}
             <section id="lampiran" class="manual-section scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 12</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 12</p>
                 <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">Lampiran</h2>
 
                 <div class="mt-4 space-y-4 text-sm leading-relaxed text-slate-600">
@@ -775,7 +775,7 @@
                                 'Lokasi, sub lokasi, dan penanggung jawab sudah benar.',
                             ] as $check)
                                 <li class="flex items-start gap-2 text-xs">
-                                    <span class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border border-emerald-300 bg-emerald-50 text-[9px] font-bold text-emerald-700">✓</span>
+                                    <span class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border border-emerald-300 bg-emerald-50 text-xs font-bold text-emerald-700">✓</span>
                                     <span>{{ $check }}</span>
                                 </li>
                             @endforeach

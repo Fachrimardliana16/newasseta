@@ -11,11 +11,14 @@ use App\Models\AssetPurchase;
 use App\Models\AssetRequestItem;
 use App\Models\AssetTax;
 use App\Models\MasterTaxType;
+use App\Support\Wib;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Milon\Barcode\Facades\DNS2DFacade as DNS2D;
+use Spatie\Activitylog\Models\Activity;
 
 class ExportPdfController extends Controller
 {
@@ -66,7 +69,7 @@ class ExportPdfController extends Controller
             \Log::error('Export Asset Requests PDF Error: '.$e->getMessage());
 
             return response()->json([
-                'error' => 'Gagal mengekspor data: '.$e->getMessage(),
+                'error' => 'Gagal mengekspor data. Silakan coba lagi.',
             ], 500);
         }
     }
@@ -97,13 +100,15 @@ class ExportPdfController extends Controller
             \Log::error('Export Asset Purchase PDF Error: '.$e->getMessage());
 
             return response()->json([
-                'error' => 'Gagal mengekspor data: '.$e->getMessage(),
+                'error' => 'Gagal mengekspor data. Silakan coba lagi.',
             ], 500);
         }
     }
 
     public function asset(Request $request)
     {
+        abort_unless($request->user()?->can('view_any_asset'), 403);
+
         try {
             /**
              * ========================
@@ -211,13 +216,15 @@ class ExportPdfController extends Controller
             \Log::error('Export Asset PDF Error: '.$e->getMessage());
 
             return response()->json([
-                'error' => 'Gagal mengekspor data aset: '.$e->getMessage(),
+                'error' => 'Gagal mengekspor data aset. Silakan coba lagi.',
             ], 500);
         }
     }
 
     public function assetMonitoring(Request $request)
     {
+        abort_unless($request->user()?->can('view_any_asset::monitoring'), 403);
+
         try {
             $query = AssetMonitoring::with(['assetMonitoring', 'MonitoringNewCondition']);
 
@@ -249,13 +256,15 @@ class ExportPdfController extends Controller
             \Log::error('Export Asset Monitoring PDF Error: '.$e->getMessage());
 
             return response()->json([
-                'error' => 'Gagal mengekspor data monitoring: '.$e->getMessage(),
+                'error' => 'Gagal mengekspor data monitoring. Silakan coba lagi.',
             ], 500);
         }
     }
 
     public function assetMutation(Request $request)
     {
+        abort_unless($request->user()?->can('view_any_asset::mutation'), 403);
+
         try {
             $query = AssetMutation::with(['AssetsMutation', 'AssetsMutationlocation', 'AssetsMutationtransactionStatus', 'AssetsMutationemployee']);
 
@@ -287,13 +296,15 @@ class ExportPdfController extends Controller
             \Log::error('Export Asset Mutation PDF Error: '.$e->getMessage());
 
             return response()->json([
-                'error' => 'Gagal mengekspor data mutasi: '.$e->getMessage(),
+                'error' => 'Gagal mengekspor data mutasi. Silakan coba lagi.',
             ], 500);
         }
     }
 
     public function assetMaintenance(Request $request)
     {
+        abort_unless($request->user()?->can('view_any_asset::maintenance'), 403);
+
         try {
             $query = AssetMaintenance::with(['AssetMaintenance']);
 
@@ -325,7 +336,7 @@ class ExportPdfController extends Controller
             \Log::error('Export Asset Maintenance PDF Error: '.$e->getMessage());
 
             return response()->json([
-                'error' => 'Gagal mengekspor data pemeliharaan: '.$e->getMessage(),
+                'error' => 'Gagal mengekspor data pemeliharaan. Silakan coba lagi.',
             ], 500);
         }
     }
@@ -355,7 +366,7 @@ class ExportPdfController extends Controller
             \Log::error('Export Asset Disposal PDF Error: '.$e->getMessage());
 
             return response()->json([
-                'error' => 'Gagal mengekspor data penghapusan: '.$e->getMessage(),
+                'error' => 'Gagal mengekspor data penghapusan. Silakan coba lagi.',
             ], 500);
         }
     }
@@ -420,13 +431,55 @@ class ExportPdfController extends Controller
             \Log::error('Export Asset Tax PDF Error: '.$e->getMessage());
 
             return response()->json([
-                'error' => 'Gagal mengekspor data pajak: '.$e->getMessage(),
+                'error' => 'Gagal mengekspor data pajak. Silakan coba lagi.',
             ], 500);
+        }
+    }
+
+    public function activityLog(Request $request)
+    {
+        abort_if(
+            ! $request->filled('start_date') || ! $request->filled('end_date'),
+            422,
+            'Rentang tanggal wajib dipilih.',
+        );
+
+        $startDate = (string) $request->query('start_date');
+        $endDate = (string) $request->query('end_date');
+
+        abort_if(strtotime($startDate) === false || strtotime($endDate) === false, 422, 'Tanggal tidak valid.');
+        abort_if($endDate < $startDate, 422, 'Tanggal akhir tidak boleh lebih awal dari tanggal awal.');
+
+        try {
+            $activities = Activity::query()
+                ->causedBy($request->user())
+                ->whereBetween('created_at', [
+                    Carbon::parse($startDate, Wib::TIMEZONE)->startOfDay()->utc(),
+                    Carbon::parse($endDate, Wib::TIMEZONE)->endOfDay()->utc(),
+                ])
+                ->orderByDesc('created_at')
+                ->get();
+
+            $pdf = Pdf::loadView('exports.activity-log', [
+                'activities' => $activities,
+                'startDate' => $startDate,
+                'endDate' => $endDate,
+            ])->setPaper('a4', 'portrait');
+
+            return $pdf->download(
+                'laporan-pekerjaan-'.($request->user()?->username ?? 'pengguna').'-'.$startDate.'-'.$endDate.'.pdf',
+            );
+        } catch (\Exception $e) {
+            \Log::error('Export Activity Log PDF Error: '.$e->getMessage());
+
+            return response()->json(['error' => 'Gagal mengekspor log aktivitas. Silakan coba lagi.'], 500);
         }
     }
 
     public function assetProfile(Request $request, $id)
     {
+        abort_unless($request->user()?->can('view_asset'), 403);
+
         try {
             // Parse selected sections first
             $selectedSections = explode(',', $request->get('sections', 'asset_info'));
@@ -497,8 +550,7 @@ class ExportPdfController extends Controller
             \Log::error('Stack trace: '.$e->getTraceAsString());
 
             return response()->json([
-                'error' => 'Gagal mengekspor profil aset: '.$e->getMessage(),
-                'trace' => config('app.debug') ? $e->getTraceAsString() : null,
+                'error' => 'Gagal mengekspor profil aset.',
             ], 500);
         }
     }

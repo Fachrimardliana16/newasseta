@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\AssetRequestItem;
 use App\Models\ExceptionRecord;
+use App\Models\User;
 use App\Policies\ActivityPolicy;
 use App\Policies\AssetRequestItemPolicy;
 use App\Policies\ExceptionPolicy;
@@ -30,6 +31,21 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Deletion is a Super Admin-only action across every module. This gate
+        // blocks every "delete"/"delete_*"/"force_delete*" ability for other
+        // roles, including direct permission checks and model policies.
+        Gate::before(static function ($user, string $ability): ?bool {
+            if ($user instanceof User
+                && ! $user->isSuperAdmin()
+                && (str_starts_with($ability, 'delete')
+                    || str_starts_with($ability, 'force_delete')
+                    || str_starts_with($ability, 'forceDelete'))) {
+                return false;
+            }
+
+            return null;
+        });
+
         Gate::define('view_petty_cash_expenses', static function ($user): bool {
             return $user->can('view_any_petty_cash::expense')
                 || $user->can('verify_petty_cash::expense');

@@ -1,17 +1,17 @@
 <div class="mx-auto max-w-5xl space-y-6">
     <div>
         <a href="{{ route('app.purchases.index') }}" wire:navigate class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             Kembali ke Pembelian Barang
         </a>
         <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">Proses Pembelian</h1>
-        <p class="mt-1 text-sm text-slate-500">Catat pembelian dan buat aset dari permintaan {{ $assetRequest->document_number }}.</p>
+        <p class="hidden mt-1 text-sm text-slate-500 sm:block">Catat pembelian dan buat aset dari permintaan {{ $assetRequest->document_number }}.</p>
     </div>
 
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-                <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">{{ $assetRequest->document_number }}</p>
+                <p class="text-xs font-semibold uppercase tracking-widest text-slate-500">{{ $assetRequest->document_number }}</p>
                 <h2 class="mt-1 text-lg font-semibold text-slate-900">{{ $assetRequest->department?->name ?? 'Permintaan Barang' }}</h2>
                 <p class="mt-0.5 text-sm text-slate-500">{{ $assetRequest->date?->format('d M Y') }} · {{ $assetRequest->total_items }} jenis · {{ $assetRequest->total_quantity }} unit</p>
             </div>
@@ -39,17 +39,17 @@
 
             <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div>
-                    <label for="purchase_date" class="block text-sm font-medium text-slate-700">Tanggal Pembelian <span class="text-rose-500">*</span></label>
+                    <label for="purchase_date" class="block text-sm font-medium text-slate-700">Tanggal Pembelian <span class="text-rose-600">*</span></label>
                     <input id="purchase_date" type="date" max="{{ now()->toDateString() }}" wire:model="form.purchase_date" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @error('form.purchase_date') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="funding_source" class="block text-sm font-medium text-slate-700">Sumber Dana <span class="text-rose-500">*</span></label>
+                    <label for="funding_source" class="block text-sm font-medium text-slate-700">Sumber Dana <span class="text-rose-600">*</span></label>
                     <input id="funding_source" type="text" wire:model="form.funding_source" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @error('form.funding_source') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="condition_id" class="block text-sm font-medium text-slate-700">Kondisi Aset <span class="text-rose-500">*</span></label>
+                    <label for="condition_id" class="block text-sm font-medium text-slate-700">Kondisi Aset <span class="text-rose-600">*</span></label>
                     <x-searchable-select
                         id="condition_id"
                         model="form.condition_id"
@@ -62,7 +62,7 @@
                     @error('form.condition_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="status_id" class="block text-sm font-medium text-slate-700">Status Aset <span class="text-rose-500">*</span></label>
+                    <label for="status_id" class="block text-sm font-medium text-slate-700">Status Aset <span class="text-rose-600">*</span></label>
                     <x-searchable-select
                         id="status_id"
                         model="form.status_id"
@@ -75,7 +75,7 @@
                     @error('form.status_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="book_value_expiry" class="block text-sm font-medium text-slate-700">Habis Nilai Buku <span class="text-rose-500">*</span></label>
+                    <label for="book_value_expiry" class="block text-sm font-medium text-slate-700">Habis Nilai Buku <span class="text-rose-600">*</span></label>
                     <input id="book_value_expiry" type="date" wire:model="form.book_value_expiry" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @error('form.book_value_expiry') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
@@ -126,12 +126,12 @@
                                 </div>
                                 <div>
                                     <label for="unit-{{ $itemId }}-{{ $unitIndex }}-price" class="block text-xs font-medium text-slate-600">Harga Satuan</label>
-                                    <input id="unit-{{ $itemId }}-{{ $unitIndex }}-price" type="number" step="any" min="0" wire:model="items.{{ $itemId }}.units.{{ $unitIndex }}.price" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                    <input id="unit-{{ $itemId }}-{{ $unitIndex }}-price" type="number" inputmode="decimal" step="any" min="0" wire:model="items.{{ $itemId }}.units.{{ $unitIndex }}.price" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                                     @error('items.'.$itemId.'.units.'.$unitIndex.'.price') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
                                     <label for="unit-{{ $itemId }}-{{ $unitIndex }}-book" class="block text-xs font-medium text-slate-600">Nilai Buku</label>
-                                    <input id="unit-{{ $itemId }}-{{ $unitIndex }}-book" type="number" step="any" min="0" wire:model="items.{{ $itemId }}.units.{{ $unitIndex }}.book_value" placeholder="Default: harga" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                    <input id="unit-{{ $itemId }}-{{ $unitIndex }}-book" type="number" inputmode="decimal" step="any" min="0" wire:model="items.{{ $itemId }}.units.{{ $unitIndex }}.book_value" placeholder="Default: harga" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                                     @error('items.'.$itemId.'.units.'.$unitIndex.'.book_value') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                                 </div>
                                 <div class="sm:col-span-2">
@@ -171,7 +171,7 @@
                                         </div>
                                         <div>
                                             <label class="block text-xs font-medium text-slate-600">Nilai Pajak</label>
-                                            <input type="number" step="any" min="0" wire:model="items.{{ $itemId }}.taxes.{{ $taxIndex }}.tax_amount" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                                            <input type="number" inputmode="decimal" step="any" min="0" wire:model="items.{{ $itemId }}.taxes.{{ $taxIndex }}.tax_amount" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                                             @error('items.'.$itemId.'.taxes.'.$taxIndex.'.tax_amount') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                                         </div>
                                         <div>

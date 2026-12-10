@@ -1,17 +1,17 @@
 <div class="mx-auto max-w-3xl space-y-6">
     <div>
         <a href="{{ route('app.taxes.index') }}" wire:navigate class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             Kembali ke Pajak Aset
         </a>
         <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">Bayar Pajak</h1>
-        <p class="mt-1 text-sm text-slate-500">Catat pembayaran pajak aset.</p>
+        <p class="hidden mt-1 text-sm text-slate-500 sm:block">Catat pembayaran pajak aset.</p>
     </div>
 
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-                <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">{{ $tax->asset?->assets_number ?? '-' }}</p>
+                <p class="text-xs font-semibold uppercase tracking-widest text-slate-500">{{ $tax->asset?->assets_number ?? '-' }}</p>
                 <h2 class="mt-1 text-lg font-semibold text-slate-900">{{ $tax->asset?->name ?? '-' }}</h2>
                 <p class="mt-0.5 text-sm text-slate-500">{{ $tax->taxType?->name ?? 'Pajak' }} · Tahun {{ $tax->tax_year }}</p>
             </div>
@@ -22,15 +22,15 @@
 
         <dl class="mt-4 grid gap-4 sm:grid-cols-3">
             <div>
-                <dt class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Nilai Pajak</dt>
+                <dt class="text-xs font-medium uppercase tracking-wide text-slate-500">Nilai Pajak</dt>
                 <dd class="mt-1 text-lg font-semibold tabular-nums text-slate-900">Rp {{ number_format((float) $tax->tax_amount, 0, ',', '.') }}</dd>
             </div>
             <div>
-                <dt class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Jatuh Tempo</dt>
+                <dt class="text-xs font-medium uppercase tracking-wide text-slate-500">Jatuh Tempo</dt>
                 <dd class="mt-1 text-sm font-medium text-slate-900">{{ $tax->due_date?->format('d M Y') ?? '-' }}</dd>
             </div>
             <div>
-                <dt class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Denda</dt>
+                <dt class="text-xs font-medium uppercase tracking-wide text-slate-500">Denda</dt>
                 <dd class="mt-1 text-sm font-medium text-slate-900">Rp {{ number_format((float) $tax->penalty_amount, 0, ',', '.') }}</dd>
             </div>
         </dl>
@@ -40,7 +40,7 @@
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
-                    <label for="payment_date" class="block text-sm font-medium text-slate-700">Tanggal Pembayaran <span class="text-rose-500">*</span></label>
+                    <label for="payment_date" class="block text-sm font-medium text-slate-700">Tanggal Pembayaran <span class="text-rose-600">*</span></label>
                     <input id="payment_date" type="date" max="{{ now()->toDateString() }}" wire:model="payment_date" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @error('payment_date') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
@@ -65,7 +65,7 @@
                     <p class="text-xs font-medium text-slate-500">Bukti pembayaran sebelumnya</p>
                     <div class="mt-2 flex flex-wrap gap-2">
                         @foreach ($tax->getMedia('payment_proofs') as $media)
-                            <a href="{{ $media->getUrl() }}" target="_blank" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-slate-50">
+                            <a href="{{ $media->getUrl() }}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-slate-50">
                                 {{ $media->file_name }}
                             </a>
                         @endforeach

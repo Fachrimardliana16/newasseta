@@ -1,11 +1,11 @@
 <div class="mx-auto max-w-4xl space-y-6">
     <div>
         <a href="{{ route($config['index_route']) }}" wire:navigate class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             Kembali
         </a>
         <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{{ $title }}</h1>
-        <p class="mt-1 text-sm text-slate-500">{{ $recordId ? 'Perbarui data yang sudah ada.' : 'Lengkapi data di bawah ini.' }}</p>
+        <p class="hidden mt-1 text-sm text-slate-500 sm:block">{{ $recordId ? 'Perbarui data yang sudah ada.' : 'Lengkapi data di bawah ini.' }}</p>
     </div>
 
     <form wire:submit="save" class="space-y-5">
@@ -40,7 +40,7 @@
                         @endphp
                         <div wire:key="field-{{ $key }}" class="{{ $colSpan }}">
                             @if ($type === 'toggle')
-                                <label class="flex items-center gap-2 text-sm text-slate-700">
+                                <label for="field-{{ $key }}" class="flex items-center gap-2 text-sm text-slate-700">
                                     <input type="checkbox" wire:model="form.{{ $key }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
                                     {{ $field['label'] }}
                                 </label>
@@ -48,7 +48,7 @@
                                 <label for="field-{{ $key }}" class="block text-sm font-medium text-slate-700">
                                     {{ $field['label'] }}
                                     @if ($field['required'] ?? false)
-                                        <span class="text-rose-500">*</span>
+                                        <span class="text-rose-600">*</span>
                                     @endif
                                 </label>
 
@@ -68,7 +68,7 @@
                                 @elseif ($type === 'file')
                                     <input id="field-{{ $key }}" type="file" wire:model="files.{{ $key }}" accept="{{ $field['accept'] ?? '' }}" class="mt-1.5 block w-full cursor-pointer rounded-xl border border-slate-300 bg-white text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200">
                                     @if ($existing = $this->storedFile($key))
-                                        <a href="{{ asset('storage/'.$existing) }}" target="_blank" class="mt-1.5 inline-block text-xs font-medium text-blue-700 hover:underline">Lihat file saat ini</a>
+                                        <a href="{{ asset('storage/'.$existing) }}" target="_blank" class="mt-1.5 inline-block text-xs font-medium text-blue-700 hover:underline" rel="noopener noreferrer">Lihat file saat ini</a>
                                     @endif
                                     <div wire:loading wire:target="files.{{ $key }}" class="mt-1 text-xs font-medium text-blue-700">Mengunggah…</div>
                                 @elseif ($type === 'display')

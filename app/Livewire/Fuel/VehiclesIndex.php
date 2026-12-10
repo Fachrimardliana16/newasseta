@@ -45,6 +45,14 @@ class VehiclesIndex extends Component
     #[Url]
     public int $perPage = 10;
 
+    /** @var array<int, string> */
+    public array $selected = [];
+
+    public bool $selectPage = false;
+
+    /** @var array<int, string> */
+    public array $pageIds = [];
+
     public string $flashMessage = '';
 
     public string $flashType = 'success';
@@ -68,8 +76,21 @@ class VehiclesIndex extends Component
         }
 
         if (in_array($property, ['q', 'vehicle_type', 'ownership', 'active', 'perPage'], true)) {
+            $this->clearSelection();
             $this->resetPage();
         }
+    }
+
+    public function toggleSelectPage(): void
+    {
+        $this->selectPage = ! $this->selectPage;
+        $this->selected = $this->selectPage ? $this->pageIds : [];
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selected = [];
+        $this->selectPage = false;
     }
 
     public function sortBy(string $column): void
@@ -167,23 +188,52 @@ class VehiclesIndex extends Component
         abort_unless(auth()->user()?->can('delete_fuel::vehicle'), 403);
 
         $vehicle = FuelVehicle::query()->findOrFail($id);
-        $used = $vehicle->transactions()->withTrashed()->exists()
-            || DeletedFuelTransaction::query()->where('fuel_vehicle_id', $vehicle->getKey())->exists();
 
-        if ($used) {
+        if (! $this->deleteVehicle($vehicle)) {
             $this->flashType = 'error';
             $this->flashMessage = 'Kendaraan tidak bisa dihapus karena memiliki riwayat transaksi. Nonaktifkan saja.';
 
             return;
         }
 
+        $this->flashType = 'success';
+        $this->flashMessage = 'Kendaraan berhasil dihapus.';
+        $this->resetPage();
+    }
+
+    public function bulkDelete(): void
+    {
+        abort_unless(auth()->user()?->can('delete_fuel::vehicle'), 403);
+        abort_if($this->selected === [], 403);
+
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach (FuelVehicle::query()->whereIn('id', $this->selected)->get() as $vehicle) {
+            $this->deleteVehicle($vehicle) ? $deleted++ : $skipped++;
+        }
+
+        $this->clearSelection();
+        $this->resetPage();
+
+        $this->flashType = $skipped > 0 ? 'error' : 'success';
+        $this->flashMessage = $deleted.' kendaraan dihapus.'.($skipped > 0 ? ' '.$skipped.' dilewati karena memiliki riwayat transaksi.' : '');
+    }
+
+    private function deleteVehicle(FuelVehicle $vehicle): bool
+    {
+        $used = $vehicle->transactions()->withTrashed()->exists()
+            || DeletedFuelTransaction::query()->where('fuel_vehicle_id', $vehicle->getKey())->exists();
+
+        if ($used) {
+            return false;
+        }
+
         $snapshot = $vehicle->only(['license_plate', 'owner', 'vehicle_type_id', 'fuel_type_id']);
         $vehicle->delete();
         AdminActivity::log('deleted', 'Kendaraan BBM dihapus', $vehicle, $snapshot);
 
-        $this->flashType = 'success';
-        $this->flashMessage = 'Kendaraan berhasil dihapus.';
-        $this->resetPage();
+        return true;
     }
 
     public function render()
@@ -217,6 +267,10 @@ class VehiclesIndex extends Component
             ->withSum('transactions', 'amount')
             ->orderBy($sort, $direction)
             ->paginate($perPage);
+
+        $this->pageIds = $vehicles->getCollection()
+            ->map(fn (FuelVehicle $vehicle): string => (string) $vehicle->getKey())
+            ->all();
 
         return view('livewire.fuel.vehicles-index', [
             'vehicles' => $vehicles,

@@ -7,12 +7,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
 class ObWorkReport extends Model
 {
-    use CreatesAgenda, HasFactory, HasUuids;
+    use CreatesAgenda, HasFactory, HasUuids, SoftDeletes;
 
     protected $fillable = [
         'report_date',

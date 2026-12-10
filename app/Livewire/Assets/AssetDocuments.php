@@ -5,6 +5,7 @@ namespace App\Livewire\Assets;
 use App\Models\Asset;
 use App\Models\AssetDocument;
 use App\Services\AssetDocumentService;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -12,6 +13,7 @@ class AssetDocuments extends Component
 {
     use WithFileUploads;
 
+    #[Locked]
     public Asset $asset;
 
     public string $title = '';

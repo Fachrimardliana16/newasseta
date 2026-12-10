@@ -17,18 +17,32 @@ return [
 
     'paths' => ['api/*', 'sanctum/csrf-cookie'],
 
-    'allowed_methods' => ['*'],
+    'allowed_methods' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
 
-    'allowed_origins' => ['*'],
+    /*
+    |--------------------------------------------------------------------------
+    | Allowed Origins
+    |--------------------------------------------------------------------------
+    |
+    | Never use a wildcard here: the API is session/stateful and a wildcard
+    | would let any third-party site drive authenticated requests. Origins are
+    | taken from APP_URL, with optional extra entries via CORS_ALLOWED_ORIGINS.
+    |
+    */
+
+    'allowed_origins' => array_values(array_filter(array_unique(array_merge(
+        [rtrim((string) env('APP_URL', ''), '/')],
+        array_map('trim', explode(',', (string) env('CORS_ALLOWED_ORIGINS', ''))),
+    )))),
 
     'allowed_origins_patterns' => [],
 
-    'allowed_headers' => ['*'],
+    'allowed_headers' => ['Accept', 'Authorization', 'Content-Type', 'X-Requested-With', 'X-CSRF-TOKEN', 'X-XSRF-TOKEN'],
 
     'exposed_headers' => [],
 
     'max_age' => 0,
 
-    'supports_credentials' => false,
+    'supports_credentials' => true,
 
 ];

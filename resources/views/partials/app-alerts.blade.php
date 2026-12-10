@@ -27,7 +27,7 @@
             <div x-data="{ show: true }" x-show="show" role="{{ $alert['role'] }}" class="mx-4 mt-4 flex items-start gap-2 rounded-xl border px-4 py-3 text-sm sm:mx-6 lg:mx-8 {{ $alert['classes'] }}">
                 <span class="min-w-0 flex-1">{{ session($key) }}</span>
                 <button type="button" x-on:click="show = false" class="rounded-lg p-1 hover:bg-black/5" aria-label="Tutup notifikasi">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+                    <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
                 </button>
             </div>
         @endif
@@ -48,7 +48,7 @@
             >
                 <span class="min-w-0 flex-1" x-text="toast.message"></span>
                 <button type="button" x-on:click="remove(toast.id)" class="rounded-lg p-1 hover:bg-black/5" aria-label="Tutup notifikasi">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+                    <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
                 </button>
             </div>
         </template>

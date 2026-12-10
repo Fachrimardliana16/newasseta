@@ -23,7 +23,10 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements HasMedia, MustVerifyEmail
 {
     use HasApiTokens, HasFactory, LogsActivity, Notifiable;
-    use HasRoles, HasUuids, SoftDeletes;
+    use HasRoles {
+        checkPermissionTo as protected spatieCheckPermissionTo;
+    }
+    use HasUuids, SoftDeletes;
     use InteractsWithMedia;
 
     /**
@@ -90,6 +93,23 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
     public function isSuperAdmin(): bool
     {
         return $this->hasRole(config('app.super_admin_role', 'super_admin'));
+    }
+
+    /**
+     * Deletion permissions are only ever honoured for Super Admins, even if a
+     * role is later granted a delete permission through the role editor.
+     */
+    public function checkPermissionTo($permission, $guardName = null): bool
+    {
+        if (! $this->isSuperAdmin()
+            && is_string($permission)
+            && (str_starts_with($permission, 'delete')
+                || str_starts_with($permission, 'force_delete')
+                || str_starts_with($permission, 'forceDelete'))) {
+            return false;
+        }
+
+        return $this->spatieCheckPermissionTo($permission, $guardName);
     }
 
     /**

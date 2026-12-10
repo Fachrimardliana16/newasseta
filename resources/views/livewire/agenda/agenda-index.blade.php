@@ -2,31 +2,31 @@
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Agenda &amp; Kegiatan</h1>
-            <p class="mt-1 text-sm text-slate-500">
-                Kelola agenda, kegiatan, pengingat pajak, peringatan, dan jadwal realisasi anggaran (RKA).
+            <p class="hidden mt-1 text-sm text-slate-500 sm:block">
+                Agenda, kegiatan, pengingat pajak, dan jadwal RKA.
             </p>
             @unless (auth()->user()?->isAgendaManager())
                 <p class="mt-1 text-xs font-medium text-blue-700">Menampilkan agenda yang ditugaskan kepada Anda.</p>
             @endunless
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <p class="mr-1 text-xs text-slate-400">{{ number_format($monthAgendaCount, 0, ',', '.') }} agenda bulan ini</p>
+            <p class="mr-1 text-xs text-slate-500">{{ number_format($monthAgendaCount, 0, ',', '.') }} agenda bulan ini</p>
             <button
                 type="button"
                 wire:click="toggleFilters"
                 aria-expanded="{{ $showFilters ? 'true' : 'false' }}"
                 class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
             >
-                <svg class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z"/></svg>
+                <svg aria-hidden="true" focusable="false" class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z"/></svg>
                 Filter
                 @if ($activeFilterCount > 0)
-                    <span class="rounded-full bg-blue-900 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">{{ $activeFilterCount }}</span>
+                    <span class="rounded-full bg-blue-900 px-1.5 py-0.5 text-xs font-semibold leading-none text-white">{{ $activeFilterCount }}</span>
                 @endif
-                <svg class="h-3.5 w-3.5 text-slate-400 transition {{ $showFilters ? 'rotate-180' : '' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                <svg aria-hidden="true" focusable="false" class="h-3.5 w-3.5 text-slate-500 transition {{ $showFilters ? 'rotate-180' : '' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
             </button>
             @if ($canCreate)
-                <a href="{{ route('app.agenda.create') }}" wire:navigate class="rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800">
-                    + Tambah Agenda
+                <a href="{{ route('app.agenda.create') }}" wire:navigate class="hide-mobile-create rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800">
+                    Tambah Data
                 </a>
             @endif
         </div>
@@ -38,7 +38,7 @@
                 <div>
                     <label for="agenda-search" class="block text-xs font-medium text-slate-500">Cari</label>
                     <div class="relative mt-1">
-                        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                        <svg aria-hidden="true" focusable="false" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
                         <input
                             id="agenda-search"
                             type="search"
@@ -137,10 +137,10 @@
                 <p class="mt-2 text-lg font-semibold tabular-nums text-emerald-700">
                     {{ $nextRealization->start_date->format('d') }} {{ $monthNames[$nextRealization->start_date->month] }} {{ $nextRealization->start_date->year }}
                 </p>
-                <p class="mt-1 truncate text-[11px] text-slate-500" title="{{ $nextRealization->title }}">{{ $nextRealization->title }}</p>
+                <p class="mt-1 truncate text-xs text-slate-500" title="{{ $nextRealization->title }}">{{ $nextRealization->title }}</p>
             @else
-                <p class="mt-2 text-lg font-semibold text-slate-400">Belum terjadwal</p>
-                <p class="mt-1 text-[11px] text-slate-500">Jadwalkan realisasi RKA pada agenda.</p>
+                <p class="mt-2 text-lg font-semibold text-slate-500">Belum terjadwal</p>
+                <p class="mt-1 text-xs text-slate-500">Jadwalkan realisasi RKA pada agenda.</p>
             @endif
         </button>
     </div>
@@ -149,11 +149,11 @@
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
             <div class="flex items-center gap-1.5">
-                <button type="button" wire:click="previousMonth" aria-label="Bulan sebelumnya" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                <button type="button" wire:click="previousMonth" aria-label="Bulan sebelumnya" class="tap-target inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">
+                    <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                 </button>
-                <button type="button" wire:click="nextMonth" aria-label="Bulan berikutnya" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                <button type="button" wire:click="nextMonth" aria-label="Bulan berikutnya" class="tap-target inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">
+                    <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                 </button>
                 <h2 class="ml-1 text-sm font-semibold text-slate-900">{{ $monthLabel }}</h2>
             </div>
@@ -164,7 +164,7 @@
 
         <div class="grid grid-cols-7 border-slate-200 bg-slate-50/80">
             @foreach ($weekdayLabels as $label)
-                <div class="border-r border-slate-200 px-1 py-2 text-center text-[10px] font-semibold uppercase tracking-wide text-slate-500 last:border-r-0">{{ $label }}</div>
+                <div class="border-r border-slate-200 px-1 py-2 text-center text-xs font-semibold uppercase tracking-wide text-slate-500 last:border-r-0">{{ $label }}</div>
             @endforeach
         </div>
 
@@ -179,11 +179,11 @@
                         class="relative flex min-h-20 flex-col border-r border-slate-100 p-1.5 text-left transition last:border-r-0 sm:min-h-28 sm:p-2 {{ $day['in_month'] ? 'bg-white hover:bg-slate-50' : 'bg-slate-50/60 hover:bg-slate-100/60' }}"
                     >
                         <div class="flex items-center justify-between gap-1">
-                            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold {{ $day['is_today'] ? 'bg-blue-900 text-white' : ($day['in_month'] ? 'text-slate-700' : 'text-slate-400') }}">
+                            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold {{ $day['is_today'] ? 'bg-blue-900 text-white' : ($day['in_month'] ? 'text-slate-700' : 'text-slate-500') }}">
                                 {{ $day['date']->day }}
                             </span>
                             @if ($day['events']->isNotEmpty())
-                                <span class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-semibold text-slate-500">{{ $day['events']->count() }}</span>
+                                <span class="rounded-full bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-500">{{ $day['events']->count() }}</span>
                             @endif
                         </div>
 
@@ -199,7 +199,7 @@
                                 <span class="h-1.5 w-1.5 rounded-full {{ $dot }}"></span>
                             @endforeach
                             @if ($day['events']->count() > 4)
-                                <span class="text-[9px] font-semibold text-slate-400">+{{ $day['events']->count() - 4 }}</span>
+                                <span class="text-xs font-semibold text-slate-500">+{{ $day['events']->count() - 4 }}</span>
                             @endif
                         </div>
 
@@ -208,11 +208,11 @@
                                 @php
                                     $tone = match ($agenda->status) {
                                         \App\Models\Agenda::STATUS_COMPLETED => 'bg-emerald-50 text-emerald-700',
-                                        \App\Models\Agenda::STATUS_CANCELLED => 'bg-slate-100 text-slate-400 line-through',
+                                        \App\Models\Agenda::STATUS_CANCELLED => 'bg-slate-100 text-slate-500 line-through',
                                         default => 'bg-rose-50 text-rose-700',
                                     };
                                 @endphp
-                                <span class="block truncate rounded-md px-1.5 py-0.5 text-[10px] font-medium {{ $tone }}">
+                                <span class="block truncate rounded-md px-1.5 py-0.5 text-xs font-medium {{ $tone }}">
                                     @if ($agenda->start_time_label)
                                         <span class="tabular-nums">{{ $agenda->start_time_label }}</span>
                                     @endif
@@ -220,7 +220,7 @@
                                 </span>
                             @endforeach
                             @if ($day['events']->count() > 2)
-                                <span class="block px-1 text-[10px] font-medium text-slate-400">+{{ $day['events']->count() - 2 }} agenda lagi</span>
+                                <span class="block px-1 text-xs font-medium text-slate-500">+{{ $day['events']->count() - 2 }} agenda lagi</span>
                             @endif
                         </div>
                     </button>
@@ -228,7 +228,7 @@
             </div>
         @endforeach
 
-        <div class="border-t border-slate-100 px-4 py-2.5 text-[11px] text-slate-400">
+        <div class="border-t border-slate-100 px-4 py-2.5 text-xs text-slate-500">
             Klik tanggal untuk melihat rincian agenda.
             @if ($monthAgendaCount === 0)
                 <span class="font-medium text-slate-500">Tidak ada agenda pada bulan ini.</span>
@@ -240,7 +240,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
             <div>
                 <h2 class="text-sm font-semibold text-slate-900">Agenda Bulan Ini</h2>
-                <p class="text-[11px] text-slate-400">{{ $monthLabel }} · {{ number_format($monthAgendaCount, 0, ',', '.') }} agenda</p>
+                <p class="text-xs text-slate-500">{{ $monthLabel }} · {{ number_format($monthAgendaCount, 0, ',', '.') }} agenda</p>
             </div>
         </div>
 
@@ -257,14 +257,14 @@
                     >
                         <span class="w-11 shrink-0 rounded-lg bg-slate-50 px-1 py-1.5 text-center">
                             <span class="block text-sm font-semibold tabular-nums text-slate-800">{{ $agenda->start_date->format('d') }}</span>
-                            <span class="block text-[9px] font-medium uppercase tracking-wide text-slate-400">{{ substr($monthNames[$agenda->start_date->month], 0, 3) }}</span>
+                            <span class="block text-xs font-medium uppercase tracking-wide text-slate-500">{{ substr($monthNames[$agenda->start_date->month], 0, 3) }}</span>
                         </span>
                         <span class="min-w-0 flex-1">
                             <span class="flex flex-wrap items-center gap-1.5">
                                 <span class="text-sm font-medium text-slate-900">{{ $agenda->title }}</span>
                                 <x-agenda-category-badge :category="$agenda->category" />
                             </span>
-                            <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400">
+                            <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
                                 <span>{{ $agenda->start_time_label ?? 'Sepanjang hari' }}@if ($agenda->end_time_label) – {{ $agenda->end_time_label }}@endif</span>
                                 @if ($agenda->location)
                                     <span>· {{ $agenda->location }}</span>
@@ -281,18 +281,18 @@
 
     @if ($showModal)
         <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="agenda-modal-title" wire:click.self="closeModal">
-            <div class="max-h-[85vh] w-full max-w-lg overflow-hidden rounded-t-3xl bg-white shadow-xl sm:rounded-2xl">
+            <div class="max-h-[85dvh] w-full max-w-lg overflow-hidden sheet-safe-bottom rounded-t-3xl bg-white shadow-xl sm:rounded-2xl">
                 <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
                     <div class="min-w-0">
                         <h2 id="agenda-modal-title" class="text-sm font-semibold text-slate-900">{{ $modalTitle }}</h2>
                         <p class="mt-0.5 text-xs text-slate-500">{{ $modalAgendas->count() }} agenda</p>
                     </div>
-                    <button type="button" wire:click="closeModal" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+                    <button type="button" wire:click="closeModal" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup">
+                        <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
 
-                <div class="max-h-[65vh] space-y-2 overflow-y-auto p-4">
+                <div class="max-h-[65dvh] space-y-2 overflow-y-auto p-4">
                     @forelse ($modalAgendas as $agenda)
                         @php
                             $relatedUrl = $agenda->relatedUrl();
@@ -307,7 +307,7 @@
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0">
                                     <p class="text-sm font-medium text-slate-900">{{ $agenda->title }}</p>
-                                    <p class="mt-0.5 text-[11px] text-slate-500">
+                                    <p class="mt-0.5 text-xs text-slate-500">
                                         {{ $agenda->start_time_label ?? 'Sepanjang hari' }}@if ($agenda->end_time_label) – {{ $agenda->end_time_label }}@endif
                                         · {{ $agenda->start_date->format('d') }} {{ $monthNames[$agenda->start_date->month] }} {{ $agenda->start_date->year }}
                                         @if ($agenda->end_date && ! $agenda->end_date->equalTo($agenda->start_date))
@@ -323,15 +323,15 @@
                                 <x-agenda-assignees :assignees="$agenda->assignees" :limit="2" />
                                 @if ($agenda->related_label)
                                     @if ($relatedUrl)
-                                        <a href="{{ $relatedUrl }}" wire:navigate class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700 hover:bg-blue-100">Dari {{ $agenda->related_label }}</a>
+                                        <a href="{{ $relatedUrl }}" wire:navigate class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">Dari {{ $agenda->related_label }}</a>
                                     @else
-                                        <span class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">Dari {{ $agenda->related_label }}</span>
+                                        <span class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">Dari {{ $agenda->related_label }}</span>
                                     @endif
                                 @endif
                             </div>
 
                             @if ($agenda->location || $agenda->pic)
-                                <p class="mt-1.5 text-[11px] text-slate-400">
+                                <p class="mt-1.5 text-xs text-slate-500">
                                     @if ($agenda->location) {{ $agenda->location }} @endif
                                     @if ($agenda->location && $agenda->pic) · @endif
                                     @if ($agenda->pic) PIC {{ $agenda->pic }} @endif
@@ -340,37 +340,37 @@
 
                             @if ($agenda->status === \App\Models\Agenda::STATUS_COMPLETED && ($agenda->completion_notes || $agenda->completion_photo_url))
                                 <div class="mt-2 rounded-lg border border-emerald-200 bg-white p-2.5">
-                                    <p class="text-[10px] font-semibold uppercase tracking-wide text-emerald-700">Bukti Penyelesaian</p>
+                                    <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700">Bukti Penyelesaian</p>
                                     @if ($agenda->completion_notes)
                                         <p class="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-700">{{ $agenda->completion_notes }}</p>
                                     @endif
                                     @if ($agenda->completion_photo_url)
                                         <a href="{{ $agenda->completion_photo_url }}" target="_blank" rel="noopener" class="mt-2 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-1.5">
                                             <img src="{{ $agenda->completion_photo_url }}" alt="Foto penyelesaian {{ $agenda->title }}" class="h-14 w-14 rounded object-cover">
-                                            <span class="text-[11px] font-semibold text-blue-700">Lihat foto</span>
+                                            <span class="text-xs font-semibold text-blue-700">Lihat foto</span>
                                         </a>
                                     @endif
                                     @if ($agenda->completed_at)
-                                        <p class="mt-1.5 text-[10px] text-slate-400">Diselesaikan {{ $agenda->completed_at->format('d/m/Y H:i') }} WIB</p>
+                                        <p class="mt-1.5 text-xs text-slate-500">Diselesaikan {{ $agenda->completed_at->format('d/m/Y H:i') }} WIB</p>
                                     @endif
                                 </div>
                             @endif
 
                             <div class="mt-2 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-2">
                                 @if ($canComplete && $agenda->status !== \App\Models\Agenda::STATUS_COMPLETED)
-                                    <button type="button" wire:click="openCompletion('{{ $agenda->getKey() }}')" class="rounded-lg border border-emerald-200 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-50">Tandai Selesai</button>
+                                    <button type="button" wire:click="openCompletion('{{ $agenda->getKey() }}')" class="rounded-lg border border-emerald-200 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50">Tandai Selesai</button>
                                 @endif
                                 @if ($canManage && $agenda->status === \App\Models\Agenda::STATUS_COMPLETED)
-                                    <button type="button" wire:click="reopen('{{ $agenda->getKey() }}')" wire:confirm="Buka kembali agenda ini? Bukti penyelesaian yang tersimpan akan dihapus." class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50">Buka Kembali</button>
+                                    <button type="button" wire:click="reopen('{{ $agenda->getKey() }}')" wire:confirm="Buka kembali agenda ini? Bukti penyelesaian yang tersimpan akan dihapus." class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Buka Kembali</button>
                                 @endif
                                 @if ($canManage)
-                                    <button type="button" wire:click="openShare('{{ $agenda->getKey() }}')" class="rounded-lg border border-blue-200 px-2.5 py-1.5 text-[11px] font-semibold text-blue-700 transition hover:bg-blue-50">Bagikan</button>
+                                    <button type="button" wire:click="openShare('{{ $agenda->getKey() }}')" class="rounded-lg border border-blue-200 px-2.5 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-50">Bagikan</button>
                                 @endif
                                 @if ($canManage)
-                                    <a href="{{ route('app.agenda.edit', $agenda) }}" wire:navigate class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50">Edit</a>
+                                    <a href="{{ route('app.agenda.edit', $agenda) }}" wire:navigate class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Edit</a>
                                 @endif
                                 @if ($canDelete)
-                                    <button type="button" wire:click="delete('{{ $agenda->getKey() }}')" wire:confirm="{{ $agenda->recurrence !== \App\Models\Agenda::RECURRENCE_NONE ? 'Hapus seluruh rangkaian agenda berulang ini?' : 'Hapus agenda ini?' }}" class="rounded-lg border border-rose-200 px-2.5 py-1.5 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-50">Hapus</button>
+                                    <button type="button" wire:click="delete('{{ $agenda->getKey() }}')" wire:confirm="{{ $agenda->recurrence !== \App\Models\Agenda::RECURRENCE_NONE ? 'Hapus seluruh rangkaian agenda berulang ini?' : 'Hapus agenda ini?' }}" class="rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50">Hapus</button>
                                 @endif
                             </div>
                         </article>
@@ -380,7 +380,7 @@
                             <p class="mt-1 text-xs text-slate-500">Belum ada agenda pada tanggal atau filter ini.</p>
                             @if ($canCreate)
                                 <a href="{{ route('app.agenda.create', $selectedDate !== '' ? ['date' => $selectedDate] : []) }}" wire:navigate class="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-800">
-                                    + Tambah Agenda
+                                    Tambah Data
                                 </a>
                             @endif
                         </div>
@@ -393,32 +393,32 @@
 
     @if ($completionOpen && $completionAgenda)
         <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="completion-modal-title" wire:click.self="cancelCompletion">
-            <div class="max-h-[90vh] w-full max-w-md overflow-hidden rounded-t-3xl bg-white shadow-xl sm:rounded-2xl">
+            <div class="max-h-[90dvh] w-full max-w-md overflow-hidden sheet-safe-bottom rounded-t-3xl bg-white shadow-xl sm:rounded-2xl">
                 <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
                     <div class="min-w-0">
                         <h2 id="completion-modal-title" class="text-sm font-semibold text-slate-900">Selesaikan Agenda</h2>
                         <p class="mt-0.5 truncate text-xs text-slate-500">{{ $completionAgenda->title }}</p>
-                        <p class="mt-0.5 text-[11px] text-slate-400">
+                        <p class="mt-0.5 text-xs text-slate-500">
                             {{ $completionAgenda->start_date->format('d') }} {{ $monthNames[$completionAgenda->start_date->month] }} {{ $completionAgenda->start_date->year }}
                             · {{ $completionAgenda->start_time_label ?? 'Sepanjang hari' }}
                         </p>
                     </div>
-                    <button type="button" wire:click="cancelCompletion" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+                    <button type="button" wire:click="cancelCompletion" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup">
+                        <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
 
-                <form wire:submit="submitCompletion" class="max-h-[75vh] space-y-4 overflow-y-auto p-4">
+                <form wire:submit="submitCompletion" class="max-h-[75dvh] space-y-4 overflow-y-auto p-4">
                     <div>
-                        <label for="completion-notes" class="block text-xs font-medium text-slate-600">Data / Catatan Penyelesaian <span class="text-rose-500">*</span></label>
+                        <label for="completion-notes" class="block text-xs font-medium text-slate-600">Data / Catatan Penyelesaian <span class="text-rose-600">*</span></label>
                         <textarea id="completion-notes" rows="3" wire:model="completionNotes" maxlength="2000" placeholder="Jelaskan hasil pelaksanaan agenda…" class="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"></textarea>
-                        <p class="mt-1 text-[10px] text-slate-400">Minimal 10 karakter.</p>
+                        <p class="mt-1 text-xs text-slate-500">Minimal 10 karakter.</p>
                         @error('completionNotes') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <p class="block text-xs font-medium text-slate-600">Foto Pendukung <span class="text-rose-500">*</span></p>
-                        <p class="mt-0.5 text-[10px] text-slate-400">Unggah foto sebagai bukti agenda sudah dikerjakan. Foto dikompres otomatis saat disimpan.</p>
+                        <p class="block text-xs font-medium text-slate-600">Foto Pendukung <span class="text-rose-600">*</span></p>
+                        <p class="mt-0.5 text-xs text-slate-500">Unggah foto sebagai bukti agenda sudah dikerjakan. Foto dikompres otomatis saat disimpan.</p>
 
                         @if ($completionPhoto)
                             <div class="mt-2 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2">
@@ -427,9 +427,9 @@
                                 @endif
                                 <div class="min-w-0 flex-1">
                                     <p class="truncate text-xs font-medium text-slate-700">{{ $completionPhoto->getClientOriginalName() }}</p>
-                                    <p class="text-[10px] text-slate-400">Siap diunggah</p>
+                                    <p class="text-xs text-slate-500">Siap diunggah</p>
                                 </div>
-                                <button type="button" wire:click="$set('completionPhoto', null)" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" aria-label="Hapus foto">×</button>
+                                <button type="button" wire:click="$set('completionPhoto', null)" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" aria-label="Hapus foto">×</button>
                             </div>
                         @endif
 
@@ -443,7 +443,7 @@
                                 <input type="file" wire:model="completionPhoto" accept="image/*" capture="environment" class="sr-only">
                             </label>
                         </div>
-                        <div wire:loading wire:target="completionPhoto" class="mt-1 text-[11px] text-blue-700">Mengunggah…</div>
+                        <div wire:loading wire:target="completionPhoto" class="mt-1 text-xs text-blue-700">Mengunggah…</div>
                         @error('completionPhoto') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
@@ -458,14 +458,14 @@
 
     @if ($shareOpen && $shareAgenda)
         <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="share-modal-title" wire:click.self="closeShare">
-            <div class="w-full max-w-md overflow-hidden rounded-t-3xl bg-white shadow-xl sm:rounded-2xl">
+            <div class="w-full max-w-md overflow-hidden sheet-safe-bottom rounded-t-3xl bg-white shadow-xl sm:rounded-2xl">
                 <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
                     <div class="min-w-0">
                         <h2 id="share-modal-title" class="text-sm font-semibold text-slate-900">Bagikan Agenda</h2>
                         <p class="mt-0.5 truncate text-xs text-slate-500">{{ $shareAgenda->title }}</p>
                     </div>
-                    <button type="button" wire:click="closeShare" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+                    <button type="button" wire:click="closeShare" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup">
+                        <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
 
@@ -505,7 +505,7 @@
 
                     <a href="{{ $shareUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-900">Buka halaman publik</a>
 
-                    <p class="text-[10px] leading-relaxed text-slate-400">Tautan ini bersifat rahasia. Cabut kapan saja agar tidak bisa diakses lagi.</p>
+                    <p class="text-xs leading-relaxed text-slate-500">Tautan ini bersifat rahasia. Cabut kapan saja agar tidak bisa diakses lagi.</p>
                 </div>
 
                 <div class="flex justify-end gap-2 border-t border-slate-100 p-4">

@@ -7,6 +7,7 @@ use App\Services\Fuel\FuelLedgerService;
 use App\Support\AdminActivity;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -17,6 +18,7 @@ class BalanceShow extends Component
 {
     use WithPagination;
 
+    #[Locked]
     public FuelBalance $balance;
 
     public string $deletePassword = '';

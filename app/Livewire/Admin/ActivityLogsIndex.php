@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Models\User;
 use App\Support\AdminActivity;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -48,6 +49,7 @@ class ActivityLogsIndex extends Component
     /** @var array<int, string> */
     public array $pageIds = [];
 
+    #[Locked]
     public ?Activity $viewing = null;
 
     public string $flashMessage = '';
@@ -122,6 +124,8 @@ class ActivityLogsIndex extends Component
 
     public function openView(int $id): void
     {
+        abort_unless(auth()->user()?->can('view_any_activity'), 403);
+
         $this->viewing = Activity::query()->with('causer')->findOrFail($id);
     }
 

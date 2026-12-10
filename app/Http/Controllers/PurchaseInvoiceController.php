@@ -6,19 +6,24 @@ use App\Models\AssetPurchase;
 use App\Models\AssetRequests;
 use App\Support\Wib;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
 
 class PurchaseInvoiceController extends Controller
 {
-    public function printInvoice($record)
+    public function printInvoice(Request $request, $record)
     {
+        abort_unless($request->user()?->can('view_asset::purchase'), 403);
+
         // Ambil data permintaan dengan relationship yang benar
-        $request = AssetRequests::with([
+        $assetRequest = AssetRequests::with([
             'items.category',
             'items.location',
             'items.subLocation',
             'department',
             'requestedBy',
         ])->findOrFail($record);
+
+        abort_unless($assetRequest->isVisibleTo($request->user()), 403);
 
         // Ambil data pembelian dengan relationship lengkap
         $purchases = AssetPurchase::where('assetrequest_id', $record)
@@ -43,7 +48,7 @@ class PurchaseInvoiceController extends Controller
 
         // Data untuk invoice
         $data = [
-            'request' => $request,
+            'request' => $assetRequest,
             'purchases' => $purchases,
             'total_price' => $totalPrice,
             'total_quantity' => $totalQuantity,
@@ -54,6 +59,6 @@ class PurchaseInvoiceController extends Controller
         $pdf = Pdf::loadView('invoices.purchase-invoice', $data)
             ->setPaper('a4', 'portrait');
 
-        return $pdf->stream('Faktur_Pembelian_'.$request->document_number.'.pdf');
+        return $pdf->stream('Faktur_Pembelian_'.$assetRequest->document_number.'.pdf');
     }
 }

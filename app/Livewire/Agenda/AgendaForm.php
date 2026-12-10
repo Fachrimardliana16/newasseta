@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -18,6 +19,7 @@ use Livewire\Component;
 #[Title('Form Agenda')]
 class AgendaForm extends Component
 {
+    #[Locked]
     public ?Agenda $agenda = null;
 
     /**

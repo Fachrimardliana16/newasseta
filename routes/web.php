@@ -84,6 +84,7 @@ use App\Livewire\PettyCash\ExpensesIndex as PettyCashExpensesIndex;
 use App\Livewire\PettyCash\MasterCategoriesIndex as PettyCashCategoriesIndex;
 use App\Livewire\Profile;
 use App\Livewire\Purchases\PurchaseProcess;
+use App\Livewire\UserActivityLog;
 use App\Livewire\Records\AssetDisposalForm;
 use App\Livewire\Records\AssetDisposalsIndex;
 use App\Livewire\Records\AssetMaintenanceForm;
@@ -123,13 +124,21 @@ Route::get('/', function () {
 })->name('home');
 
 // Fallback for public-disk files when the /storage symlink is unavailable.
+// Only inert file types are served, and the path is confined to the public
+// disk root so it cannot be used to read arbitrary files.
 Route::get('/storage/{path}', function (string $path) {
-    abort_if(str_contains($path, '..'), 404);
+    abort_if(str_contains($path, '..') || str_starts_with($path, '/'), 404);
 
     $disk = Storage::disk('public');
     abort_unless($disk->exists($path), 404);
 
-    return $disk->response($path, null, ['Cache-Control' => 'private, max-age=86400']);
+    $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+    abort_unless(in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf'], true), 404);
+
+    return $disk->response($path, null, [
+        'Cache-Control' => 'private, max-age=86400',
+        'X-Content-Type-Options' => 'nosniff',
+    ]);
 })->where('path', '.*')->middleware(EnsureAppAuthenticated::class)->name('storage.fallback');
 
 // Public report verification. New documents use a short code; the signed route
@@ -197,10 +206,14 @@ Route::middleware(['auth'])->group(function () {
         ->name('export.asset-tax');
     Route::get('/export/asset-profile/{id}', [ExportPdfController::class, 'assetProfile'])
         ->name('export.asset-profile');
+
+    Route::get('/export/activity-log', [ExportPdfController::class, 'activityLog'])
+        ->name('export.activity-log');
 });
 
 // QR Code Scan Route - redirect ke monitoring (dengan login required)
 Route::get('/asset/scan/{id}', [AssetBarcodeController::class, 'scanRedirect'])
+    ->middleware(['auth', 'throttle:60,1'])
     ->name('asset.scan');
 
 // Account verification is handled by a Super Admin in the admin panel. Signed
@@ -245,9 +258,10 @@ Route::prefix('app')->name('app.')->group(function () {
         return redirect()->route('app.login');
     })->middleware(EnsureAppAuthenticated::class)->name('logout');
 
-    Route::middleware([EnsureAppAuthenticated::class, 'verified'])->group(function () {
+    Route::middleware([EnsureAppAuthenticated::class, 'verified', 'auth.session'])->group(function () {
         Route::get('/', Dashboard::class)->name('dashboard');
         Route::get('profile', Profile::class)->name('profile');
+        Route::get('activity-log', UserActivityLog::class)->name('activity-log');
         Route::get('manual', ManualBook::class)->name('manual');
 
         Route::get('agenda', AgendaIndex::class)->middleware('can:view_any_agenda')->name('agenda.index');

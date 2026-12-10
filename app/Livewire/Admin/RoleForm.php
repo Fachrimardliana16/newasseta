@@ -7,6 +7,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Spatie\Permission\Models\Permission;
@@ -17,6 +18,7 @@ use Spatie\Permission\PermissionRegistrar;
 #[Title('Form Role')]
 class RoleForm extends Component
 {
+    #[Locked]
     public ?Role $role = null;
 
     /** @var array<string, mixed> */
@@ -67,7 +69,13 @@ class RoleForm extends Component
     public function save(): void
     {
         $isEditing = (bool) ($this->role?->exists);
-        abort_unless(auth()->user()?->can($isEditing ? 'update_shield::role' : 'create_shield::role'), 403);
+        $actor = auth()->user();
+
+        // Route middleware is not re-applied to Livewire requests, so repeat the
+        // same guards mount() uses before mutating roles.
+        abort_unless($actor && $actor->isSuperAdmin(), 403);
+        abort_unless($actor->can($isEditing ? 'update_shield::role' : 'create_shield::role'), 403);
+        abort_if($isEditing && $this->role->name === config('app.super_admin_role', 'super_admin'), 403);
 
         $validated = $this->validate([
             'form.name' => [

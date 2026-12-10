@@ -13,8 +13,16 @@ class TrustHosts extends Middleware
      */
     public function hosts(): array
     {
-        return [
-            $this->allSubdomainsOfApplicationUrl(),
-        ];
+        $hosts = [$this->allSubdomainsOfApplicationUrl()];
+
+        foreach (explode(',', (string) env('TRUSTED_HOSTS', '')) as $host) {
+            $host = trim($host);
+
+            if ($host !== '') {
+                $hosts[] = $host;
+            }
+        }
+
+        return $hosts;
     }
 }

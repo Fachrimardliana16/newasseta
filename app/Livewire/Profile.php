@@ -2,8 +2,11 @@
 
 namespace App\Livewire;
 
+use App\Models\User;
 use App\Support\ImageUpload;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -39,6 +42,8 @@ class Profile extends Component
     {
         $user = auth()->user();
 
+        abort_unless($user instanceof User, 403);
+
         $this->form = [
             'firstname' => $user->firstname,
             'lastname' => $user->lastname,
@@ -51,12 +56,14 @@ class Profile extends Component
     {
         $user = auth()->user();
 
+        abort_unless($user instanceof User, 403);
+
         $validated = $this->validate([
             'form.firstname' => ['required', 'string', 'max:100'],
             'form.lastname' => ['nullable', 'string', 'max:100'],
             'form.username' => ['required', 'string', 'max:100', Rule::unique('users', 'username')->ignore($user->id)],
-            'form.email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'photo' => ['nullable', 'image', 'max:2048'],
+            'form.email' => ['required', 'bail', 'safe_email', Rule::unique('users', 'email')->ignore($user->id)],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         $user->update($validated['form']);
@@ -86,6 +93,8 @@ class Profile extends Component
     {
         $user = auth()->user();
 
+        abort_unless($user instanceof User, 403);
+
         $this->validate([
             'currentPassword' => ['required', 'string'],
             'newPassword' => ['required', 'string', 'min:8', 'same:newPasswordConfirmation'],
@@ -103,6 +112,14 @@ class Profile extends Component
         }
 
         $user->update(['password' => $this->newPassword]);
+
+        // Rotate the session and remember token so any other device that was
+        // signed in with the old password is logged out.
+        $user->forceFill(['remember_token' => Str::random(60)])->save();
+        session()->invalidate();
+        session()->regenerateToken();
+        Auth::login($user);
+        session()->regenerate();
 
         $this->currentPassword = '';
         $this->newPassword = '';

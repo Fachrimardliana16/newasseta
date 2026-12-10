@@ -9,11 +9,11 @@
 
     <div>
         <a href="{{ route('app.requests.index') }}" wire:navigate class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             Kembali ke Permintaan Barang
         </a>
         <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{{ $title }}</h1>
-        <p class="mt-1 text-sm text-slate-500">{{ $recordId ? 'Perbarui data permintaan dan daftar barang.' : 'Lengkapi data permohonan dan daftar barang yang diminta.' }}</p>
+        <p class="hidden mt-1 text-sm text-slate-500 sm:block">{{ $recordId ? 'Perbarui data permintaan dan daftar barang.' : 'Lengkapi data permohonan dan daftar barang yang diminta.' }}</p>
     </div>
 
     <form wire:submit="save" class="space-y-5">
@@ -32,17 +32,17 @@
 
             <div class="mt-5 grid gap-4 sm:grid-cols-3">
                 <div>
-                    <label for="document_number" class="block text-sm font-medium text-slate-700">Nomor DBP <span class="text-rose-500">*</span></label>
+                    <label for="document_number" class="block text-sm font-medium text-slate-700">Nomor DBP <span class="text-rose-600">*</span></label>
                     <input id="document_number" type="text" wire:model="form.document_number" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @error('form.document_number') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="date" class="block text-sm font-medium text-slate-700">Tanggal Permintaan <span class="text-rose-500">*</span></label>
+                    <label for="date" class="block text-sm font-medium text-slate-700">Tanggal Permintaan <span class="text-rose-600">*</span></label>
                     <input id="date" type="date" wire:model="form.date" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @error('form.date') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="request_origin_type" class="block text-sm font-medium text-slate-700">Asal Permintaan <span class="text-rose-500">*</span></label>
+                    <label for="request_origin_type" class="block text-sm font-medium text-slate-700">Asal Permintaan <span class="text-rose-600">*</span></label>
                     <select id="request_origin_type" wire:model.live="form.request_origin_type" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                         <option value="pusat">Kantor Pusat</option>
                         <option value="cabang">Cabang &amp; Unit</option>
@@ -64,7 +64,7 @@
             @if ($form['request_origin_type'] === 'pusat')
                 <div class="mt-5 grid gap-4 sm:grid-cols-3">
                     <div>
-                        <label for="department_id" class="block text-sm font-medium text-slate-700">Bagian / Departemen <span class="text-rose-500">*</span></label>
+                        <label for="department_id" class="block text-sm font-medium text-slate-700">Bagian / Departemen <span class="text-rose-600">*</span></label>
                         <x-searchable-select
                             id="department_id"
                             model="form.department_id"
@@ -93,7 +93,7 @@
                         @error('form.sub_department_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label for="requested_by_pusat" class="block text-sm font-medium text-slate-700">Pemohon <span class="text-rose-500">*</span></label>
+                        <label for="requested_by_pusat" class="block text-sm font-medium text-slate-700">Pemohon <span class="text-rose-600">*</span></label>
                         <x-searchable-select
                             id="requested_by_pusat"
                             model="form.requested_by_pusat"
@@ -110,7 +110,7 @@
             @else
                 <div class="mt-5 grid gap-4 sm:grid-cols-2">
                     <div>
-                        <label for="cabang_unit_id" class="block text-sm font-medium text-slate-700">Cabang &amp; Unit <span class="text-rose-500">*</span></label>
+                        <label for="cabang_unit_id" class="block text-sm font-medium text-slate-700">Cabang &amp; Unit <span class="text-rose-600">*</span></label>
                         <x-searchable-select
                             id="cabang_unit_id"
                             model="form.cabang_unit_id"
@@ -124,7 +124,7 @@
                         @error('form.cabang_unit_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label for="requested_by_cabang" class="block text-sm font-medium text-slate-700">Pemohon <span class="text-rose-500">*</span></label>
+                        <label for="requested_by_cabang" class="block text-sm font-medium text-slate-700">Pemohon <span class="text-rose-600">*</span></label>
                         <x-searchable-select
                             id="requested_by_cabang"
                             model="form.requested_by_cabang"
@@ -195,7 +195,7 @@
                             </div>
                             <div>
                                 <label for="item-{{ $index }}-quantity" class="block text-xs font-medium text-slate-600">Jumlah</label>
-                                <input id="item-{{ $index }}-quantity" type="number" min="1" max="100" wire:model="items.{{ $index }}.quantity" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                <input id="item-{{ $index }}-quantity" type="number" inputmode="numeric" min="1" max="100" wire:model="items.{{ $index }}.quantity" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                                 @error('items.'.$index.'.quantity') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                             </div>
                             <div class="sm:col-span-3">
@@ -246,7 +246,7 @@
             <div class="mt-4 flex flex-wrap gap-4 border-t border-slate-100 pt-4 text-sm">
                 <p class="text-slate-500">Total jenis: <span class="font-semibold text-slate-900">{{ count($items) }}</span></p>
                 <p class="text-slate-500">Total unit: <span class="font-semibold text-slate-900">{{ array_sum(array_map(fn ($item) => (int) ($item['quantity'] ?? 0), $items)) }}</span></p>
-                <p class="text-slate-400">Maksimal 20 jenis dan 250 unit.</p>
+                <p class="text-slate-500">Maksimal 20 jenis dan 250 unit.</p>
             </div>
         </section>
 
@@ -278,7 +278,7 @@
                 <label for="docs" class="block text-sm font-medium text-slate-700">Bukti Lampiran</label>
                 <input id="docs" type="file" wire:model="docs" accept=".pdf,image/jpeg,image/png,image/webp" class="mt-1.5 block w-full cursor-pointer rounded-xl border border-slate-300 bg-white text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200">
                 @if ($existingDocs)
-                    <a href="{{ route('app.requests.document', $requestModel) }}" target="_blank" class="mt-1.5 inline-block text-xs font-medium text-blue-700 hover:underline">Lihat lampiran saat ini</a>
+                    <a href="{{ route('app.requests.document', $requestModel) }}" target="_blank" class="mt-1.5 inline-block text-xs font-medium text-blue-700 hover:underline" rel="noopener noreferrer">Lihat lampiran saat ini</a>
                 @endif
                 <p class="mt-1.5 text-xs text-slate-500">PDF atau gambar, maksimal 5 MB. Lampiran disimpan privat.</p>
                 <div wire:loading wire:target="docs" class="mt-1 text-xs font-medium text-blue-700">Mengunggah…</div>

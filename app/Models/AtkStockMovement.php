@@ -6,11 +6,12 @@ use App\Models\Concerns\CreatesAgenda;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AtkStockMovement extends Model
 {
-    use CreatesAgenda, HasFactory, HasUuids;
+    use CreatesAgenda, HasFactory, HasUuids, SoftDeletes;
 
     protected $fillable = [
         'atk_item_id',

@@ -6,6 +6,7 @@ use App\Models\Asset;
 use App\Models\AssetDocument;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 
 class AssetDocumentController extends Controller
 {
@@ -17,11 +18,34 @@ class AssetDocumentController extends Controller
         $disk = Storage::disk($document->disk);
         abort_unless($disk->exists($document->file_path), 404);
 
+        $mime = $document->mime_type ?: ($disk->mimeType($document->file_path) ?: 'application/octet-stream');
+
         return response($disk->get($document->file_path), 200, [
-            'Content-Type' => $document->mime_type ?: ($disk->mimeType($document->file_path) ?: 'application/octet-stream'),
-            'Content-Disposition' => 'inline; filename="'.basename($document->file_name).'"',
+            'Content-Type' => $this->safeMime($mime),
+            // makeDisposition() encodes the filename safely and prevents
+            // header injection from client supplied names.
+            'Content-Disposition' => HeaderUtils::makeDisposition(
+                HeaderUtils::DISPOSITION_INLINE,
+                basename((string) $document->file_name),
+                'document',
+            ),
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store',
         ]);
+    }
+
+    /**
+     * Force a safe, non-executable content type. Uploaded files must never be
+     * served as HTML or SVG, otherwise they become stored XSS on our origin.
+     */
+    private function safeMime(string $mime): string
+    {
+        $mime = strtolower(trim(explode(';', $mime)[0]));
+
+        return match (true) {
+            $mime === 'application/pdf' => 'application/pdf',
+            str_starts_with($mime, 'image/') && $mime !== 'image/svg+xml' => $mime,
+            default => 'application/octet-stream',
+        };
     }
 }

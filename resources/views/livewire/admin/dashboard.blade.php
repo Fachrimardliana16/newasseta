@@ -21,12 +21,12 @@
 <div class="space-y-5">
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-700">Panel Administrasi</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Panel Administrasi</p>
             <h1 class="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Ringkasan Admin</h1>
-            <p class="mt-1 text-sm text-slate-500">Kelola akses, pegawai, struktur organisasi, pengaturan, dan audit aplikasi.</p>
+            <p class="hidden mt-1 text-sm text-slate-500 sm:block">Akses, pegawai, pengaturan, dan audit aplikasi.</p>
         </div>
         <a href="{{ route('app.dashboard') }}" wire:navigate class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+            <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
             Kembali ke Aplikasi
         </a>
     </div>
@@ -35,28 +35,28 @@
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
             @if ($canUsers)
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Pengguna</p>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Pengguna</p>
                     <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ number_format($stats['users'], 0, ',', '.') }}</p>
                     <p class="mt-0.5 text-xs text-slate-500">{{ $canRoles ? number_format($stats['roles'], 0, ',', '.').' role terdaftar' : 'Akun pengguna' }}</p>
                 </div>
             @endif
             @if ($canEmployees)
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Pegawai</p>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Pegawai</p>
                     <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ number_format($stats['employees'], 0, ',', '.') }}</p>
                     <p class="mt-0.5 text-xs text-slate-500">Data pegawai aktif</p>
                 </div>
             @endif
             @if ($canOrganization)
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Organisasi</p>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Organisasi</p>
                     <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ number_format($stats['departments'] + $stats['sub_departments'] + $stats['positions'] + $stats['cabang_units'], 0, ',', '.') }}</p>
                     <p class="mt-0.5 text-xs text-slate-500">Bagian, sub bagian, jabatan, unit</p>
                 </div>
             @endif
             @if ($canActivities || $canExceptions)
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{{ $canActivities ? 'Aktivitas 24 Jam' : 'Exception' }}</p>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ $canActivities ? 'Aktivitas 24 Jam' : 'Exception' }}</p>
                     <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ number_format($canActivities ? $stats['activities'] : $stats['exceptions'], 0, ',', '.') }}</p>
                     <p class="mt-0.5 text-xs text-slate-500">{{ $canActivities && $canExceptions ? number_format($stats['exceptions'], 0, ',', '.').' exception tersimpan' : ($canActivities ? 'Aktivitas tercatat' : 'Exception tersimpan') }}</p>
                 </div>
@@ -66,7 +66,7 @@
 
     @if ($quickLinks !== [])
         <div>
-            <h2 class="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Akses Cepat</h2>
+            <h2 class="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Akses Cepat</h2>
             <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
                 @foreach ($quickLinks as $link)
                     <a href="{{ route($link['route']) }}" wire:navigate class="group rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-blue-200 hover:bg-blue-50/40">
@@ -78,7 +78,7 @@
                             </svg>
                         </span>
                         <p class="mt-2 text-[13px] font-semibold leading-tight text-slate-900">{{ $link['label'] }}</p>
-                        <p class="mt-0.5 text-[11px] leading-tight text-slate-500">{{ $link['desc'] }}</p>
+                        <p class="mt-0.5 text-xs leading-tight text-slate-500">{{ $link['desc'] }}</p>
                     </a>
                 @endforeach
             </div>
@@ -100,14 +100,14 @@
                         <span class="mt-1 h-2 w-2 shrink-0 rounded-full {{ $activity->log_name === 'Access' ? 'bg-rose-400' : 'bg-blue-500' }}"></span>
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-sm text-slate-800">{{ $activity->description }}</p>
-                            <p class="mt-0.5 truncate text-[11px] text-slate-500">
+                            <p class="mt-0.5 truncate text-xs text-slate-500">
                                 {{ $activity->causer?->name ?? 'Sistem' }}
                                 @if ($activity->subject_type)
                                     · {{ \Illuminate\Support\Str::of($activity->subject_type)->afterLast('\\')->headline() }}
                                 @endif
                             </p>
                         </div>
-                        <time class="shrink-0 text-[11px] text-slate-400">{{ $activity->created_at?->diffForHumans() }}</time>
+                        <time class="shrink-0 text-xs text-slate-500">{{ $activity->created_at?->diffForHumans() }}</time>
                     </div>
                 @empty
                     <p class="px-5 py-10 text-center text-sm text-slate-500">Belum ada aktivitas.</p>
@@ -145,7 +145,7 @@
                         @forelse ($recentExceptions as $exception)
                             <a href="{{ route('app.admin.exceptions.index') }}" wire:navigate class="block px-4 py-2.5 transition hover:bg-slate-50">
                                 <p class="truncate text-xs font-semibold text-slate-800">{{ $exception->type }}</p>
-                                <p class="mt-0.5 truncate text-[11px] text-slate-500">{{ $exception->method }} {{ $exception->path }} · {{ $exception->code }}</p>
+                                <p class="mt-0.5 truncate text-xs text-slate-500">{{ $exception->method }} {{ $exception->path }} · {{ $exception->code }}</p>
                             </a>
                         @empty
                             <p class="px-4 py-6 text-center text-xs text-slate-500">Tidak ada exception.</p>

@@ -6,6 +6,7 @@ use App\Models\AssetTax;
 use App\Support\ImageUpload;
 use App\Support\Wib;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -16,6 +17,7 @@ class TaxPayForm extends Component
 {
     use WithFileUploads;
 
+    #[Locked]
     public AssetTax $tax;
 
     public string $payment_date = '';

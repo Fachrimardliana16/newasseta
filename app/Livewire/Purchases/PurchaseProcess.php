@@ -16,6 +16,7 @@ use App\Support\Wib;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -27,6 +28,7 @@ class PurchaseProcess extends Component
 {
     use WithFileUploads;
 
+    #[Locked]
     public AssetRequests $assetRequest;
 
     /** @var array<string, mixed> */
@@ -158,9 +160,9 @@ class PurchaseProcess extends Component
             'form.vendor' => ['nullable', 'string', 'max:255'],
             'form.purchase_notes' => ['nullable', 'string', 'max:2000'],
             'items.*.units.*.brand' => ['required', 'string', 'max:255'],
-            'items.*.units.*.price' => ['required', 'numeric', 'min:0.01'],
-            'items.*.units.*.book_value' => ['nullable', 'numeric', 'min:0'],
-            'items.*.units.*.photo' => ['nullable', 'image', 'max:5120'],
+            'items.*.units.*.price' => ['required', 'bail', 'safe_numeric', 'numeric', 'min:0.01'],
+            'items.*.units.*.book_value' => ['nullable', 'bail', 'safe_numeric', 'numeric', 'min:0'],
+            'items.*.units.*.photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ];
 
         foreach ($this->items as $itemId => $item) {
@@ -175,7 +177,7 @@ class PurchaseProcess extends Component
             }
 
             $rules['items.'.$itemId.'.taxes.*.tax_type_id'] = ['required', 'integer', 'exists:master_tax_types,id'];
-            $rules['items.'.$itemId.'.taxes.*.tax_amount'] = ['required', 'numeric', 'min:0.01'];
+            $rules['items.'.$itemId.'.taxes.*.tax_amount'] = ['required', 'bail', 'safe_numeric', 'numeric', 'min:0.01'];
             $rules['items.'.$itemId.'.taxes.*.due_date'] = ['required', 'date'];
             $rules['items.'.$itemId.'.taxes.*.notes'] = ['nullable', 'string', 'max:1000'];
         }

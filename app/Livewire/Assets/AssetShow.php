@@ -18,6 +18,7 @@ class AssetShow extends Component
 
     private const TABS = ['mutasi', 'monitoring', 'pemeliharaan', 'penghapusan', 'pajak'];
 
+    #[Locked]
     public Asset $asset;
 
     #[Url]
@@ -36,6 +37,8 @@ class AssetShow extends Component
 
     public function mount(Asset $asset): void
     {
+        abort_unless(auth()->user()?->can('view_asset'), 403);
+
         $this->asset = $asset->load([
             'categoryAsset.fields',
             'conditionAsset',

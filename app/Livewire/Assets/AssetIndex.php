@@ -64,6 +64,12 @@ class AssetIndex extends Component
 
     public string $bulkPassword = '';
 
+    public function mount(): void
+    {
+        // Livewire update requests skip route middleware, so enforce here too.
+        abort_unless(auth()->user()?->can('view_any_asset'), 403);
+    }
+
     public function updated(string $property): void
     {
         if ($property === 'perPage' && ! in_array($this->perPage, [10, 25, 50], true)) {

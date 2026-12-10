@@ -56,6 +56,8 @@ class AssetBarcodeController extends Controller
      */
     public function scanRedirect($id)
     {
+        abort_unless(auth()->check(), 403);
+
         $asset = Asset::find($id);
 
         if (! $asset) {

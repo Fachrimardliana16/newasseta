@@ -2,9 +2,9 @@
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Dashboard</h1>
-            <p class="mt-1 text-sm text-slate-500">Ringkasan agenda, aset, aktivitas, kas bahan bakar, dan kas kecil dalam satu tampilan.</p>
+            <p class="hidden mt-1 text-sm text-slate-500 sm:block">Ringkasan agenda, aset, dan kas dalam satu tampilan.</p>
         </div>
-        <p class="text-xs text-slate-400">{{ \App\Support\Wib::now()->translatedFormat('l, d F Y') }}</p>
+        <p class="hidden text-xs text-slate-500 sm:block">{{ \App\Support\Wib::now()->translatedFormat('l, d F Y') }}</p>
     </div>
 
     @if ($canAgenda)
@@ -20,9 +20,9 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <a href="{{ route('app.agenda.index', ['period' => 'week']) }}" wire:navigate class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600 transition hover:bg-slate-200">{{ $agendaUpcomingCount }} dalam 7 hari</a>
+                    <a href="{{ route('app.agenda.index', ['period' => 'week']) }}" wire:navigate class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-200">{{ $agendaUpcomingCount }} dalam 7 hari</a>
                     @if ($agendaOverdueCount > 0)
-                        <a href="{{ route('app.agenda.index', ['period' => 'overdue']) }}" wire:navigate class="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-100">{{ $agendaOverdueCount }} terlambat</a>
+                        <a href="{{ route('app.agenda.index', ['period' => 'overdue']) }}" wire:navigate class="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 transition hover:bg-rose-100">{{ $agendaOverdueCount }} terlambat</a>
                     @endif
                     <a href="{{ route('app.agenda.index') }}" wire:navigate class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Semua agenda</a>
                     @if ($canCreateAgenda)
@@ -36,8 +36,8 @@
                     @forelse ($agendaToday as $agenda)
                         <div class="flex items-start gap-3 px-5 py-3.5">
                             <div class="w-14 shrink-0 rounded-lg bg-slate-50 px-1 py-1.5 text-center">
-                                <p class="text-[11px] font-semibold tabular-nums text-slate-900">{{ $agenda->start_time_label ?? '—' }}</p>
-                                <p class="text-[9px] font-medium uppercase tracking-wide text-slate-400">{{ $agenda->start_date?->translatedFormat('d M') }}</p>
+                                <p class="text-xs font-semibold tabular-nums text-slate-900">{{ $agenda->start_time_label ?? '—' }}</p>
+                                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">{{ $agenda->start_date?->translatedFormat('d M') }}</p>
                             </div>
                             <div class="min-w-0 flex-1">
                                 <p class="flex items-center gap-1.5 truncate text-sm font-medium text-slate-900">
@@ -51,10 +51,10 @@
                                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                                     <x-agenda-category-badge :category="$agenda->category" />
                                     @if ($agenda->location)
-                                        <span class="truncate text-[11px] text-slate-500">{{ $agenda->location }}</span>
+                                        <span class="truncate text-xs text-slate-500">{{ $agenda->location }}</span>
                                     @endif
                                     @if ($agenda->pic)
-                                        <span class="truncate text-[11px] text-slate-400">· {{ $agenda->pic }}</span>
+                                        <span class="truncate text-xs text-slate-500">· {{ $agenda->pic }}</span>
                                     @endif
                                 </div>
                                 <div class="mt-1">
@@ -80,16 +80,16 @@
                 <div class="border-t border-slate-100 bg-slate-50/60 p-5 xl:border-l xl:border-t-0">
                     <div class="grid grid-cols-3 gap-2 text-center">
                         <a href="{{ route('app.agenda.index', ['period' => 'today']) }}" wire:navigate class="rounded-xl bg-white p-3 ring-1 ring-inset ring-slate-200/70 transition hover:ring-blue-200">
-                            <p class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Hari Ini</p>
+                            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Hari Ini</p>
                             <p class="mt-1 text-xl font-semibold tabular-nums text-slate-900">{{ number_format($agendaTodayCount, 0, ',', '.') }}</p>
-                            <p class="mt-0.5 text-[10px] text-slate-400">{{ $agendaTodayCompletedCount }} selesai</p>
+                            <p class="mt-0.5 text-xs text-slate-500">{{ $agendaTodayCompletedCount }} selesai</p>
                         </a>
                         <a href="{{ route('app.agenda.index', ['period' => 'week']) }}" wire:navigate class="rounded-xl bg-white p-3 ring-1 ring-inset ring-slate-200/70 transition hover:ring-blue-200">
-                            <p class="text-[10px] font-medium uppercase tracking-wide text-slate-400">7 Hari</p>
+                            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">7 Hari</p>
                             <p class="mt-1 text-xl font-semibold tabular-nums text-slate-900">{{ number_format($agendaUpcomingCount, 0, ',', '.') }}</p>
                         </a>
                         <a href="{{ route('app.agenda.index', ['period' => 'overdue']) }}" wire:navigate class="rounded-xl bg-white p-3 ring-1 ring-inset ring-slate-200/70 transition hover:ring-rose-200">
-                            <p class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Terlambat</p>
+                            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Terlambat</p>
                             <p class="mt-1 text-xl font-semibold tabular-nums {{ $agendaOverdueCount > 0 ? 'text-rose-600' : 'text-slate-900' }}">{{ number_format($agendaOverdueCount, 0, ',', '.') }}</p>
                         </a>
                     </div>
@@ -97,14 +97,14 @@
                     <a href="{{ route('app.agenda.index', ['category' => 'realisasi_anggaran', 'period' => 'all']) }}" wire:navigate class="mt-3 block rounded-xl bg-white p-4 ring-1 ring-inset ring-slate-200/70 transition hover:ring-emerald-200">
                         <div class="flex items-center justify-between gap-2">
                             <p class="text-xs font-medium text-slate-500">Realisasi Anggaran Berikutnya</p>
-                            <svg class="h-4 w-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                            <svg aria-hidden="true" focusable="false" class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
                         </div>
                         @if ($agendaNextRealization !== null)
                             <p class="mt-1.5 text-lg font-semibold tabular-nums text-emerald-700">{{ $agendaNextRealization->start_date->translatedFormat('d M Y') }}</p>
-                            <p class="truncate text-[11px] text-slate-500" title="{{ $agendaNextRealization->title }}">{{ $agendaNextRealization->title }}</p>
+                            <p class="truncate text-xs text-slate-500" title="{{ $agendaNextRealization->title }}">{{ $agendaNextRealization->title }}</p>
                         @else
-                            <p class="mt-1.5 text-sm font-semibold text-slate-400">Belum terjadwal</p>
-                            <p class="text-[11px] text-slate-500">Jadwalkan tanggal realisasi RKA pada agenda.</p>
+                            <p class="mt-1.5 text-sm font-semibold text-slate-500">Belum terjadwal</p>
+                            <p class="text-xs text-slate-500">Jadwalkan tanggal realisasi RKA pada agenda.</p>
                         @endif
                     </a>
                 </div>
@@ -123,11 +123,11 @@
                     class="inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 {{ $tab === $key ? 'bg-blue-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
                 >
                     @if ($key === 'bbm')
-                        <svg class="h-4 w-4 {{ $tab === $key ? 'text-blue-100' : 'text-slate-400' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-3.6 4.2-6.75 7.35-6.75 11.25a6.75 6.75 0 0013.5 0c0-3.9-3.15-7.05-6.75-11.25z"/></svg>
+                        <svg aria-hidden="true" focusable="false" class="h-4 w-4 {{ $tab === $key ? 'text-blue-100' : 'text-slate-500' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-3.6 4.2-6.75 7.35-6.75 11.25a6.75 6.75 0 0013.5 0c0-3.9-3.15-7.05-6.75-11.25z"/></svg>
                     @elseif ($key === 'kas-kecil')
-                        <svg class="h-4 w-4 {{ $tab === $key ? 'text-blue-100' : 'text-slate-400' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75"/></svg>
+                        <svg aria-hidden="true" focusable="false" class="h-4 w-4 {{ $tab === $key ? 'text-blue-100' : 'text-slate-500' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75"/></svg>
                     @else
-                        <svg class="h-4 w-4 {{ $tab === $key ? 'text-blue-100' : 'text-slate-400' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+                        <svg aria-hidden="true" focusable="false" class="h-4 w-4 {{ $tab === $key ? 'text-blue-100' : 'text-slate-500' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
                     @endif
                     Dashboard {{ $label }}
                 </button>
@@ -178,12 +178,12 @@
                 </div>
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
                     <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Aset Aktif</p>
-                    <p class="mt-2 text-2xl font-semibold tabular-nums sm:text-3xl text-emerald-600">{{ number_format($activeAssets, 0, ',', '.') }}</p>
+                    <p class="mt-2 text-2xl font-semibold tabular-nums sm:text-3xl text-emerald-700">{{ number_format($activeAssets, 0, ',', '.') }}</p>
                     <p class="mt-1 text-xs text-slate-500">Status ditandai aktif</p>
                 </div>
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
                     <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Perlu Perhatian</p>
-                    <p class="mt-2 text-2xl font-semibold tabular-nums sm:text-3xl text-amber-600">{{ number_format($needsAttention, 0, ',', '.') }}</p>
+                    <p class="mt-2 text-2xl font-semibold tabular-nums sm:text-3xl text-amber-700">{{ number_format($needsAttention, 0, ',', '.') }}</p>
                     <p class="mt-1 text-xs text-slate-500">Kondisi butuh perhatian</p>
                 </div>
             @endif
@@ -202,7 +202,7 @@
         <section class="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                 <h2 class="text-sm font-semibold text-slate-900">Mutasi Terbaru</h2>
-                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">{{ $recentMutations->count() }}</span>
+                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">{{ $recentMutations->count() }}</span>
             </div>
             <div class="divide-y divide-slate-100">
                 @forelse ($recentMutations as $mutation)
@@ -222,7 +222,7 @@
                                 @endif
                             </p>
                         </div>
-                        <time class="shrink-0 text-[11px] text-slate-400">{{ $mutation->mutation_date?->format('d/m/Y') }}</time>
+                        <time class="shrink-0 text-xs text-slate-500">{{ $mutation->mutation_date?->format('d/m/Y') }}</time>
                     </div>
                 @empty
                     <p class="px-5 py-10 text-center text-sm text-slate-500">Belum ada mutasi.</p>
@@ -235,7 +235,7 @@
         <section class="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                 <h2 class="text-sm font-semibold text-slate-900">Pajak Jatuh Tempo 30 Hari</h2>
-                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">{{ $upcomingTaxes->count() }}</span>
+                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">{{ $upcomingTaxes->count() }}</span>
             </div>
             <div class="divide-y divide-slate-100">
                 @forelse ($upcomingTaxes as $tax)
@@ -248,7 +248,7 @@
                         </div>
                         <div class="shrink-0 text-right">
                             <p class="text-xs font-medium text-slate-900">Rp {{ number_format((float) $tax->tax_amount, 0, ',', '.') }}</p>
-                            <time class="text-[11px] text-slate-400">{{ $tax->due_date?->format('d/m/Y') }}</time>
+                            <time class="text-xs text-slate-500">{{ $tax->due_date?->format('d/m/Y') }}</time>
                         </div>
                     </div>
                 @empty

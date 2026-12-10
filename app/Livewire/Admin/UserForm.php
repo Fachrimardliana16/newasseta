@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -22,10 +23,17 @@ class UserForm extends Component
 {
     use WithFileUploads;
 
+    #[Locked]
     public ?User $user = null;
 
+    /**
+     * Server-derived capability flags. They are #[Locked] so a client cannot
+     * flip them to grant itself role management.
+     */
+    #[Locked]
     public bool $canManageRoles = false;
 
+    #[Locked]
     public bool $isSelf = false;
 
     /** @var array<string, mixed> */
@@ -87,26 +95,38 @@ class UserForm extends Component
     public function save(): void
     {
         $isEditing = (bool) ($this->user?->exists);
-        abort_unless(auth()->user()?->can($isEditing ? 'update_user' : 'create_user'), 403);
-
         $actor = auth()->user();
+        abort_unless($actor?->can($isEditing ? 'update_user' : 'create_user'), 403);
+
+        if ($isEditing && $this->user !== null) {
+            // Re-check on every action: a non super admin must never be able to
+            // edit a super admin account, even through a forged request.
+            abort_if($this->user->hasRole('super_admin') && ! $actor->isSuperAdmin(), 403);
+        }
+
         $canVerifyAccount = $actor instanceof User && $actor->isSuperAdmin();
+
+        // Recompute instead of trusting the locked property, in case a stale
+        // payload is replayed from a different context.
+        $canManageRoles = $isEditing && $this->user !== null
+            ? $this->user->id !== $actor->id
+            : $actor->can('create_user');
 
         $currentRoleId = $isEditing && $this->user !== null
             ? $this->user->roles->first()?->getKey()
             : null;
-        $requestedRoleId = $this->canManageRoles ? ($this->form['role_id'] ?? null) : $currentRoleId;
-        $roleWillChange = $this->canManageRoles && (string) $requestedRoleId !== (string) $currentRoleId;
+        $requestedRoleId = $canManageRoles ? ($this->form['role_id'] ?? null) : $currentRoleId;
+        $roleWillChange = $canManageRoles && (string) $requestedRoleId !== (string) $currentRoleId;
 
         $rules = [
             'form.username' => ['required', 'string', 'max:255', Rule::unique('users', 'username')->ignore($this->user?->id)],
-            'form.email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->user?->id)],
+            'form.email' => ['required', 'bail', 'safe_email', Rule::unique('users', 'email')->ignore($this->user?->id)],
             'form.firstname' => ['required', 'string', 'max:255'],
             'form.lastname' => ['required', 'string', 'max:255'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
 
-        if ($this->canManageRoles) {
+        if ($canManageRoles) {
             $rules['form.role_id'] = ['nullable', 'integer', Rule::in($this->allowedRoles()->pluck('id')->all())];
         }
 
@@ -152,7 +172,7 @@ class UserForm extends Component
 
         $oldRoles = $user->getRoleNames()->all();
 
-        if ($this->canManageRoles) {
+        if ($canManageRoles) {
             $role = $requestedRoleId ? Role::query()->find($requestedRoleId) : null;
             $user->syncRoles($role ? [$role->name] : []);
         }
@@ -196,7 +216,12 @@ class UserForm extends Component
 
     public function updatePassword(): void
     {
-        abort_unless(auth()->user()?->can('update_user'), 403);
+        $actor = auth()->user();
+        abort_unless($actor?->can('update_user'), 403);
+        abort_if($this->user === null, 403);
+
+        // A non super admin must not be able to reset a super admin password.
+        abort_if($this->user->hasRole('super_admin') && ! $actor->isSuperAdmin(), 403);
 
         $this->validate([
             'password' => ['required', 'string', 'min:8', 'same:passwordConfirmation'],

@@ -41,6 +41,14 @@ class BalancesIndex extends Component
     #[Url]
     public int $perPage = 10;
 
+    /** @var array<int, string> */
+    public array $selected = [];
+
+    public bool $selectPage = false;
+
+    /** @var array<int, string> */
+    public array $pageIds = [];
+
     public string $flashMessage = '';
 
     public string $flashType = 'success';
@@ -57,8 +65,21 @@ class BalancesIndex extends Component
         }
 
         if (in_array($property, ['q', 'fuel_type', 'start_date', 'end_date', 'perPage'], true)) {
+            $this->clearSelection();
             $this->resetPage();
         }
+    }
+
+    public function toggleSelectPage(): void
+    {
+        $this->selectPage = ! $this->selectPage;
+        $this->selected = $this->selectPage ? $this->pageIds : [];
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selected = [];
+        $this->selectPage = false;
     }
 
     public function sortBy(string $column): void
@@ -89,29 +110,54 @@ class BalancesIndex extends Component
 
         $balance = FuelBalance::query()->findOrFail($id);
 
-        if ($balance->transactions()->exists()) {
+        if (! $this->deleteBalance($balance)) {
             $this->flashType = 'error';
             $this->flashMessage = 'Deposit tidak bisa dihapus karena sudah dipakai oleh transaksi.';
 
             return;
         }
 
+        $this->flashType = 'success';
+        $this->flashMessage = 'Deposit berhasil dihapus.';
+        $this->resetPage();
+    }
+
+    public function bulkDelete(): void
+    {
+        abort_unless(auth()->user()?->can('delete_fuel::balance'), 403);
+        abort_if($this->selected === [], 403);
+
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach (FuelBalance::query()->whereIn('id', $this->selected)->get() as $balance) {
+            $this->deleteBalance($balance) ? $deleted++ : $skipped++;
+        }
+
+        $this->clearSelection();
+        $this->resetPage();
+
+        $this->flashType = $skipped > 0 ? 'error' : 'success';
+        $this->flashMessage = $deleted.' deposit dihapus.'.($skipped > 0 ? ' '.$skipped.' dilewati karena sudah dipakai transaksi.' : '');
+    }
+
+    private function deleteBalance(FuelBalance $balance): bool
+    {
+        if ($balance->transactions()->exists()) {
+            return false;
+        }
+
         $snapshot = $balance->only(['fuel_type_id', 'date', 'deposit_amount', 'remaining_balance']);
 
         try {
             FuelLedgerService::deleteDeposit($balance);
-        } catch (ValidationException $exception) {
-            $this->flashType = 'error';
-            $this->flashMessage = $exception->errors()['deposit'][0] ?? 'Deposit tidak bisa dihapus.';
-
-            return;
+        } catch (ValidationException) {
+            return false;
         }
 
         AdminActivity::log('deleted', 'Deposit BBM dihapus', $balance, $snapshot);
 
-        $this->flashType = 'success';
-        $this->flashMessage = 'Deposit berhasil dihapus.';
-        $this->resetPage();
+        return true;
     }
 
     public function render()
@@ -146,6 +192,10 @@ class BalancesIndex extends Component
             ->withSum('transactions', 'amount')
             ->orderBy($sort, $direction)
             ->paginate($perPage);
+
+        $this->pageIds = $balances->getCollection()
+            ->map(fn (FuelBalance $balance): string => (string) $balance->getKey())
+            ->all();
 
         $fuelTypes = FuelType::query()->orderBy('name')->get();
         $latestByType = $fuelTypes->mapWithKeys(fn (FuelType $type): array => [

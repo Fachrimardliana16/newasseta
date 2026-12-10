@@ -4,6 +4,7 @@ namespace App\Livewire\Records;
 
 use App\Models\AssetRequests;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -11,6 +12,7 @@ use Livewire\Component;
 #[Title('Detail Permintaan')]
 class AssetRequestShow extends Component
 {
+    #[Locked]
     public AssetRequests $assetRequest;
 
     public function mount(AssetRequests $assetRequest): void

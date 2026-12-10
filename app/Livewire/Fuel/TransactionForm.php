@@ -11,6 +11,7 @@ use App\Support\AdminActivity;
 use App\Support\Wib;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -18,6 +19,7 @@ use Livewire\Component;
 #[Title('Form Transaksi BBM')]
 class TransactionForm extends Component
 {
+    #[Locked]
     public ?FuelTransaction $transaction = null;
 
     /** @var array<string, mixed> */
@@ -99,7 +101,7 @@ class TransactionForm extends Component
             'form.fuel_id' => ['required', 'integer', 'exists:fuels,id'],
             'form.fuel_vehicle_id' => ['required', 'integer', 'exists:fuel_vehicles,id'],
             'form.usage_date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
-            'form.amount' => ['required', 'numeric', 'min:1'],
+            'form.amount' => ['required', 'bail', 'safe_numeric', 'numeric', 'min:1'],
             'form.usage_description' => ['required', 'string', 'min:10', 'max:1000'],
         ];
 

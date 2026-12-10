@@ -13,6 +13,6 @@
     };
 @endphp
 
-<span {{ $attributes->merge(['class' => 'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold leading-none '.$tone]) }}>
+<span {{ $attributes->merge(['class' => 'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold leading-none '.$tone]) }}>
     {{ $label }}
 </span>

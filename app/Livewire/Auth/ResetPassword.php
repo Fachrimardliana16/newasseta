@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -37,9 +38,19 @@ class ResetPassword extends Component
 
     public function resetPassword()
     {
+        $throttleKey = 'password-reset:'.request()->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 10)) {
+            $this->addError('email', 'Terlalu banyak percobaan reset password. Coba lagi dalam '.RateLimiter::availableIn($throttleKey).' detik.');
+
+            return;
+        }
+
+        RateLimiter::hit($throttleKey, 600);
+
         $this->validate([
             'token' => ['required', 'string'],
-            'email' => ['required', 'email', 'max:255'],
+            'email' => ['required', 'bail', 'safe_email'],
             'password' => ['required', 'string', 'min:8', 'same:passwordConfirmation'],
             'passwordConfirmation' => ['required', 'string'],
         ]);
@@ -69,7 +80,8 @@ class ResetPassword extends Component
 
         $this->addError('email', match ($status) {
             Password::INVALID_TOKEN => 'Tautan reset tidak valid atau sudah kedaluwarsa.',
-            Password::INVALID_USER => 'Email tidak ditemukan.',
+            // Do not confirm whether an address is registered.
+            Password::INVALID_USER => 'Tautan reset tidak valid atau sudah kedaluwarsa.',
             Password::RESET_THROTTLED => 'Terlalu banyak percobaan. Coba lagi beberapa saat lagi.',
             default => 'Password tidak dapat direset. Silakan minta tautan baru.',
         });

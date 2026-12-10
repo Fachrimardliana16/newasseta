@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AssetMaintenance;
 use App\Support\Wib;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 class MaintenanceInvoiceController extends Controller
@@ -15,8 +16,10 @@ class MaintenanceInvoiceController extends Controller
      * @param  int  $id
      * @return Response
      */
-    public function printInvoice($id)
+    public function printInvoice(Request $request, $id)
     {
+        abort_unless($request->user()?->can('view_asset::maintenance'), 403);
+
         // Ambil data pemeliharaan dengan relasi ke aset
         $maintenance = AssetMaintenance::with([
             'AssetMaintenance' => function ($query) {
@@ -50,8 +53,10 @@ class MaintenanceInvoiceController extends Controller
      * @param  int  $id
      * @return Response
      */
-    public function downloadInvoice($id)
+    public function downloadInvoice(Request $request, $id)
     {
+        abort_unless($request->user()?->can('view_asset::maintenance'), 403);
+
         // Ambil data pemeliharaan dengan relasi ke aset
         $maintenance = AssetMaintenance::with([
             'AssetMaintenance' => function ($query) {

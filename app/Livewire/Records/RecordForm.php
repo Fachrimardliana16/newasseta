@@ -6,6 +6,7 @@ use App\Support\ImageUpload;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -13,6 +14,7 @@ abstract class RecordForm extends Component
 {
     use WithFileUploads;
 
+    #[Locked]
     public ?string $recordId = null;
 
     /** @var array<string, mixed> */
@@ -25,6 +27,13 @@ abstract class RecordForm extends Component
 
     public function mount(?string $record = null): void
     {
+        $config = $this->config();
+        $permission = ($record !== null ? 'update_' : 'create_').$config['permission'];
+
+        // Livewire persistent middleware does not re-apply custom middleware on
+        // /livewire/update, so every action must re-check the permission.
+        abort_unless(auth()->user()?->can($permission), 403);
+
         $this->recordId = $record;
 
         $model = $record !== null
@@ -216,7 +225,7 @@ abstract class RecordForm extends Component
             $fieldRules = [$required ? 'required' : 'nullable'];
 
             $typeRule = match ($type) {
-                'number' => 'numeric',
+                'number' => ['bail', 'safe_numeric', 'numeric'],
                 'date' => 'date',
                 'toggle' => 'boolean',
                 'file' => 'file',
@@ -225,7 +234,11 @@ abstract class RecordForm extends Component
             };
 
             if ($typeRule !== null) {
-                $fieldRules[] = $typeRule;
+                // safe_numeric runs first and rejects oversized input, then
+                // numeric keeps Laravel's normal min/max/between semantics.
+                foreach ((array) $typeRule as $rule) {
+                    $fieldRules[] = $rule;
+                }
             }
 
             if ($type === 'number') {

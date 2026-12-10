@@ -10,6 +10,7 @@ use App\Support\Wib;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -20,6 +21,7 @@ class DepositForm extends Component
 {
     use WithFileUploads;
 
+    #[Locked]
     public ?PettyCashDeposit $deposit = null;
 
     /** @var array<string, mixed> */
@@ -62,7 +64,7 @@ class DepositForm extends Component
 
         $this->validate([
             'form.date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
-            'form.amount' => ['required', 'numeric', 'min:1'],
+            'form.amount' => ['required', 'bail', 'safe_numeric', 'numeric', 'min:1'],
             'form.description' => ['nullable', 'string', 'max:1000'],
             'receiptUpload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [

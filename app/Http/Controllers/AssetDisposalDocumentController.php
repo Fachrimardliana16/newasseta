@@ -5,11 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\AssetDisposal;
 use App\Support\Wib;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
 
 class AssetDisposalDocumentController extends Controller
 {
-    public function cetakSKPenghapusan($id)
+    public function cetakSKPenghapusan(Request $request, $id)
     {
+        abort_unless($request->user()?->can('view_asset::disposal'), 403);
+
         // Ambil data penghapusan dengan relasi
         $disposal = AssetDisposal::with([
             'assetDisposals.assetsStatus',

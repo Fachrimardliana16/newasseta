@@ -1,21 +1,21 @@
 <div class="space-y-5" x-data="{ filtersOpen: {{ $filtersActive > 0 ? 'true' : 'false' }} }">
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-700">Master Pegawai</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Master Pegawai</p>
             <h1 class="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Manajemen Pegawai</h1>
-            <p class="mt-1 text-sm text-slate-500">Kelola data induk pegawai, unit kerja, jabatan, dan akun pengguna terkait.</p>
+            <p class="hidden mt-1 text-sm text-slate-500 sm:block">Data induk pegawai dan akun pengguna terkait.</p>
         </div>
         <div class="flex w-full items-center gap-2 sm:w-auto">
             <button type="button" @click="filtersOpen = !filtersOpen" class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 sm:flex-none">
-                <svg class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z"/></svg>
+                <svg aria-hidden="true" focusable="false" class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z"/></svg>
                 Filter
                 @if ($filtersActive > 0)
-                    <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-900 px-1.5 text-[10px] font-bold text-white">{{ $filtersActive }}</span>
+                    <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-900 px-1.5 text-xs font-bold text-white">{{ $filtersActive }}</span>
                 @endif
             </button>
             @can('create_employee')
                 <a href="{{ route('app.admin.employees.create') }}" wire:navigate class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-900 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 sm:flex-none">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                    <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                     Pegawai
                 </a>
             @endcan
@@ -42,7 +42,7 @@
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             <div class="sm:col-span-2 lg:col-span-1">
                 <label for="employee-search" class="mb-1.5 block text-xs font-semibold text-slate-600">Cari</label>
-                <input id="employee-search" type="search" wire:model.live.debounce.300ms="q" placeholder="NIPPAM, nama, jabatan…" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <input id="employee-search" type="search" wire:model.live.debounce.300ms="q" placeholder="NIPPAM, nama, jabatan…" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
             </div>
             <div>
                 <label for="employee-location" class="mb-1.5 block text-xs font-semibold text-slate-600">Lokasi Kerja</label>
@@ -91,13 +91,13 @@
         </div>
     </div>
 
-    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm xl:block">
-        <div class="relative w-full overflow-x-auto">
-            <table class="w-full min-w-[1100px] table-fixed text-left text-sm">
-                <thead class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm 2xl:block">
+        <div class="table-scroll relative w-full">
+            <table class="w-full min-w-[1160px] table-fixed text-left text-sm">
+                <thead class="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
                     <tr>
                         @can('delete_employee')
-                            <th class="w-10 px-4 py-3"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua pegawai di halaman ini"></th>
+                            <th class="w-10 px-4 py-3"><label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua pegawai di halaman ini"></label></th>
                         @endcan
                         <th scope="col" class="w-[105px] px-4 py-3"><button type="button" wire:click="sortBy('nippam')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">NIPPAM @if ($sort === 'nippam')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                         <th scope="col" class="w-[170px] px-4 py-3"><button type="button" wire:click="sortBy('name')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Nama @if ($sort === 'name')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
@@ -113,7 +113,7 @@
                     @forelse ($employees as $employee)
                         <tr wire:key="admin-employee-{{ $employee->id }}" class="transition hover:bg-slate-50/70">
                             @can('delete_employee')
-                                <td class="px-4 py-3 align-top"><input type="checkbox" wire:model.live="selected" value="{{ $employee->id }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih pegawai {{ $employee->name }}"></td>
+                                <td class="px-4 py-3 align-top"><input type="checkbox" wire:model="selected" value="{{ $employee->id }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih pegawai {{ $employee->name }}"></td>
                             @endcan
                             <td class="px-4 py-3 align-top font-mono text-xs text-slate-500">{{ $employee->nippam }}</td>
                             <td class="px-4 py-3 align-top">
@@ -124,39 +124,39 @@
                             </td>
                             <td class="px-4 py-3 align-top">
                                 @if ($employee->work_location_type === 'cabang')
-                                    <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">Cabang & Unit</span>
+                                    <span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">Cabang & Unit</span>
                                 @else
-                                    <span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">Kantor Pusat</span>
+                                    <span class="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">Kantor Pusat</span>
                                 @endif
                             </td>
                             <td class="px-4 py-3 align-top">
                                 <p class="truncate text-slate-600">{{ $employee->department?->name ?? '-' }}</p>
                                 @if ($employee->subDepartment)
-                                    <p class="mt-0.5 truncate text-xs text-slate-400">{{ $employee->subDepartment->name }}</p>
+                                    <p class="mt-0.5 truncate text-xs text-slate-500">{{ $employee->subDepartment->name }}</p>
                                 @endif
                             </td>
                             <td class="px-4 py-3 align-top"><span class="line-clamp-2 text-slate-600">{{ $employee->position?->name ?? '-' }}</span></td>
                             <td class="px-4 py-3 align-top"><span class="line-clamp-2 text-slate-600">{{ $employee->cabangUnit?->nama ?? '-' }}</span></td>
                             <td class="px-4 py-3 align-top">
                                 @if ($employee->user)
-                                    <span class="inline-flex max-w-full truncate rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">{{ $employee->user->username }}</span>
+                                    <span class="inline-flex max-w-full truncate rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">{{ $employee->user->username }}</span>
                                 @else
-                                    <span class="text-xs text-slate-400">Tidak ada</span>
+                                    <span class="text-xs text-slate-500">Tidak ada</span>
                                 @endif
                             </td>
                             <td class="px-4 py-3 align-top">
                                 <div class="flex items-center justify-end gap-1">
-                                    <button type="button" wire:click="openView('{{ $employee->id }}')" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" title="Lihat pegawai" aria-label="Lihat {{ $employee->name }}">
-                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                    <button type="button" wire:click="openView('{{ $employee->id }}')" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700" title="Lihat pegawai" aria-label="Lihat {{ $employee->name }}">
+                                        <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                     </button>
                                     @can('update_employee')
-                                        <a href="{{ route('app.admin.employees.edit', $employee) }}" wire:navigate class="rounded-lg p-1.5 text-slate-400 transition hover:bg-blue-50 hover:text-blue-700" title="Ubah pegawai" aria-label="Ubah {{ $employee->name }}">
-                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/></svg>
+                                        <a href="{{ route('app.admin.employees.edit', $employee) }}" wire:navigate class="rounded-lg p-1.5 text-slate-500 transition hover:bg-blue-50 hover:text-blue-700" title="Ubah pegawai" aria-label="Ubah {{ $employee->name }}">
+                                            <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/></svg>
                                         </a>
                                     @endcan
                                     @can('delete_employee')
-                                        <button type="button" wire:click="delete('{{ $employee->id }}')" wire:confirm="Hapus pegawai {{ $employee->name }}?" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus pegawai" aria-label="Hapus {{ $employee->name }}">
-                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916"/></svg>
+                                        <button type="button" wire:click="delete('{{ $employee->id }}')" wire:confirm="Hapus pegawai {{ $employee->name }}?" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus pegawai" aria-label="Hapus {{ $employee->name }}">
+                                            <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916"/></svg>
                                         </button>
                                     @endcan
                                 </div>
@@ -173,30 +173,30 @@
         @endif
     </div>
 
-    <div class="grid gap-3 md:grid-cols-2 xl:hidden">
+    <div class="grid gap-3 md:grid-cols-2 2xl:hidden">
         @forelse ($employees as $employee)
             <article wire:key="admin-employee-mobile-{{ $employee->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start justify-between gap-2">
                     <div class="flex min-w-0 items-start gap-2">
                         @can('delete_employee')
-                            <input type="checkbox" wire:model.live="selected" value="{{ $employee->id }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih pegawai {{ $employee->name }}">
+                            <input type="checkbox" wire:model="selected" value="{{ $employee->id }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih pegawai {{ $employee->name }}">
                         @endcan
                         <div class="min-w-0">
                         <h2 class="truncate text-sm font-semibold text-slate-900">{{ $employee->name }}</h2>
-                        <p class="mt-0.5 font-mono text-[11px] text-slate-500">{{ $employee->nippam }}</p>
+                        <p class="mt-0.5 font-mono text-xs text-slate-500">{{ $employee->nippam }}</p>
                         </div>
                     </div>
                     @if ($employee->work_location_type === 'cabang')
-                        <span class="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">Cabang</span>
+                        <span class="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">Cabang</span>
                     @else
-                        <span class="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">Pusat</span>
+                        <span class="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">Pusat</span>
                     @endif
                 </div>
                 <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl bg-slate-50 px-3 py-2.5 text-xs">
-                    <div class="min-w-0"><dt class="text-[10px] uppercase tracking-wide text-slate-400">Jabatan</dt><dd class="mt-0.5 truncate text-slate-700">{{ $employee->position?->name ?? '-' }}</dd></div>
-                    <div class="min-w-0"><dt class="text-[10px] uppercase tracking-wide text-slate-400">Bagian</dt><dd class="mt-0.5 truncate text-slate-700">{{ $employee->department?->name ?? '-' }}</dd></div>
-                    <div class="min-w-0"><dt class="text-[10px] uppercase tracking-wide text-slate-400">Unit</dt><dd class="mt-0.5 truncate text-slate-700">{{ $employee->cabangUnit?->nama ?? '-' }}</dd></div>
-                    <div class="min-w-0"><dt class="text-[10px] uppercase tracking-wide text-slate-400">User</dt><dd class="mt-0.5 truncate text-slate-700">{{ $employee->user?->username ?? 'Tidak ada' }}</dd></div>
+                    <div class="min-w-0"><dt class="text-xs uppercase tracking-wide text-slate-500">Jabatan</dt><dd class="mt-0.5 truncate text-slate-700">{{ $employee->position?->name ?? '-' }}</dd></div>
+                    <div class="min-w-0"><dt class="text-xs uppercase tracking-wide text-slate-500">Bagian</dt><dd class="mt-0.5 truncate text-slate-700">{{ $employee->department?->name ?? '-' }}</dd></div>
+                    <div class="min-w-0"><dt class="text-xs uppercase tracking-wide text-slate-500">Unit</dt><dd class="mt-0.5 truncate text-slate-700">{{ $employee->cabangUnit?->nama ?? '-' }}</dd></div>
+                    <div class="min-w-0"><dt class="text-xs uppercase tracking-wide text-slate-500">User</dt><dd class="mt-0.5 truncate text-slate-700">{{ $employee->user?->username ?? 'Tidak ada' }}</dd></div>
                 </dl>
                 <div class="mt-3 flex items-center justify-end gap-1 border-t border-slate-100 pt-3">
                     <button type="button" wire:click="openView('{{ $employee->id }}')" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">Detail</button>
@@ -218,15 +218,15 @@
 
     @if ($viewing)
         <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 backdrop-blur-sm sm:items-center sm:p-4" wire:click="closeView" x-data @keydown.escape.window="$wire.closeView()">
-            <div class="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6" wire:click.stop>
+            <div class="max-h-[92dvh] w-full max-w-2xl overflow-y-auto sheet-safe-bottom rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6" wire:click.stop>
                 <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
                     <div>
-                        <p class="text-[10px] font-semibold uppercase tracking-[0.15em] text-blue-700">Detail Pegawai</p>
+                        <p class="text-xs font-semibold uppercase tracking-[0.15em] text-blue-700">Detail Pegawai</p>
                         <h2 class="mt-1 text-lg font-semibold text-slate-900">{{ $viewing->name }}</h2>
                         <p class="mt-0.5 font-mono text-xs text-slate-500">{{ $viewing->nippam }}</p>
                     </div>
-                    <button type="button" wire:click="closeView" class="rounded-lg p-2 text-slate-400 hover:bg-slate-100" aria-label="Tutup">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <button type="button" wire:click="closeView" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Tutup">
+                        <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
                 <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">

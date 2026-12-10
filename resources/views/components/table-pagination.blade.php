@@ -46,12 +46,12 @@
                 aria-label="Halaman sebelumnya"
                 class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
             >
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             </button>
 
             @foreach ($pages as $page)
                 @if ($page === '…')
-                    <span class="inline-flex h-8 w-8 items-center justify-center text-xs text-slate-400">…</span>
+                    <span class="inline-flex h-8 w-8 items-center justify-center text-xs text-slate-500">…</span>
                 @elseif ($page === $current)
                     <span aria-current="page" class="inline-flex h-8 min-w-[2rem] items-center justify-center rounded-lg bg-blue-900 px-2 text-xs font-semibold text-white shadow-sm">{{ $page }}</span>
                 @else
@@ -75,7 +75,7 @@
                 aria-label="Halaman berikutnya"
                 class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
             >
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </button>
         </div>
     </div>

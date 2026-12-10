@@ -23,6 +23,7 @@ class AssetMonitoringsIndex extends RecordIndex
             'create_route' => 'app.monitorings.create',
             'scan_route' => 'app.monitorings.scan',
             'edit_route' => 'app.monitorings.edit',
+            'delete' => true,
             'sort' => 'monitoring_date',
             'table_min_width' => 860,
             'mobile_title' => 'name',

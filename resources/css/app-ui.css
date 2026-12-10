@@ -184,6 +184,195 @@ html[data-theme="dark"] [class*="hover:text-emerald-700"]:hover { color: #6ee7b7
 html[data-theme="dark"] [class*="hover:text-rose-600"]:hover { color: #fda4af; }
 html[data-theme="dark"] [class*="hover:text-rose-700"]:hover { color: #fda4af; }
 
+/* --- Gaps closed: translucent surfaces + accent text that had no dark override --- */
+html[data-theme="dark"] [class~="bg-white/60"],
+html[data-theme="dark"] [class~="bg-white/70"],
+html[data-theme="dark"] [class~="bg-white/75"],
+html[data-theme="dark"] [class~="bg-white/80"] { background-color: rgba(15, 23, 42, 0.85); }
+
+html[data-theme="dark"] [class*="hover:bg-white"]:hover { background-color: #1e293b; }
+
+html[data-theme="dark"] [class~="bg-amber-50/70"] { background-color: rgba(245, 158, 11, 0.14); }
+html[data-theme="dark"] [class~="bg-blue-50/50"] { background-color: rgba(59, 130, 246, 0.1); }
+
+html[data-theme="dark"] .text-rose-500 { color: #fda4af; }
+html[data-theme="dark"] .text-teal-700 { color: #5eead4; }
+html[data-theme="dark"] .text-slate-300 { color: #94a3b8; }
+html[data-theme="dark"] .text-blue-100,
+html[data-theme="dark"] .text-blue-200,
+html[data-theme="dark"] .text-blue-300 { color: #bfdbfe; }
+html[data-theme="dark"] .text-emerald-300 { color: #6ee7b7; }
+html[data-theme="dark"] .text-emerald-500 { color: #34d399; }
+
+html[data-theme="dark"] .border-teal-500 { border-color: #0d9488; }
+
+/* Global focus fallback for the ~96% of buttons with no explicit focus style. */
+:where(a, button, [role="button"], summary, [tabindex]):focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+}
+
+/* Respect user motion preference (transitions/animations are used heavily). */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ==========================================================================
+   MOBILE ERGONOMICS
+   ========================================================================== */
+
+/* Stop iOS Safari from auto-zooming when a form control is focused. Safari
+   only zooms when the control's computed font-size is below 16px, so this has
+   to be an absolute value, not a rem that inherits a smaller root. */
+@media (max-width: 640px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+        line-height: 1.4;
+    }
+
+    /* Keep the visual hierarchy: the 16px base is for zoom prevention, so pull
+       the padding in slightly to stop controls looking oversized. */
+    input:not([type="checkbox"]):not([type="radio"]),
+    select {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+    }
+}
+
+/* Do not let iOS inflate text in landscape. */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/* Remove the grey flash on tap and the long-press callout on controls. */
+a,
+button,
+[role="button"],
+summary,
+label,
+input,
+select,
+textarea {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button,
+[role="button"] {
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+}
+
+/* Touch devices have no hover, so pressed state is the only feedback.
+   Scoped to hover-less pointers so desktop keeps its hover styling. */
+@media (hover: none) {
+    a:active,
+    button:active:not(:disabled),
+    [role="button"]:active,
+    summary:active {
+        opacity: 0.65;
+        transition-duration: 60ms;
+    }
+}
+
+/* ==========================================================================
+   TABLES
+   ========================================================================== */
+
+/* Horizontal scrolling that behaves on touch (momentum) and shows a slim
+   scrollbar so it is discoverable on desktop too. */
+.table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(148 163 184 / 0.55) transparent;
+}
+
+.table-scroll::-webkit-scrollbar {
+    height: 6px;
+}
+
+.table-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.table-scroll::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: rgb(148 163 184 / 0.55);
+}
+
+/* A long unbroken token (asset number, email, URL, plate) must never widen a
+   column: let it break instead of forcing the whole table to grow. */
+table th,
+table td {
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+/* Flex/grid children inside a cell default to min-width:auto, which is what
+   actually causes the overflow; reset it so `truncate` can work. */
+table td > *,
+table th > * {
+    min-width: 0;
+}
+
+/* Numbers should stay aligned and never wrap mid-value. */
+table .tabular-nums {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+html[data-theme="dark"] .table-scroll::-webkit-scrollbar-thumb {
+    background: rgb(71 85 105 / 0.8);
+}
+
+/* Bottom sheets and dialogs must clear the iPhone home indicator. */
+.sheet-safe-bottom {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+/* Tap targets: a 16px checkbox is unhittable on a phone. Keep the box visual
+   size but stretch its hit area to 44px without shifting layout.
+   NOTE: never set `position` here — a utility like `absolute` on the same
+   element (password reveal buttons) must keep working. The pseudo-element
+   is anchored to the nearest positioned ancestor instead, which for an
+   absolutely-positioned control is its own containing block. */
+.tap-target::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+}
+
+/* Only apply the hit-area shim to controls that are already positioned or are
+   laid out in normal flow; skip absolutely-positioned ones so the shim cannot
+   change their placement. */
+.tap-target:not(.absolute) {
+    position: relative;
+}
+
+/* Table rows get a comfortable height on touch so rows are not mis-tapped. */
+@media (max-width: 1023px) {
+    table td {
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+    }
+}
+
 /* Navbar profile avatar: blend the ring and status dot with the header surface. */
 .profile-avatar-ring { --tw-ring-color: #ffffff; }
 .profile-status-dot { border-color: #ffffff; }

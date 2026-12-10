@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -32,6 +33,7 @@ class AssetRequestForm extends Component
 
     private const MAX_TOTAL_QUANTITY = 250;
 
+    #[Locked]
     public ?string $recordId = null;
 
     /** @var array<string, mixed> */
@@ -44,6 +46,12 @@ class AssetRequestForm extends Component
 
     public function mount(?string $record = null): void
     {
+        // Livewire update requests bypass route middleware, so re-check here.
+        abort_unless(
+            auth()->user()?->can($record !== null ? 'update_asset::requests' : 'create_asset::requests'),
+            403,
+        );
+
         $this->recordId = $record;
 
         if ($record !== null) {

@@ -12,7 +12,25 @@ final class ImageUpload
 {
     private const MAX_SOURCE_PIXELS = 40_000_000;
 
+    /**
+     * Extensions that may be uploaded. SVG is deliberately excluded: it can
+     * carry script and would become stored XSS once served from the app origin.
+     */
+    public const ALLOWED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'];
+
     private static bool $fallbackLogged = false;
+
+    /**
+     * Extensions that can be rendered as active content by a browser and would
+     * therefore turn an upload into stored XSS when served from our origin.
+     *
+     * @var array<int, string>
+     */
+    private const BLOCKED_EXTENSIONS = [
+        'svg', 'svgz', 'html', 'htm', 'xhtml', 'shtml', 'xml', 'xsl', 'xslt',
+        'js', 'mjs', 'cjs', 'php', 'php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'phar',
+        'htaccess', 'htpasswd', 'swf', 'jar',
+    ];
 
     /**
      * Store an upload, converting raster images to compressed WebP.
@@ -25,6 +43,8 @@ final class ImageUpload
         int $maxDimension = 1920,
         int $quality = 82,
     ): string {
+        self::assertSafeUpload($file);
+
         $encoded = self::encodeWebp($file, $maxDimension, $quality);
 
         if ($encoded !== null) {
@@ -68,6 +88,8 @@ final class ImageUpload
         int $maxDimension = 1920,
         int $quality = 82,
     ): array {
+        self::assertSafeUpload($file);
+
         $encoded = self::encodeWebp($file, $maxDimension, $quality);
 
         if ($encoded === null) {
@@ -98,6 +120,40 @@ final class ImageUpload
     {
         return self::encodeWebpWithGd($file, $maxDimension, $quality)
             ?? self::encodeWebpWithImagick($file, $maxDimension, $quality);
+    }
+
+    /**
+     * Reject uploads whose name or content could be interpreted as active
+     * content by the browser (defence in depth for the public disk).
+     */
+    private static function assertSafeUpload(UploadedFile $file): void
+    {
+        $extension = strtolower($file->getClientOriginalExtension());
+
+        if (in_array($extension, self::BLOCKED_EXTENSIONS, true)) {
+            throw new RuntimeException('Jenis file ini tidak diizinkan.');
+        }
+
+        $name = strtolower($file->getClientOriginalName());
+
+        if (str_contains($name, '.php') || str_contains($name, '.htaccess')) {
+            throw new RuntimeException('Jenis file ini tidak diizinkan.');
+        }
+
+        $mime = strtolower((string) $file->getMimeType());
+
+        if (in_array($mime, [
+            'image/svg+xml',
+            'text/html',
+            'application/xhtml+xml',
+            'application/javascript',
+            'text/javascript',
+            'application/x-httpd-php',
+            'application/x-php',
+            'text/x-php',
+        ], true)) {
+            throw new RuntimeException('Jenis file ini tidak diizinkan.');
+        }
     }
 
     private static function encodeWebpWithImagick(UploadedFile $file, int $maxDimension, int $quality): ?string

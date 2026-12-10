@@ -35,13 +35,23 @@ class Login extends Component
             'password' => ['required', 'string'],
         ]);
 
+        $ipKey = 'app-login-ip:'.request()->ip();
         $throttleKey = 'app-login:'.Str::transliterate(Str::lower($this->username).'|'.request()->ip());
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+        // Two independent limiters: one slows password spraying against many
+        // accounts from a single IP, the other slows guessing on one account.
+        if (RateLimiter::tooManyAttempts($ipKey, 20) || RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = max(
+                RateLimiter::availableIn($throttleKey),
+                RateLimiter::availableIn($ipKey),
+            );
+
             throw ValidationException::withMessages([
-                'username' => 'Terlalu banyak percobaan. Coba lagi dalam '.RateLimiter::availableIn($throttleKey).' detik.',
+                'username' => 'Terlalu banyak percobaan. Coba lagi dalam '.$seconds.' detik.',
             ]);
         }
+
+        RateLimiter::hit($ipKey, 300);
 
         if (! Auth::attempt($credentials, $this->remember)) {
             RateLimiter::hit($throttleKey, 60);
@@ -64,6 +74,7 @@ class Login extends Component
         }
 
         RateLimiter::clear($throttleKey);
+        RateLimiter::clear($ipKey);
         session()->regenerate();
 
         $user->forceFill(['last_login_at' => now()])->saveQuietly();

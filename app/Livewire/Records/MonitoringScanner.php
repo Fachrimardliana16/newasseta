@@ -9,6 +9,7 @@ use App\Models\AssetMutation;
 use App\Support\MasterOptions;
 use App\Support\Wib;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -18,6 +19,7 @@ class MonitoringScanner extends Component
 {
     public string $barcodeInput = '';
 
+    #[Locked]
     public ?Asset $scannedAsset = null;
 
     public bool $showAssetInfo = false;
@@ -52,6 +54,8 @@ class MonitoringScanner extends Component
 
     public function searchAsset(): void
     {
+        abort_unless(auth()->user()?->can('create_asset::monitoring'), 403);
+
         $value = trim($this->barcodeInput);
 
         if ($value === '') {
@@ -76,6 +80,8 @@ class MonitoringScanner extends Component
 
     public function scanAssetId(string $id): void
     {
+        abort_unless(auth()->user()?->can('create_asset::monitoring'), 403);
+
         $asset = Asset::query()->find($id);
 
         if (! $asset) {

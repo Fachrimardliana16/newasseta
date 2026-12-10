@@ -7,6 +7,7 @@ use App\Models\FuelTransaction;
 use App\Models\FuelVehicle;
 use App\Support\AdminActivity;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -18,6 +19,7 @@ class VehicleShow extends Component
 {
     use WithPagination;
 
+    #[Locked]
     public FuelVehicle $vehicle;
 
     #[Url]

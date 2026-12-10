@@ -16,7 +16,7 @@
             </span>
             <div class="min-w-0">
                 <h1 class="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Laporan Facility Care</h1>
-                <p class="mt-0.5 text-sm text-slate-500">Catat pekerjaan rutin dan pengaduan fasilitas beserta lokasi, status, dan dokumentasi foto.</p>
+                <p class="hidden mt-0.5 text-sm text-slate-500 sm:block">Pekerjaan rutin dan pengaduan fasilitas.</p>
             </div>
         </div>
 
@@ -27,10 +27,10 @@
                 class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 sm:flex-none"
                 :aria-expanded="filtersOpen.toString()"
             >
-                <svg class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z"/></svg>
+                <svg aria-hidden="true" focusable="false" class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z"/></svg>
                 Filter
                 @if ($q !== '' || $status !== '')
-                    <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-900 px-1.5 text-[10px] font-bold text-white">!</span>
+                    <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-900 px-1.5 text-xs font-bold text-white">!</span>
                 @endif
             </button>
             <button
@@ -38,7 +38,7 @@
                 wire:click="openCreate"
                 class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-900 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 sm:flex-none"
             >
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                 Laporan Baru
             </button>
         </div>
@@ -46,7 +46,7 @@
 
     @if ($flashMessage !== '')
         <div class="flex items-start gap-2 rounded-xl border px-4 py-3 text-sm {{ $flashType === 'error' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700' }}">
-            <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <svg aria-hidden="true" focusable="false" class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             <span>{{ $flashMessage }}</span>
         </div>
     @endif
@@ -60,21 +60,21 @@
                         <h2 class="text-sm font-semibold text-slate-900">{{ $editingId ? 'Ubah Laporan' : 'Form Laporan' }}</h2>
                         <p class="mt-0.5 text-xs text-slate-500">{{ $editingId ? 'Perbarui detail laporan facility care.' : 'Isi detail pekerjaan facility care.' }}</p>
                     </div>
-                    <button type="button" wire:click="cancelForm" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 xl:hidden" aria-label="Tutup form">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <button type="button" wire:click="cancelForm" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 xl:hidden" aria-label="Tutup form">
+                        <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
 
                 <form wire:submit="save" class="space-y-4 px-5 py-5">
                     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
                         <div>
-                            <label for="ob-date" class="mb-1.5 block text-sm font-medium text-slate-700">Tanggal <span class="text-rose-500">*</span></label>
+                            <label for="ob-date" class="mb-1.5 block text-sm font-medium text-slate-700">Tanggal <span class="text-rose-600">*</span></label>
                             <input id="ob-date" type="date" wire:model="form.report_date" max="{{ \App\Support\Wib::now()->toDateString() }}" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                             @error('form.report_date') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                         </div>
                         @if ($canChooseOfficer)
                             <div>
-                                <label for="ob-officer" class="mb-1.5 block text-sm font-medium text-slate-700">Petugas <span class="text-rose-500">*</span></label>
+                                <label for="ob-officer" class="mb-1.5 block text-sm font-medium text-slate-700">Petugas <span class="text-rose-600">*</span></label>
                                 <select id="ob-officer" wire:model="form.officer_name" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                                     <option value="">Pilih petugas…</option>
                                     @if ($form['officer_name'] !== '' && ! $officerOptions->contains(fn ($officer) => $officer->name === $form['officer_name']))
@@ -92,12 +92,12 @@
 
                     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
                         <div>
-                            <label for="ob-location" class="mb-1.5 block text-sm font-medium text-slate-700">Lokasi <span class="text-rose-500">*</span></label>
-                            <input id="ob-location" type="text" wire:model="form.location" placeholder="Contoh: Kantor Pusat, Lantai 2" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            <label for="ob-location" class="mb-1.5 block text-sm font-medium text-slate-700">Lokasi <span class="text-rose-600">*</span></label>
+                            <input id="ob-location" type="text" wire:model="form.location" placeholder="Contoh: Kantor Pusat, Lantai 2" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                             @error('form.location') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <label for="ob-status-field" class="mb-1.5 block text-sm font-medium text-slate-700">Status <span class="text-rose-500">*</span></label>
+                            <label for="ob-status-field" class="mb-1.5 block text-sm font-medium text-slate-700">Status <span class="text-rose-600">*</span></label>
                             <select id="ob-status-field" wire:model="form.status" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                                 <option value="pending">Menunggu</option>
                                 <option value="in_progress">Dikerjakan</option>
@@ -120,7 +120,7 @@
                     </div>
 
                     <div>
-                        <label for="ob-type" class="mb-1.5 block text-sm font-medium text-slate-700">Jenis Laporan <span class="text-rose-500">*</span></label>
+                        <label for="ob-type" class="mb-1.5 block text-sm font-medium text-slate-700">Jenis Laporan <span class="text-rose-600">*</span></label>
                             <select id="ob-type" wire:model.live="form.report_type" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                                 @foreach ($reportTypes as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
@@ -141,14 +141,14 @@
                     </div>
 
                     <div>
-                        <label for="ob-task" class="mb-1.5 block text-sm font-medium text-slate-700">{{ $form['report_type'] === 'complaint' ? 'Judul Pengaduan' : 'Pekerjaan' }} <span class="text-rose-500">*</span></label>
-                        <input id="ob-task" type="text" wire:model="form.task" placeholder="Contoh: Pintu ruang meeting rusak" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        <label for="ob-task" class="mb-1.5 block text-sm font-medium text-slate-700">{{ $form['report_type'] === 'complaint' ? 'Judul Pengaduan' : 'Pekerjaan' }} <span class="text-rose-600">*</span></label>
+                        <input id="ob-task" type="text" wire:model="form.task" placeholder="Contoh: Pintu ruang meeting rusak" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                         @error('form.task') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
                         <label for="ob-description" class="mb-1.5 block text-sm font-medium text-slate-700">Keterangan</label>
-                        <textarea id="ob-description" rows="3" wire:model="form.description" placeholder="Detail pekerjaan, kendala, atau catatan tambahan…" class="block w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"></textarea>
+                        <textarea id="ob-description" rows="3" wire:model="form.description" placeholder="Detail pekerjaan, kendala, atau catatan tambahan…" class="block w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"></textarea>
                         @error('form.description') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
@@ -158,8 +158,8 @@
                             <div class="mb-2 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2">
                                 <img src="{{ $photo->temporaryUrl() }}" alt="Pratinjau foto" class="h-14 w-14 rounded-lg object-cover">
                                 <span class="min-w-0 flex-1 truncate text-xs text-slate-600">{{ $photo->getClientOriginalName() }}</span>
-                                <button type="button" wire:click="$set('photo', null)" class="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-rose-600" aria-label="Hapus foto">
-                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                <button type="button" wire:click="$set('photo', null)" class="rounded-lg p-1.5 text-slate-500 hover:bg-white hover:text-rose-600" aria-label="Hapus foto">
+                                    <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                                 </button>
                             </div>
                         @elseif ($editingPhotoUrl)
@@ -177,7 +177,7 @@
                     <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
                         <button type="button" wire:click="cancelForm" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Batal</button>
                         <button type="submit" wire:loading.attr="disabled" wire:target="save,photo" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60">
-                            <svg wire:loading.remove wire:target="save" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                            <svg aria-hidden="true" focusable="false" wire:loading.remove wire:target="save" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                             <span wire:loading.remove wire:target="save">Simpan</span>
                             <span wire:loading wire:target="save">Menyimpan…</span>
                         </button>
@@ -192,8 +192,8 @@
                     <div>
                         <label for="ob-search" class="mb-1.5 block text-xs font-semibold text-slate-600">Cari</label>
                         <div class="relative">
-                            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
-                            <input id="ob-search" type="search" wire:model.live.debounce.300ms="q" placeholder="Petugas, lokasi, atau pekerjaan…" class="block w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            <svg aria-hidden="true" focusable="false" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                            <input id="ob-search" type="search" wire:model.live.debounce.300ms="q" placeholder="Petugas, lokasi, atau pekerjaan…" class="block w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                         </div>
                     </div>
                     <div>
@@ -233,7 +233,7 @@
                         </select>
                     </div>
                     <button type="button" wire:click="resetFilters" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992V4.356M2.985 19.644v-4.992h4.992m0 0a8.25 8.25 0 0013.803-3.66m-18.56 1.008a8.25 8.25 0 0113.803-3.66"/></svg>
+                        <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992V4.356M2.985 19.644v-4.992h4.992m0 0a8.25 8.25 0 0013.803-3.66m-18.56 1.008a8.25 8.25 0 0113.803-3.66"/></svg>
                         Reset
                     </button>
                 </div>
@@ -251,12 +251,12 @@
                 </div>
             @endif
 
-            <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm xl:block">
-                <div class="relative w-full overflow-x-auto">
-                    <table class="w-full min-w-[730px] table-fixed text-left text-sm">
-                        <thead class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+            <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm 2xl:block">
+                <div class="table-scroll relative w-full">
+                    <table class="w-full min-w-[780px] table-fixed text-left text-sm">
+                        <thead class="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
                             <tr>
-                                <th scope="col" class="w-10 px-3 py-3"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage && count($selected) === count($pageIds)) title="Pilih semua di halaman ini" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500"></th>
+                                <th scope="col" class="w-10 px-3 py-3"><label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage && count($selected) === count($pageIds)) title="Pilih semua di halaman ini" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500"></label></th>
                                 <th scope="col" class="w-[95px] px-4 py-3"><button type="button" wire:click="sortBy('report_date')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Tanggal @if ($sort === 'report_date')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                                 <th scope="col" class="w-[140px] px-4 py-3"><button type="button" wire:click="sortBy('officer_name')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Petugas @if ($sort === 'officer_name')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                                 <th scope="col" class="px-4 py-3"><button type="button" wire:click="sortBy('task')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Pekerjaan @if ($sort === 'task')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
@@ -275,7 +275,7 @@
                                     </td>
                                     <td class="px-4 py-3 align-top text-xs text-slate-500">
                                         <span class="font-semibold text-slate-700">{{ $report->report_date?->translatedFormat('d M Y') }}</span>
-                                        <span class="mt-0.5 block text-[11px] text-slate-400">{{ $report->created_at?->diffForHumans() }}</span>
+                                        <span class="mt-0.5 block text-xs text-slate-500">{{ $report->created_at?->diffForHumans() }}</span>
                                     </td>
                                     <td class="px-4 py-3 align-top">
                                         <span class="block truncate font-medium text-slate-900" title="{{ $report->officer_name }}">{{ $report->officer_name }}</span>
@@ -289,9 +289,9 @@
                                             @endif
                                             <div class="min-w-0">
                                                 <div class="flex flex-wrap items-center gap-1.5">
-                                                    <span class="rounded-full px-1.5 py-0.5 text-[10px] font-semibold ring-1 ring-inset {{ $report->report_type === 'complaint' ? 'bg-rose-50 text-rose-700 ring-rose-200' : 'bg-blue-50 text-blue-700 ring-blue-200' }}">{{ $report->report_type === 'complaint' ? 'Pengaduan' : 'Pekerjaan' }}</span>
+                                                    <span class="rounded-full px-1.5 py-0.5 text-xs font-semibold ring-1 ring-inset {{ $report->report_type === 'complaint' ? 'bg-rose-50 text-rose-700 ring-rose-200' : 'bg-blue-50 text-blue-700 ring-blue-200' }}">{{ $report->report_type === 'complaint' ? 'Pengaduan' : 'Pekerjaan' }}</span>
                                                     @if ($report->category)
-                                                        <span class="text-[10px] font-medium text-slate-500">{{ $categories[$report->category] ?? $report->category }}</span>
+                                                        <span class="text-xs font-medium text-slate-500">{{ $categories[$report->category] ?? $report->category }}</span>
                                                     @endif
                                                 </div>
                                                 <p class="mt-0.5 truncate font-medium text-slate-900" title="{{ $report->task }}">{{ $report->task }}</p>
@@ -308,24 +308,24 @@
                                         @if ($report->assignee)
                                             <span class="font-medium text-slate-800">{{ $report->assignee->name }}</span>
                                         @else
-                                            <span class="text-slate-400">Belum ditugaskan</span>
+                                            <span class="text-slate-500">Belum ditugaskan</span>
                                         @endif
                                     </td>
                                     <td class="px-4 py-3 align-top">
-                                        <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset {{ $meta['classes'] }}">{{ $meta['label'] }}</span>
+                                        <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset {{ $meta['classes'] }}">{{ $meta['label'] }}</span>
                                     </td>
                                     <td class="px-4 py-3 align-top">
                                         <div class="flex items-center justify-end gap-1">
                                             @if (auth()->user() && $report->canBeCompletedBy(auth()->user()))
-                                                <button type="button" wire:click="complete('{{ $report->id }}')" wire:confirm="Tandai laporan ini selesai?" class="rounded-lg p-1.5 text-emerald-600 transition hover:bg-emerald-50 hover:text-emerald-700" title="Selesaikan laporan" aria-label="Selesaikan laporan {{ $report->task }}">
-                                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+                                                <button type="button" wire:click="complete('{{ $report->id }}')" wire:confirm="Tandai laporan ini selesai?" class="rounded-lg p-1.5 text-emerald-700 transition hover:bg-emerald-50 hover:text-emerald-700" title="Selesaikan laporan" aria-label="Selesaikan laporan {{ $report->task }}">
+                                                    <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
                                                 </button>
                                             @endif
-                                            <button type="button" wire:click="openEdit('{{ $report->id }}')" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-blue-50 hover:text-blue-700" title="Ubah laporan" aria-label="Ubah laporan {{ $report->task }}">
-                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/></svg>
+                                            <button type="button" wire:click="openEdit('{{ $report->id }}')" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-blue-50 hover:text-blue-700" title="Ubah laporan" aria-label="Ubah laporan {{ $report->task }}">
+                                                <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/></svg>
                                             </button>
-                                            <button type="button" wire:click="delete('{{ $report->id }}')" wire:confirm="Hapus laporan ini?" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus laporan" aria-label="Hapus laporan {{ $report->task }}">
-                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916"/></svg>
+                                            <button type="button" wire:click="delete('{{ $report->id }}')" wire:confirm="Hapus laporan ini?" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus laporan" aria-label="Hapus laporan {{ $report->task }}">
+                                                <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916"/></svg>
                                             </button>
                                         </div>
                                     </td>
@@ -333,8 +333,8 @@
                             @empty
                                 <tr>
                                     <td colspan="8" class="px-4 py-14 text-center">
-                                        <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-                                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                        <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                                            <svg aria-hidden="true" focusable="false" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                         </span>
                                         <p class="mt-3 text-sm font-semibold text-slate-700">Belum ada laporan</p>
                                         <p class="mt-1 text-xs text-slate-500">Buat laporan facility care pertama Anda.</p>
@@ -351,7 +351,7 @@
                 @endif
             </div>
 
-            <div class="grid gap-3 md:grid-cols-2 xl:hidden">
+            <div class="grid gap-3 md:grid-cols-2 2xl:hidden">
                 @forelse ($reports as $report)
                     @php $meta = $statusMeta[$report->status] ?? ['label' => $report->status, 'classes' => 'bg-slate-100 text-slate-600 ring-slate-200']; @endphp
                     <article wire:key="ob-mobile-{{ $report->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -363,24 +363,24 @@
                                     </a>
                                 @else
                                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-800">
-                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                        <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                     </span>
                                 @endif
                                 <div class="min-w-0">
                                     <h2 class="truncate text-sm font-semibold text-slate-900">{{ $report->task }}</h2>
                                     <p class="mt-0.5 truncate text-xs text-slate-500">{{ $report->officer_name }} · {{ $report->report_date?->translatedFormat('d M Y') }}</p>
-                                    <p class="mt-0.5 truncate text-[11px] text-slate-500">Ditugaskan: {{ $report->assignee?->name ?? 'Belum ditugaskan' }}</p>
+                                    <p class="mt-0.5 truncate text-xs text-slate-500">Ditugaskan: {{ $report->assignee?->name ?? 'Belum ditugaskan' }}</p>
                                     <div class="mt-1 flex flex-wrap items-center gap-1">
-                                        <span class="rounded-full px-1.5 py-0.5 text-[10px] font-semibold ring-1 ring-inset {{ $report->report_type === 'complaint' ? 'bg-rose-50 text-rose-700 ring-rose-200' : 'bg-blue-50 text-blue-700 ring-blue-200' }}">{{ $report->report_type === 'complaint' ? 'Pengaduan' : 'Pekerjaan' }}</span>
+                                        <span class="rounded-full px-1.5 py-0.5 text-xs font-semibold ring-1 ring-inset {{ $report->report_type === 'complaint' ? 'bg-rose-50 text-rose-700 ring-rose-200' : 'bg-blue-50 text-blue-700 ring-blue-200' }}">{{ $report->report_type === 'complaint' ? 'Pengaduan' : 'Pekerjaan' }}</span>
                                         @if ($report->category)
-                                            <span class="text-[10px] font-medium text-slate-500">{{ $categories[$report->category] ?? $report->category }}</span>
+                                            <span class="text-xs font-medium text-slate-500">{{ $categories[$report->category] ?? $report->category }}</span>
                                         @endif
                                     </div>
                                 </div>
                             </div>
                             <div class="flex shrink-0 items-center gap-2">
                                 <input type="checkbox" value="{{ $report->id }}" wire:model.live="selected" aria-label="Pilih laporan {{ $report->task }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
-                                <span class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset {{ $meta['classes'] }}">{{ $meta['label'] }}</span>
+                                <span class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset {{ $meta['classes'] }}">{{ $meta['label'] }}</span>
                             </div>
                         </div>
 
@@ -390,20 +390,20 @@
 
                         <div class="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
                             <p class="flex min-w-0 items-center gap-1.5 text-xs text-slate-500">
-                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+                                <svg aria-hidden="true" focusable="false" class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
                                 <span class="truncate">{{ $report->location }}</span>
                             </p>
                             <div class="flex shrink-0 items-center gap-1">
                                 @if (auth()->user() && $report->canBeCompletedBy(auth()->user()))
-                                    <button type="button" wire:click="complete('{{ $report->id }}')" wire:confirm="Tandai laporan ini selesai?" class="rounded-lg p-2 text-emerald-600 transition hover:bg-emerald-50 hover:text-emerald-700" aria-label="Selesaikan laporan {{ $report->task }}">
-                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+                                    <button type="button" wire:click="complete('{{ $report->id }}')" wire:confirm="Tandai laporan ini selesai?" class="rounded-lg p-2 text-emerald-700 transition hover:bg-emerald-50 hover:text-emerald-700" aria-label="Selesaikan laporan {{ $report->task }}">
+                                        <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
                                     </button>
                                 @endif
                                 <button type="button" wire:click="openEdit('{{ $report->id }}')" class="rounded-lg p-2 text-slate-500 transition hover:bg-blue-50 hover:text-blue-700" aria-label="Ubah laporan {{ $report->task }}">
-                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/></svg>
+                                    <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/></svg>
                                 </button>
                                 <button type="button" wire:click="delete('{{ $report->id }}')" wire:confirm="Hapus laporan ini?" class="rounded-lg p-2 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" aria-label="Hapus laporan {{ $report->task }}">
-                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916"/></svg>
+                                    <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916"/></svg>
                                 </button>
                             </div>
                         </div>

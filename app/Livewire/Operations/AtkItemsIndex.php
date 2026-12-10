@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -43,6 +44,7 @@ class AtkItemsIndex extends Component
 
     public bool $showModal = false;
 
+    #[Locked]
     public ?string $editingId = null;
 
     /** @var array<string, mixed> */
@@ -69,6 +71,8 @@ class AtkItemsIndex extends Component
 
     public function mount(): void
     {
+        abort_unless(auth()->user()?->can('view_any_atk'), 403);
+
         $this->resetItemForm();
         $this->resetUsageForm();
     }
@@ -138,6 +142,8 @@ class AtkItemsIndex extends Component
 
     public function openCreate(): void
     {
+        abort_unless(auth()->user()?->can('create_atk'), 403);
+
         $this->resetItemForm();
         $this->flashMessage = '';
         $this->showModal = true;
@@ -145,6 +151,8 @@ class AtkItemsIndex extends Component
 
     public function openEdit(string $id): void
     {
+        abort_unless(auth()->user()?->can('update_atk'), 403);
+
         $item = AtkItem::query()->findOrFail($id);
 
         $this->editingId = $item->id;
@@ -172,13 +180,15 @@ class AtkItemsIndex extends Component
     {
         $isEditing = $this->editingId !== null;
 
+        abort_unless(auth()->user()?->can($isEditing ? 'update_atk' : 'create_atk'), 403);
+
         $validated = $this->validate([
             'form.name' => ['required', 'string', 'max:255', Rule::unique('atk_items', 'name')->ignore($this->editingId)],
             'form.category' => ['nullable', 'string', 'max:100'],
             'form.unit' => ['required', 'string', 'max:20'],
             'form.stock' => ['required', 'integer', 'min:0', 'max:1000000'],
             'form.min_stock' => ['required', 'integer', 'min:0', 'max:1000000'],
-            'form.price' => ['required', 'numeric', 'min:0', 'max:9999999999999'],
+            'form.price' => ['required', 'bail', 'safe_numeric', 'numeric', 'min:0', 'max:9999999999999'],
             'form.notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
@@ -215,6 +225,8 @@ class AtkItemsIndex extends Component
 
     public function delete(string $id): void
     {
+        abort_unless(auth()->user()?->can('delete_atk'), 403);
+
         $item = AtkItem::query()->findOrFail($id);
 
         $item->movements()
@@ -254,6 +266,8 @@ class AtkItemsIndex extends Component
 
     public function saveUsage(): void
     {
+        abort_unless(auth()->user()?->can('create_atk'), 403);
+
         $validated = $this->validate([
             'usageForm.atk_item_id' => ['required', 'uuid', Rule::exists('atk_items', 'id')],
             'usageForm.quantity' => ['required', 'integer', 'min:1', 'max:1000000'],
@@ -311,6 +325,8 @@ class AtkItemsIndex extends Component
 
     public function render()
     {
+        abort_unless(auth()->user()?->can('view_any_atk'), 403);
+
         $lowStockThreshold = (int) app(GeneralSettings::class)->atk_low_stock_threshold;
 
         $query = AtkItem::query()

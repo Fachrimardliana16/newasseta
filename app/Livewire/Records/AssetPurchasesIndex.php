@@ -12,6 +12,35 @@ use Livewire\Attributes\Title;
 #[Title('Pembelian Barang')]
 class AssetPurchasesIndex extends RecordIndex
 {
+    public function delete(string $id): void
+    {
+        abort_unless(auth()->user()?->can('delete_asset::purchase'), 403);
+
+        /** @var AssetRequests $record */
+        $record = $this->scopedQuery()->findOrFail($id);
+
+        if ($record->purchases()->exists()) {
+            $this->notify('Data tidak bisa dihapus karena sudah memiliki data pembelian.', 'error');
+
+            return;
+        }
+
+        $record->delete();
+        $this->notify('Data berhasil dihapus.');
+    }
+
+    protected function deleteForBulk($record): bool
+    {
+        /** @var AssetRequests $record */
+        if ($record->purchases()->exists()) {
+            return false;
+        }
+
+        $record->delete();
+
+        return true;
+    }
+
     protected function statsForQuery(Builder $query): array
     {
         $row = (clone $query)
@@ -44,6 +73,7 @@ class AssetPurchasesIndex extends RecordIndex
             'permission' => 'asset::purchase',
             'process_route' => 'app.purchases.process',
             'detail_route' => 'app.requests.show',
+            'delete' => true,
             'process_allowed_statuses' => ['pending', 'in_progress'],
             'process_requires_approval' => true,
             'report' => [

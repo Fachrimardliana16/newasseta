@@ -30,7 +30,9 @@ class AssetRequestsIndex extends RecordIndex
     {
         abort_unless(auth()->user()?->can('delete_asset::requests'), 403);
 
-        $request = AssetRequests::query()->findOrFail($id);
+        $request = AssetRequests::query()
+            ->visibleTo(auth()->user())
+            ->findOrFail($id);
 
         if ($request->purchases()->exists()) {
             $this->notify('Permintaan tidak bisa dihapus karena sudah memiliki data pembelian.', 'error');
@@ -66,7 +68,9 @@ class AssetRequestsIndex extends RecordIndex
             return;
         }
 
-        $request = AssetRequests::query()->findOrFail($this->deletingId);
+        $request = AssetRequests::query()
+            ->visibleTo(auth()->user())
+            ->findOrFail($this->deletingId);
 
         if ($request->purchases()->exists()) {
             $this->cancelDelete();

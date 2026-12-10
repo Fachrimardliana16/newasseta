@@ -1,17 +1,17 @@
 <div class="mx-auto max-w-4xl space-y-5">
     <div>
         <a href="{{ route('app.requests.index') }}" wire:navigate class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             Kembali ke Permintaan Barang
         </a>
         <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">Persetujuan Permintaan</h1>
-        <p class="mt-1 text-sm text-slate-500">Lengkapi lima tahap persetujuan sebelum permintaan dapat diproses sebagai pembelian.</p>
+        <p class="hidden mt-1 text-sm text-slate-500 sm:block">Lima tahap persetujuan sebelum diproses.</p>
     </div>
 
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div class="min-w-0">
-                <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">{{ $request->document_number }}</p>
+                <p class="text-xs font-semibold uppercase tracking-widest text-slate-500">{{ $request->document_number }}</p>
                 <h2 class="mt-1 text-lg font-semibold text-slate-900">{{ $request->requestedBy?->name ?? $request->department?->name ?? 'Permintaan Barang' }}</h2>
                 <p class="mt-1 text-sm text-slate-500">{{ $request->date?->format('d M Y') }} · {{ $request->total_items }} jenis · {{ $request->total_quantity }} unit</p>
             </div>
@@ -34,7 +34,7 @@
                         <input type="checkbox" wire:model="approvals.{{ $field }}" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
                         <span class="min-w-0">
                             <span class="block text-sm font-medium text-slate-800">{{ $label }}</span>
-                            <span class="mt-0.5 block text-[11px] text-slate-500">Persetujuan tahap {{ strtolower($label) }}.</span>
+                            <span class="mt-0.5 block text-xs text-slate-500">Persetujuan tahap {{ strtolower($label) }}.</span>
                         </span>
                     </label>
                 @endforeach

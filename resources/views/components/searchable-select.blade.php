@@ -54,8 +54,8 @@
         @disabled($disabled)
         class="{{ $buttonSizing }} flex w-full items-center justify-between gap-2 border bg-white text-left text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 {{ $invalid ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300' }}"
     >
-        <span class="min-w-0 truncate {{ $selectedLabel === '' ? 'text-slate-400' : 'font-medium text-slate-800' }}" x-text="selectedLabel || placeholder">{{ $selectedLabel ?: $placeholder }}</span>
-        <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform" :class="{ 'rotate-180': open }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+        <span class="min-w-0 truncate {{ $selectedLabel === '' ? 'text-slate-500' : 'font-medium text-slate-800' }}" x-text="selectedLabel || placeholder">{{ $selectedLabel ?: $placeholder }}</span>
+        <svg class="h-4 w-4 shrink-0 text-slate-500 transition-transform" :class="{ 'rotate-180': open }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
     </button>
 
     <div
@@ -66,7 +66,7 @@
     >
         <div class="border-b border-slate-100 p-2">
             <div class="relative">
-                <svg class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                <svg class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
                 <input
                     x-ref="searchInput"
                     x-model="search"
