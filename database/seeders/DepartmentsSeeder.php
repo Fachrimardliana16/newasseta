@@ -31,6 +31,7 @@ class DepartmentsSeeder extends Seeder
             ['name' => 'Cabang Ardi Lawet', 'desc' => ''],
             ['name' => 'Cabang Jendral Soedirman', 'desc' => ''],
             ['name' => 'Cabang Goentoer Djarjono', 'desc' => ''],
+            ['name' => 'Unit AMDK', 'desc' => ''],
 
         ];
 

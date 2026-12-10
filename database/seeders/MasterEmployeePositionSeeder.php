@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\MasterEmployeePosition;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 class MasterEmployeePositionSeeder extends Seeder
 {
@@ -37,6 +36,14 @@ class MasterEmployeePositionSeeder extends Seeder
             [
                 'name' => 'Direksi',
                 'desc' => 'Jajaran direksi perusahaan',
+            ],
+            [
+                'name' => 'Kepala Seksi',
+                'desc' => 'Kepala seksi/koordinator seksi',
+            ],
+            [
+                'name' => 'Manajer',
+                'desc' => 'Manajer',
             ],
         ];
 

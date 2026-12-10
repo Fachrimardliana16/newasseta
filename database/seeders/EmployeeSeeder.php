@@ -4,8 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\Employee;
 use App\Models\MasterDepartments;
-use App\Models\MasterSubDepartments;
 use App\Models\MasterEmployeePosition;
+use App\Models\MasterSubDepartments;
 use App\Support\MasterOptions;
 use Illuminate\Database\Seeder;
 
@@ -22,42 +22,42 @@ class EmployeeSeeder extends Seeder
         $keuanganDepartment = MasterDepartments::where('name', 'Bagian Keuangan')->first();
         $teknikDepartment = MasterDepartments::where('name', 'Bagian Teknik')->first();
         $spiDepartment = MasterDepartments::where('name', 'Bagian SPI')->first();
-        //cabang
+        // cabang
         $jensoedDepartment = MasterDepartments::where('name', 'Cabang Jendral Soedirman')->first();
         $usmanJanatinDepartment = MasterDepartments::where('name', 'Cabang Usman Janatin')->first();
         $ardilawetDepartment = MasterDepartments::where('name', 'Cabang Ardi Lawet')->first();
         $goentoerDjarjonoDepartment = MasterDepartments::where('name', 'Cabang Goentoer Djarjono')->first();
         $kotaBanggaDepartment = MasterDepartments::where('name', 'Cabang Kota Bangga')->first();
-        //unit
+        $amdkDepartment = MasterDepartments::where('name', 'Unit AMDK')->first();
+        // unit
         $unitkemangkonDepartment = MasterDepartments::where('name', 'Unit IKK Kemangkon')->first();
         $unitbukatejaDepartment = MasterDepartments::where('name', 'Unit IKK Bukateja')->first();
         $unitkarangrejaDepartment = MasterDepartments::where('name', 'Unit IKK Karangreja')->first();
         $unitrembangDepartment = MasterDepartments::where('name', 'Unit IKK Rembang')->first();
 
         // Get or create default sub department
-        //keuangan sub bagian
+        // keuangan sub bagian
         $gudangSubDepartment = MasterSubDepartments::where('name', 'Sub Bagian Gudang')->first();
         $verifikasiPembukuanSubDepartment = MasterSubDepartments::where('name', 'Sub Bagian Verifikasi Pembukuan')->first();
         $anggaranPendapatanSubDepartment = MasterSubDepartments::where('name', 'Sub Bagian Anggaran dan Pendapatan')->first();
 
-        //umum sub bagian
+        // umum sub bagian
         $kepegawaianSubDepartment = MasterSubDepartments::where('name', 'Sub Bagian Kepegawaian')->first();
         $kerumahTanggaanSubDepartment = MasterSubDepartments::where('name', 'Sub Bagian Kerumah Tanggaan')->first();
         $itSubDepartment = MasterSubDepartments::where('name', 'Sub Bagian Informasi Teknologi')->first();
         $kesekretariatanArsipSubDepartment = MasterSubDepartments::where('name', 'Sub Bagian Kesekertariatan dan Arsip')->first();
         $hukumHumasSubDepartment = MasterSubDepartments::where('name', 'Sub Bagian Hukum dan Humas')->first();
 
-        //teknik sub bagian
+        // teknik sub bagian
         $gisNrwSubDepartment = MasterSubDepartments::where('name', 'Sub Bagian GIS dan NRW')->first();
         $perencanaanLitbangSubDepartment = MasterSubDepartments::where('name', 'Sub Bagian Perencanaan dan Litbang')->first();
         $transmisiDistribusiSubDepartment = MasterSubDepartments::where('name', 'Sub Bagian Transmisi dan Distribusi')->first();
         $produksiSubDepartment = MasterSubDepartments::where('name', 'Sub Bagian Produksi')->first();
 
-        //hublang sub bagian
+        // hublang sub bagian
         $pemasaranSubDepartment = MasterSubDepartments::where('name', 'Sub Bagian Pemasaran')->first();
         $pelayananLanggananSubDepartment = MasterSubDepartments::where('name', 'Sub Bagian Pelayanan Langganan')->first();
         $bacaMeterSubDepartment = MasterSubDepartments::where('name', 'Sub Bagian Baca Meter')->first();
-
 
         // Get positions
         $staffPosition = MasterEmployeePosition::where('name', 'Staff')->first();
@@ -500,6 +500,186 @@ class EmployeeSeeder extends Seeder
                 'email' => 'tur@pdampurbalingga.co.id',
             ],
         ];
+
+        $kasiPosition = MasterEmployeePosition::where('name', 'Kepala Seksi')->first();
+        $manajerPosition = MasterEmployeePosition::where('name', 'Manajer')->first();
+
+        // Daftar pegawai tambahan: [nama, kunci jabatan, kunci bagian].
+        $additionalEmployees = [
+            ['ADI SUSANA', 'staff', 'ardi_lawet'],
+            ['AFIA WIDODO', 'staff', 'ardi_lawet'],
+            ['AFIF FATKUROHMAN', 'staff', 'goentoer'],
+            ['AFIF RIYADI', 'staff', 'jendral'],
+            ['AJI PURWANTO', 'kasi', 'usman'],
+            ['ANAS SUMARYO', 'kasi', 'goentoer'],
+            ['ANDIKA ANJAS PRASETYO', 'staff', 'teknik'],
+            ['ANDRI FADILAH RAHMAN', 'staff', 'unit_karangreja'],
+            ['ANGGORO BAYU A', 'staff', 'umum'],
+            ['ARDIN FERNANDA', 'staff', 'teknik'],
+            ['ARINA HUDANA SANI', 'staff', 'umum'],
+            ['AULIA ALFI MA\'RUF', 'staff', 'umum'],
+            ['AYUDIA KANTHI L', 'kasi', 'teknik'],
+            ['BAGUS WIJAYA DWIASMARA', 'kasi', 'jendral'],
+            ['BAYU SAFARGI', 'staff', 'kota_bangga'],
+            ['BOEDI HAPSARI', 'staff', 'ardi_lawet'],
+            ['CANDRA RADITYA', 'staff', 'teknik'],
+            ['DAMAMI', 'staff', 'umum'],
+            ['DHEA OKTAFIANI RINTIARUM', 'staff', 'keuangan'],
+            ['DIAN ISLAMI SEPTIANA PURBA', 'staff', 'umum'],
+            ['DIMAS PANDU DEWANTO', 'staff', 'hublang'],
+            ['EKA SETIAWAN', 'staff', 'umum'],
+            ['EKO RUDI PRIYANTO', 'staff', 'kota_bangga'],
+            ['EKO SUTIKNO', 'staff', 'kota_bangga'],
+            ['EKO WIDIARTO', 'staff', 'teknik'],
+            ['EKO WIGIANTORO', 'staff', 'ardi_lawet'],
+            ['ELAN MUKTI ZAIN', 'staff', 'unit_kemangkon'],
+            ['ENDRO PURWOKO', 'kasubag', 'teknik'],
+            ['ERDIONO', 'staff', 'unit_rembang'],
+            ['FACHRI MARDLIANA', 'staff', 'umum'],
+            ['FAJAR HIDAYAT', 'staff', 'hublang'],
+            ['FATHUN', 'staff', 'teknik'],
+            ['FITRIA YULIANI', 'kasi', 'kota_bangga'],
+            ['GALIH PRASETIA RISANDI', 'staff', 'jendral'],
+            ['GESIT VEMPY SAISNA', 'staff', 'teknik'],
+            ['HANI FAHYUDI', 'staff', 'kota_bangga'],
+            ['HARI SIAM MULYANA', 'staff', 'kota_bangga'],
+            ['HARYANTO', 'staff', 'ardi_lawet'],
+            ['HENDRA PRAMONO', 'staff', 'unit_kemangkon'],
+            ['HENDRO PUJATNO', 'none', 'none'],
+            ['HENI MUNFAHIDAH R.', 'staff', 'jendral'],
+            ['HERI PURNOMO', 'staff', 'kota_bangga'],
+            ['HERMAN', 'staff', 'goentoer'],
+            ['IHSAN CAHYO PURNOMO', 'staff', 'teknik'],
+            ['IKSANTO', 'staff', 'kota_bangga'],
+            ['IMAM RAKHMANTO', 'staff', 'teknik'],
+            ['INDRA KUSUMA', 'staff', 'umum'],
+            ['INDRA SETIAWAN', 'staff', 'hublang'],
+            ['IVAN YULIAN', 'staff', 'usman'],
+            ['JANITRA RIFKI FADILLAH', 'staff', 'kota_bangga'],
+            ['JANUAR RESTU SAPUTRA', 'staff', 'jendral'],
+            ['JODIE KURNIAWAN', 'staff', 'hublang'],
+            ['KARSONO', 'staff', 'goentoer'],
+            ['KIRMAN', 'staff', 'teknik'],
+            ['KURNIA NIKEN', 'staff', 'teknik'],
+            ['LULU KAMALINDA', 'none', 'none'],
+            ['M.MANSYUR KHOLIQ', 'kasubag', 'umum'],
+            ['MAR\'IS AMRULAH', 'kasi', 'ardi_lawet'],
+            ['MEIRZA ARIEF KURNIAWAN', 'staff', 'teknik'],
+            ['MOCHAMAD FAIZAL', 'staff', 'umum'],
+            ['MUHAMMAD MAFTUH IQBAL', 'staff', 'jendral'],
+            ['MUNGINSIDI', 'staff', 'teknik'],
+            ['NAUFAL AULIA NUR FADILLA', 'staff', 'hublang'],
+            ['NAUFAL HAKIM', 'staff', 'hublang'],
+            ['NIKI NUR AFIANI', 'staff', 'umum'],
+            ['NOVAN AGUS', 'staff', 'kota_bangga'],
+            ['NUGRO SARTONO', 'staff', 'keuangan'],
+            ['NURKHOLIS', 'staff', 'hublang'],
+            ['PARYOTO', 'staff', 'unit_bukateja'],
+            ['PONIDI', 'staff', 'goentoer'],
+            ['PRATIKNO', 'staff', 'teknik'],
+            ['PRIAGUNG WICAKSONO', 'staff', 'spi'],
+            ['PRIYONO', 'staff', 'kota_bangga'],
+            ['PUPUT FILANDO PRABANDARI', 'staff', 'kota_bangga'],
+            ['PURWANTO', 'staff', 'usman'],
+            ['RAKHMANTO(A)', 'kasi', 'ardi_lawet'],
+            ['RAKUM', 'kasi', 'usman'],
+            ['RAMIDIN', 'none', 'none'],
+            ['RANDY MEIRISKA LEKSONO A', 'staff', 'keuangan'],
+            ['RICA DWI UTAMI PUTRI', 'staff', 'kota_bangga'],
+            ['RINO', 'staff', 'usman'],
+            ['RIYADI(IKK Kutasari)', 'staff', 'ardi_lawet'],
+            ['RIZALDI PRADANA KURNIAWAN', 'staff', 'teknik'],
+            ['RIZQO FADILAH', 'staff', 'hublang'],
+            ['ROFID ALWAN BUDIANTO', 'staff', 'umum'],
+            ['SAJIMAN', 'staff', 'umum'],
+            ['SANTOSA', 'kasubag', 'teknik'],
+            ['SATOTO YOGANDONO,S.H.', 'staff', 'spi'],
+            ['SATRIA ADI NUGROHO', 'staff', 'teknik'],
+            ['SECHAN', 'kasi', 'kota_bangga'],
+            ['SETIAWAN', 'staff', 'jendral'],
+            ['SETIAWAN AJI P', 'staff', 'teknik'],
+            ['SISWANTO', 'staff', 'teknik'],
+            ['SLAMET (SUMBER-SL)', 'staff', 'teknik'],
+            ['SLAMET AGIL SETIAWAN', 'staff', 'umum'],
+            ['SLAMET PRIYONO', 'staff', 'jendral'],
+            ['SLAMET SUBEKTI', 'staff', 'teknik'],
+            ['SODIKIN', 'staff', 'keuangan'],
+            ['SOLEH ALIFA', 'staff', 'usman'],
+            ['SOPAN WINARDI', 'staff', 'ardi_lawet'],
+            ['SUBARMAN', 'staff', 'kota_bangga'],
+            ['SUGI ASTUTI', 'staff', 'umum'],
+            ['SUGIMAN', 'staff', 'jendral'],
+            ['SUHONO', 'staff', 'kota_bangga'],
+            ['SUJATNO', 'staff', 'teknik'],
+            ['SULISTIYONO', 'kasi', 'goentoer'],
+            ['SURYADI', 'staff', 'umum'],
+            ['SUTARYO', 'staff', 'kota_bangga'],
+            ['SUTOYO', 'kasi', 'jendral'],
+            ['SUWAHNAN', 'staff', 'unit_rembang'],
+            ['SUYADI', 'staff', 'kota_bangga'],
+            ['TRI SETIAWAN', 'staff', 'keuangan'],
+            ['TRIANA NURLAELI', 'staff', 'umum'],
+            ['TRIONO (B)(Teknik)', 'staff', 'kota_bangga'],
+            ['USHIANA DEVI', 'staff', 'keuangan'],
+            ['UTOMO RIZKY ADIPUTRA', 'staff', 'keuangan'],
+            ['WAHYUNINGTYAS PRAWITASARI', 'staff', 'umum'],
+            ['WEBY DWI ARYA KUSUMA', 'kasubag', 'keuangan'],
+            ['WIDYAKA RAMADHANU', 'staff', 'hublang'],
+            ['WILDAN NURUL', 'staff', 'keuangan'],
+            ['WIRATMOKO', 'staff', 'unit_bukateja'],
+            ['WISNU KRISMIANTO', 'staff', 'keuangan'],
+            ['YULIANTO,SE', 'manajer', 'unit_amdk'],
+        ];
+
+        $positionLookup = [
+            'staff' => $staffPosition,
+            'kasubag' => $kasubagPosition,
+            'kabag' => $kabagPosition,
+            'kanit' => $kanitPosition,
+            'kacab' => $kacabPosition,
+            'direksi' => $direksiPosition,
+            'kasi' => $kasiPosition,
+            'manajer' => $manajerPosition,
+            'none' => null,
+        ];
+
+        $departmentLookup = [
+            'ardi_lawet' => $ardilawetDepartment,
+            'hublang' => $hublangDepartment,
+            'goentoer' => $goentoerDjarjonoDepartment,
+            'jendral' => $jensoedDepartment,
+            'usman' => $usmanJanatinDepartment,
+            'teknik' => $teknikDepartment,
+            'keuangan' => $keuanganDepartment,
+            'unit_karangreja' => $unitkarangrejaDepartment,
+            'umum' => $umumDepartment,
+            'none' => null,
+            'kota_bangga' => $kotaBanggaDepartment,
+            'unit_kemangkon' => $unitkemangkonDepartment,
+            'unit_rembang' => $unitrembangDepartment,
+            'unit_bukateja' => $unitbukatejaDepartment,
+            'spi' => $spiDepartment,
+            'unit_amdk' => $amdkDepartment,
+        ];
+
+        $nextNippam = 30;
+
+        foreach ($additionalEmployees as [$name, $positionKey, $departmentKey]) {
+            $employees[] = [
+                'nippam' => 'EMP'.str_pad((string) $nextNippam++, 3, '0', STR_PAD_LEFT),
+                'name' => $name,
+                'departments_id' => $departmentLookup[$departmentKey]?->id,
+                'sub_department_id' => null,
+                'employee_position_id' => $positionLookup[$positionKey]?->id,
+                'place_birth' => 'Purbalingga',
+                'date_birth' => null,
+                'gender' => null,
+                'religion' => 'Islam',
+                'address' => 'Purbalingga',
+                'phone_number' => null,
+                'email' => null,
+            ];
+        }
 
         foreach ($employees as $employee) {
             Employee::updateOrCreate(
