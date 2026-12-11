@@ -104,7 +104,8 @@ class ObWorkReport extends Model
 
     public function shouldAutoCreateAgenda(): bool
     {
-        return $this->source !== self::SOURCE_INTERNAL_FORM;
+        return $this->report_type !== 'complaint'
+            && $this->source !== self::SOURCE_INTERNAL_FORM;
     }
 
     public function getPhotoUrlAttribute(): ?string

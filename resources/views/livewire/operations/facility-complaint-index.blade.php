@@ -65,18 +65,6 @@
                     </div>
 
                     <div>
-                        <label for="complaint-assignee" class="mb-1.5 block text-sm font-medium text-slate-700">Ditugaskan kepada</label>
-                        <select id="complaint-assignee" wire:model="form.assigned_to" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20">
-                            <option value="">Belum ditugaskan</option>
-                            @foreach ($assigneeOptions as $assignee)
-                                <option value="{{ $assignee->id }}">{{ $assignee->name }} ({{ $assignee->username }})</option>
-                            @endforeach
-                        </select>
-                        <p class="mt-1.5 text-xs text-slate-500">Petugas ini yang dapat melihat dan menyelesaikan pengaduan.</p>
-                        @error('form.assigned_to') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
                         <label for="complaint-photo" class="mb-1.5 block text-sm font-medium text-slate-700">Foto Kondisi</label>
                         @if ($photo)
                             <div class="mb-2 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2">
@@ -110,12 +98,20 @@
         </section>
 
         <section class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-                <div>
-                    <h2 class="text-sm font-semibold text-slate-900">Pengaduan Terbaru</h2>
-                    <p class="mt-0.5 text-xs text-slate-500">Lima pengaduan terakhir yang masuk.</p>
+            <div class="border-b border-slate-100 px-5 py-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900">Daftar Pengaduan</h2>
+                        <p class="mt-0.5 text-xs text-slate-500">Klik pengaduan untuk melihat detail dan menugaskan petugas.</p>
+                    </div>
+                    <a href="{{ route('app.ob-reports', ['type' => 'complaint']) }}" wire:navigate class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Facility Care</a>
                 </div>
-                <a href="{{ route('app.ob-reports', ['type' => 'complaint']) }}" wire:navigate class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Lihat Semua</a>
+
+                <div class="mt-3 flex flex-wrap gap-1.5">
+                    @foreach (['' => 'Semua', 'unassigned' => 'Belum ditugaskan', 'assigned' => 'Sudah ditugaskan'] as $value => $label)
+                        <button type="button" wire:click="$set('assignmentFilter', '{{ $value }}')" class="rounded-full px-3 py-1.5 text-[11px] font-semibold transition {{ $assignmentFilter === $value ? 'bg-rose-700 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">{{ $label }}</button>
+                    @endforeach
+                </div>
             </div>
 
             <div class="divide-y divide-slate-100">
@@ -131,6 +127,7 @@
                                 <span class="rounded-full px-1.5 py-0.5 text-xs font-semibold ring-1 ring-inset {{ $meta['classes'] }}">{{ $meta['label'] }}</span>
                             </div>
                             <p class="mt-0.5 text-xs text-slate-500">{{ $complaint->location }} · {{ $complaint->report_date?->translatedFormat('d M Y') }} · {{ $complaint->officer_name }}</p>
+                            <p class="mt-0.5 text-xs text-slate-500">Ditugaskan: {{ $complaint->assignee?->name ?? 'Belum ditugaskan' }}</p>
                             @if ($complaint->category)
                                 <p class="mt-1 text-xs font-medium text-rose-700">{{ $categories[$complaint->category] ?? $complaint->category }}</p>
                             @endif
@@ -144,6 +141,12 @@
                     </div>
                 @endforelse
             </div>
+
+            @if ($recentComplaints->hasPages())
+                <div class="border-t border-slate-100 px-5 py-3">
+                    <x-table-pagination :paginator="$recentComplaints" />
+                </div>
+            @endif
         </section>
     </div>
 
@@ -178,6 +181,29 @@
                             <div class="min-w-0"><dt class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Oleh</dt><dd class="mt-0.5 truncate font-medium text-slate-900">{{ $viewing->completedBy?->name ?? '-' }}</dd></div>
                         @endif
                     </dl>
+
+                    @if ($canAssignComplaints)
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                            <label for="view-assignee" class="mb-1.5 block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Tugaskan kepada</label>
+                            <div class="flex flex-wrap gap-2">
+                                <select id="view-assignee" wire:model="assigneeDraft" class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                    <option value="">Belum ditugaskan</option>
+                                    @foreach ($assigneeOptions as $assignee)
+                                        <option value="{{ $assignee->id }}">{{ $assignee->name }} ({{ $assignee->username }})</option>
+                                    @endforeach
+                                    @if ($viewing->assignee && ! $assigneeOptions->contains('id', $viewing->assigned_to))
+                                        <option value="{{ $viewing->assigned_to }}">{{ $viewing->assignee->name }}</option>
+                                    @endif
+                                </select>
+                                <button type="button" wire:click="assignViewed" wire:loading.attr="disabled" wire:target="assignViewed" class="inline-flex min-h-10 items-center justify-center rounded-xl bg-rose-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-800 disabled:cursor-wait disabled:opacity-60">Simpan</button>
+                            </div>
+                            <p class="mt-1 text-[10px] text-slate-500">Petugas ini akan menerima notifikasi dan agenda, lalu mengerjakannya di Facility Care.</p>
+                            @error('assigneeDraft') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                            @if ($assignMessage)
+                                <p class="mt-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-700">{{ $assignMessage }}</p>
+                            @endif
+                        </div>
+                    @endif
 
                     @if ($viewing->description)
                         <div>

@@ -35,6 +35,7 @@ class FacilityReportAssignedNotification extends Notification
             'message' => $label.' ditugaskan kepada Anda: '.$this->report->task,
             'url' => route('app.ob-reports', [
                 'type' => $this->report->report_type === 'complaint' ? 'complaint' : 'task',
+                'reportId' => $this->report->getKey(),
             ]).'#report-'.$this->report->getKey(),
         ];
     }

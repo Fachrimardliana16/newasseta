@@ -308,17 +308,7 @@
                                         <span class="line-clamp-2" title="{{ $report->location }}">{{ $report->location }}</span>
                                     </td>
                                     <td class="px-4 py-3 align-top text-xs text-slate-600">
-                                        @if ($canAssign)
-                                            <select wire:key="assign-desktop-{{ $report->id }}" wire:change="assign('{{ $report->id }}', $event.target.value)" title="Tugaskan laporan" class="block w-full min-w-[130px] rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                                                <option value="">Belum ditugaskan</option>
-                                                @foreach ($assigneeOptions as $assignee)
-                                                    <option value="{{ $assignee->id }}" @selected($report->assigned_to === $assignee->id)>{{ $assignee->name }}</option>
-                                                @endforeach
-                                                @if ($report->assignee && ! $assigneeOptions->contains('id', $report->assigned_to))
-                                                    <option value="{{ $report->assigned_to }}" selected>{{ $report->assignee->name }}</option>
-                                                @endif
-                                            </select>
-                                        @elseif ($report->assignee)
+                                        @if ($report->assignee)
                                             <span class="font-medium text-slate-800">{{ $report->assignee->name }}</span>
                                         @else
                                             <span class="text-slate-500">Belum ditugaskan</span>
@@ -386,19 +376,7 @@
                                 <div class="min-w-0">
                                     <h2 class="truncate text-sm font-semibold text-slate-900">{{ $report->task }}</h2>
                                     <p class="mt-0.5 truncate text-xs text-slate-500">{{ $report->officer_name }} · {{ $report->report_date?->translatedFormat('d M Y') }}</p>
-                                    @if ($canAssign)
-                                        <select wire:key="assign-mobile-{{ $report->id }}" wire:change="assign('{{ $report->id }}', $event.target.value)" title="Tugaskan laporan" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                                            <option value="">Belum ditugaskan</option>
-                                            @foreach ($assigneeOptions as $assignee)
-                                                <option value="{{ $assignee->id }}" @selected($report->assigned_to === $assignee->id)>{{ $assignee->name }}</option>
-                                            @endforeach
-                                            @if ($report->assignee && ! $assigneeOptions->contains('id', $report->assigned_to))
-                                                <option value="{{ $report->assigned_to }}" selected>{{ $report->assignee->name }}</option>
-                                            @endif
-                                        </select>
-                                    @else
-                                        <p class="mt-0.5 truncate text-xs text-slate-500">Ditugaskan: {{ $report->assignee?->name ?? 'Belum ditugaskan' }}</p>
-                                    @endif
+                                    <p class="mt-0.5 truncate text-xs text-slate-500">Ditugaskan: {{ $report->assignee?->name ?? 'Belum ditugaskan' }}</p>
                                     <div class="mt-1 flex flex-wrap items-center gap-1">
                                         <span class="rounded-full px-1.5 py-0.5 text-xs font-semibold ring-1 ring-inset {{ $report->report_type === 'complaint' ? 'bg-rose-50 text-rose-700 ring-rose-200' : 'bg-blue-50 text-blue-700 ring-blue-200' }}">{{ $report->report_type === 'complaint' ? 'Pengaduan' : 'Pekerjaan' }}</span>
                                         @if ($report->is_internal_submission)
