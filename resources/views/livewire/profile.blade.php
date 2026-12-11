@@ -129,7 +129,7 @@
                 Aktifkan 2FA
             </a>
         @elseif (auth()->user()?->requiresTwoFactorAuthentication())
-            <p class="mt-3 text-xs text-slate-500">2FA wajib aktif untuk akun administrator. Simpan kode pemulihan di tempat aman.</p>
+            <p class="mt-3 text-xs text-slate-500">2FA wajib aktif untuk akun super admin. Simpan kode pemulihan di tempat aman.</p>
         @endif
 
         @if (auth()->user()?->hasEnabledTwoFactorAuthentication())

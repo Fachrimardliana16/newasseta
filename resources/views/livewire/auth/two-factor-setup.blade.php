@@ -5,7 +5,7 @@
         </span>
         <div>
             <h1 class="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Aktifkan verifikasi dua faktor</h1>
-            <p class="mt-1 text-sm text-slate-500">Wajib untuk akun administrator. Lindungi akun dari akses tanpa izin.</p>
+            <p class="mt-1 text-sm text-slate-500">Wajib untuk akun super admin. Lindungi akun dari akses tanpa izin.</p>
         </div>
     </div>
 

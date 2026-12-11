@@ -24,7 +24,7 @@ class TwoFactorAuthenticationTest extends TestCase
         Role::findOrCreate('super_admin', 'web');
     }
 
-    public function test_admin_without_two_factor_is_sent_to_setup_after_login(): void
+    public function test_super_admin_without_two_factor_is_sent_to_setup_after_login(): void
     {
         $admin = $this->admin();
 
@@ -37,7 +37,23 @@ class TwoFactorAuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($admin);
     }
 
-    public function test_admin_with_two_factor_receives_a_challenge_instead_of_a_session(): void
+    public function test_admin_role_is_not_forced_to_setup_two_factor(): void
+    {
+        $admin = User::factory()->create([
+            'password' => 'password',
+        ]);
+        $admin->assignRole(Role::findOrCreate('admin', 'web'));
+
+        Livewire::test(Login::class)
+            ->set('username', $admin->username)
+            ->set('password', 'password')
+            ->call('login')
+            ->assertRedirect(route('app.dashboard'));
+
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_super_admin_with_two_factor_receives_a_challenge_instead_of_a_session(): void
     {
         $admin = $this->admin();
         $this->enableTwoFactor($admin);
@@ -111,7 +127,7 @@ class TwoFactorAuthenticationTest extends TestCase
         $this->assertSame([], $admin->refresh()->twoFactorRecoveryCodes());
     }
 
-    public function test_admin_must_setup_two_factor_before_reaching_the_app(): void
+    public function test_super_admin_must_setup_two_factor_before_reaching_the_app(): void
     {
         $admin = $this->admin();
 

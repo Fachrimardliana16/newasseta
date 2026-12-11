@@ -102,7 +102,7 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
 
     public function requiresTwoFactorAuthentication(): bool
     {
-        return $this->hasAnyRole(['super_admin', 'admin']);
+        return $this->isSuperAdmin();
     }
 
     public function hasEnabledTwoFactorAuthentication(): bool
