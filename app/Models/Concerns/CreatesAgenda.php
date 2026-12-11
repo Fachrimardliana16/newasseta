@@ -15,6 +15,10 @@ trait CreatesAgenda
                 return;
             }
 
+            if (method_exists($model, 'shouldAutoCreateAgenda') && ! $model->shouldAutoCreateAgenda()) {
+                return;
+            }
+
             try {
                 app(AgendaAutoCreator::class)->createFor($model);
             } catch (Throwable $exception) {

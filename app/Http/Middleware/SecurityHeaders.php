@@ -51,8 +51,11 @@ class SecurityHeaders
         $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
         $response->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
 
-        // Referrer Policy
-        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        // Referrer Policy. Route middleware may already set a stricter value
+        // for internal forms, so do not overwrite it.
+        if (! $response->headers->has('Referrer-Policy')) {
+            $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        }
 
         // Permissions Policy. Only list features the browser actually recognises
         // as Permissions-Policy directives; anything else logs

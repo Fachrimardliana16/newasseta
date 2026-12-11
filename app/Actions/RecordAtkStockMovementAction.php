@@ -18,8 +18,9 @@ class RecordAtkStockMovementAction
         ?string $notes = null,
         ?string $photo = null,
         ?string $userId = null,
+        string $source = 'app',
     ): AtkStockMovement {
-        return DB::transaction(function () use ($itemId, $type, $quantity, $movementDate, $recipientName, $notes, $photo, $userId): AtkStockMovement {
+        return DB::transaction(function () use ($itemId, $type, $quantity, $movementDate, $recipientName, $notes, $photo, $userId, $source): AtkStockMovement {
             $item = AtkItem::query()->lockForUpdate()->findOrFail($itemId);
 
             if ($type === 'out' && $quantity > (int) $item->stock) {
@@ -36,6 +37,9 @@ class RecordAtkStockMovementAction
             return AtkStockMovement::query()->create([
                 'atk_item_id' => $item->id,
                 'type' => $type,
+                'source' => in_array($source, [AtkStockMovement::SOURCE_APP, AtkStockMovement::SOURCE_INTERNAL_FORM], true)
+                    ? $source
+                    : AtkStockMovement::SOURCE_APP,
                 'quantity' => $quantity,
                 'recipient_name' => $recipientName ?: null,
                 'movement_date' => $movementDate,

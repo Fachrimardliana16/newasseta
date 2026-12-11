@@ -403,9 +403,7 @@ class ObReportsIndex extends Component
             return false;
         }
 
-        return $user->isFacilityManager()
-            || $report->assigned_to === $user->getKey()
-            || $report->users_id === $user->getKey();
+        return $report->canBeManagedBy($user);
     }
 
     private function resetForm(): void

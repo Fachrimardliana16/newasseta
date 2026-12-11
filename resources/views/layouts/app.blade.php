@@ -147,6 +147,7 @@
                 'label' => 'Settings',
                 'items' => [
                     ['label' => 'Pengaturan Umum', 'route' => 'app.admin.settings.general', 'active' => 'app.admin.settings.general', 'icon' => 'settings', 'permission' => 'page_ManageGeneral'],
+                    ['label' => 'Tautan Internal', 'route' => 'app.admin.settings.internal-forms', 'active' => 'app.admin.settings.internal-forms', 'icon' => 'settings', 'permission' => 'page_ManageGeneral'],
                     ['label' => 'Pengaturan Mail', 'route' => 'app.admin.settings.mail', 'active' => 'app.admin.settings.mail', 'icon' => 'mail', 'permission' => 'page_ManageMail'],
                 ],
             ],

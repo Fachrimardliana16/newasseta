@@ -7,13 +7,17 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
 class ObWorkReport extends Model
 {
     use CreatesAgenda, HasFactory, HasUuids, SoftDeletes;
+
+    public const SOURCE_APP = 'app';
+
+    public const SOURCE_INTERNAL_FORM = 'internal_form';
 
     protected $fillable = [
         'report_date',
@@ -30,6 +34,7 @@ class ObWorkReport extends Model
         'completed_at',
         'completed_by',
         'completion_notes',
+        'source',
     ];
 
     protected $casts = [
@@ -61,7 +66,8 @@ class ObWorkReport extends Model
         return $query->where(function (Builder $query) use ($user): void {
             $query
                 ->where('assigned_to', $user->getKey())
-                ->orWhere('users_id', $user->getKey());
+                ->orWhere('users_id', $user->getKey())
+                ->orWhere('source', self::SOURCE_INTERNAL_FORM);
         });
     }
 
@@ -75,8 +81,30 @@ class ObWorkReport extends Model
             return true;
         }
 
-        return ($this->assigned_to === $user->getKey() || $this->users_id === $user->getKey())
-            && $user->can('complete_facility_care');
+        if ($this->canBeManagedBy($user) && $user->can('complete_facility_care')) {
+            return true;
+        }
+
+        return $this->source === self::SOURCE_INTERNAL_FORM
+            && $user->can('complete_facility_care')
+            && ($this->assigned_to === null || $this->assigned_to === $user->getKey());
+    }
+
+    public function canBeManagedBy(User $user): bool
+    {
+        return $user->isFacilityManager()
+            || $this->assigned_to === $user->getKey()
+            || $this->users_id === $user->getKey();
+    }
+
+    public function getIsInternalSubmissionAttribute(): bool
+    {
+        return $this->source === self::SOURCE_INTERNAL_FORM;
+    }
+
+    public function shouldAutoCreateAgenda(): bool
+    {
+        return $this->source !== self::SOURCE_INTERNAL_FORM;
     }
 
     public function getPhotoUrlAttribute(): ?string

@@ -147,7 +147,7 @@
                                 </td>
                                 <td class="whitespace-nowrap px-5 py-3 text-right font-semibold tabular-nums text-emerald-700">+{{ number_format($movement->quantity, 0, ',', '.') }}</td>
                                 <td class="px-5 py-3 text-xs text-slate-600">{{ $movement->notes ?: '—' }}</td>
-                                <td class="whitespace-nowrap px-5 py-3 text-xs text-slate-500">{{ $movement->user?->name ?? 'Sistem' }}</td>
+                                <td class="whitespace-nowrap px-5 py-3 text-xs text-slate-500">{{ $movement->user?->name ?? ($movement->source === \App\Models\AtkStockMovement::SOURCE_INTERNAL_FORM ? 'Internal' : 'Sistem') }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="5" class="px-5 py-12 text-center text-sm text-slate-500">Belum ada riwayat stock.</td></tr>
@@ -162,7 +162,7 @@
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-semibold text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p>
-                                <p class="mt-0.5 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }} · {{ $movement->user?->name ?? 'Sistem' }}</p>
+                                <p class="mt-0.5 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }} · {{ $movement->user?->name ?? ($movement->source === \App\Models\AtkStockMovement::SOURCE_INTERNAL_FORM ? 'Internal' : 'Sistem') }}</p>
                             </div>
                             <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">+{{ number_format($movement->quantity, 0, ',', '.') }}</span>
                         </div>
@@ -259,7 +259,7 @@
                                             <td class="px-4 py-2.5"><p class="font-medium text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p><p class="text-xs text-slate-500">{{ $movement->item?->category ?: 'Tanpa kategori' }}</p></td>
                                             <td class="whitespace-nowrap px-4 py-2.5 text-right font-semibold tabular-nums text-rose-600">-{{ number_format($movement->quantity, 0, ',', '.') }}</td>
                                             <td class="px-4 py-2.5 text-sm text-slate-700">{{ $movement->recipient_name ?: '—' }}</td>
-                                            <td class="whitespace-nowrap px-4 py-2.5 text-xs text-slate-500">{{ $movement->user?->name ?? 'Sistem' }}</td>
+                                            <td class="whitespace-nowrap px-4 py-2.5 text-xs text-slate-500">{{ $movement->user?->name ?? ($movement->source === \App\Models\AtkStockMovement::SOURCE_INTERNAL_FORM ? 'Internal' : 'Sistem') }}</td>
                                             <td class="px-4 py-2.5">@if ($movement->photo)<a href="{{ route('app.atk.usage-photo', $movement) }}" target="_blank" rel="noopener" class="text-xs font-semibold text-blue-700 hover:underline">Lihat Foto</a>@else<span class="text-xs text-slate-500">—</span>@endif</td>
                                         </tr>
                                     @empty

@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Livewire\Admin;
+
+use App\Settings\InternalFormSettings;
+use App\Support\AdminActivity;
+use App\Support\InternalFormAccess;
+use Illuminate\Support\Str;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+#[Layout('layouts.app')]
+#[Title('Tautan Internal')]
+class InternalFormsSettingsPage extends Component
+{
+    /** @var array<string, bool> */
+    public array $form = [
+        'complaint_enabled' => true,
+        'atk_enabled' => true,
+    ];
+
+    public string $adminPassword = '';
+
+    public string $flashMessage = '';
+
+    public string $flashType = 'success';
+
+    public function mount(): void
+    {
+        abort_unless(auth()->user()?->can('page_ManageGeneral'), 403);
+
+        $settings = app(InternalFormSettings::class);
+        $this->form = [
+            'complaint_enabled' => (bool) $settings->complaint_enabled,
+            'atk_enabled' => (bool) $settings->atk_enabled,
+        ];
+    }
+
+    public function save(): void
+    {
+        abort_unless(auth()->user()?->can('page_ManageGeneral'), 403);
+
+        $validated = $this->validate([
+            'adminPassword' => ['required', 'current_password'],
+            'form.complaint_enabled' => ['boolean'],
+            'form.atk_enabled' => ['boolean'],
+        ], [
+            'adminPassword.required' => 'Password wajib diisi untuk menyimpan pengaturan.',
+            'adminPassword.current_password' => 'Password yang Anda masukkan salah.',
+        ]);
+
+        $settings = app(InternalFormSettings::class);
+        $settings->complaint_enabled = (bool) $validated['form']['complaint_enabled'];
+        $settings->atk_enabled = (bool) $validated['form']['atk_enabled'];
+        $settings->save();
+
+        AdminActivity::log('updated', 'Pengaturan tautan internal diperbarui', null, [
+            'complaint_enabled' => $settings->complaint_enabled,
+            'atk_enabled' => $settings->atk_enabled,
+        ]);
+
+        $this->adminPassword = '';
+        $this->flashType = 'success';
+        $this->flashMessage = 'Pengaturan tautan internal disimpan.';
+    }
+
+    public function rotateComplaint(): void
+    {
+        $this->rotateToken('complaint');
+    }
+
+    public function rotateAtk(): void
+    {
+        $this->rotateToken('atk');
+    }
+
+    private function rotateToken(string $form): void
+    {
+        abort_unless(auth()->user()?->can('page_ManageGeneral'), 403);
+
+        $this->validate([
+            'adminPassword' => ['required', 'current_password'],
+        ], [
+            'adminPassword.required' => 'Password wajib diisi untuk mengacak tautan.',
+            'adminPassword.current_password' => 'Password yang Anda masukkan salah.',
+        ]);
+
+        $settings = app(InternalFormSettings::class);
+
+        if ($form === 'complaint') {
+            $settings->complaint_token = Str::random(64);
+        } else {
+            $settings->atk_token = Str::random(64);
+        }
+
+        $settings->save();
+
+        AdminActivity::log('rotated', 'Token tautan internal diacak ulang', null, [
+            'form' => $form,
+        ]);
+
+        $this->adminPassword = '';
+        $this->flashType = 'success';
+        $this->flashMessage = 'Token '.$form.' sudah diacak. Tautan lama tidak berlaku lagi.';
+    }
+
+    public function render()
+    {
+        return view('livewire.admin.internal-forms-settings-page', [
+            'complaintUrl' => InternalFormAccess::url('complaint'),
+            'atkUrl' => InternalFormAccess::url('atk'),
+        ]);
+    }
+}

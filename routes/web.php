@@ -29,6 +29,7 @@ use App\Livewire\Admin\EmployeeForm;
 use App\Livewire\Admin\EmployeesIndex;
 use App\Livewire\Admin\ExceptionsIndex;
 use App\Livewire\Admin\GeneralSettingsPage;
+use App\Livewire\Admin\InternalFormsSettingsPage;
 use App\Livewire\Admin\MailSettingsPage;
 use App\Livewire\Admin\PositionsIndex;
 use App\Livewire\Admin\RoleForm;
@@ -63,6 +64,8 @@ use App\Livewire\Fuel\TransactionsIndex;
 use App\Livewire\Fuel\VehicleForm;
 use App\Livewire\Fuel\VehicleShow;
 use App\Livewire\Fuel\VehiclesIndex;
+use App\Livewire\Internal\AtkUsageForm;
+use App\Livewire\Internal\FacilityComplaintForm;
 use App\Livewire\ManualBook;
 use App\Livewire\MasterData\AssetCategoryFieldsIndex;
 use App\Livewire\MasterData\MasterCategoriesIndex;
@@ -84,7 +87,6 @@ use App\Livewire\PettyCash\ExpensesIndex as PettyCashExpensesIndex;
 use App\Livewire\PettyCash\MasterCategoriesIndex as PettyCashCategoriesIndex;
 use App\Livewire\Profile;
 use App\Livewire\Purchases\PurchaseProcess;
-use App\Livewire\UserActivityLog;
 use App\Livewire\Records\AssetDisposalForm;
 use App\Livewire\Records\AssetDisposalsIndex;
 use App\Livewire\Records\AssetMaintenanceForm;
@@ -102,6 +104,7 @@ use App\Livewire\Records\AssetTaxForm;
 use App\Livewire\Records\MonitoringScanner;
 use App\Livewire\Records\RequestApproval;
 use App\Livewire\Records\TaxPayForm;
+use App\Livewire\UserActivityLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -158,6 +161,18 @@ Route::get('/agenda/{token}', PublicAgendaController::class)
     ->where('token', '[A-Za-z0-9]{64}')
     ->middleware('throttle:60,1')
     ->name('agenda.public');
+
+// Internal employee forms. The 64-character path token is the only access
+// gate; rotate it from the admin settings page if the link leaks.
+Route::get('/internal/pengaduan/{token}', FacilityComplaintForm::class)
+    ->where('token', '[A-Za-z0-9]{64}')
+    ->middleware(['throttle:60,1', 'internal.form:complaint'])
+    ->name('internal.complaints.show');
+
+Route::get('/internal/atk/{token}', AtkUsageForm::class)
+    ->where('token', '[A-Za-z0-9]{64}')
+    ->middleware(['throttle:60,1', 'internal.form:atk'])
+    ->name('internal.atk.show');
 
 // Asset Routes
 Route::middleware(['auth'])->group(function () {
@@ -421,6 +436,7 @@ Route::prefix('app')->name('app.')->group(function () {
             Route::get('cabang-units', CabangUnitsIndex::class)->middleware('can:view_any_master::cabang::unit')->name('cabang-units.index');
 
             Route::get('settings/general', GeneralSettingsPage::class)->middleware('can:page_ManageGeneral')->name('settings.general');
+            Route::get('settings/internal-forms', InternalFormsSettingsPage::class)->middleware('can:page_ManageGeneral')->name('settings.internal-forms');
             Route::get('settings/mail', MailSettingsPage::class)->middleware('can:page_ManageMail')->name('settings.mail');
             Route::get('activity-logs', ActivityLogsIndex::class)->middleware('can:view_any_activity')->name('activity-logs.index');
             Route::get('exceptions', ExceptionsIndex::class)->middleware('can:view_any_exception')->name('exceptions.index');
