@@ -270,7 +270,7 @@
                                 <th scope="col" class="w-[130px] px-4 py-3"><button type="button" wire:click="sortBy('location')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Lokasi @if ($sort === 'location')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                                 <th scope="col" class="w-[120px] px-4 py-3">Ditugaskan</th>
                                 <th scope="col" class="w-[105px] px-4 py-3"><button type="button" wire:click="sortBy('status')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Status @if ($sort === 'status')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
-                                <th scope="col" class="w-[105px] px-4 py-3 text-right">Aksi</th>
+                                <th scope="col" class="w-[160px] px-4 py-3 text-right">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -327,8 +327,9 @@
                                     <td class="px-4 py-3 align-top">
                                         <div class="flex items-center justify-end gap-1">
                                             @if (auth()->user() && $report->canBeCompletedBy(auth()->user()))
-                                                <button type="button" wire:click="complete('{{ $report->id }}')" wire:confirm="Tandai laporan ini selesai?" class="rounded-lg p-1.5 text-emerald-700 transition hover:bg-emerald-50 hover:text-emerald-700" title="Selesaikan laporan" aria-label="Selesaikan laporan {{ $report->task }}">
-                                                    <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+                                                <button type="button" wire:click="openComplete('{{ $report->id }}')" class="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100" title="Selesaikan laporan" aria-label="Selesaikan laporan {{ $report->task }}">
+                                                    <svg aria-hidden="true" focusable="false" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+                                                    Selesaikan
                                                 </button>
                                             @endif
                                             @if (auth()->user()?->can('update_facility_care') && $report->canBeManagedBy(auth()->user()))
@@ -411,11 +412,6 @@
                                 <span class="truncate">{{ $report->location }}</span>
                             </p>
                             <div class="flex shrink-0 items-center gap-1">
-                                @if (auth()->user() && $report->canBeCompletedBy(auth()->user()))
-                                    <button type="button" wire:click="complete('{{ $report->id }}')" wire:confirm="Tandai laporan ini selesai?" class="rounded-lg p-2 text-emerald-700 transition hover:bg-emerald-50 hover:text-emerald-700" aria-label="Selesaikan laporan {{ $report->task }}">
-                                        <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
-                                    </button>
-                                @endif
                                 @if (auth()->user()?->can('update_facility_care') && $report->canBeManagedBy(auth()->user()))
                                     <button type="button" wire:click="openEdit('{{ $report->id }}')" class="rounded-lg p-2 text-slate-500 transition hover:bg-blue-50 hover:text-blue-700" aria-label="Ubah laporan {{ $report->task }}">
                                         <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/></svg>
@@ -428,6 +424,13 @@
                                 @endif
                             </div>
                         </div>
+
+                        @if (auth()->user() && $report->canBeCompletedBy(auth()->user()))
+                            <button type="button" wire:click="openComplete('{{ $report->id }}')" class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700" aria-label="Selesaikan laporan {{ $report->task }}">
+                                <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+                                Selesaikan Laporan
+                            </button>
+                        @endif
                     </article>
                 @empty
                     <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
@@ -442,4 +445,41 @@
             </div>
         </div>
     </div>
+
+    @if ($completionOpen)
+        <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="completion-title" wire:click.self="cancelComplete">
+            <div class="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
+                <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                    <div class="min-w-0">
+                        <h2 id="completion-title" class="text-base font-semibold text-slate-900">Selesaikan Laporan</h2>
+                        <p class="mt-0.5 truncate text-xs text-slate-500" title="{{ $completingTask }}">{{ $completingTask }}</p>
+                    </div>
+                    <button type="button" wire:click="cancelComplete" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup form penyelesaian">
+                        <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <form wire:submit="confirmComplete" class="space-y-4 px-5 py-5">
+                    <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs leading-relaxed text-emerald-800">
+                        Tuliskan tindakan yang sudah dilakukan. Catatan ini tersimpan pada riwayat laporan.
+                    </div>
+
+                    <div>
+                        <label for="completion-notes" class="mb-1.5 block text-sm font-medium text-slate-700">Catatan Penyelesaian <span class="text-rose-600">*</span></label>
+                        <textarea id="completion-notes" rows="4" wire:model="completionNotes" placeholder="Contoh: Lampu sudah diganti dan area kerja dibersihkan." class="block w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-slate-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"></textarea>
+                        @error('completionNotes') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
+                        <button type="button" wire:click="cancelComplete" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Batal</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="confirmComplete" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-wait disabled:opacity-60">
+                            <svg aria-hidden="true" focusable="false" wire:loading.remove wire:target="confirmComplete" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                            <span wire:loading.remove wire:target="confirmComplete">Tandai Selesai</span>
+                            <span wire:loading wire:target="confirmComplete">Menyimpan…</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
 </div>

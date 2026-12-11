@@ -95,9 +95,15 @@ class FacilityComplaintIndex extends Component
         $user = auth()->user();
         abort_unless($user instanceof User, 403);
 
-        $this->viewing = ObWorkReport::query()
+        $query = ObWorkReport::query()
             ->visibleTo($user)
-            ->where('report_type', 'complaint')
+            ->where('report_type', 'complaint');
+
+        if (! $user->isFacilityManager()) {
+            $query->where('assigned_to', $user->getKey());
+        }
+
+        $this->viewing = $query
             ->with(['assignee', 'completedBy'])
             ->findOrFail($id);
 
@@ -186,6 +192,10 @@ class FacilityComplaintIndex extends Component
             ->visibleTo($user)
             ->where('report_type', 'complaint')
             ->with(['assignee', 'completedBy']);
+
+        if (! $user->isFacilityManager()) {
+            $query->where('assigned_to', $user->getKey());
+        }
 
         if ($this->assignmentFilter === 'unassigned') {
             $query->whereNull('assigned_to');

@@ -88,6 +88,46 @@ class FacilityCareAuthorizationTest extends TestCase
         $this->assertNotNull($report->completed_at);
     }
 
+    public function test_complaint_page_only_lists_complaints_assigned_to_the_staff_member(): void
+    {
+        $staff = User::factory()->create();
+        $staff->assignRole('staff_ob');
+        $staff->givePermissionTo(['view_any_facility_care', 'complete_facility_care']);
+        $this->actingAs($staff);
+
+        $other = User::factory()->create();
+
+        $this->report(['task' => 'Pengaduan Saya', 'report_type' => 'complaint', 'assigned_to' => $staff->getKey()]);
+        $this->report(['task' => 'Pengaduan Lain', 'report_type' => 'complaint', 'assigned_to' => $other->getKey()]);
+
+        Livewire::test(FacilityComplaintIndex::class)
+            ->assertSee('Pengaduan Saya')
+            ->assertDontSee('Pengaduan Lain');
+    }
+
+    public function test_assignee_can_complete_through_completion_form_with_notes(): void
+    {
+        $staff = User::factory()->create();
+        $staff->assignRole('staff_ob');
+        $staff->givePermissionTo(['view_any_facility_care', 'complete_facility_care']);
+        $this->actingAs($staff);
+
+        $report = $this->report(['assigned_to' => $staff->getKey()]);
+
+        Livewire::test(ObReportsIndex::class)
+            ->call('openComplete', $report->id)
+            ->assertSet('completionOpen', true)
+            ->set('completionNotes', 'Sudah diperbaiki dan dibersihkan.')
+            ->call('confirmComplete')
+            ->assertHasNoErrors()
+            ->assertSet('completionOpen', false);
+
+        $report->refresh();
+
+        $this->assertSame('completed', $report->status);
+        $this->assertSame('Sudah diperbaiki dan dibersihkan.', $report->completion_notes);
+    }
+
     public function test_non_assignee_cannot_complete_a_report(): void
     {
         $staff = User::factory()->create();
@@ -108,18 +148,28 @@ class FacilityCareAuthorizationTest extends TestCase
     public function test_complaint_creation_requires_create_permission_and_assigns_personnel(): void
     {
         $creator = User::factory()->create();
-        $creator->givePermissionTo(['view_any_facility_care', 'create_facility_care']);
+        $creator->givePermissionTo(['view_any_facility_care', 'view_all_facility_care', 'create_facility_care', 'update_facility_care']);
         $this->actingAs($creator);
 
         $assignee = User::factory()->create();
         $assignee->assignRole('staff_ob');
+        $assignee->givePermissionTo(['view_any_facility_care', 'complete_facility_care']);
 
         Livewire::test(FacilityComplaintIndex::class)
             ->set('form.location', 'Lobi')
             ->set('form.category', 'kebersihan')
             ->set('form.task', 'Lantai kotor')
-            ->set('form.assigned_to', $assignee->getKey())
             ->call('save')
+            ->assertHasNoErrors();
+
+        $complaint = ObWorkReport::query()->where('task', 'Lantai kotor')->firstOrFail();
+
+        $this->assertNull($complaint->assigned_to);
+
+        Livewire::test(FacilityComplaintIndex::class)
+            ->call('openView', $complaint->id)
+            ->set('assigneeDraft', $assignee->getKey())
+            ->call('assignViewed')
             ->assertHasNoErrors();
 
         $this->assertDatabaseHas('ob_work_reports', [

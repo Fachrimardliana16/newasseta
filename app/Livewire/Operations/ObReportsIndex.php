@@ -65,6 +65,15 @@ class ObReportsIndex extends Component
 
     public bool $formOpen = false;
 
+    public bool $completionOpen = false;
+
+    #[Locked]
+    public ?string $completingId = null;
+
+    public string $completingTask = '';
+
+    public string $completionNotes = '';
+
     #[Locked]
     public ?string $editingId = null;
 
@@ -298,6 +307,61 @@ class ObReportsIndex extends Component
         $this->formOpen = false;
     }
 
+    public function openComplete(string $id): void
+    {
+        $user = auth()->user();
+
+        abort_unless($user instanceof User, 403);
+
+        $report = ObWorkReport::query()->findOrFail($id);
+
+        abort_unless($report->canBeCompletedBy($user), 403);
+
+        $this->completingId = $report->getKey();
+        $this->completingTask = $report->task;
+        $this->completionNotes = '';
+        $this->resetValidation();
+        $this->completionOpen = true;
+    }
+
+    public function cancelComplete(): void
+    {
+        $this->completionOpen = false;
+        $this->completingId = null;
+        $this->completingTask = '';
+        $this->completionNotes = '';
+        $this->resetValidation();
+    }
+
+    public function confirmComplete(): void
+    {
+        $user = auth()->user();
+
+        abort_unless($user instanceof User, 403);
+        abort_unless($this->completingId !== null, 403);
+
+        $report = ObWorkReport::query()->findOrFail($this->completingId);
+
+        abort_unless($report->canBeCompletedBy($user), 403);
+
+        $validated = $this->validate([
+            'completionNotes' => ['required', 'string', 'min:3', 'max:1000'],
+        ], [
+            'completionNotes.required' => 'Catatan penyelesaian wajib diisi.',
+            'completionNotes.min' => 'Catatan penyelesaian minimal 3 karakter.',
+            'completionNotes.max' => 'Catatan penyelesaian maksimal 1000 karakter.',
+        ]);
+
+        $this->markCompleted($report, $user, trim($validated['completionNotes']));
+
+        $this->flashType = 'success';
+        $this->flashMessage = 'Laporan "'.$report->task.'" berhasil diselesaikan.';
+        $this->cancelComplete();
+    }
+
+    /**
+     * Direct completion kept for callers that do not need completion notes.
+     */
     public function complete(string $id): void
     {
         $user = auth()->user();
@@ -308,19 +372,26 @@ class ObReportsIndex extends Component
 
         abort_unless($report->canBeCompletedBy($user), 403);
 
+        $this->markCompleted($report, $user);
+
+        $this->flashType = 'success';
+        $this->flashMessage = 'Laporan "'.$report->task.'" ditandai selesai.';
+    }
+
+    private function markCompleted(ObWorkReport $report, User $user, ?string $notes = null): void
+    {
         $report->forceFill([
             'status' => 'completed',
             'completed_at' => Wib::now(),
             'completed_by' => $user->getKey(),
+            'completion_notes' => $notes,
         ])->save();
 
         AdminActivity::log('completed', 'Laporan Facility Care diselesaikan', $report, [
             'task' => $report->task,
             'assigned_to' => $report->assigned_to,
+            'completion_notes' => $notes,
         ]);
-
-        $this->flashType = 'success';
-        $this->flashMessage = 'Laporan "'.$report->task.'" ditandai selesai.';
     }
 
     public function delete(string $id): void
