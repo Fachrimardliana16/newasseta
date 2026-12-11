@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Spatie\LaravelSettings\Support\SettingsCacheFactory;
 
 #[Layout('layouts.app')]
 #[Title('Tautan Internal')]
@@ -95,6 +96,7 @@ class InternalFormsSettingsPage extends Component
         }
 
         $settings->save();
+        app(SettingsCacheFactory::class)->build()->clear();
 
         AdminActivity::log('rotated', 'Token tautan internal diacak ulang', null, [
             'form' => $form,
