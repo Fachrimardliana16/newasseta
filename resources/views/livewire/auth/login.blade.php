@@ -7,6 +7,12 @@
         </div>
     </div>
 
+    @if (session('status'))
+        <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            {{ session('status') }}
+        </div>
+    @endif
+
     <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-8">
         <div>
             <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">
@@ -81,11 +87,13 @@
             </button>
         </form>
 
-        <div class="mt-5 border-t border-slate-100 pt-4 text-center text-xs leading-relaxed text-slate-500">
-            Belum punya akun?
-            <a href="{{ route('app.register') }}" wire:navigate class="font-semibold text-blue-700 transition hover:text-blue-900">Daftar di sini</a>
-            <span class="mt-1 block text-slate-500">Akun baru aktif setelah diverifikasi Super Admin.</span>
-        </div>
+        @if (config('app.registration_enabled'))
+            <div class="mt-5 border-t border-slate-100 pt-4 text-center text-xs leading-relaxed text-slate-500">
+                Belum punya akun?
+                <a href="{{ route('app.register') }}" wire:navigate class="font-semibold text-blue-700 transition hover:text-blue-900">Daftar di sini</a>
+                <span class="mt-1 block text-slate-500">Akun baru aktif setelah diverifikasi Super Admin.</span>
+            </div>
+        @endif
     </div>
 
     <p class="mt-6 text-center text-xs text-slate-500">Asseta · Sistem Manajemen Aset</p>

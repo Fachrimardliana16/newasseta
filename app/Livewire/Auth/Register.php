@@ -40,6 +40,8 @@ class Register extends Component
 
     public function mount(): void
     {
+        abort_unless((bool) config('app.registration_enabled', false), 404);
+
         if (Auth::check()) {
             $this->redirectRoute('app.dashboard');
         }
@@ -49,6 +51,8 @@ class Register extends Component
 
     public function register()
     {
+        abort_unless((bool) config('app.registration_enabled', false), 404);
+
         $rateKey = 'app-register:'.request()->ip();
 
         if (RateLimiter::tooManyAttempts($rateKey, 5)) {

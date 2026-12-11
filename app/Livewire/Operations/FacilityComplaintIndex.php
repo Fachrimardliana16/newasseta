@@ -73,7 +73,7 @@ class FacilityComplaintIndex extends Component
         $data['users_id'] = auth()->id();
 
         if ($this->photo) {
-            $data['photo'] = ImageUpload::store($this->photo, 'ob-reports', 'public', 1600);
+            $data['photo'] = ImageUpload::store($this->photo, 'ob-reports', 'local', 1600);
         }
 
         $report = ObWorkReport::query()->create($data);

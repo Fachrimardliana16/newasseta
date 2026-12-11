@@ -63,6 +63,8 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
     ];
 
     /**
@@ -74,6 +76,9 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
         'email_verified_at' => 'datetime',
         'last_login_at' => 'datetime',
         'password' => 'hashed',
+        'two_factor_secret' => 'encrypted',
+        'two_factor_recovery_codes' => 'encrypted:array',
+        'two_factor_confirmed_at' => 'datetime',
     ];
 
     public function getActivitylogOptions(): LogOptions
@@ -93,6 +98,26 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
     public function isSuperAdmin(): bool
     {
         return $this->hasRole(config('app.super_admin_role', 'super_admin'));
+    }
+
+    public function requiresTwoFactorAuthentication(): bool
+    {
+        return $this->hasAnyRole(['super_admin', 'admin']);
+    }
+
+    public function hasEnabledTwoFactorAuthentication(): bool
+    {
+        return filled($this->two_factor_secret) && $this->two_factor_confirmed_at !== null;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function twoFactorRecoveryCodes(): array
+    {
+        return is_array($this->two_factor_recovery_codes)
+            ? array_values($this->two_factor_recovery_codes)
+            : [];
     }
 
     /**

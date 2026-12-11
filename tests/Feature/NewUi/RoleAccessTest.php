@@ -29,6 +29,7 @@ class RoleAccessTest extends TestCase
     public function test_admin_can_access_all_app_pages_but_not_admin_panel(): void
     {
         $admin = $this->userWithRole('admin');
+        $this->enableTwoFactorFor($admin);
 
         $this->actingAs($admin)->get('/app/assets')->assertOk();
         $this->actingAs($admin)->get('/app/master/categories')->assertOk();
@@ -40,6 +41,7 @@ class RoleAccessTest extends TestCase
     public function test_super_admin_can_access_app_and_admin_panel(): void
     {
         $superAdmin = $this->userWithRole('super_admin');
+        $this->enableTwoFactorFor($superAdmin);
 
         $this->actingAs($superAdmin)->get('/app')->assertOk();
         $this->actingAs($superAdmin)->get('/app/assets')->assertOk();

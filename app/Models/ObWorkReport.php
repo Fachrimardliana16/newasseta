@@ -66,8 +66,7 @@ class ObWorkReport extends Model
         return $query->where(function (Builder $query) use ($user): void {
             $query
                 ->where('assigned_to', $user->getKey())
-                ->orWhere('users_id', $user->getKey())
-                ->orWhere('source', self::SOURCE_INTERNAL_FORM);
+                ->orWhere('users_id', $user->getKey());
         });
     }
 
@@ -81,13 +80,7 @@ class ObWorkReport extends Model
             return true;
         }
 
-        if ($this->canBeManagedBy($user) && $user->can('complete_facility_care')) {
-            return true;
-        }
-
-        return $this->source === self::SOURCE_INTERNAL_FORM
-            && $user->can('complete_facility_care')
-            && ($this->assigned_to === null || $this->assigned_to === $user->getKey());
+        return $this->canBeManagedBy($user) && $user->can('complete_facility_care');
     }
 
     public function canBeManagedBy(User $user): bool
@@ -110,6 +103,18 @@ class ObWorkReport extends Model
 
     public function getPhotoUrlAttribute(): ?string
     {
-        return $this->photo ? Storage::disk('public')->url($this->photo) : null;
+        return $this->photo
+            ? route('app.ob-reports.photo', ['report' => $this->getKey()])
+            : null;
+    }
+
+    public function deletePhoto(): void
+    {
+        if (! $this->photo) {
+            return;
+        }
+
+        Storage::disk('local')->delete($this->photo);
+        Storage::disk('public')->delete($this->photo);
     }
 }

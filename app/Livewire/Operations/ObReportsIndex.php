@@ -143,7 +143,7 @@ class ObReportsIndex extends Component
             }
 
             if ($report->photo) {
-                Storage::disk('public')->delete($report->photo);
+                $report->deletePhoto();
             }
 
             if ($this->editingId === $report->id) {
@@ -285,10 +285,10 @@ class ObReportsIndex extends Component
 
         if ($this->photo) {
             if ($report->photo) {
-                Storage::disk('public')->delete($report->photo);
+                $report->deletePhoto();
             }
 
-            $data['photo'] = ImageUpload::store($this->photo, 'ob-reports', 'public', 1600);
+            $data['photo'] = ImageUpload::store($this->photo, 'ob-reports', 'local', 1600);
         }
 
         $report->fill($data)->save();
@@ -403,7 +403,7 @@ class ObReportsIndex extends Component
         abort_unless($this->canManageReport($report), 403);
 
         if ($report->photo) {
-            Storage::disk('public')->delete($report->photo);
+            $report->deletePhoto();
         }
 
         AdminActivity::log('deleted', 'Laporan Facility Care dihapus', $report, [

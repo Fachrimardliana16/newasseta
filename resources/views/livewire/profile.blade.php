@@ -112,4 +112,50 @@
             </div>
         </section>
     </form>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h2 class="text-sm font-semibold text-slate-900">Verifikasi Dua Faktor (2FA)</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Lapisan keamanan tambahan saat masuk menggunakan aplikasi autentikator.</p>
+            </div>
+            <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset {{ auth()->user()?->hasEnabledTwoFactorAuthentication() ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-amber-200' }}">
+                {{ auth()->user()?->hasEnabledTwoFactorAuthentication() ? 'Aktif' : 'Belum aktif' }}
+            </span>
+        </div>
+
+        @if (! auth()->user()?->hasEnabledTwoFactorAuthentication())
+            <a href="{{ route('app.two-factor.setup') }}" wire:navigate class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
+                Aktifkan 2FA
+            </a>
+        @elseif (auth()->user()?->requiresTwoFactorAuthentication())
+            <p class="mt-3 text-xs text-slate-500">2FA wajib aktif untuk akun administrator. Simpan kode pemulihan di tempat aman.</p>
+        @endif
+
+        @if (auth()->user()?->hasEnabledTwoFactorAuthentication())
+            <form wire:submit="regenerateRecoveryCodes" class="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4">
+                <div class="min-w-0 flex-1 sm:max-w-xs">
+                    <label for="recovery-password" class="block text-sm font-medium text-slate-700">Password saat ini</label>
+                    <input id="recovery-password" type="password" wire:model="recoveryPassword" autocomplete="current-password" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="Untuk membuat kode baru">
+                    @error('recoveryPassword') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                </div>
+                <button type="submit" wire:loading.attr="disabled" wire:target="regenerateRecoveryCodes" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-wait disabled:opacity-60">
+                    <span wire:loading.remove wire:target="regenerateRecoveryCodes">Buat ulang kode pemulihan</span>
+                    <span wire:loading wire:target="regenerateRecoveryCodes">Membuat…</span>
+                </button>
+            </form>
+
+            @if ($recoveryMessage !== '')
+                <p class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">{{ $recoveryMessage }}</p>
+            @endif
+
+            @if ($newRecoveryCodes !== [])
+                <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    @foreach ($newRecoveryCodes as $recoveryCode)
+                        <code class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-center font-mono text-sm tracking-widest text-slate-800">{{ $recoveryCode }}</code>
+                    @endforeach
+                </div>
+            @endif
+        @endif
+    </section>
 </div>

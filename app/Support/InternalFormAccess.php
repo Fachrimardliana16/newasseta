@@ -71,19 +71,21 @@ final class InternalFormAccess
         }
 
         $enabledKey = $form === 'complaint' ? 'complaint_enabled' : 'atk_enabled';
+        $expiresKey = $form === 'complaint' ? 'complaint_expires_at' : 'atk_expires_at';
 
         try {
             $rows = DB::table('settings')
                 ->where('group', 'internal_forms')
-                ->whereIn('name', [$tokenKey, $enabledKey])
+                ->whereIn('name', [$tokenKey, $enabledKey, $expiresKey])
                 ->pluck('payload', 'name');
 
             if ($rows->has($tokenKey)) {
                 $token = json_decode((string) $rows->get($tokenKey), true);
                 $enabled = json_decode((string) $rows->get($enabledKey, 'true'), true);
+                $expires = json_decode((string) $rows->get($expiresKey, '""'), true);
 
                 return [
-                    $enabled !== false,
+                    $enabled !== false && ! self::expired($expires),
                     is_string($token) ? $token : '',
                 ];
             }
@@ -101,9 +103,28 @@ final class InternalFormAccess
         }
 
         return match ($form) {
-            'complaint' => [(bool) $settings->complaint_enabled, (string) $settings->complaint_token],
-            'atk' => [(bool) $settings->atk_enabled, (string) $settings->atk_token],
+            'complaint' => [
+                (bool) $settings->complaint_enabled && ! self::expired($settings->complaint_expires_at),
+                (string) $settings->complaint_token,
+            ],
+            'atk' => [
+                (bool) $settings->atk_enabled && ! self::expired($settings->atk_expires_at),
+                (string) $settings->atk_token,
+            ],
             default => [false, ''],
         };
+    }
+
+    private static function expired(mixed $value): bool
+    {
+        if (! is_string($value) || trim($value) === '') {
+            return false;
+        }
+
+        try {
+            return now()->greaterThanOrEqualTo(\Illuminate\Support\Carbon::parse($value));
+        } catch (Throwable) {
+            return true;
+        }
     }
 }

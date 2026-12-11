@@ -82,7 +82,7 @@ class FacilityComplaintForm extends Component
 
         try {
             if ($this->photo !== null) {
-                $storedPhoto = ImageUpload::store($this->photo, 'ob-reports', 'public', 1600);
+                $storedPhoto = ImageUpload::store($this->photo, 'ob-reports', 'local', 1600);
             }
 
             $report = ObWorkReport::query()->create([
@@ -143,7 +143,7 @@ class FacilityComplaintForm extends Component
             $this->releaseSubmission();
 
             if (is_string($storedPhoto) && $storedPhoto !== '') {
-                Storage::disk('public')->delete($storedPhoto);
+                Storage::disk('local')->delete($storedPhoto);
             }
 
             report($exception);

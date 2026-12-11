@@ -3,7 +3,9 @@
 namespace App\Livewire;
 
 use App\Models\User;
+use App\Support\AdminActivity;
 use App\Support\ImageUpload;
+use App\Support\TwoFactorAuth;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -37,6 +39,13 @@ class Profile extends Component
     public string $profileMessageType = 'success';
 
     public string $passwordMessageType = 'success';
+
+    public string $recoveryPassword = '';
+
+    public string $recoveryMessage = '';
+
+    /** @var array<int, string> */
+    public array $newRecoveryCodes = [];
 
     public function mount(): void
     {
@@ -126,6 +135,30 @@ class Profile extends Component
         $this->newPasswordConfirmation = '';
         $this->passwordMessage = 'Password berhasil diubah.';
         $this->passwordMessageType = 'success';
+    }
+
+    public function regenerateRecoveryCodes(): void
+    {
+        $user = auth()->user();
+
+        abort_unless($user instanceof User && $user->hasEnabledTwoFactorAuthentication(), 403);
+
+        $this->validate([
+            'recoveryPassword' => ['required', 'current_password'],
+        ], [
+            'recoveryPassword.required' => 'Password wajib diisi untuk membuat kode pemulihan baru.',
+            'recoveryPassword.current_password' => 'Password yang Anda masukkan salah.',
+        ]);
+
+        $codes = TwoFactorAuth::generateRecoveryCodes();
+
+        $user->forceFill(['two_factor_recovery_codes' => $codes])->save();
+
+        AdminActivity::log('updated', 'Kode pemulihan 2FA dibuat ulang', $user);
+
+        $this->newRecoveryCodes = $codes;
+        $this->recoveryPassword = '';
+        $this->recoveryMessage = 'Kode pemulihan baru dibuat. Simpan sekarang; kode lama tidak berlaku.';
     }
 
     public function render()

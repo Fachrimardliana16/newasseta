@@ -8,6 +8,7 @@ use App\Http\Controllers\AssetPhotoController;
 use App\Http\Controllers\AssetPurchasePhotoController;
 use App\Http\Controllers\AssetRequestDocumentController;
 use App\Http\Controllers\AtkUsagePhotoController;
+use App\Http\Controllers\ObReportPhotoController;
 use App\Http\Controllers\ExportPdfController;
 use App\Http\Controllers\Fuel\FuelReportController;
 use App\Http\Controllers\Fuel\FuelSpjDocumentController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\PurchaseInvoiceController;
 use App\Http\Controllers\ReportVerificationController;
 use App\Http\Middleware\EnsureAdminAccess;
 use App\Http\Middleware\EnsureAppAuthenticated;
+use App\Http\Middleware\EnsureTwoFactorVerified;
 use App\Livewire\Admin\ActivityLogsIndex;
 use App\Livewire\Admin\CabangUnitsIndex;
 use App\Livewire\Admin\Dashboard as AdminDashboard;
@@ -47,6 +49,8 @@ use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetPassword;
+use App\Livewire\Auth\TwoFactorChallenge;
+use App\Livewire\Auth\TwoFactorSetup;
 use App\Livewire\Auth\VerifyEmailNotice;
 use App\Livewire\Dashboard;
 use App\Livewire\Fuel\ArchivedTransactionsIndex;
@@ -264,6 +268,13 @@ Route::prefix('app')->group(function () {
 Route::prefix('app')->name('app.')->group(function () {
     Route::get('login', Login::class)->name('login');
     Route::get('register', Register::class)->name('register');
+    Route::get('two-factor-challenge', TwoFactorChallenge::class)
+        ->middleware('throttle:30,1')
+        ->name('two-factor.challenge');
+
+    Route::get('two-factor-setup', TwoFactorSetup::class)
+        ->middleware([EnsureAppAuthenticated::class, 'verified', 'auth.session'])
+        ->name('two-factor.setup');
 
     Route::post('logout', function (Request $request) {
         Auth::logout();
@@ -273,7 +284,7 @@ Route::prefix('app')->name('app.')->group(function () {
         return redirect()->route('app.login');
     })->middleware(EnsureAppAuthenticated::class)->name('logout');
 
-    Route::middleware([EnsureAppAuthenticated::class, 'verified', 'auth.session'])->group(function () {
+    Route::middleware([EnsureAppAuthenticated::class, 'verified', 'auth.session', EnsureTwoFactorVerified::class])->group(function () {
         Route::get('/', Dashboard::class)->name('dashboard');
         Route::get('profile', Profile::class)->name('profile');
         Route::get('activity-log', UserActivityLog::class)->name('activity-log');
@@ -284,6 +295,7 @@ Route::prefix('app')->name('app.')->group(function () {
         Route::get('agenda/{agenda}/edit', AgendaForm::class)->middleware('can:update_agenda')->name('agenda.edit');
 
         Route::get('ob-reports', ObReportsIndex::class)->middleware('can:view_any_facility_care')->name('ob-reports');
+        Route::get('ob-reports/{report}/photo', ObReportPhotoController::class)->middleware('can:view_any_facility_care')->name('ob-reports.photo');
         Route::get('facility-complaints', FacilityComplaintIndex::class)->middleware('can:view_any_facility_care')->name('facility-complaints');
         Route::get('atk', AtkItemsIndex::class)->middleware('can:view_any_atk')->name('atk');
         Route::get('atk/stock', AtkRestockIndex::class)->middleware('can:view_any_atk')->name('atk.stock');

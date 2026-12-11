@@ -65,6 +65,7 @@ class AdminPanelTest extends TestCase
         $this->admin->givePermissionTo($permissions);
 
         $this->actingAs($this->admin);
+        $this->enableTwoFactorFor($this->admin);
     }
 
     public function test_non_admin_cannot_access_the_admin_panel(): void
@@ -265,6 +266,7 @@ class AdminPanelTest extends TestCase
         $actor = User::factory()->create(['password' => 'password']);
         $actor->assignRole(Role::findOrCreate('admin', 'web'));
         $actor->givePermissionTo(['view_any_user', 'update_user']);
+        $this->enableTwoFactorFor($actor);
 
         $target = User::factory()->create();
         $target->assignRole(Role::findOrCreate('staff-target', 'web'));

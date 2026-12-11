@@ -38,14 +38,14 @@ class AppAuthenticationTest extends TestCase
             ->assertSee('Username');
     }
 
-    public function test_login_page_has_password_toggle_forgot_password_and_registration_link(): void
+    public function test_login_page_has_password_toggle_forgot_password_and_no_public_registration_link(): void
     {
         $this->get('/app/login')
             ->assertOk()
             ->assertSee('Lupa password?')
             ->assertSee('Tampilkan password')
-            ->assertSee('Belum punya akun?')
-            ->assertSee(route('app.register'), false);
+            ->assertDontSee('Belum punya akun?')
+            ->assertDontSee(route('app.register'), false);
     }
 
     public function test_forgot_password_page_renders(): void
@@ -115,11 +115,9 @@ class AppAuthenticationTest extends TestCase
             ->assertSee('Menunggu verifikasi Super Admin');
     }
 
-    public function test_public_registration_page_is_available(): void
+    public function test_public_registration_page_is_disabled_by_default(): void
     {
-        $this->get('/app/register')
-            ->assertOk()
-            ->assertSee('Buat akun baru');
+        $this->get('/app/register')->assertNotFound();
     }
 
     public function test_a_user_can_log_in(): void

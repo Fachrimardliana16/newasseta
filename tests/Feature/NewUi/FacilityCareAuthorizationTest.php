@@ -8,6 +8,7 @@ use App\Models\ObWorkReport;
 use App\Models\User;
 use App\Support\Wib;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -86,6 +87,33 @@ class FacilityCareAuthorizationTest extends TestCase
         $this->assertSame('completed', $report->status);
         $this->assertSame($staff->getKey(), $report->completed_by);
         $this->assertNotNull($report->completed_at);
+    }
+
+    public function test_complaint_photo_is_private_and_only_visible_to_authorized_users(): void
+    {
+        Storage::fake('local');
+
+        $assignee = User::factory()->create();
+        $assignee->assignRole('staff_ob');
+        $assignee->givePermissionTo(['view_any_facility_care', 'complete_facility_care']);
+
+        $other = User::factory()->create();
+        $other->givePermissionTo(['view_any_facility_care']);
+
+        $report = $this->report([
+            'assigned_to' => $assignee->getKey(),
+            'photo' => 'ob-reports/foto.webp',
+        ]);
+
+        Storage::disk('local')->put($report->photo, 'photo-bytes');
+
+        $this->actingAs($assignee)
+            ->get(route('app.ob-reports.photo', $report))
+            ->assertOk();
+
+        $this->actingAs($other)
+            ->get(route('app.ob-reports.photo', $report))
+            ->assertForbidden();
     }
 
     public function test_complaint_page_only_lists_complaints_assigned_to_the_staff_member(): void

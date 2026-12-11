@@ -67,14 +67,14 @@ class AssetCategoryFieldSeeder extends Seeder
         ];
 
         foreach ($fields as $kode => $categoryFields) {
-            $category = MasterAssetsCategory::query()->where('kode', $kode)->first();
+            $category = MasterAssetsCategory::withoutGlobalScopes()->where('kode', $kode)->first();
 
             if ($category === null) {
                 continue;
             }
 
             foreach ($categoryFields as $index => $field) {
-                AssetCategoryField::query()->firstOrCreate(
+                AssetCategoryField::withoutGlobalScopes()->firstOrCreate(
                     [
                         'category_id' => $category->getKey(),
                         'key' => $field['key'],

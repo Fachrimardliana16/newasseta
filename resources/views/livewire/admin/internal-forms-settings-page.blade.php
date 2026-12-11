@@ -65,6 +65,13 @@
                     <p class="mt-1 text-xs text-rose-600">Token belum tersedia. Jalankan migration settings.</p>
                 @endif
             </div>
+
+            <div class="mt-4 border-t border-slate-100 pt-4">
+                <label for="expires-{{ $item['key'] }}" class="mb-1.5 block text-xs font-semibold text-slate-600">Kedaluwarsa tautan (opsional)</label>
+                <input id="expires-{{ $item['key'] }}" type="datetime-local" wire:model="form.{{ $item['key'] }}_expires_at" class="block w-full max-w-xs rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                @error('form.'.$item['key'].'_expires_at') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                <p class="mt-1 text-[11px] text-slate-500">Kosongkan jika tautan tidak perlu kedaluwarsa. Setelah waktu ini, tautan otomatis 404 meskipun token belum diacak.</p>
+            </div>
         </section>
     @endforeach
 </div>

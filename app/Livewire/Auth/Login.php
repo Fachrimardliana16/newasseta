@@ -87,9 +87,33 @@ class Login extends Component
 
         RateLimiter::clear($throttleKey);
         RateLimiter::clear($ipKey);
+
+        if ($user->hasEnabledTwoFactorAuthentication()) {
+            $intended = session('url.intended');
+            $remember = $this->remember;
+
+            Auth::logout();
+            session()->invalidate();
+            session()->regenerateToken();
+
+            session()->put('2fa.pending_user_id', $user->getKey());
+            session()->put('2fa.remember', $remember);
+            session()->put('2fa.expires_at', now()->addMinutes(10)->timestamp);
+
+            if (is_string($intended) && $intended !== '') {
+                session()->put('2fa.intended', $intended);
+            }
+
+            return redirect()->route('app.two-factor.challenge');
+        }
+
         session()->regenerate();
 
         $user->forceFill(['last_login_at' => now()])->saveQuietly();
+
+        if ($user->requiresTwoFactorAuthentication()) {
+            return redirect()->route('app.two-factor.setup');
+        }
 
         if ($user->hasRole('staff_ob') && ! $user->hasAnyRole(['super_admin', 'admin', 'staff_administrasi'])) {
             session()->forget('url.intended');

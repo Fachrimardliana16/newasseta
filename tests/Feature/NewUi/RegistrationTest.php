@@ -23,9 +23,17 @@ class RegistrationTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
+        config(['app.registration_enabled' => true]);
         RateLimiter::clear('app-register:127.0.0.1');
 
         Role::findOrCreate('staff', 'web');
+    }
+
+    public function test_registration_page_is_unavailable_when_disabled(): void
+    {
+        config(['app.registration_enabled' => false]);
+
+        $this->get(route('app.register'))->assertNotFound();
     }
 
     public function test_registration_page_is_available_to_guests(): void

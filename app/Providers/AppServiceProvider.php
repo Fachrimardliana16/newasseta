@@ -138,12 +138,11 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Cap the length of numeric input before Laravel's numeric validator runs.
+     * Cap numeric and email input before the framework validators run.
      *
-     * Laravel 10 is end-of-life and never received the fix for the extreme
-     * exponent DoS (CVE-2026-142610) or the decimal-rule regex backtracking
-     * issue (CVE-2026-142644). Rejecting oversized values up front keeps the
-     * expensive validation path unreachable.
+     * This remains useful defense in depth: oversized numeric strings and
+     * control characters in email values are rejected cheaply before the
+     * more expensive validation and mail paths.
      */
     private function hardenNumericValidation(): void
     {

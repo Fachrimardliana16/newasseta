@@ -141,7 +141,7 @@ class OperationsPagesTest extends TestCase
 
     public function test_ob_report_can_upload_documentation_photo(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         Livewire::test(ObReportsIndex::class)
             ->call('openCreate')
@@ -155,7 +155,7 @@ class OperationsPagesTest extends TestCase
         $report = ObWorkReport::query()->where('task', 'Memotong rumput')->firstOrFail();
 
         $this->assertNotNull($report->photo);
-        Storage::disk('public')->assertExists($report->photo);
+        Storage::disk('local')->assertExists($report->photo);
     }
 
     public function test_atk_page_renders(): void
