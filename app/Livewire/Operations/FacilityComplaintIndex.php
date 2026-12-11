@@ -8,6 +8,7 @@ use App\Support\ImageUpload;
 use App\Support\Wib;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -26,6 +27,11 @@ class FacilityComplaintIndex extends Component
     public string $flashMessage = '';
 
     public string $flashType = 'success';
+
+    #[Locked]
+    public ?ObWorkReport $viewing = null;
+
+    public bool $viewOpen = false;
 
     public function mount(): void
     {
@@ -79,6 +85,25 @@ class FacilityComplaintIndex extends Component
         session()->flash('status', 'Pengaduan fasilitas berhasil dicatat dan sudah masuk ke Laporan Facility Care.');
 
         $this->redirectRoute('app.ob-reports', ['type' => 'complaint'], navigate: true);
+    }
+
+    public function openView(string $id): void
+    {
+        $user = auth()->user();
+        abort_unless($user instanceof User, 403);
+
+        $this->viewing = ObWorkReport::query()
+            ->visibleTo($user)
+            ->where('report_type', 'complaint')
+            ->findOrFail($id);
+
+        $this->viewOpen = true;
+    }
+
+    public function closeView(): void
+    {
+        $this->viewOpen = false;
+        $this->viewing = null;
     }
 
     public function resetForm(): void

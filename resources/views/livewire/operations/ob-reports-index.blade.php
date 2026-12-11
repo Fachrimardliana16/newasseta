@@ -269,7 +269,7 @@
                         <tbody class="divide-y divide-slate-100">
                             @forelse ($reports as $report)
                                 @php $meta = $statusMeta[$report->status] ?? ['label' => $report->status, 'classes' => 'bg-slate-100 text-slate-600 ring-slate-200']; @endphp
-                                <tr wire:key="ob-desktop-{{ $report->id }}" class="transition hover:bg-slate-50/70">
+                                <tr id="report-{{ $report->id }}" wire:key="ob-desktop-{{ $report->id }}" class="transition hover:bg-slate-50/70">
                                     <td class="px-3 py-3 align-top">
                                         <input type="checkbox" value="{{ $report->id }}" wire:model.live="selected" aria-label="Pilih laporan {{ $report->task }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
                                     </td>
@@ -308,7 +308,17 @@
                                         <span class="line-clamp-2" title="{{ $report->location }}">{{ $report->location }}</span>
                                     </td>
                                     <td class="px-4 py-3 align-top text-xs text-slate-600">
-                                        @if ($report->assignee)
+                                        @if ($canAssign)
+                                            <select wire:key="assign-desktop-{{ $report->id }}" wire:change="assign('{{ $report->id }}', $event.target.value)" title="Tugaskan laporan" class="block w-full min-w-[130px] rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                                <option value="">Belum ditugaskan</option>
+                                                @foreach ($assigneeOptions as $assignee)
+                                                    <option value="{{ $assignee->id }}" @selected($report->assigned_to === $assignee->id)>{{ $assignee->name }}</option>
+                                                @endforeach
+                                                @if ($report->assignee && ! $assigneeOptions->contains('id', $report->assigned_to))
+                                                    <option value="{{ $report->assigned_to }}" selected>{{ $report->assignee->name }}</option>
+                                                @endif
+                                            </select>
+                                        @elseif ($report->assignee)
                                             <span class="font-medium text-slate-800">{{ $report->assignee->name }}</span>
                                         @else
                                             <span class="text-slate-500">Belum ditugaskan</span>
@@ -361,7 +371,7 @@
             <div class="grid gap-3 md:grid-cols-2 2xl:hidden">
                 @forelse ($reports as $report)
                     @php $meta = $statusMeta[$report->status] ?? ['label' => $report->status, 'classes' => 'bg-slate-100 text-slate-600 ring-slate-200']; @endphp
-                    <article wire:key="ob-mobile-{{ $report->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <article id="report-{{ $report->id }}" wire:key="ob-mobile-{{ $report->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex min-w-0 items-center gap-2">
                                 @if ($report->photo_url)
@@ -376,7 +386,19 @@
                                 <div class="min-w-0">
                                     <h2 class="truncate text-sm font-semibold text-slate-900">{{ $report->task }}</h2>
                                     <p class="mt-0.5 truncate text-xs text-slate-500">{{ $report->officer_name }} · {{ $report->report_date?->translatedFormat('d M Y') }}</p>
-                                    <p class="mt-0.5 truncate text-xs text-slate-500">Ditugaskan: {{ $report->assignee?->name ?? 'Belum ditugaskan' }}</p>
+                                    @if ($canAssign)
+                                        <select wire:key="assign-mobile-{{ $report->id }}" wire:change="assign('{{ $report->id }}', $event.target.value)" title="Tugaskan laporan" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                            <option value="">Belum ditugaskan</option>
+                                            @foreach ($assigneeOptions as $assignee)
+                                                <option value="{{ $assignee->id }}" @selected($report->assigned_to === $assignee->id)>{{ $assignee->name }}</option>
+                                            @endforeach
+                                            @if ($report->assignee && ! $assigneeOptions->contains('id', $report->assigned_to))
+                                                <option value="{{ $report->assigned_to }}" selected>{{ $report->assignee->name }}</option>
+                                            @endif
+                                        </select>
+                                    @else
+                                        <p class="mt-0.5 truncate text-xs text-slate-500">Ditugaskan: {{ $report->assignee?->name ?? 'Belum ditugaskan' }}</p>
+                                    @endif
                                     <div class="mt-1 flex flex-wrap items-center gap-1">
                                         <span class="rounded-full px-1.5 py-0.5 text-xs font-semibold ring-1 ring-inset {{ $report->report_type === 'complaint' ? 'bg-rose-50 text-rose-700 ring-rose-200' : 'bg-blue-50 text-blue-700 ring-blue-200' }}">{{ $report->report_type === 'complaint' ? 'Pengaduan' : 'Pekerjaan' }}</span>
                                         @if ($report->is_internal_submission)

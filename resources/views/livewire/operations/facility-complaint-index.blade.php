@@ -121,7 +121,7 @@
             <div class="divide-y divide-slate-100">
                 @forelse ($recentComplaints as $complaint)
                     @php $meta = $statusMeta[$complaint->status] ?? ['label' => $complaint->status, 'classes' => 'bg-slate-100 text-slate-600 ring-slate-200']; @endphp
-                    <article class="flex items-start gap-3 px-5 py-4">
+                    <button type="button" wire:click="openView('{{ $complaint->id }}')" class="flex w-full items-start gap-3 px-5 py-4 text-left transition hover:bg-slate-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-500">
                         <span class="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-700">
                             <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
                         </span>
@@ -135,7 +135,8 @@
                                 <p class="mt-1 text-xs font-medium text-rose-700">{{ $categories[$complaint->category] ?? $complaint->category }}</p>
                             @endif
                         </div>
-                    </article>
+                        <svg class="mt-1 h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
                 @empty
                     <div class="px-5 py-12 text-center">
                         <p class="text-sm font-semibold text-slate-700">Belum ada pengaduan</p>
@@ -144,5 +145,63 @@
                 @endforelse
             </div>
         </section>
+    </div>
+
+    <div x-data="{ viewOpen: @entangle('viewOpen').live }">
+        <x-modal name="viewOpen" title="Detail Pengaduan" max-width="max-w-lg" close-action="$wire.closeView()">
+            @if ($viewing)
+                @php $viewMeta = $statusMeta[$viewing->status] ?? ['label' => $viewing->status, 'classes' => 'bg-slate-100 text-slate-600 ring-slate-200']; @endphp
+
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset {{ $viewMeta['classes'] }}">{{ $viewMeta['label'] }}</span>
+                        @if ($viewing->category)
+                            <span class="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-200">{{ $categories[$viewing->category] ?? $viewing->category }}</span>
+                        @endif
+                        @if ($viewing->is_internal_submission)
+                            <span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">Tautan internal</span>
+                        @endif
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg font-semibold leading-tight text-slate-900">{{ $viewing->task }}</h3>
+                        <p class="mt-1 text-xs text-slate-500">Referensi {{ strtoupper(substr((string) $viewing->id, 0, 8)) }}</p>
+                    </div>
+
+                    <dl class="grid grid-cols-2 gap-x-3 gap-y-3 rounded-xl bg-slate-50 p-3 text-sm">
+                        <div class="min-w-0"><dt class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Lokasi</dt><dd class="mt-0.5 truncate font-medium text-slate-900">{{ $viewing->location }}</dd></div>
+                        <div class="min-w-0"><dt class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Tanggal</dt><dd class="mt-0.5 font-medium text-slate-900">{{ $viewing->report_date?->translatedFormat('d M Y') }}</dd></div>
+                        <div class="min-w-0"><dt class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Pelapor</dt><dd class="mt-0.5 truncate font-medium text-slate-900">{{ $viewing->officer_name }}</dd></div>
+                        <div class="min-w-0"><dt class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Ditugaskan</dt><dd class="mt-0.5 truncate font-medium text-slate-900">{{ $viewing->assignee?->name ?? 'Belum ditugaskan' }}</dd></div>
+                        @if ($viewing->completed_at)
+                            <div class="min-w-0"><dt class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Selesai</dt><dd class="mt-0.5 font-medium text-slate-900">{{ $viewing->completed_at->timezone(\App\Support\Wib::TIMEZONE)->format('d/m/Y H:i') }}</dd></div>
+                            <div class="min-w-0"><dt class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Oleh</dt><dd class="mt-0.5 truncate font-medium text-slate-900">{{ $viewing->completedBy?->name ?? '-' }}</dd></div>
+                        @endif
+                    </dl>
+
+                    @if ($viewing->description)
+                        <div>
+                            <p class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Keterangan</p>
+                            <p class="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ $viewing->description }}</p>
+                        </div>
+                    @endif
+
+                    @if ($viewing->photo_url)
+                        <a href="{{ $viewing->photo_url }}" target="_blank" rel="noopener" class="block overflow-hidden rounded-xl border border-slate-200">
+                            <img src="{{ $viewing->photo_url }}" alt="Foto {{ $viewing->task }}" class="max-h-72 w-full object-contain">
+                        </a>
+                    @endif
+                </div>
+            @endif
+
+            <x-slot:footer>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    @if ($viewing)
+                        <a href="{{ route('app.ob-reports', ['type' => 'complaint']).'#report-'.$viewing->id }}" class="text-xs font-semibold text-blue-700 hover:text-blue-900">Buka di Facility Care</a>
+                    @endif
+                    <button type="button" wire:click="closeView" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Tutup</button>
+                </div>
+            </x-slot:footer>
+        </x-modal>
     </div>
 </div>

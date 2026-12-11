@@ -5,7 +5,9 @@ namespace App\Livewire\Operations;
 use App\Models\Agenda;
 use App\Models\ObWorkReport;
 use App\Models\User;
+use App\Notifications\FacilityReportAssignedNotification;
 use App\Support\AdminActivity;
+use App\Support\AgendaAutoCreator;
 use App\Support\ImageUpload;
 use App\Support\Wib;
 use Illuminate\Support\Facades\Storage;
@@ -314,6 +316,62 @@ class ObReportsIndex extends Component
         $this->flashMessage = 'Laporan "'.$report->task.'" ditandai selesai.';
     }
 
+    public function assign(string $id, string $assigneeId = ''): void
+    {
+        $user = auth()->user();
+        abort_unless(
+            $user instanceof User
+            && ($user->isFacilityManager() || $user->can('update_facility_care')),
+            403,
+        );
+
+        $report = ObWorkReport::query()->findOrFail($id);
+
+        $assignee = null;
+
+        if ($assigneeId !== '') {
+            $assignee = User::query()->facilityAssignable()->whereKey($assigneeId)->first();
+            abort_if($assignee === null, 403);
+        }
+
+        $previous = $report->assigned_to;
+        $report->forceFill(['assigned_to' => $assignee?->getKey()])->save();
+
+        AdminActivity::log('assigned', 'Laporan Facility Care ditugaskan', $report, [
+            'assigned_to' => $assignee?->getKey(),
+            'previous_assigned_to' => $previous,
+        ]);
+
+        $agenda = Agenda::query()
+            ->withTrashed()
+            ->where('related_type', ObWorkReport::class)
+            ->where('related_id', $report->getKey())
+            ->first();
+
+        if ($assignee !== null) {
+            if ($agenda !== null) {
+                if ($agenda->trashed()) {
+                    $agenda->restore();
+                }
+
+                $agenda->assignees()->sync([$assignee->getKey()]);
+            } else {
+                app(AgendaAutoCreator::class)->createFor($report);
+            }
+
+            if ($previous !== $assignee->getKey()) {
+                $assignee->notify(new FacilityReportAssignedNotification($report));
+            }
+        } elseif ($agenda !== null && ! $agenda->trashed()) {
+            $agenda->assignees()->sync([]);
+        }
+
+        $this->flashType = 'success';
+        $this->flashMessage = $assignee !== null
+            ? 'Laporan "'.$report->task.'" ditugaskan kepada '.$assignee->name.'.'
+            : 'Penugasan laporan "'.$report->task.'" dilepas.';
+    }
+
     public function delete(string $id): void
     {
         $user = auth()->user();
@@ -392,6 +450,7 @@ class ObReportsIndex extends Component
             'assigneeOptions' => $assigneeOptions,
             'officerOptions' => $assigneeOptions,
             'canChooseOfficer' => $user->hasAnyRole(['super_admin', 'admin']),
+            'canAssign' => $user->isFacilityManager() || $user->can('update_facility_care'),
         ]);
     }
 
