@@ -3,7 +3,9 @@
 namespace App\Livewire\Concerns;
 
 use App\Support\InternalFormAccess;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 
@@ -15,6 +17,9 @@ trait ProtectsInternalForm
     #[Locked]
     public int $formStartedAt = 0;
 
+    #[Locked]
+    public string $submissionId = '';
+
     /** Honeypot: must stay empty. */
     public string $website = '';
 
@@ -24,6 +29,7 @@ trait ProtectsInternalForm
     {
         $this->token = $token;
         $this->formStartedAt = now()->timestamp;
+        $this->submissionId = (string) Str::uuid();
 
         $this->assertInternalFormAllowed();
     }
@@ -82,6 +88,25 @@ trait ProtectsInternalForm
     protected function resetFormTimer(): void
     {
         $this->formStartedAt = now()->timestamp;
+        $this->submissionId = (string) Str::uuid();
+    }
+
+    /**
+     * Prevent the same mounted form from being processed twice (double click,
+     * browser retry, or a replayed Livewire request).
+     */
+    protected function claimSubmission(): void
+    {
+        if (! Cache::add('internal-form-submission:'.$this->submissionId, true, 900)) {
+            throw ValidationException::withMessages([
+                'form' => 'Pengiriman ini sudah diproses. Muat ulang halaman untuk mengirim data baru.',
+            ]);
+        }
+    }
+
+    protected function releaseSubmission(): void
+    {
+        Cache::forget('internal-form-submission:'.$this->submissionId);
     }
 
     private function hitRateLimit(): void

@@ -85,6 +85,158 @@
         </div>
     @endif
 
+    <section wire:poll.10s class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-blue-50/60 px-5 py-3.5">
+            <div>
+                <h2 class="text-sm font-semibold text-slate-900">Monitoring Form Internal</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Akses dan pengiriman hari ini (WIB). Akses dihitung unik per IP/menit, diperbarui tiap 10 detik.</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"></span>
+                Live
+            </span>
+        </div>
+
+        <div class="border-b border-slate-100 px-4 py-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <p class="text-xs font-semibold text-slate-900">Tren akses &amp; pengiriman</p>
+                    <p class="text-[11px] text-slate-500">
+                        Total kedua form · titik tiap
+                        {{ $internalChart['bucketMinutes'] < 60 ? $internalChart['bucketMinutes'].' menit' : intdiv($internalChart['bucketMinutes'], 60).' jam' }}
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1">
+                    @foreach (['1h' => '1 Jam', '6h' => '6 Jam', '12h' => '12 Jam', '24h' => '24 Jam'] as $range => $label)
+                        <button type="button" wire:click="setInternalRange('{{ $range }}')" class="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition {{ $internalRange === $range ? 'bg-white text-blue-900 shadow-sm' : 'text-slate-500 hover:text-slate-800' }}">{{ $label }}</button>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                <svg viewBox="0 0 600 150" class="h-32 w-full sm:h-36" role="img" aria-label="Grafik tren akses dan pengiriman">
+                    @foreach ([10, 69, 128] as $gridY)
+                        <line x1="8" y1="{{ $gridY }}" x2="592" y2="{{ $gridY }}" stroke="#e2e8f0" stroke-width="1" />
+                    @endforeach
+                    <path d="{{ $internalChart['accessArea'] }}" fill="rgba(37, 99, 235, 0.10)" />
+                    <path d="{{ $internalChart['submissionArea'] }}" fill="rgba(16, 185, 129, 0.10)" />
+                    <polyline points="{{ $internalChart['accessPoints'] }}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <polyline points="{{ $internalChart['submissionPoints'] }}" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                    @foreach ($internalChart['labels'] as $chartLabel)
+                        <text x="{{ $chartLabel['x'] }}" y="147" text-anchor="middle" font-size="9" fill="#94a3b8">{{ $chartLabel['text'] }}</text>
+                    @endforeach
+                    <text x="8" y="9" font-size="9" fill="#94a3b8">{{ $internalChart['max'] }}</text>
+                </svg>
+                <div class="flex items-center justify-center gap-3 text-[11px] text-slate-600 sm:flex-col sm:items-start sm:gap-1.5 sm:pb-5">
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-blue-600"></span>Akses ({{ number_format($internalChart['accessTotal'], 0, ',', '.') }})</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-600"></span>Kirim ({{ number_format($internalChart['submissionTotal'], 0, ',', '.') }})</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid gap-3 p-4 sm:grid-cols-2">
+            @foreach ([
+                \App\Models\InternalFormEvent::FORM_COMPLAINT => ['label' => 'Pengaduan Fasilitas', 'tone' => 'rose', 'icon' => 'M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z'],
+                \App\Models\InternalFormEvent::FORM_ATK => ['label' => 'Pengambilan ATK', 'tone' => 'indigo', 'icon' => 'M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m16.5 0l-1.006-3.018A2.25 2.25 0 0017.111 3H6.889a2.25 2.25 0 00-2.133 1.482L3.75 7.5m16.5 0H3.75m6 3h4.5'],
+            ] as $formKey => $meta)
+                @php $monitor = $internalMonitor[$formKey]; @endphp
+                <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex min-w-0 items-center gap-2">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl {{ $meta['tone'] === 'rose' ? 'bg-rose-50 text-rose-700' : 'bg-indigo-50 text-indigo-700' }}">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $meta['icon'] }}"/></svg>
+                            </span>
+                            <p class="truncate text-sm font-semibold text-slate-900">{{ $meta['label'] }}</p>
+                        </div>
+                        <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">{{ $monitor['submissions'] }} kirim</span>
+                    </div>
+
+                    <div class="mt-3 grid grid-cols-3 gap-2 text-center">
+                        <div class="rounded-xl bg-slate-50 px-2 py-2">
+                            <p class="text-lg font-semibold tabular-nums text-slate-900">{{ number_format($monitor['access'], 0, ',', '.') }}</p>
+                            <p class="text-[10px] font-medium uppercase tracking-wide text-slate-500">Akses</p>
+                        </div>
+                        <div class="rounded-xl bg-slate-50 px-2 py-2">
+                            <p class="text-lg font-semibold tabular-nums text-slate-900">{{ number_format($monitor['unique_ips'], 0, ',', '.') }}</p>
+                            <p class="text-[10px] font-medium uppercase tracking-wide text-slate-500">IP unik</p>
+                        </div>
+                        <div class="rounded-xl px-2 py-2 {{ $monitor['blocked'] > 0 ? 'bg-rose-50' : 'bg-slate-50' }}">
+                            <p class="text-lg font-semibold tabular-nums {{ $monitor['blocked'] > 0 ? 'text-rose-700' : 'text-slate-900' }}">{{ number_format($monitor['blocked'], 0, ',', '.') }}</p>
+                            <p class="text-[10px] font-medium uppercase tracking-wide {{ $monitor['blocked'] > 0 ? 'text-rose-600' : 'text-slate-500' }}">Diblokir</p>
+                        </div>
+                    </div>
+
+                    <p class="mt-2 truncate text-[11px] text-slate-500">
+                        @if ($monitor['last_submission'])
+                            Terakhir: <span class="font-medium text-slate-700">{{ $monitor['last_submission']->name ?: 'Anonim' }}</span>
+                            · {{ $monitor['last_submission']->created_at?->copy()->timezone(\App\Support\Wib::TIMEZONE)->format('H:i') }} WIB
+                        @else
+                            Belum ada pengiriman hari ini.
+                        @endif
+                    </p>
+                </div>
+            @endforeach
+        </div>
+
+        <div class="border-t border-slate-100">
+            <div class="flex items-center justify-between px-4 py-2.5">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Aktivitas terbaru</p>
+                <p class="text-[11px] text-slate-400">IP &amp; perangkat dicatat</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[760px] divide-y divide-slate-100 text-left text-sm">
+                    <thead class="bg-slate-50/80 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                        <tr>
+                            <th class="whitespace-nowrap px-4 py-2">Waktu</th>
+                            <th class="px-3 py-2">Form</th>
+                            <th class="px-3 py-2">Event</th>
+                            <th class="px-3 py-2">Nama / Referensi</th>
+                            <th class="px-3 py-2">IP</th>
+                            <th class="px-4 py-2">Perangkat</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse ($recentInternalEvents as $event)
+                            @php
+                                $eventLabel = match ($event->event) {
+                                    'access' => 'Akses',
+                                    'submission' => 'Kirim',
+                                    'blocked' => 'Diblokir',
+                                    default => \Illuminate\Support\Str::headline($event->event),
+                                };
+                                $eventTone = match ($event->event) {
+                                    'submission' => 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+                                    'blocked' => 'bg-rose-50 text-rose-700 ring-rose-200',
+                                    default => 'bg-slate-100 text-slate-600 ring-slate-200',
+                                };
+                                $desc = $event->details['item'] ?? $event->details['task'] ?? null;
+                            @endphp
+                            <tr class="transition hover:bg-slate-50/70">
+                                <td class="whitespace-nowrap px-4 py-2.5 text-xs tabular-nums text-slate-600">{{ $event->created_at?->copy()->timezone(\App\Support\Wib::TIMEZONE)->format('d/m H:i') }}</td>
+                                <td class="whitespace-nowrap px-3 py-2.5 text-xs font-medium text-slate-700">{{ $event->form === 'complaint' ? 'Pengaduan' : 'ATK' }}</td>
+                                <td class="whitespace-nowrap px-3 py-2.5"><span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset {{ $eventTone }}">{{ $eventLabel }}</span></td>
+                                <td class="max-w-[220px] px-3 py-2.5">
+                                    <p class="truncate text-xs font-medium text-slate-800">{{ $event->name ?: '—' }}</p>
+                                    @if ($desc)
+                                        <p class="truncate text-[11px] text-slate-500">{{ $desc }}</p>
+                                    @endif
+                                </td>
+                                <td class="whitespace-nowrap px-3 py-2.5 font-mono text-[11px] text-slate-600">{{ $event->ip ?: '—' }}</td>
+                                <td class="max-w-[180px] px-4 py-2.5">
+                                    <p class="truncate text-[11px] text-slate-500" title="{{ $event->user_agent }}">{{ \Illuminate\Support\Str::limit($event->user_agent ?: '—', 60) }}</p>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-4 py-8 text-center text-xs text-slate-500">Belum ada akses atau pengiriman.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
     <div class="grid gap-5 xl:grid-cols-3">
         @if ($canActivities)
         <section class="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm xl:col-span-2">

@@ -2,6 +2,7 @@
 
 namespace App\Console;
 
+use App\Models\InternalFormEvent;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -13,6 +14,12 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         $schedule->command('cash:check-low-balance')->dailyAt('07:15');
+
+        $schedule->call(function (): void {
+            InternalFormEvent::query()
+                ->where('created_at', '<', now()->subDays(30))
+                ->delete();
+        })->dailyAt('03:10');
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Models\AtkItem;
 use App\Models\AtkStockMovement;
 use App\Support\AdminActivity;
 use App\Support\ImageUpload;
+use App\Support\InternalFormMonitor;
 use App\Support\Wib;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -55,6 +56,9 @@ class AtkUsageForm extends Component
         $this->assertInternalFormAllowed();
         $this->ensureNotRateLimited();
         $this->ensureHumanSubmission();
+
+        $this->recipient_name = trim($this->recipient_name);
+        $this->notes = trim($this->notes);
 
         $maxQuantity = max(1, (int) config('internal-forms.forms.atk.max_quantity', 20));
 
@@ -107,11 +111,14 @@ class AtkUsageForm extends Component
             }
         }
 
+        $this->claimSubmission();
+
         $storedPhoto = null;
 
         try {
             $storedPhoto = ImageUpload::store($this->photo, 'atk-usage-photos', 'local', 1800);
         } catch (Throwable $exception) {
+            $this->releaseSubmission();
             report($exception);
             $this->addError('photo', 'Foto gagal diproses. Gunakan JPG, PNG, atau WebP.');
 
@@ -121,7 +128,7 @@ class AtkUsageForm extends Component
         $this->markSubmissionAttempted();
 
         try {
-            RecordAtkStockMovementAction::run(
+            $movement = RecordAtkStockMovementAction::run(
                 itemId: $item->getKey(),
                 type: 'out',
                 quantity: $quantity,
@@ -133,6 +140,7 @@ class AtkUsageForm extends Component
                 source: AtkStockMovement::SOURCE_INTERNAL_FORM,
             );
         } catch (ValidationException $exception) {
+            $this->releaseSubmission();
             Storage::disk('local')->delete($storedPhoto);
 
             $message = collect($exception->errors())->flatten()->first()
@@ -142,6 +150,7 @@ class AtkUsageForm extends Component
 
             return;
         } catch (Throwable $exception) {
+            $this->releaseSubmission();
             Storage::disk('local')->delete($storedPhoto);
 
             report($exception);
@@ -153,7 +162,7 @@ class AtkUsageForm extends Component
         $item->refresh();
 
         $this->receipt = [
-            'reference' => strtoupper(substr((string) $item->getKey(), 0, 8)),
+            'reference' => strtoupper(substr((string) $movement->getKey(), 0, 8)),
             'item' => $item->name,
             'quantity' => (string) $quantity,
             'unit' => $item->unit,
@@ -161,6 +170,19 @@ class AtkUsageForm extends Component
             'remaining' => (string) $item->stock,
             'time' => Wib::now()->format('d/m/Y H:i'),
         ];
+
+        InternalFormMonitor::submission(
+            'atk',
+            request(),
+            $this->receipt['recipient'],
+            (string) $movement->getKey(),
+            [
+                'item' => $item->name,
+                'quantity' => $quantity,
+                'unit' => $item->unit,
+                'remaining_stock' => $item->stock,
+            ],
+        );
 
         try {
             AdminActivity::log('created', 'Pengambilan ATK diterima melalui tautan internal', null, [
@@ -185,6 +207,34 @@ class AtkUsageForm extends Component
         $this->receipt = null;
         $this->resetUsageForm();
         $this->resetFormTimer();
+    }
+
+    public function incrementQuantity(): void
+    {
+        $this->quantity = min(max(1, $this->quantity + 1), $this->maxAllowedQuantity());
+    }
+
+    public function decrementQuantity(): void
+    {
+        $this->quantity = max(1, $this->quantity - 1);
+    }
+
+    public function updatedAtkItemId(): void
+    {
+        $this->quantity = min(max(1, $this->quantity), $this->maxAllowedQuantity());
+    }
+
+    private function maxAllowedQuantity(): int
+    {
+        $max = max(1, (int) config('internal-forms.forms.atk.max_quantity', 20));
+
+        if ($this->atk_item_id === '') {
+            return $max;
+        }
+
+        $stock = (int) AtkItem::query()->whereKey($this->atk_item_id)->value('stock');
+
+        return $stock > 0 ? max(1, min($max, $stock)) : 1;
     }
 
     private function resetUsageForm(): void

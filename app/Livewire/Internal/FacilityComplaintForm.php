@@ -7,6 +7,7 @@ use App\Livewire\Operations\ObReportsIndex;
 use App\Models\ObWorkReport;
 use App\Support\AdminActivity;
 use App\Support\ImageUpload;
+use App\Support\InternalFormMonitor;
 use App\Support\Wib;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -56,6 +57,11 @@ class FacilityComplaintForm extends Component
         $this->ensureNotRateLimited();
         $this->ensureHumanSubmission();
 
+        $this->reporter_name = trim($this->reporter_name);
+        $this->location = trim($this->location);
+        $this->task = trim($this->task);
+        $this->description = trim($this->description);
+
         $validated = $this->validate([
             'reporter_name' => ['required', 'string', 'min:2', 'max:255'],
             'location' => ['required', 'string', 'max:255'],
@@ -69,6 +75,7 @@ class FacilityComplaintForm extends Component
             'task.required' => 'Judul pengaduan wajib diisi.',
         ]);
 
+        $this->claimSubmission();
         $this->markSubmissionAttempted();
 
         $storedPhoto = null;
@@ -104,6 +111,19 @@ class FacilityComplaintForm extends Component
                 'time' => Wib::now()->format('d/m/Y H:i'),
             ];
 
+            InternalFormMonitor::submission(
+                'complaint',
+                request(),
+                $report->officer_name,
+                (string) $report->getKey(),
+                [
+                    'category' => $report->category,
+                    'task' => $report->task,
+                    'location' => $report->location,
+                    'has_photo' => $storedPhoto !== null,
+                ],
+            );
+
             try {
                 AdminActivity::log('created', 'Pengaduan fasilitas diterima melalui tautan internal', $report, [
                     'source' => ObWorkReport::SOURCE_INTERNAL_FORM,
@@ -120,6 +140,8 @@ class FacilityComplaintForm extends Component
             $this->resetComplaintForm();
             $this->resetFormTimer();
         } catch (Throwable $exception) {
+            $this->releaseSubmission();
+
             if (is_string($storedPhoto) && $storedPhoto !== '') {
                 Storage::disk('public')->delete($storedPhoto);
             }

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Support\InternalFormAccess;
+use App\Support\InternalFormMonitor;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,8 +18,12 @@ class EnsureInternalFormToken
         $token = (string) $request->route('token');
 
         if (! InternalFormAccess::ipIsAllowed() || ! InternalFormAccess::isTokenValid($form, $token)) {
+            InternalFormMonitor::blocked($form, $request);
+
             abort(404);
         }
+
+        InternalFormMonitor::access($form, $request);
 
         $response = $next($request);
 
