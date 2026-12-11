@@ -74,7 +74,7 @@ class Register extends Component
             'username' => ['required', 'string', 'min:4', 'max:30', 'regex:/^[a-z0-9._-]+$/', Rule::unique('users', 'username')],
             // Length is capped before the (potentially expensive) RFC email parser.
             'email' => ['required', 'string', 'bail', 'safe_email', Rule::unique('users', 'email')],
-            'password' => ['required', 'string', 'same:passwordConfirmation', Password::min(8)->letters()->numbers()],
+            'password' => ['required', 'string', 'max:255', 'same:passwordConfirmation', Password::min(8)->letters()->numbers()],
         ], [
             'firstname.regex' => 'Nama hanya boleh berisi huruf, spasi, titik, apostrof, atau tanda hubung.',
             'lastname.regex' => 'Nama hanya boleh berisi huruf, spasi, titik, apostrof, atau tanda hubung.',

@@ -51,8 +51,8 @@ class ResetPassword extends Component
         $this->validate([
             'token' => ['required', 'string'],
             'email' => ['required', 'bail', 'safe_email'],
-            'password' => ['required', 'string', 'min:8', 'same:passwordConfirmation'],
-            'passwordConfirmation' => ['required', 'string'],
+            'password' => ['required', 'string', 'max:255', 'min:8', 'same:passwordConfirmation'],
+            'passwordConfirmation' => ['required', 'string', 'max:255'],
         ]);
 
         $status = Password::reset(

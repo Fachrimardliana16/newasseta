@@ -4,6 +4,7 @@ namespace App\Livewire\Auth;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -32,7 +33,7 @@ class Login extends Component
     {
         $credentials = $this->validate([
             'username' => ['required', 'string', 'max:255'],
-            'password' => ['required', 'string'],
+            'password' => ['required', 'string', 'max:255'],
         ]);
 
         $ipKey = 'app-login-ip:'.request()->ip();
@@ -46,6 +47,12 @@ class Login extends Component
                 RateLimiter::availableIn($ipKey),
             );
 
+            Log::warning('Login diblokir sementara karena terlalu banyak percobaan.', [
+                'username' => $this->username,
+                'ip' => request()->ip(),
+                'retry_after' => $seconds,
+            ]);
+
             throw ValidationException::withMessages([
                 'username' => 'Terlalu banyak percobaan. Coba lagi dalam '.$seconds.' detik.',
             ]);
@@ -55,6 +62,11 @@ class Login extends Component
 
         if (! Auth::attempt($credentials, $this->remember)) {
             RateLimiter::hit($throttleKey, 60);
+
+            Log::warning('Login gagal.', [
+                'username' => $this->username,
+                'ip' => request()->ip(),
+            ]);
 
             throw ValidationException::withMessages([
                 'username' => 'Username atau password salah.',

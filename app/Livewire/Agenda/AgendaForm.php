@@ -109,7 +109,7 @@ class AgendaForm extends Component
             'form.recurrence_interval' => ['nullable', 'integer', 'min:1', 'max:365', 'required_if:form.recurrence,custom'],
             'form.recurrence_unit' => ['nullable', Rule::in(array_keys(Agenda::RECURRENCE_UNITS)), 'required_if:form.recurrence,custom'],
             'form.recurrence_until' => ['nullable', 'date', 'after:form.start_date', Rule::requiredIf(fn (): bool => ($this->form['recurrence'] ?? Agenda::RECURRENCE_NONE) !== Agenda::RECURRENCE_NONE)],
-            'assignees' => ['array'],
+            'assignees' => ['array', 'max:50'],
             'assignees.*' => ['uuid', 'distinct', 'exists:users,id'],
         ], [
             'form.title.required' => 'Judul agenda wajib diisi.',

@@ -131,8 +131,8 @@ class UserForm extends Component
         }
 
         if (! $isEditing) {
-            $rules['form.password'] = ['required', 'string', 'min:8', 'same:form.password_confirmation'];
-            $rules['form.password_confirmation'] = ['required', 'string'];
+            $rules['form.password'] = ['required', 'string', 'max:255', 'min:8', 'same:form.password_confirmation'];
+            $rules['form.password_confirmation'] = ['required', 'string', 'max:255'];
         }
 
         if ($roleWillChange) {
@@ -224,8 +224,8 @@ class UserForm extends Component
         abort_if($this->user->hasRole('super_admin') && ! $actor->isSuperAdmin(), 403);
 
         $this->validate([
-            'password' => ['required', 'string', 'min:8', 'same:passwordConfirmation'],
-            'passwordConfirmation' => ['required', 'string'],
+            'password' => ['required', 'string', 'max:255', 'min:8', 'same:passwordConfirmation'],
+            'passwordConfirmation' => ['required', 'string', 'max:255'],
         ]);
 
         $this->user->update(['password' => $this->password]);

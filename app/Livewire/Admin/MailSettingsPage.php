@@ -71,7 +71,7 @@ class MailSettingsPage extends Component
         abort_unless(auth()->user()?->can('page_ManageMail'), 403);
 
         $validated = $this->validate($this->rules() + [
-            'form.mail_to' => ['required', 'email', 'max:255'],
+            'form.mail_to' => ['required', 'bail', 'safe_email', 'max:255'],
         ]);
 
         $settings = app(MailSettings::class);
@@ -108,7 +108,7 @@ class MailSettingsPage extends Component
             'form.timeout' => ['nullable', 'integer', 'min:1', 'max:300'],
             'form.username' => ['nullable', 'string', 'max:255'],
             'form.password' => ['nullable', 'string', 'max:255'],
-            'form.from_address' => ['required', 'email', 'max:255'],
+            'form.from_address' => ['required', 'bail', 'safe_email', 'max:255'],
             'form.from_name' => ['required', 'string', 'max:255'],
         ];
     }

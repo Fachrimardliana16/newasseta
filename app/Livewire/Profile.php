@@ -96,8 +96,8 @@ class Profile extends Component
         abort_unless($user instanceof User, 403);
 
         $this->validate([
-            'currentPassword' => ['required', 'string'],
-            'newPassword' => ['required', 'string', 'min:8', 'same:newPasswordConfirmation'],
+            'currentPassword' => ['required', 'string', 'max:255'],
+            'newPassword' => ['required', 'string', 'max:255', 'min:8', 'same:newPasswordConfirmation'],
         ], [], [
             'currentPassword' => 'password saat ini',
             'newPassword' => 'password baru',
