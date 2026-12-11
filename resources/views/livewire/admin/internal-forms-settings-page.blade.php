@@ -12,6 +12,25 @@
         </div>
     @endif
 
+    @error('adminPassword')
+        <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $message }}</div>
+    @enderror
+
+    <form wire:submit="save" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div class="max-w-sm">
+            <label for="internal-forms-password" class="mb-1.5 block text-xs font-semibold text-slate-600">Password Anda <span class="text-rose-600">*</span></label>
+            <input id="internal-forms-password" type="password" wire:model="adminPassword" autocomplete="current-password" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+            @error('adminPassword') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+            <p class="mt-1 text-[11px] leading-relaxed text-slate-500">Wajib diisi sebelum menyimpan status atau menekan <strong>Acak Ulang</strong>.</p>
+        </div>
+
+        <div class="mt-4 flex justify-end border-t border-slate-100 pt-4">
+            <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
+                Simpan Pengaturan
+            </button>
+        </div>
+    </form>
+
     @foreach ([
         ['key' => 'complaint', 'title' => 'Form Pengaduan Fasilitas', 'url' => $complaintUrl, 'enabled' => $form['complaint_enabled'], 'rotate' => 'rotateComplaint'],
         ['key' => 'atk', 'title' => 'Form Pengambilan ATK', 'url' => $atkUrl, 'enabled' => $form['atk_enabled'], 'rotate' => 'rotateAtk'],
@@ -33,7 +52,7 @@
             <div class="mt-4" x-data="{ copied: false }">
                 <label class="mb-1.5 block text-xs font-semibold text-slate-600">Tautan</label>
                 <div class="flex flex-wrap gap-2">
-                    <input x-ref="url" type="text" readonly value="{{ $item['url'] ?? '' }}" class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                    <input x-ref="url" wire:key="internal-url-{{ $item['key'] }}-{{ sha1((string) ($item['url'] ?? '')) }}" type="text" readonly value="{{ $item['url'] ?? '' }}" class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-700">
                     <button type="button" @click="navigator.clipboard.writeText($refs.url.value); copied = true; setTimeout(() => copied = false, 1500)" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
                         <span x-text="copied ? 'Tersalin' : 'Salin'">Salin</span>
                     </button>
@@ -41,25 +60,11 @@
                         Acak Ulang
                     </button>
                 </div>
+                <p class="mt-1 text-[11px] text-slate-500">Isi password di atas terlebih dahulu, lalu klik Acak Ulang.</p>
                 @if (! $item['url'])
                     <p class="mt-1 text-xs text-rose-600">Token belum tersedia. Jalankan migration settings.</p>
                 @endif
             </div>
         </section>
     @endforeach
-
-    <form wire:submit="save" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div class="max-w-sm">
-            <label for="internal-forms-password" class="mb-1.5 block text-xs font-semibold text-slate-600">Password Anda</label>
-            <input id="internal-forms-password" type="password" wire:model="adminPassword" autocomplete="current-password" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-            @error('adminPassword') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-            <p class="mt-1 text-[11px] text-slate-500">Diperlukan untuk menyimpan status aktif/nonaktif dan mengacak token.</p>
-        </div>
-
-        <div class="mt-4 flex justify-end border-t border-slate-100 pt-4">
-            <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
-                Simpan Pengaturan
-            </button>
-        </div>
-    </form>
 </div>
