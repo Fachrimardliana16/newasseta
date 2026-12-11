@@ -44,6 +44,13 @@
         </div>
     </div>
 
+    @if (auth()->user()?->hasRole('staff_ob') && $assignedTo === auth()->id())
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs text-blue-900">
+            <span><strong>Tugas Saya:</strong> menampilkan laporan yang ditugaskan kepada Anda.</span>
+            <button type="button" wire:click="$set('assignedTo', '')" class="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-800 ring-1 ring-blue-200 transition hover:bg-blue-100">Tampilkan semua</button>
+        </div>
+    @endif
+
     @if ($flashMessage !== '')
         <div class="flex items-start gap-2 rounded-xl border px-4 py-3 text-sm {{ $flashType === 'error' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700' }}">
             <svg aria-hidden="true" focusable="false" class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>

@@ -133,7 +133,9 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
             ->whereNotNull('email_verified_at')
             ->whereHas('roles', function (Builder $query): void {
                 $query->whereIn('name', ['staff', 'staff_administrasi', 'staff_ob']);
-            });
+            })
+            ->permission('view_any_facility_care')
+            ->permission('complete_facility_care');
     }
 
     public function isFacilityManager(): bool

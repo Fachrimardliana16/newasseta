@@ -89,7 +89,13 @@ class ObReportsIndex extends Component
 
     public function mount(): void
     {
-        abort_unless(auth()->user()?->can('view_any_facility_care'), 403);
+        $user = auth()->user();
+
+        abort_unless($user?->can('view_any_facility_care'), 403);
+
+        if ($user->hasRole('staff_ob') && $this->assignedTo === '') {
+            $this->assignedTo = $user->getKey();
+        }
 
         $this->resetForm();
     }
