@@ -13,6 +13,7 @@ use App\Models\Employee;
 use App\Models\MasterTaxType;
 use App\Rules\ValidBoundary;
 use App\Services\AssetDocumentService;
+use App\Support\AgendaAutoCreator;
 use App\Support\GeoBoundary;
 use App\Support\ImageUpload;
 use App\Support\MasterOptions;
@@ -348,8 +349,13 @@ class AssetForm extends Component
                     $data['created_by'] = auth()->id();
 
                     $asset = Asset::create($data);
-                    $this->placeInitially($asset);
-                    $this->createAssetTaxes($asset);
+
+                    // Saving an asset is data entry, not an agenda-worthy
+                    // activity; skip auto agendas from placement and taxes.
+                    AgendaAutoCreator::withoutAutoAgenda(function () use ($asset): void {
+                        $this->placeInitially($asset);
+                        $this->createAssetTaxes($asset);
+                    });
                 }
 
                 if ($this->documentUploads !== []) {

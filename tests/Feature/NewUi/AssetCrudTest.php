@@ -447,6 +447,56 @@ class AssetCrudTest extends TestCase
         ]);
     }
 
+    public function test_adding_asset_data_does_not_create_agenda_entries(): void
+    {
+        $location = MasterAssetsLocation::create([
+            'kode' => 'LOC-NO-AGENDA',
+            'name' => 'Kantor Tanpa Agenda',
+            'users_id' => $this->user->id,
+        ]);
+
+        $employee = Employee::create(['name' => 'Petugas Tanpa Agenda']);
+
+        MasterAssetsTransactionStatus::create([
+            'name' => 'Transaksi Keluar',
+            'users_id' => $this->user->id,
+        ]);
+
+        MasterTaxType::create([
+            'name' => 'Pajak Tanpa Agenda',
+            'code' => 'PJK-NO-AGENDA',
+            'asset_category_id' => $this->category->id,
+            'period_type' => 'yearly',
+            'is_active' => true,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class)
+            ->set('form.category_id', $this->category->id)
+            ->set('form.assets_number', 'AST-NO-AGENDA')
+            ->set('form.name', 'Aset Tanpa Agenda')
+            ->set('form.status_id', $this->status->id)
+            ->set('form.condition_id', $this->condition->id)
+            ->set('form.purchase_date', '2026-01-15')
+            ->set('form.price', '3000000')
+            ->set('form.funding_source', 'RKA 2026')
+            ->set('form.brand', 'Asus')
+            ->set('form.book_value', '2500000')
+            ->set('form.book_value_expiry', '2031-01-15')
+            ->set('advancedPlacement', true)
+            ->set('form.location_id', $location->id)
+            ->set('form.employees_id', $employee->id)
+            ->set('taxes.0.tax_amount', '100000')
+            ->set('taxes.0.due_date', '2027-01-15')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $asset = Asset::query()->where('assets_number', 'AST-NO-AGENDA')->firstOrFail();
+
+        $this->assertDatabaseHas('asset_taxes', ['asset_id' => $asset->id]);
+        $this->assertDatabaseCount('agendas', 0);
+    }
+
     public function test_initial_placement_lists_all_active_employees(): void
     {
         Employee::create(['name' => 'Pegawai Pilihan Satu']);

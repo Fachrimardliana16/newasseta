@@ -29,8 +29,29 @@ use Illuminate\Support\Carbon;
  */
 final class AgendaAutoCreator
 {
+    private static int $suppressionDepth = 0;
+
+    /**
+     * Run a callback without creating automatic agenda entries for records
+     * created inside it, used when records are side effects of data entry.
+     */
+    public static function withoutAutoAgenda(callable $callback): mixed
+    {
+        self::$suppressionDepth++;
+
+        try {
+            return $callback();
+        } finally {
+            self::$suppressionDepth--;
+        }
+    }
+
     public function createFor(Model $record): void
     {
+        if (self::$suppressionDepth > 0) {
+            return;
+        }
+
         $label = Agenda::RELATED_LABELS[$record::class] ?? null;
 
         if ($label === null) {
