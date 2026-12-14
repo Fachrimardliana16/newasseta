@@ -1,6 +1,6 @@
-<div class="mx-auto max-w-5xl space-y-6">
-    <div class="flex flex-wrap items-start justify-between gap-3">
-        <div>
+<div class="mx-auto w-full min-w-0 max-w-5xl space-y-6">
+    <div class="flex min-w-0 flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0">
             <a href="{{ route('app.monitorings.index') }}" wire:navigate class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800">
                 <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                 Kembali ke Monitoring
@@ -17,25 +17,25 @@
     </div>
 
     @if ($scanMessage !== '')
-        <div class="rounded-xl border px-4 py-3 text-sm {{ $scanMessageType === 'error' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700' }}">
+        <div class="min-w-0 break-words rounded-xl border px-4 py-3 text-sm {{ $scanMessageType === 'error' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700' }}">
             {{ $scanMessage }}
         </div>
     @endif
 
-    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" x-data="monitoringScanner()" x-init="init()">
-        <div class="flex items-start gap-3 border-b border-slate-100 pb-4">
-            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100">
+    <section class="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" x-data="monitoringScanner()" x-init="init()">
+        <div class="flex min-w-0 items-start gap-3 border-b border-slate-100 pb-4">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100">
                 <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.5h4.5v4.5h-4.5zM15.75 4.5h4.5v4.5h-4.5zM3.75 15h4.5v4.5h-4.5zM15.75 15h4.5v4.5h-4.5zM12 4.5v15M4.5 12h15"/></svg>
             </span>
-            <div>
+            <div class="min-w-0">
                 <h2 class="text-sm font-semibold text-slate-900">QR Code / Barcode</h2>
                 <p class="text-xs text-slate-500">Gunakan kamera belakang atau ketik nomor aset.</p>
             </div>
         </div>
 
-        <div class="mt-5 grid gap-5 lg:grid-cols-2">
-            <div>
-                <div class="relative flex min-h-[280px] items-center justify-center overflow-hidden rounded-2xl bg-slate-900">
+        <div class="mt-5 grid min-w-0 gap-5 lg:grid-cols-2">
+            <div class="min-w-0">
+                <div class="relative flex min-h-[280px] w-full max-w-full items-center justify-center overflow-hidden rounded-2xl bg-slate-900">
                     <div id="qr-reader-monitoring" class="w-full" x-show="cameraActive" x-cloak></div>
                     <div x-show="! cameraActive" x-cloak class="flex flex-col items-center px-6 py-12 text-center text-slate-500">
                         <svg aria-hidden="true" focusable="false" class="h-14 w-14 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3.75h-3v3M17.25 3.75h3v3M6.75 20.25h-3v-3M17.25 20.25h3v-3M7.5 12h9M12 7.5v9"/></svg>
@@ -48,7 +48,7 @@
                     type="button"
                     @click="cameraActive ? stopCamera() : startCamera()"
                     :disabled="busy"
-                    class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition disabled:cursor-wait disabled:opacity-60"
+                    class="mt-3 flex w-full max-w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition disabled:cursor-wait disabled:opacity-60"
                     :class="cameraActive ? 'bg-rose-600 hover:bg-rose-700' : 'bg-blue-900 hover:bg-blue-800'"
                 >
                     <svg aria-hidden="true" focusable="false" x-show="! cameraActive" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/></svg>
@@ -56,20 +56,20 @@
                     <span x-text="cameraActive ? 'Stop Kamera' : 'Mulai Scan QR Code'">Mulai Scan QR Code</span>
                 </button>
 
-                <p x-show="lastScanned" x-cloak class="mt-2 truncate text-xs text-emerald-700">Terakhir terbaca: <span class="font-medium" x-text="lastScanned"></span></p>
-                <p x-show="cameraError" x-cloak class="mt-2 text-xs text-rose-600" x-text="cameraError"></p>
+                <p x-show="lastScanned" x-cloak class="mt-2 block w-full min-w-0 break-all text-xs text-emerald-700">Terakhir terbaca: <span class="font-medium break-all" x-text="lastScanned"></span></p>
+                <p x-show="cameraError" x-cloak class="mt-2 break-words text-xs text-rose-600" x-text="cameraError"></p>
             </div>
 
-            <div>
+            <div class="min-w-0">
                 <label for="barcode-input" class="block text-sm font-medium text-slate-700">Input Manual Nomor Aset</label>
-                <div class="mt-1.5 flex gap-2">
+                <div class="mt-1.5 flex min-w-0 gap-2">
                     <input
                         id="barcode-input"
                         type="text"
                         wire:model="barcodeInput"
                         wire:keydown.enter="searchAsset"
                         placeholder="Contoh: AST-2025-0001"
-                        class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                        class="block w-full min-w-0 max-w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                     >
                     <button type="button" wire:click="searchAsset" wire:loading.attr="disabled" wire:target="searchAsset" class="shrink-0 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:opacity-60">
                         Cari
