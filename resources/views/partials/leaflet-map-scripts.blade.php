@@ -74,8 +74,10 @@
                 root._assetMarker = marker;
 
                 map.on('click', function (event) {
-                    var point = event.latlng;
+                    placeMarker(event.latlng);
+                });
 
+                function placeMarker(point) {
                     if (marker) {
                         marker.setLatLng(point);
                     } else {
@@ -85,7 +87,55 @@
 
                     component.set('form.latitude', point.lat.toFixed(7));
                     component.set('form.longitude', point.lng.toFixed(7));
-                });
+                }
+
+                var locateControl = L.control({ position: 'topright' });
+
+                locateControl.onAdd = function () {
+                    var container = L.DomUtil.create('div', 'leaflet-bar');
+                    var button = L.DomUtil.create('button', '', container);
+
+                    button.type = 'button';
+                    button.title = 'Gunakan lokasi saat ini';
+                    button.setAttribute('aria-label', 'Gunakan lokasi saat ini');
+                    button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>';
+                    button.style.cssText = 'display:flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;background:#fff;color:#1e293b;cursor:pointer;border-radius:5px;';
+
+                    L.DomEvent.disableClickPropagation(container);
+                    L.DomEvent.disableScrollPropagation(container);
+
+                    L.DomEvent.on(button, 'click', function (event) {
+                        L.DomEvent.preventDefault(event);
+
+                        if (! navigator.geolocation) {
+                            window.alert('Perangkat ini tidak mendukung lokasi GPS.');
+                            return;
+                        }
+
+                        button.disabled = true;
+                        button.style.opacity = '0.55';
+
+                        function resetButton() {
+                            button.disabled = false;
+                            button.style.opacity = '1';
+                        }
+
+                        navigator.geolocation.getCurrentPosition(function (position) {
+                            var point = L.latLng(position.coords.latitude, position.coords.longitude);
+
+                            placeMarker(point);
+                            map.setView(point, 17);
+                            resetButton();
+                        }, function () {
+                            window.alert('Lokasi saat ini tidak bisa diambil. Pastikan izin lokasi aktif.');
+                            resetButton();
+                        }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+                    });
+
+                    return container;
+                };
+
+                locateControl.addTo(map);
 
                 window.setTimeout(function () { map.invalidateSize(); }, 120);
             }).catch(function (error) {

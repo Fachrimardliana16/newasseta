@@ -501,6 +501,26 @@ class AssetCrudTest extends TestCase
             ->assertHasErrors(['form.name', 'form.category_id', 'form.assets_number']);
     }
 
+    public function test_validation_failure_dispatches_the_tab_containing_the_first_error(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class)
+            ->set('form.assets_number', 'AST-TAB-TEST')
+            ->set('form.name', 'Aset Tab')
+            ->set('form.category_id', $this->category->id)
+            ->set('form.status_id', $this->status->id)
+            ->set('form.condition_id', $this->condition->id)
+            ->set('form.purchase_date', '2026-01-15')
+            ->set('form.price', '')
+            ->set('form.funding_source', 'RKA 2026')
+            ->set('form.brand', 'Asus')
+            ->set('form.book_value', '1000000')
+            ->set('form.book_value_expiry', '2031-01-15')
+            ->call('save')
+            ->assertHasErrors(['form.price'])
+            ->assertDispatched('asset-form-validation-failed', tab: 'nilai');
+    }
+
     public function test_an_asset_can_be_updated(): void
     {
         $asset = $this->makeAsset();

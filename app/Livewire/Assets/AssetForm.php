@@ -256,13 +256,23 @@ class AssetForm extends Component
             $this->form['sub_location_id'] = null;
         }
 
-        $validated = $this->validate($rules, [
-            'form.location_id.required' => 'Lokasi wajib dipilih jika penempatan awal diaktifkan.',
-            'form.sub_location_id.exists' => 'Sub lokasi tidak sesuai dengan lokasi yang dipilih.',
-            'form.employees_id.required' => 'Penanggung jawab wajib dipilih jika penempatan awal diaktifkan.',
-            'taxes.*.tax_amount.required' => 'Nilai pajak wajib diisi untuk pajak yang dicentang.',
-            'taxes.*.due_date.required' => 'Jatuh tempo pajak wajib diisi untuk pajak yang dicentang.',
-        ]);
+        try {
+            $validated = $this->validate($rules, [
+                'form.location_id.required' => 'Lokasi wajib dipilih jika penempatan awal diaktifkan.',
+                'form.sub_location_id.exists' => 'Sub lokasi tidak sesuai dengan lokasi yang dipilih.',
+                'form.employees_id.required' => 'Penanggung jawab wajib dipilih jika penempatan awal diaktifkan.',
+                'taxes.*.tax_amount.required' => 'Nilai pajak wajib diisi untuk pajak yang dicentang.',
+                'taxes.*.due_date.required' => 'Jatuh tempo pajak wajib diisi untuk pajak yang dicentang.',
+            ]);
+        } catch (ValidationException $exception) {
+            $firstErrorKey = array_key_first($exception->errors());
+
+            if (is_string($firstErrorKey)) {
+                $this->dispatch('asset-form-validation-failed', tab: $this->tabForErrorKey($firstErrorKey));
+            }
+
+            throw $exception;
+        }
 
         $data = $validated['form'];
 
@@ -376,6 +386,39 @@ class AssetForm extends Component
         session()->flash('status', $this->asset ? 'Aset berhasil diperbarui.' : 'Aset berhasil ditambahkan.');
 
         return $this->redirectRoute('app.assets.show', ['asset' => $asset], navigate: true);
+    }
+
+    /**
+     * Map a validation error key to the form tab that renders it, so the
+     * browser can switch to the tab containing the first error.
+     */
+    private function tabForErrorKey(string $key): string
+    {
+        $nilaiFields = [
+            'form.purchase_date',
+            'form.price',
+            'form.funding_source',
+            'form.brand',
+            'form.book_value',
+            'form.book_value_expiry',
+        ];
+
+        $lokasiFields = [
+            'form.latitude',
+            'form.longitude',
+            'form.map_address',
+            'boundaryPoints',
+        ];
+
+        return match (true) {
+            str_starts_with($key, 'taxes.'),
+            in_array($key, $nilaiFields, true) => 'nilai',
+            in_array($key, $lokasiFields, true) => 'lokasi',
+            $key === 'form.desc',
+            $key === 'photo',
+            str_starts_with($key, 'documentUploads') => 'dokumen',
+            default => 'utama',
+        };
     }
 
     private function syncCategoryFields(): void

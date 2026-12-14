@@ -7,6 +7,28 @@
         $employeeOptions = $employees
             ->mapWithKeys(fn ($employee) => [$employee->id => $employee->name.($employee->position ? ' — '.$employee->position->name : '')])
             ->all();
+
+        $errorTabFor = function (string $key): string {
+            if (str_starts_with($key, 'taxes.') || in_array($key, ['form.purchase_date', 'form.price', 'form.funding_source', 'form.brand', 'form.book_value', 'form.book_value_expiry'], true)) {
+                return 'nilai';
+            }
+
+            if (in_array($key, ['form.latitude', 'form.longitude', 'form.map_address', 'boundaryPoints'], true)) {
+                return 'lokasi';
+            }
+
+            if ($key === 'form.desc' || $key === 'photo' || str_starts_with($key, 'documentUploads')) {
+                return 'dokumen';
+            }
+
+            return 'utama';
+        };
+
+        $errorTabCounts = ['utama' => 0, 'lokasi' => 0, 'nilai' => 0, 'dokumen' => 0];
+
+        foreach ($errors->getBag('default')->keys() as $errorKey) {
+            $errorTabCounts[$errorTabFor($errorKey)]++;
+        }
     @endphp
 
     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -23,7 +45,38 @@
     <form
         wire:submit="save"
         class="space-y-5"
-        x-data="{ tab: 'utama' }"
+        x-data="{
+            tab: 'utama',
+            photoUploading: false,
+            photoProgress: 0,
+            async handlePhotoUpload(event) {
+                const input = event.target;
+                const file = input.files && input.files[0];
+                input.value = '';
+                if (!file) return;
+
+                this.photoUploading = true;
+                this.photoProgress = 0;
+
+                try {
+                    const prepared = typeof window.prepareImageUpload === 'function'
+                        ? await window.prepareImageUpload(file)
+                        : file;
+
+                    $wire.upload(
+                        'photo',
+                        prepared,
+                        () => { this.photoUploading = false; this.photoProgress = 100; },
+                        () => { this.photoUploading = false; },
+                        (progressEvent) => { this.photoProgress = Math.round(progressEvent.detail?.progress ?? 0); },
+                    );
+                } catch (error) {
+                    console.warn(error);
+                    this.photoUploading = false;
+                }
+            },
+        }"
+        x-on:asset-form-validation-failed.window="tab = $event.detail.tab"
         x-init="$watch('tab', () => setTimeout(() => window.dispatchEvent(new Event('resize')), 80))"
     >
         <div class="table-scroll rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
@@ -34,7 +87,12 @@
                     ['key' => 'nilai', 'label' => 'Nilai & Pajak'],
                     ['key' => 'dokumen', 'label' => 'Foto & Dokumen'],
                 ] as $tab)
-                    <button type="button" @click="tab = '{{ $tab['key'] }}'" :class="tab === '{{ $tab['key'] }}' ? 'bg-blue-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'" class="rounded-xl px-3.5 py-2 text-xs font-semibold transition">{{ $tab['label'] }}</button>
+                    <button type="button" @click="tab = '{{ $tab['key'] }}'" :class="tab === '{{ $tab['key'] }}' ? 'bg-blue-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'" class="inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-semibold transition">
+                        {{ $tab['label'] }}
+                        @if (($errorTabCounts[$tab['key']] ?? 0) > 0)
+                            <span class="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold leading-none text-white">{{ $errorTabCounts[$tab['key']] }}</span>
+                        @endif
+                    </button>
                 @endforeach
             </div>
         </div>
@@ -490,19 +548,19 @@
                     <div class="min-w-0 flex-1">
                         <label for="photo-camera" class="block text-sm font-medium text-slate-700">Foto Aset</label>
                         <div class="mt-1.5 flex flex-wrap gap-2">
-                            <input id="photo-camera" type="file" wire:model="photo" accept="image/*" capture="environment" class="sr-only">
+                            <input id="photo-camera" type="file" x-on:change="handlePhotoUpload($event)" accept="image/*" capture="environment" class="sr-only">
                             <label for="photo-camera" class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-blue-900 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-800">
                                 <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/></svg>
                                 Ambil Foto
                             </label>
-                            <input id="photo" type="file" wire:model="photo" accept="image/jpeg,image/png,image/webp" class="sr-only">
+                            <input id="photo" type="file" x-on:change="handlePhotoUpload($event)" accept="image/jpeg,image/png,image/webp" class="sr-only">
                             <label for="photo" class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
                                 <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
                                 Unggah File
                             </label>
                         </div>
-                        <p class="mt-1.5 text-xs text-slate-500">Di ponsel, tombol <strong>Ambil Foto</strong> langsung membuka kamera. JPG, PNG, atau WebP. Maksimal 5 MB.</p>
-                        <div wire:loading wire:target="photo" class="mt-1 text-xs font-medium text-blue-700">Mengunggah…</div>
+                        <p class="mt-1.5 text-xs text-slate-500">Di ponsel, tombol <strong>Ambil Foto</strong> langsung membuka kamera. Foto otomatis dikompres (maks. 1920 px, WebP) sebelum diunggah. JPG, PNG, atau WebP. Maksimal 5 MB.</p>
+                        <div x-show="photoUploading" x-cloak class="mt-1 text-xs font-medium text-blue-700">Mengompres &amp; mengunggah… <span x-text="photoProgress + '%'"></span></div>
                         @error('photo') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -557,7 +615,7 @@
             <a href="{{ route('app.assets.index') }}" wire:navigate class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50">
                 Batal
             </a>
-            <button type="submit" wire:loading.attr="disabled" wire:target="save,photo" class="rounded-xl bg-blue-900 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60">
+            <button type="submit" wire:loading.attr="disabled" wire:target="save,photo" x-bind:disabled="photoUploading" class="rounded-xl bg-blue-900 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60">
                 <span wire:loading.remove wire:target="save">Simpan Aset</span>
                 <span wire:loading wire:target="save">Menyimpan…</span>
             </button>

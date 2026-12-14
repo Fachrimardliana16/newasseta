@@ -637,6 +637,7 @@
         @include('partials.leaflet-map-scripts')
     @endif
     @include('partials.searchable-select-script')
+    @include('partials.image-upload-scripts')
     @include('partials.dialog-a11y')
     @livewireScripts
 </body>
