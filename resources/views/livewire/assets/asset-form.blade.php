@@ -232,8 +232,7 @@
         </div>
         </div>
 
-        @if (! $this->asset)
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
                     <div class="flex items-center gap-2">
                         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 text-violet-700">
@@ -241,28 +240,36 @@
                         </span>
                         <div>
                             <h2 class="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
-                                Penempatan Awal
-                                <span class="rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-violet-700">Advance</span>
+                                {{ $this->asset ? 'Penempatan & Kepemilikan' : 'Penempatan Awal' }}
+                                <span class="rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-violet-700">{{ $this->asset ? 'Saat Ini' : 'Advance' }}</span>
                             </h2>
-                            <p class="text-xs text-slate-500">Opsional. Tempatkan aset langsung tanpa membuat mutasi manual.</p>
+                            <p class="text-xs text-slate-500">
+                                @if ($this->asset)
+                                    Ubah lokasi atau penanggung jawab. Perubahan dicatat sebagai mutasi baru.
+                                @else
+                                    Opsional. Tempatkan aset langsung tanpa membuat mutasi manual.
+                                @endif
+                            </p>
                         </div>
                     </div>
 
+                    @if (! $this->asset)
                     <label class="inline-flex shrink-0 cursor-pointer select-none items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
                         <span class="text-xs font-semibold {{ $advancedPlacement ? 'text-blue-700' : 'text-slate-500' }}">{{ $advancedPlacement ? 'Aktif' : 'Nonaktif' }}</span>
                         <input type="checkbox" wire:model.live="advancedPlacement" class="peer sr-only">
                         <span class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-slate-200 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition after:content-[''] peer-checked:bg-blue-700 peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-500"></span>
                     </label>
+                    @endif
                 </div>
 
-                @if (! $advancedPlacement)
+                @if (! $this->asset && ! $advancedPlacement)
                     <div class="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3">
                         <p class="text-xs leading-relaxed text-slate-500">Aset akan disimpan sebagai <strong class="text-slate-700">stok gudang</strong>. Aktifkan toggle di atas jika aset sudah memiliki lokasi dan penanggung jawab.</p>
                     </div>
                 @else
                     <div class="mt-5 grid gap-4 sm:grid-cols-2">
                         <div>
-                            <label for="location_id" class="block text-sm font-medium text-slate-700">Lokasi <span class="text-rose-600">*</span></label>
+                            <label for="location_id" class="block text-sm font-medium text-slate-700">Lokasi @if (! $this->asset)<span class="text-rose-600">*</span>@endif</label>
                             <x-searchable-select
                                 id="location_id"
                                 model="form.location_id"
@@ -292,7 +299,7 @@
                         </div>
 
                         <div class="sm:col-span-2">
-                            <label for="employees_id" class="block text-sm font-medium text-slate-700">Penanggung Jawab / Pemegang <span class="text-rose-600">*</span></label>
+                            <label for="employees_id" class="block text-sm font-medium text-slate-700">Penanggung Jawab / Pemegang @if (! $this->asset)<span class="text-rose-600">*</span>@endif</label>
                             <x-searchable-select
                                 id="employees_id"
                                 model="form.employees_id"
@@ -307,12 +314,15 @@
                         </div>
 
                         <p class="sm:col-span-2 rounded-xl bg-violet-50 px-3 py-2.5 text-xs leading-relaxed text-violet-800">
-                            Jika lokasi diisi, sistem otomatis mencatat <strong>mutasi awal dari gudang ke lokasi</strong> yang dipilih. Sub lokasi opsional dan bisa diisi belakangan lewat mutasi.
+                            @if ($this->asset)
+                                Isi lokasi dan penanggung jawab untuk memindahkan aset. Perubahan disimpan sebagai <strong>mutasi baru</strong>; biarkan seperti semula jika tidak ada perubahan.
+                            @else
+                                Jika lokasi diisi, sistem otomatis mencatat <strong>mutasi awal dari gudang ke lokasi</strong> yang dipilih. Sub lokasi opsional dan bisa diisi belakangan lewat mutasi.
+                            @endif
                         </p>
                     </div>
                 @endif
             </section>
-        @endif
         </div>
 
         <div x-show="tab === 'lokasi'" class="space-y-5" x-cloak>

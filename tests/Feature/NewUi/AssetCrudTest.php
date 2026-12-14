@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\NewUi;
 
+use App\Actions\RecordAssetMutationAction;
+use App\Data\RecordAssetMutationData;
 use App\Livewire\Assets\AssetForm;
 use App\Livewire\Assets\AssetIndex;
 use App\Livewire\Assets\AssetShow;
 use App\Models\Asset;
+use App\Models\AssetMutation;
 use App\Models\Employee;
 use App\Models\MasterAssetsCategory;
 use App\Models\MasterAssetsCondition;
@@ -588,6 +591,88 @@ class AssetCrudTest extends TestCase
         $this->assertSame('Aset Diperbarui', $asset->name);
         $this->assertSame('Lenovo', $asset->brand);
         $this->assertSame($this->user->id, $asset->updated_by);
+    }
+
+    public function test_edit_form_prefills_placement_and_records_a_new_mutation_on_change(): void
+    {
+        $locationA = MasterAssetsLocation::create([
+            'kode' => 'LOC-A',
+            'name' => 'Gudang A',
+            'users_id' => $this->user->id,
+        ]);
+
+        $locationB = MasterAssetsLocation::create([
+            'kode' => 'LOC-B',
+            'name' => 'Gudang B',
+            'users_id' => $this->user->id,
+        ]);
+
+        $subLocation = MasterAssetsSubLocation::create([
+            'name' => 'Rak A1',
+            'location_id' => $locationA->id,
+            'users_id' => $this->user->id,
+        ]);
+
+        $employeeA = Employee::create(['name' => 'Pemegang A']);
+        $employeeB = Employee::create(['name' => 'Pemegang B']);
+
+        $outgoing = MasterAssetsTransactionStatus::create([
+            'name' => 'Transaksi Keluar',
+            'users_id' => $this->user->id,
+        ]);
+
+        MasterAssetsTransactionStatus::create([
+            'name' => 'Transaksi Masuk',
+            'users_id' => $this->user->id,
+        ]);
+
+        $asset = $this->makeAsset();
+
+        RecordAssetMutationAction::run(new RecordAssetMutationData(
+            assetId: (string) $asset->id,
+            mutationsNumber: 'MUT-TEST-INIT',
+            mutationDate: '2026-01-20',
+            transactionStatusId: $outgoing->id,
+            employeesId: $employeeA->id,
+            locationId: $locationA->id,
+            subLocationId: $subLocation->id,
+            conditionId: $asset->condition_id,
+            desc: 'Penempatan awal',
+            userId: $this->user->id,
+        ));
+
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class, ['asset' => $asset])
+            ->assertSee('Penempatan & Kepemilikan')
+            ->assertSet('form.location_id', $locationA->id)
+            ->assertSet('form.sub_location_id', $subLocation->id)
+            ->assertSet('form.employees_id', $employeeA->id)
+            ->set('form.location_id', $locationB->id)
+            ->set('form.employees_id', $employeeB->id)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame(2, AssetMutation::query()->where('assets_id', $asset->id)->count());
+        $this->assertDatabaseHas('assets_mutation', [
+            'assets_id' => $asset->id,
+            'location_id' => $locationB->id,
+            'sub_location_id' => null,
+            'employees_id' => $employeeB->id,
+        ]);
+        $this->assertSame($locationB->id, $asset->fresh()->latestMutation?->location_id);
+        $this->assertDatabaseCount('agendas', 0);
+    }
+
+    public function test_edit_without_placement_change_does_not_create_a_mutation(): void
+    {
+        $asset = $this->makeAsset();
+
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class, ['asset' => $asset])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame(0, AssetMutation::query()->where('assets_id', $asset->id)->count());
     }
 
     public function test_an_asset_can_be_soft_deleted_from_the_index(): void
