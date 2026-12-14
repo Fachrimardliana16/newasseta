@@ -13,7 +13,7 @@ class RecordAssetMutationData extends Data
         public string $transactionStatusId,
         public string $employeesId,
         public string $locationId,
-        public string $subLocationId,
+        public ?string $subLocationId,
         public ?string $conditionId = null,
         public ?string $desc = null,
         public ?string $scanDoc = null,

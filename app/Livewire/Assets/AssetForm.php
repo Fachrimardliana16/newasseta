@@ -243,7 +243,7 @@ class AssetForm extends Component
         if ($this->advancedPlacement) {
             $rules['form.location_id'] = ['required', 'uuid', 'exists:master_assets_locations,id'];
             $rules['form.sub_location_id'] = [
-                'required',
+                'nullable',
                 'uuid',
                 Rule::exists('master_assets_sub_locations', 'id')
                     ->where(fn ($query) => $query->where('location_id', $this->form['location_id'] ?? null)),
@@ -251,9 +251,13 @@ class AssetForm extends Component
             $rules['form.employees_id'] = ['required', 'uuid', 'exists:employees,id'];
         }
 
+        // Sub lokasi opsional: samakan nilai kosong menjadi null agar lolos validasi.
+        if (($this->form['sub_location_id'] ?? '') === '') {
+            $this->form['sub_location_id'] = null;
+        }
+
         $validated = $this->validate($rules, [
             'form.location_id.required' => 'Lokasi wajib dipilih jika penempatan awal diaktifkan.',
-            'form.sub_location_id.required' => 'Sub lokasi wajib dipilih jika penempatan awal diaktifkan.',
             'form.sub_location_id.exists' => 'Sub lokasi tidak sesuai dengan lokasi yang dipilih.',
             'form.employees_id.required' => 'Penanggung jawab wajib dipilih jika penempatan awal diaktifkan.',
             'taxes.*.tax_amount.required' => 'Nilai pajak wajib diisi untuk pajak yang dicentang.',
@@ -444,6 +448,8 @@ class AssetForm extends Component
             return;
         }
 
+        $subLocationId = $this->form['sub_location_id'] ?? null;
+
         $transactionStatusId = RecordAssetMutationAction::resolveTransactionStatusId(false);
 
         if (! $transactionStatusId) {
@@ -459,7 +465,7 @@ class AssetForm extends Component
             transactionStatusId: $transactionStatusId,
             employeesId: (string) $this->form['employees_id'],
             locationId: $locationId,
-            subLocationId: (string) $this->form['sub_location_id'],
+            subLocationId: is_string($subLocationId) && $subLocationId !== '' ? $subLocationId : null,
             conditionId: $asset->condition_id,
             desc: 'Penempatan awal saat penambahan aset.',
             userId: auth()->id(),

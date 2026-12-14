@@ -373,7 +373,7 @@ class AssetCrudTest extends TestCase
         $this->assertSame('Ruang IT', $asset->fresh()->latestMutation?->AssetsMutationsubLocation?->name);
     }
 
-    public function test_initial_placement_requires_sub_location_and_responsible_employee(): void
+    public function test_initial_placement_requires_responsible_employee_but_not_sub_location(): void
     {
         $location = MasterAssetsLocation::create([
             'kode' => 'LOC-VALID',
@@ -397,7 +397,54 @@ class AssetCrudTest extends TestCase
             ->set('advancedPlacement', true)
             ->set('form.location_id', $location->id)
             ->call('save')
-            ->assertHasErrors(['form.sub_location_id', 'form.employees_id']);
+            ->assertHasErrors(['form.employees_id'])
+            ->assertHasNoErrors(['form.sub_location_id']);
+    }
+
+    public function test_initial_placement_saves_without_sub_location(): void
+    {
+        $location = MasterAssetsLocation::create([
+            'kode' => 'LOC-TANPA-SUB',
+            'name' => 'Kantor Tanpa Sub',
+            'users_id' => $this->user->id,
+        ]);
+
+        $employee = Employee::create(['name' => 'Petugas Tanpa Sub']);
+
+        $outgoing = MasterAssetsTransactionStatus::create([
+            'name' => 'Transaksi Keluar',
+            'users_id' => $this->user->id,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class)
+            ->set('form.assets_number', 'AST-PLACED-0003')
+            ->set('form.name', 'Aset Tanpa Sub Lokasi')
+            ->set('form.category_id', $this->category->id)
+            ->set('form.status_id', $this->status->id)
+            ->set('form.condition_id', $this->condition->id)
+            ->set('form.purchase_date', '2026-01-15')
+            ->set('form.price', '2000000')
+            ->set('form.funding_source', 'RKA 2026')
+            ->set('form.brand', 'Asus')
+            ->set('form.book_value', '1500000')
+            ->set('form.book_value_expiry', '2031-01-15')
+            ->set('advancedPlacement', true)
+            ->set('form.location_id', $location->id)
+            ->set('form.sub_location_id', '')
+            ->set('form.employees_id', $employee->id)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $asset = Asset::query()->where('assets_number', 'AST-PLACED-0003')->firstOrFail();
+
+        $this->assertDatabaseHas('assets_mutation', [
+            'assets_id' => $asset->id,
+            'location_id' => $location->id,
+            'sub_location_id' => null,
+            'employees_id' => $employee->id,
+            'transaction_status_id' => $outgoing->id,
+        ]);
     }
 
     public function test_initial_placement_lists_all_active_employees(): void

@@ -219,13 +219,13 @@
                         </div>
 
                         <div>
-                            <label for="sub_location_id" class="block text-sm font-medium text-slate-700">Sub Lokasi <span class="text-rose-600">*</span></label>
+                            <label for="sub_location_id" class="block text-sm font-medium text-slate-700">Sub Lokasi <span class="text-xs font-normal text-slate-400">(opsional)</span></label>
                             <x-searchable-select
                                 id="sub_location_id"
                                 model="form.sub_location_id"
                                 :value="$form['sub_location_id'] ?? ''"
                                 :options="$subLocationOptions"
-                                placeholder="Pilih sub lokasi…"
+                                placeholder="Pilih sub lokasi (opsional)…"
                                 :disabled="($form['location_id'] ?? '') === ''"
                                 :invalid="$errors->has('form.sub_location_id')"
                                 class="mt-1.5"
@@ -249,7 +249,7 @@
                         </div>
 
                         <p class="sm:col-span-2 rounded-xl bg-violet-50 px-3 py-2.5 text-xs leading-relaxed text-violet-800">
-                            Jika lokasi diisi, sistem otomatis mencatat <strong>mutasi awal dari gudang ke lokasi</strong> yang dipilih. Lokasi dan sub lokasi langsung tampil di daftar inventaris.
+                            Jika lokasi diisi, sistem otomatis mencatat <strong>mutasi awal dari gudang ke lokasi</strong> yang dipilih. Sub lokasi opsional dan bisa diisi belakangan lewat mutasi.
                         </p>
                     </div>
                 @endif
