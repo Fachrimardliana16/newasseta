@@ -40,19 +40,24 @@
         </div>
     </div>
 
-    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    <section x-data="{ photoOpen: false }" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div class="flex flex-wrap items-start gap-5">
-            <div class="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
-                @if ($image)
-                    <img src="{{ $image }}" alt="{{ $this->asset->name }}" class="h-full w-full object-cover">
-                @else
+            @if ($image)
+                <button type="button" @click="photoOpen = true" title="Klik untuk memperbesar" aria-label="Perbesar foto aset" class="group relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                    <img src="{{ $image }}" alt="{{ $this->asset->name }}" class="h-full w-full object-cover transition duration-200 group-hover:scale-105">
+                    <span class="absolute inset-0 flex items-center justify-center bg-slate-950/0 text-white opacity-0 transition group-hover:bg-slate-950/40 group-hover:opacity-100">
+                        <svg aria-hidden="true" focusable="false" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+                    </span>
+                </button>
+            @else
+                <div class="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
                     <svg aria-hidden="true" focusable="false" class="h-10 w-10 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.6-4.6a2 2 0 012.8 0L16 16m-2-2l1.6-1.6a2 2 0 012.8 0L20 14M4 6h16v12H4z"/></svg>
-                @endif
-            </div>
+                </div>
+            @endif
 
             <div class="min-w-0 flex-1">
-                <p class="text-xs font-semibold uppercase tracking-widest text-slate-500">{{ $this->asset->assets_number }}</p>
-                <h1 class="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{{ $this->asset->name }}</h1>
+                <p class="break-words text-xs font-semibold uppercase tracking-widest text-slate-500">{{ $this->asset->assets_number }}</p>
+                <h1 class="mt-1 break-words text-2xl font-semibold tracking-tight text-slate-900">{{ $this->asset->name }}</h1>
                 <p class="mt-1 text-sm text-slate-500">
                     {{ $this->asset->categoryAsset?->display_name ?? '-' }}
                     @if ($this->asset->brand) · {{ $this->asset->brand }} @endif
@@ -142,6 +147,26 @@
                         @endif
                     @endforeach
                 </dl>
+            </div>
+        @endif
+
+        @if ($image)
+            <div
+                x-cloak
+                x-show="photoOpen"
+                x-transition.opacity
+                x-effect="document.body.style.overflow = photoOpen ? 'hidden' : ''"
+                @click.self="photoOpen = false"
+                @keydown.escape.window="photoOpen = false"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Foto aset {{ $this->asset->name }}"
+            >
+                <button type="button" @click="photoOpen = false" aria-label="Tutup foto" class="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20">
+                    <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+                <img src="{{ $image }}" alt="{{ $this->asset->name }}" class="max-h-full max-w-full rounded-2xl object-contain shadow-2xl">
             </div>
         @endif
     </section>

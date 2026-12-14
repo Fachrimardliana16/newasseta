@@ -90,9 +90,9 @@
     </section>
 
     @if ($showAssetInfo && $scannedAsset)
-        <section wire:key="scanned-{{ $scannedAsset->id }}" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <div class="flex flex-wrap items-start gap-5">
-                <div class="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+        <section wire:key="scanned-{{ $scannedAsset->id }}" class="w-full min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex min-w-0 flex-wrap items-start gap-4 sm:gap-5">
+                <div class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 sm:h-24 sm:w-24">
                     @if ($scannedAsset->photoUrl())
                         <img src="{{ $scannedAsset->photoUrl() }}" alt="{{ $scannedAsset->name }}" class="h-full w-full object-cover">
                     @else
@@ -101,37 +101,37 @@
                 </div>
 
                 <div class="min-w-0 flex-1">
-                    <p class="text-xs font-semibold uppercase tracking-widest text-slate-500">{{ $scannedAsset->assets_number }}</p>
-                    <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">{{ $scannedAsset->name }}</h2>
-                    <p class="mt-0.5 text-sm text-slate-500">{{ $scannedAsset->categoryAsset?->display_name ?? '-' }}@if ($scannedAsset->brand) · {{ $scannedAsset->brand }} @endif</p>
-                    <div class="mt-3 flex flex-wrap gap-2">
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>{{ $scannedAsset->conditionAsset?->name ?? '-' }}</span>
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600"><span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>{{ $scannedAsset->assetsStatus?->name ?? '-' }}</span>
+                    <p class="break-words text-xs font-semibold uppercase tracking-widest text-slate-500">{{ $scannedAsset->assets_number }}</p>
+                    <h2 class="mt-1 break-words text-xl font-semibold tracking-tight text-slate-900">{{ $scannedAsset->name }}</h2>
+                    <p class="mt-0.5 break-words text-sm text-slate-500">{{ $scannedAsset->categoryAsset?->display_name ?? '-' }}@if ($scannedAsset->brand) · {{ $scannedAsset->brand }} @endif</p>
+                    <div class="mt-3 flex min-w-0 flex-wrap gap-2">
+                        <span class="inline-flex max-w-full items-center gap-1.5 break-words rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>{{ $scannedAsset->conditionAsset?->name ?? '-' }}</span>
+                        <span class="inline-flex max-w-full items-center gap-1.5 break-words rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600"><span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>{{ $scannedAsset->assetsStatus?->name ?? '-' }}</span>
                         @if ($latestMutation)
-                            <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700">{{ $latestMutation->transactionStatus?->name ?? 'Mutasi' }}</span>
+                            <span class="inline-flex max-w-full items-center break-words rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700">{{ $latestMutation->transactionStatus?->name ?? 'Mutasi' }}</span>
                         @endif
                     </div>
                 </div>
 
-                <a href="{{ route('app.assets.show', $scannedAsset) }}" wire:navigate class="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">Detail aset</a>
+                <a href="{{ route('app.assets.show', $scannedAsset) }}" wire:navigate class="w-full shrink-0 rounded-xl border border-slate-200 px-3.5 py-2 text-center text-xs font-medium text-slate-700 hover:bg-slate-50 sm:w-auto sm:text-left">Detail aset</a>
             </div>
 
-            <dl class="mt-5 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 lg:grid-cols-4">
-                <div>
+            <dl class="mt-5 grid grid-cols-2 gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="min-w-0">
                     <dt class="text-xs font-medium uppercase tracking-wide text-slate-500">Harga Beli</dt>
-                    <dd class="mt-1 text-sm font-semibold text-slate-900">Rp {{ number_format((float) $scannedAsset->price, 0, ',', '.') }}</dd>
+                    <dd class="mt-1 break-words text-sm font-semibold text-slate-900">Rp {{ number_format((float) $scannedAsset->price, 0, ',', '.') }}</dd>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <dt class="text-xs font-medium uppercase tracking-wide text-slate-500">Nilai Buku</dt>
-                    <dd class="mt-1 text-sm font-semibold text-slate-900">Rp {{ number_format((float) $scannedAsset->book_value, 0, ',', '.') }}</dd>
+                    <dd class="mt-1 break-words text-sm font-semibold text-slate-900">Rp {{ number_format((float) $scannedAsset->book_value, 0, ',', '.') }}</dd>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <dt class="text-xs font-medium uppercase tracking-wide text-slate-500">Habis Nilai Buku</dt>
-                    <dd class="mt-1 text-sm font-medium text-slate-900">{{ $scannedAsset->book_value_expiry?->format('d M Y') ?? '-' }}</dd>
+                    <dd class="mt-1 break-words text-sm font-medium text-slate-900">{{ $scannedAsset->book_value_expiry?->format('d M Y') ?? '-' }}</dd>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <dt class="text-xs font-medium uppercase tracking-wide text-slate-500">Pemegang Saat Ini</dt>
-                    <dd class="mt-1 text-sm font-medium text-slate-900">{{ $latestMutation?->AssetsMutationemployee?->name ?? $latestMutation?->AssetsMutationlocation?->name ?? 'Di Gudang' }}</dd>
+                    <dd class="mt-1 break-words text-sm font-medium text-slate-900">{{ $latestMutation?->AssetsMutationemployee?->name ?? $latestMutation?->AssetsMutationlocation?->name ?? 'Di Gudang' }}</dd>
                 </div>
             </dl>
 
@@ -197,7 +197,7 @@
                     @forelse ($mutations as $mutation)
                         <div class="rounded-lg border border-slate-100 px-3 py-2 text-xs">
                             <p class="font-medium text-slate-800">{{ $mutation->mutation_date?->format('d M Y') ?? '-' }} · {{ $mutation->transactionStatus?->name ?? '-' }}</p>
-                            <p class="mt-0.5 text-slate-500">{{ $mutation->AssetsMutationemployee?->name ?? '-' }} · {{ $mutation->AssetsMutationlocation?->name ?? '-' }}</p>
+                            <p class="mt-0.5 break-words text-slate-500">{{ $mutation->AssetsMutationemployee?->name ?? '-' }} · {{ $mutation->AssetsMutationlocation?->name ?? '-' }}</p>
                         </div>
                     @empty
                         <p class="py-3 text-center text-xs text-slate-500">Belum ada mutasi.</p>
@@ -211,7 +211,7 @@
                     @forelse ($monitorings as $monitoring)
                         <div class="rounded-lg border border-slate-100 px-3 py-2 text-xs">
                             <p class="font-medium text-slate-800">{{ \Illuminate\Support\Carbon::parse($monitoring->monitoring_date)->format('d M Y') }}</p>
-                            <p class="mt-0.5 text-slate-500">{{ $monitoring->MonitoringoldCondition?->name ?? '-' }} → {{ $monitoring->MonitoringNewCondition?->name ?? '-' }}</p>
+                            <p class="mt-0.5 break-words text-slate-500">{{ $monitoring->MonitoringoldCondition?->name ?? '-' }} → {{ $monitoring->MonitoringNewCondition?->name ?? '-' }}</p>
                         </div>
                     @empty
                         <p class="py-3 text-center text-xs text-slate-500">Belum ada monitoring.</p>
@@ -225,7 +225,7 @@
                     @forelse ($maintenances as $maintenance)
                         <div class="rounded-lg border border-slate-100 px-3 py-2 text-xs">
                             <p class="font-medium text-slate-800">{{ \Illuminate\Support\Carbon::parse($maintenance->maintenance_date)->format('d M Y') }} · {{ $maintenance->service_type }}</p>
-                            <p class="mt-0.5 text-slate-500">Rp {{ number_format((float) $maintenance->service_cost, 0, ',', '.') }} · {{ $maintenance->location_service }}</p>
+                            <p class="mt-0.5 break-words text-slate-500">Rp {{ number_format((float) $maintenance->service_cost, 0, ',', '.') }} · {{ $maintenance->location_service }}</p>
                         </div>
                     @empty
                         <p class="py-3 text-center text-xs text-slate-500">Belum ada pemeliharaan.</p>

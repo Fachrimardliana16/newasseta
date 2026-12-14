@@ -1,4 +1,4 @@
-<div x-data="{ filtersOpen: false }" class="space-y-5">
+<div x-data="{ filtersOpen: false }" class="w-full min-w-0 space-y-5">
     @php
         $activeFilters = collect([$q, $category, $condition, $status, $holding])->filter(fn ($value) => trim((string) $value) !== '')->count();
         $shortAssetValue = static function (float $value, string $unit): string {
@@ -59,10 +59,10 @@
         <p class="-mt-1 text-xs text-slate-500">Ringkasan dan daftar mengikuti {{ $activeFilters }} filter aktif.</p>
     @endif
 
-    <div class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-        <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+    <div class="grid w-full min-w-0 grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+        <div class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
             <div class="flex items-center justify-between gap-1">
-                <p class="text-xs font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Total Aset</p>
+                <p class="min-w-0 break-words text-xs font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Total Aset</p>
                 <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-800 sm:flex">
                     <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
                 </span>
@@ -70,9 +70,9 @@
             <p class="mt-1.5 text-lg font-semibold leading-tight tabular-nums text-slate-900 sm:mt-2 sm:text-2xl">{{ number_format((int) ($stats->total_assets ?? 0), 0, ',', '.') }}</p>
             <p class="mt-0.5 text-xs leading-tight text-slate-500 sm:text-xs">{{ $activeFilters > 0 ? 'Aset sesuai filter' : 'Aset terdaftar' }}</p>
         </div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+        <div class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
             <div class="flex items-center justify-between gap-1">
-                <p class="text-xs font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Aset Aktif</p>
+                <p class="min-w-0 break-words text-xs font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Aset Aktif</p>
                 <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 sm:flex">
                     <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </span>
@@ -80,9 +80,9 @@
             <p class="mt-1.5 text-lg font-semibold leading-tight tabular-nums text-emerald-700 sm:mt-2 sm:text-2xl">{{ number_format((int) ($stats->active_assets ?? 0), 0, ',', '.') }}</p>
             <p class="mt-0.5 text-xs leading-tight text-slate-500 sm:text-xs">Status ditandai aktif</p>
         </div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+        <div class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
             <div class="flex items-center justify-between gap-1">
-                <p class="text-xs font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Perlu Perhatian</p>
+                <p class="min-w-0 break-words text-xs font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Perlu Perhatian</p>
                 <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700 sm:flex">
                     <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
                 </span>
@@ -90,9 +90,9 @@
             <p class="mt-1.5 text-lg font-semibold leading-tight tabular-nums text-amber-700 sm:mt-2 sm:text-2xl">{{ number_format((int) ($stats->needs_attention ?? 0), 0, ',', '.') }}</p>
             <p class="mt-0.5 text-xs leading-tight text-slate-500 sm:text-xs">Kondisi butuh perhatian</p>
         </div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+        <div class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
             <div class="flex items-center justify-between gap-1">
-                <p class="text-xs font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Nilai Perolehan</p>
+                <p class="min-w-0 break-words text-xs font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Nilai Perolehan</p>
                 <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-800 sm:flex">
                     <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </span>
@@ -209,21 +209,21 @@
                 $statusDot = $statusActive ? 'bg-emerald-500' : 'bg-slate-400';
             @endphp
 
-            <article wire:key="asset-mobile-{{ $asset->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <div class="flex items-start gap-3">
+            <article wire:key="asset-mobile-{{ $asset->id }}" class="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex min-w-0 items-start gap-3">
                     <input type="checkbox" value="{{ $asset->id }}" wire:model.live="selected" aria-label="Pilih aset {{ $asset->name }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100">
                         <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
                     </span>
                     <div class="min-w-0 flex-1">
-                        <a href="{{ route('app.assets.show', $asset) }}" wire:navigate.hover title="{{ $asset->name }}" class="line-clamp-2 block text-sm font-semibold leading-5 text-slate-900">{{ $asset->name }}</a>
-                        <p class="mt-0.5 truncate text-xs text-slate-500">{{ $asset->assets_number }}@if ($asset->brand) · {{ $asset->brand }} @endif</p>
-                        <div class="mt-2 flex flex-wrap gap-1.5">
-                            <span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium {{ $conditionClass }}"><span class="h-1.5 w-1.5 rounded-full {{ $conditionDot }}"></span>{{ $conditionName ?? '-' }}</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium {{ $statusClass }}"><span class="h-1.5 w-1.5 rounded-full {{ $statusDot }}"></span>{{ $asset->assetsStatus?->name ?? '-' }}</span>
+                        <a href="{{ route('app.assets.show', $asset) }}" wire:navigate.hover title="{{ $asset->name }}" class="line-clamp-2 block break-words text-sm font-semibold leading-5 text-slate-900">{{ $asset->name }}</a>
+                        <p class="mt-0.5 max-w-full truncate text-xs text-slate-500">{{ $asset->assets_number }}@if ($asset->brand) · {{ $asset->brand }} @endif</p>
+                        <div class="mt-2 flex min-w-0 flex-wrap gap-1.5">
+                            <span class="inline-flex max-w-full items-center gap-1.5 break-words rounded-full px-2 py-0.5 text-xs font-medium {{ $conditionClass }}"><span class="h-1.5 w-1.5 rounded-full {{ $conditionDot }}"></span>{{ $conditionName ?? '-' }}</span>
+                            <span class="inline-flex max-w-full items-center gap-1.5 break-words rounded-full px-2 py-0.5 text-xs font-medium {{ $statusClass }}"><span class="h-1.5 w-1.5 rounded-full {{ $statusDot }}"></span>{{ $asset->assetsStatus?->name ?? '-' }}</span>
                         </div>
                     </div>
-                    <p class="shrink-0 text-[13px] font-semibold tabular-nums text-slate-900" title="Rp {{ number_format((float) $asset->price, 0, ',', '.') }}">{{ $formatAssetValue((float) $asset->price) }}</p>
+                    <p class="shrink-0 text-right text-[13px] font-semibold tabular-nums text-slate-900" title="Rp {{ number_format((float) $asset->price, 0, ',', '.') }}">{{ $formatAssetValue((float) $asset->price) }}</p>
                 </div>
 
                 <dl class="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-xs">
@@ -249,15 +249,15 @@
                     </div>
                 </dl>
 
-                <div class="mt-3 flex gap-2">
+                <div class="mt-3 flex min-w-0 flex-wrap gap-2">
                     @can('view_asset')
-                        <a href="{{ route('app.assets.show', $asset) }}" wire:navigate.hover class="flex-1 rounded-xl bg-blue-50 px-3 py-2 text-center text-xs font-semibold text-blue-800">Detail</a>
+                        <a href="{{ route('app.assets.show', $asset) }}" wire:navigate.hover class="min-w-0 flex-1 rounded-xl bg-blue-50 px-3 py-2 text-center text-xs font-semibold text-blue-800">Detail</a>
                     @endcan
                     @can('update_asset')
-                        <a href="{{ route('app.assets.edit', $asset) }}" wire:navigate.hover class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600">Edit</a>
+                        <a href="{{ route('app.assets.edit', $asset) }}" wire:navigate.hover class="shrink-0 rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600">Edit</a>
                     @endcan
                     @can('delete_asset')
-                        <button type="button" wire:click="requestDelete('{{ $asset->id }}')" class="rounded-xl border border-rose-200 px-3 py-2 text-xs font-medium text-rose-600">Hapus</button>
+                        <button type="button" wire:click="requestDelete('{{ $asset->id }}')" class="shrink-0 rounded-xl border border-rose-200 px-3 py-2 text-xs font-medium text-rose-600">Hapus</button>
                     @endcan
                 </div>
             </article>
