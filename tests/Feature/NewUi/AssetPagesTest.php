@@ -290,6 +290,126 @@ class AssetPagesTest extends TestCase
             ->assertDontSee('Laptop Uji');
     }
 
+    public function test_the_asset_list_can_be_filtered_by_location_and_sub_location(): void
+    {
+        $locationA = MasterAssetsLocation::create([
+            'kode' => '01',
+            'name' => 'Lokasi A',
+            'users_id' => $this->user->id,
+        ]);
+
+        $locationB = MasterAssetsLocation::create([
+            'kode' => '02',
+            'name' => 'Lokasi B',
+            'users_id' => $this->user->id,
+        ]);
+
+        $subLocationA = MasterAssetsSubLocation::create([
+            'name' => 'Sub A1',
+            'location_id' => $locationA->id,
+            'users_id' => $this->user->id,
+        ]);
+
+        $subLocationB = MasterAssetsSubLocation::create([
+            'name' => 'Sub B1',
+            'location_id' => $locationB->id,
+            'users_id' => $this->user->id,
+        ]);
+
+        $employee = Employee::create([
+            'name' => 'Pegawai Uji',
+            'users_id' => $this->user->id,
+        ]);
+
+        $keluar = MasterAssetsTransactionStatus::create([
+            'name' => 'Transaksi Keluar',
+            'users_id' => $this->user->id,
+        ]);
+
+        foreach ([[$this->laptop, 'MUT-UI-LOC-1', $locationA, $subLocationA], [$this->printer, 'MUT-UI-LOC-2', $locationB, $subLocationB]] as [$asset, $number, $location, $subLocation]) {
+            AssetMutation::create([
+                'mutations_number' => $number,
+                'mutation_date' => '2026-11-26',
+                'assets_id' => $asset->id,
+                'assets_number' => $asset->assets_number,
+                'name' => $asset->name,
+                'condition_id' => $asset->condition_id,
+                'employees_id' => $employee->id,
+                'location_id' => $location->id,
+                'sub_location_id' => $subLocation->id,
+                'transaction_status_id' => $keluar->id,
+                'users_id' => $this->user->id,
+            ]);
+        }
+
+        $this->actingAs($this->user);
+
+        Livewire::test(AssetIndex::class)
+            ->set('location', $locationA->id)
+            ->assertSee('Laptop Uji')
+            ->assertDontSee('Printer Uji')
+            ->set('subLocation', $subLocationA->id)
+            ->assertSee('Laptop Uji')
+            ->assertDontSee('Printer Uji')
+            ->set('location', $locationB->id)
+            ->assertSet('subLocation', '')
+            ->assertSee('Printer Uji')
+            ->assertDontSee('Laptop Uji');
+    }
+
+    public function test_the_asset_list_supports_sorting_columns(): void
+    {
+        $alpha = MasterAssetsCondition::create([
+            'name' => 'Alpha',
+            'users_id' => $this->user->id,
+            'requires_attention' => false,
+        ]);
+
+        $zeta = MasterAssetsCondition::create([
+            'name' => 'Zeta',
+            'users_id' => $this->user->id,
+            'requires_attention' => false,
+        ]);
+
+        $this->laptop->update([
+            'name' => 'Beta Laptop',
+            'condition_id' => $alpha->id,
+            'price' => 10000000,
+            'accounting_transaction_date' => '2026-03-01',
+        ]);
+
+        $this->printer->update([
+            'name' => 'Alpha Printer',
+            'condition_id' => $zeta->id,
+            'price' => 2000000,
+            'accounting_transaction_date' => '2026-01-01',
+        ]);
+
+        $this->actingAs($this->user);
+        $component = Livewire::test(AssetIndex::class)
+            ->set('sort', 'assets_number')
+            ->set('direction', 'asc');
+        $names = fn (): array => $component->viewData('assets')->getCollection()->pluck('name')->all();
+
+        $component->call('sortBy', 'name');
+        $this->assertSame(['Alpha Printer', 'Beta Laptop'], $names());
+
+        $component->call('sortBy', 'name');
+        $this->assertSame(['Beta Laptop', 'Alpha Printer'], $names());
+
+        $component->call('sortBy', 'condition');
+        $this->assertSame(['Beta Laptop', 'Alpha Printer'], $names());
+
+        $component->call('sortBy', 'transaction_date');
+        $this->assertSame(['Alpha Printer', 'Beta Laptop'], $names());
+
+        $component->call('sortBy', 'price');
+        $this->assertSame(['Alpha Printer', 'Beta Laptop'], $names());
+
+        $component->call('sortBy', 'price');
+        $this->assertSame(['Beta Laptop', 'Alpha Printer'], $names());
+    }
+
     public function test_bulk_asset_labels_can_be_printed_for_selected_assets(): void
     {
         $response = $this->actingAs($this->user)->get(route('asset.print-barcode-bulk', [

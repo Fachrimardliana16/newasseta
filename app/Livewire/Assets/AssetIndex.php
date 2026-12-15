@@ -4,6 +4,7 @@ namespace App\Livewire\Assets;
 
 use App\Livewire\Concerns\DispatchesAppNotifications;
 use App\Models\Asset;
+use App\Models\MasterAssetsCondition;
 use App\Support\MasterOptions;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Layout;
@@ -34,6 +35,12 @@ class AssetIndex extends Component
 
     #[Url]
     public string $holding = '';
+
+    #[Url]
+    public string $location = '';
+
+    #[Url]
+    public string $subLocation = '';
 
     #[Url]
     public string $sort = 'name';
@@ -76,7 +83,11 @@ class AssetIndex extends Component
             $this->perPage = 10;
         }
 
-        if (in_array($property, ['q', 'category', 'condition', 'status', 'holding', 'perPage'], true)) {
+        if ($property === 'location') {
+            $this->subLocation = '';
+        }
+
+        if (in_array($property, ['q', 'category', 'condition', 'status', 'holding', 'location', 'subLocation', 'perPage'], true)) {
             $this->clearSelection();
             $this->resetPage();
         }
@@ -140,7 +151,7 @@ class AssetIndex extends Component
 
     public function sortBy(string $column): void
     {
-        if (! in_array($column, ['assets_number', 'name', 'purchase_date', 'price'], true)) {
+        if (! in_array($column, ['assets_number', 'name', 'purchase_date', 'price', 'condition', 'transaction_date'], true)) {
             return;
         }
 
@@ -157,7 +168,7 @@ class AssetIndex extends Component
 
     public function resetFilters(): void
     {
-        $this->reset(['q', 'category', 'condition', 'status', 'holding']);
+        $this->reset(['q', 'category', 'condition', 'status', 'holding', 'location', 'subLocation']);
         $this->clearSelection();
         $this->resetPage();
     }
@@ -210,7 +221,7 @@ class AssetIndex extends Component
 
     public function render()
     {
-        $sort = in_array($this->sort, ['assets_number', 'name', 'purchase_date', 'price'], true) ? $this->sort : 'name';
+        $sort = in_array($this->sort, ['assets_number', 'name', 'purchase_date', 'price', 'condition', 'transaction_date'], true) ? $this->sort : 'name';
         $direction = $this->direction === 'desc' ? 'desc' : 'asc';
         $perPage = in_array($this->perPage, [10, 25, 50], true) ? $this->perPage : 10;
 
@@ -227,7 +238,7 @@ class AssetIndex extends Component
             )
             ->first();
 
-        $assets = (clone $baseQuery)
+        $assetsQuery = (clone $baseQuery)
             ->with([
                 'categoryAsset',
                 'conditionAsset',
@@ -235,9 +246,23 @@ class AssetIndex extends Component
                 'latestMutation.AssetsMutationemployee',
                 'latestMutation.AssetsMutationlocation',
                 'latestMutation.transactionStatus',
-            ])
-            ->orderBy($sort, $direction)
-            ->paginate($perPage);
+            ]);
+
+        if ($sort === 'condition') {
+            $assetsQuery->orderBy(
+                MasterAssetsCondition::query()
+                    ->select('name')
+                    ->whereColumn('master_assets_condition.id', 'assets.condition_id'),
+                $direction,
+            );
+        } else {
+            $assetsQuery->orderBy(
+                $sort === 'transaction_date' ? 'accounting_transaction_date' : $sort,
+                $direction,
+            );
+        }
+
+        $assets = $assetsQuery->paginate($perPage);
 
         $this->pageIds = $assets->getCollection()->map(fn ($asset): string => (string) $asset->getKey())->all();
 
@@ -246,6 +271,8 @@ class AssetIndex extends Component
             'categories' => MasterOptions::categories(),
             'conditions' => MasterOptions::conditions(),
             'statuses' => MasterOptions::statuses(),
+            'locations' => MasterOptions::locations(),
+            'subLocations' => MasterOptions::subLocations(),
             'stats' => $stats,
         ]);
     }
@@ -266,6 +293,14 @@ class AssetIndex extends Component
                         ->orWhereHas('latestMutation', fn (Builder $query) => $query
                             ->whereHas('transactionStatus', fn (Builder $query) => $query->where('name', 'Transaksi Masuk')));
                 }))
-            ->when($this->holding === 'never_mutated', fn (Builder $query) => $query->whereDoesntHave('latestMutation'));
+            ->when($this->holding === 'never_mutated', fn (Builder $query) => $query->whereDoesntHave('latestMutation'))
+            ->when($this->location !== '', fn (Builder $query) => $query->whereHas(
+                'latestMutation',
+                fn (Builder $query) => $query->where('location_id', $this->location),
+            ))
+            ->when($this->subLocation !== '', fn (Builder $query) => $query->whereHas(
+                'latestMutation',
+                fn (Builder $query) => $query->where('sub_location_id', $this->subLocation),
+            ));
     }
 }

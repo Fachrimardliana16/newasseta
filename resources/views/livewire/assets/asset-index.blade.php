@@ -1,6 +1,10 @@
 <div x-data="{ filtersOpen: false }" class="w-full min-w-0 space-y-5">
     @php
-        $activeFilters = collect([$q, $category, $condition, $status, $holding])->filter(fn ($value) => trim((string) $value) !== '')->count();
+        $activeFilters = collect([$q, $category, $condition, $status, $holding, $location, $subLocation])->filter(fn ($value) => trim((string) $value) !== '')->count();
+        $subLocationOptions = $subLocations
+            ->when($location !== '', fn ($collection) => $collection->where('location_id', $location))
+            ->pluck('name', 'id')
+            ->all();
         $shortAssetValue = static function (float $value, string $unit): string {
             $number = number_format($value, 1, ',', '.');
             $number = str_ends_with($number, ',0') ? substr($number, 0, -2) : $number;
@@ -107,7 +111,7 @@
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pencarian &amp; Filter</p>
             <button type="button" @click="filtersOpen = false" class="text-xs font-medium text-slate-500 hover:text-slate-700">Tutup</button>
         </div>
-        <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+        <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             <div class="xl:col-span-2">
                 <label for="search" class="sr-only">Cari aset</label>
                 <div class="relative">
@@ -152,6 +156,22 @@
                 <option value="in_warehouse">Di gudang</option>
                 <option value="never_mutated">Belum dimutasi</option>
             </select>
+
+            <x-searchable-select
+                model="location"
+                :value="$location"
+                :options="$locations->pluck('name', 'id')->all()"
+                placeholder="Semua lokasi"
+                live
+            />
+
+            <x-searchable-select
+                model="subLocation"
+                :value="$subLocation"
+                :options="$subLocationOptions"
+                placeholder="Semua sub lokasi"
+                live
+            />
         </div>
 
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -304,15 +324,25 @@
                     <tr>
                         <th scope="col" class="py-3 pl-4 pr-2"><label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage && count($selected) === count($pageIds)) title="Pilih semua di halaman ini" aria-label="Pilih semua aset di halaman ini" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500"></label></th>
                         <th scope="col" class="px-3 py-3">
-                            <button type="button" wire:click="sortBy('assets_number')" class="inline-flex items-center gap-1 transition hover:text-slate-800">
+                            <button type="button" wire:click="sortBy('name')" class="inline-flex items-center gap-1 transition hover:text-slate-800">
                                 Aset
-                                @if ($sort === 'assets_number') <span class="text-blue-600">{{ $direction === 'asc' ? '↑' : '↓' }}</span> @endif
+                                @if ($sort === 'name') <span class="text-blue-600">{{ $direction === 'asc' ? '↑' : '↓' }}</span> @endif
                             </button>
                         </th>
-                        <th scope="col" class="px-3 py-3">Kondisi</th>
+                        <th scope="col" class="px-3 py-3">
+                            <button type="button" wire:click="sortBy('condition')" class="inline-flex items-center gap-1 transition hover:text-slate-800">
+                                Kondisi
+                                @if ($sort === 'condition') <span class="text-blue-600">{{ $direction === 'asc' ? '↑' : '↓' }}</span> @endif
+                            </button>
+                        </th>
                         <th scope="col" class="px-3 py-3">Status / Pemegang</th>
                         <th scope="col" class="px-3 py-3" title="Nomor Akun">No. Akun</th>
-                        <th scope="col" class="px-3 py-3" title="Tanggal Transaksi">Tgl Transaksi</th>
+                        <th scope="col" class="px-3 py-3" title="Tanggal Transaksi">
+                            <button type="button" wire:click="sortBy('transaction_date')" class="inline-flex items-center gap-1 transition hover:text-slate-800">
+                                Tgl Transaksi
+                                @if ($sort === 'transaction_date') <span class="text-blue-600">{{ $direction === 'asc' ? '↑' : '↓' }}</span> @endif
+                            </button>
+                        </th>
                         <th scope="col" class="px-3 py-3">Bukti</th>
                         <th scope="col" class="px-3 py-3 text-right">
                             <button type="button" wire:click="sortBy('price')" class="inline-flex items-center gap-1 transition hover:text-slate-800">
