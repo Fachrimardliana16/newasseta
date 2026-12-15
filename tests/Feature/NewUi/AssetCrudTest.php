@@ -749,6 +749,10 @@ class AssetCrudTest extends TestCase
             ->get(route('app.assets.photo', $asset))
             ->assertOk();
 
+        Livewire::actingAs($this->user)
+            ->test(AssetIndex::class)
+            ->assertSee(route('app.assets.photo', $asset), false);
+
         $otherUser = User::factory()->create();
 
         $this->actingAs($otherUser)

@@ -407,6 +407,9 @@ class RecordFormTest extends TestCase
             'new_condition_id' => $this->newCondition->id,
             'desc' => 'Sudah diperiksa',
         ]);
+        $this->assertDatabaseMissing('agendas', [
+            'related_type' => AssetMonitoring::class,
+        ]);
     }
 
     public function test_scan_qr_redirects_to_the_new_monitoring_scanner(): void

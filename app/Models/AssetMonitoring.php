@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\CreatesAgenda;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AssetMonitoring extends Model
 {
-    use CreatesAgenda, HasFactory, HasUuids, SoftDeletes;
+    use HasFactory, HasUuids, SoftDeletes;
 
     protected $table = 'assets_monitoring';
 

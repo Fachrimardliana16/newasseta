@@ -212,9 +212,13 @@
             <article wire:key="asset-mobile-{{ $asset->id }}" class="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex min-w-0 items-start gap-3">
                     <input type="checkbox" value="{{ $asset->id }}" wire:model.live="selected" aria-label="Pilih aset {{ $asset->name }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
-                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100">
-                        <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
-                    </span>
+                    @if ($asset->photoUrl())
+                        <img src="{{ $asset->photoUrl() }}" alt="{{ $asset->name }}" loading="lazy" class="h-11 w-11 shrink-0 rounded-xl border border-slate-200 bg-slate-50 object-cover">
+                    @else
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100">
+                            <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
+                        </span>
+                    @endif
                     <div class="min-w-0 flex-1">
                         <a href="{{ route('app.assets.show', $asset) }}" wire:navigate.hover title="{{ $asset->name }}" class="line-clamp-2 block break-words text-sm font-semibold leading-5 text-slate-900">{{ $asset->name }}</a>
                         <p class="mt-0.5 max-w-full truncate text-xs text-slate-500">{{ $asset->assets_number }}@if ($asset->brand) · {{ $asset->brand }} @endif</p>
@@ -350,13 +354,22 @@
                                 <input type="checkbox" value="{{ $asset->id }}" wire:model.live="selected" aria-label="Pilih aset {{ $asset->name }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
                             </td>
                             <td class="px-3 py-3 align-middle">
-                                <div class="min-w-0">
-                                    <a href="{{ route('app.assets.show', $asset) }}" wire:navigate.hover title="{{ $asset->name }}" class="block truncate text-[13px] font-semibold leading-5 text-slate-900 transition group-hover:text-blue-700">{{ $asset->name }}</a>
-                                    <p class="truncate text-xs leading-4 text-slate-500" title="{{ $asset->assets_number }}@if ($asset->brand) · {{ $asset->brand }} @endif">{{ $asset->assets_number }}@if ($asset->brand) · {{ $asset->brand }} @endif</p>
-                                    <p class="mt-0.5 flex min-w-0 items-center gap-1 text-xs leading-4 text-slate-500" title="{{ $asset->categoryAsset?->display_name ?? '-' }}">
-                                        <svg aria-hidden="true" focusable="false" class="h-3 w-3 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
-                                        <span class="truncate">{{ $asset->categoryAsset?->display_name ?? '-' }}</span>
-                                    </p>
+                                <div class="flex min-w-0 items-center gap-3">
+                                    @if ($asset->photoUrl())
+                                        <img src="{{ $asset->photoUrl() }}" alt="{{ $asset->name }}" loading="lazy" class="h-10 w-10 shrink-0 rounded-lg border border-slate-200 bg-slate-50 object-cover">
+                                    @else
+                                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100">
+                                            <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
+                                        </span>
+                                    @endif
+                                    <div class="min-w-0">
+                                        <a href="{{ route('app.assets.show', $asset) }}" wire:navigate.hover title="{{ $asset->name }}" class="block truncate text-[13px] font-semibold leading-5 text-slate-900 transition group-hover:text-blue-700">{{ $asset->name }}</a>
+                                        <p class="truncate text-xs leading-4 text-slate-500" title="{{ $asset->assets_number }}@if ($asset->brand) · {{ $asset->brand }} @endif">{{ $asset->assets_number }}@if ($asset->brand) · {{ $asset->brand }} @endif</p>
+                                        <p class="mt-0.5 flex min-w-0 items-center gap-1 text-xs leading-4 text-slate-500" title="{{ $asset->categoryAsset?->display_name ?? '-' }}">
+                                            <svg aria-hidden="true" focusable="false" class="h-3 w-3 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
+                                            <span class="truncate">{{ $asset->categoryAsset?->display_name ?? '-' }}</span>
+                                        </p>
+                                    </div>
                                 </div>
                             </td>
                             <td class="px-3 py-3 align-middle">
