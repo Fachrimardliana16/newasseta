@@ -20,7 +20,7 @@ class PettyCashCategory extends Model
 
     public function setNameAttribute($value): void
     {
-        $this->attributes['name'] = TextNormalizer::titleCase((string) $value);
+        $this->attributes['name'] = TextNormalizer::uppercase((string) $value);
     }
 
     public function expenses(): HasMany

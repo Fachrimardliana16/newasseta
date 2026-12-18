@@ -52,7 +52,7 @@ class VehicleForm extends Component
         }
 
         if ($property === 'form.owner') {
-            $this->form['owner'] = TextNormalizer::titleCase($this->form['owner'] ?? '');
+            $this->form['owner'] = TextNormalizer::uppercase($this->form['owner'] ?? '');
         }
     }
 
@@ -69,7 +69,7 @@ class VehicleForm extends Component
         );
 
         $this->form['license_plate'] = TextNormalizer::licensePlate($this->form['license_plate'] ?? '');
-        $this->form['owner'] = TextNormalizer::titleCase($this->form['owner'] ?? '');
+        $this->form['owner'] = TextNormalizer::uppercase($this->form['owner'] ?? '');
 
         $rules = [
             'form.license_plate' => [

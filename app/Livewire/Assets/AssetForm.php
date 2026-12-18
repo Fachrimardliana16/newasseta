@@ -128,7 +128,7 @@ class AssetForm extends Component
     public function updated(string $property): void
     {
         if ($property === 'form.name') {
-            $this->form['name'] = TextNormalizer::titleCase($this->form['name'] ?? '');
+            $this->form['name'] = TextNormalizer::uppercase($this->form['name'] ?? '');
         }
 
         if ($property === 'form.category_id') {
@@ -180,7 +180,7 @@ class AssetForm extends Component
     {
         abort_unless(auth()->user()?->can($this->asset ? 'update_asset' : 'create_asset'), 403);
 
-        $this->form['name'] = TextNormalizer::titleCase($this->form['name'] ?? '');
+        $this->form['name'] = TextNormalizer::uppercase($this->form['name'] ?? '');
 
         $rules = [
             'form.assets_number' => [

@@ -7,13 +7,12 @@ use PHPUnit\Framework\TestCase;
 
 class TextNormalizerTest extends TestCase
 {
-    public function test_title_case_tidies_names_and_keeps_acronyms(): void
+    public function test_uppercase_normalizes_names(): void
     {
-        $this->assertSame('Laptop Dell Latitude', TextNormalizer::titleCase('  laptop   dell latitude '));
-        $this->assertSame('AC Split 1 PK', TextNormalizer::titleCase('ac split 1 pk'));
-        $this->assertSame('Kursi Kerja (Staff)', TextNormalizer::titleCase('kursi kerja (staff)'));
-        $this->assertSame('ATK & BBM', TextNormalizer::titleCase('ATK & BBM'));
-        $this->assertSame('', TextNormalizer::titleCase('   '));
+        $this->assertSame('LAPTOP DELL LATITUDE', TextNormalizer::uppercase('  laptop   dell latitude '));
+        $this->assertSame('AC SPLIT 1 PK', TextNormalizer::uppercase('ac split 1 pk'));
+        $this->assertSame('KURSI KERJA', TextNormalizer::uppercase('kursi kerja'));
+        $this->assertSame('', TextNormalizer::uppercase('   '));
     }
 
     public function test_license_plate_is_formatted_as_xx_yyyy_zzz(): void

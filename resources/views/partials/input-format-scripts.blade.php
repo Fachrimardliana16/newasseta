@@ -1,40 +1,17 @@
 <script>
     (function () {
-        if (window.assetaFormatTitle) {
+        if (window.assetaFormatUppercase) {
             return;
         }
 
-        var ACRONYMS = {
-            AC: true, APAR: true, APD: true, ASN: true, ATK: true, BBM: true, BHP: true,
-            BUMN: true, BUMD: true, BPKB: true, CCTV: true, CV: true, GA: true, HP: true,
-            HR: true, IT: true, KM: true, KTP: true, LCD: true, LED: true, OB: true,
-            P3K: true, PC: true, PDAM: true, PK: true, PLN: true, PNS: true, POLRI: true,
-            PPPK: true, PT: true, RKA: true, RKAP: true, RT: true, RW: true, SD: true,
-            SIM: true, SMA: true, SMK: true, SMP: true, SOP: true, SPBU: true, STNK: true,
-            TBK: true, TNI: true, TV: true, UPT: true, UPTD: true, UPS: true, VIP: true,
-            WA: true, WC: true
-        };
-
-        function titleCaseWord(word) {
-            var letters = word.replace(/[^\p{L}]/gu, '');
-
-            if (letters !== '' && ACRONYMS[letters.toUpperCase()] === true) {
-                return word.toUpperCase();
-            }
-
-            return word.toLowerCase().replace(/(^|[^\p{L}\p{N}'’])(\p{L})/gu, function (match, prefix, letter) {
-                return prefix + letter.toUpperCase();
-            });
-        }
-
-        window.assetaFormatTitle = function (input) {
+        window.assetaFormatUppercase = function (input) {
             if (!input || input._assetaFormatting) {
                 return;
             }
 
             var original = input.value;
             var caret = input.selectionStart === null ? original.length : input.selectionStart;
-            var formatted = original.replace(/\S+/g, titleCaseWord);
+            var formatted = original.toUpperCase();
 
             if (formatted === original) {
                 return;

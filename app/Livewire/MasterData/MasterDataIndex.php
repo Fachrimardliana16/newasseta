@@ -64,8 +64,8 @@ abstract class MasterDataIndex extends Component
             $key = substr($property, 5);
 
             foreach ($this->fields() as $field) {
-                if (($field['key'] ?? null) === $key && ($field['case'] ?? null) === 'title' && is_string($this->form[$key] ?? null)) {
-                    $this->form[$key] = TextNormalizer::titleCase($this->form[$key]);
+                if (($field['key'] ?? null) === $key && ($field['case'] ?? null) === 'upper' && is_string($this->form[$key] ?? null)) {
+                    $this->form[$key] = TextNormalizer::uppercase($this->form[$key]);
                 }
             }
         }
@@ -181,8 +181,8 @@ abstract class MasterDataIndex extends Component
         }
 
         foreach ($this->fields() as $field) {
-            if (($field['case'] ?? null) === 'title' && is_string($this->form[$field['key']] ?? null)) {
-                $this->form[$field['key']] = TextNormalizer::titleCase($this->form[$field['key']]);
+            if (($field['case'] ?? null) === 'upper' && is_string($this->form[$field['key']] ?? null)) {
+                $this->form[$field['key']] = TextNormalizer::uppercase($this->form[$field['key']]);
             }
         }
 

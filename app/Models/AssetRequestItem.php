@@ -36,7 +36,7 @@ class AssetRequestItem extends Model
 
     public function setAssetNameAttribute($value): void
     {
-        $this->attributes['asset_name'] = TextNormalizer::titleCase((string) $value);
+        $this->attributes['asset_name'] = TextNormalizer::uppercase((string) $value);
     }
 
     public function getActivitylogOptions(): LogOptions

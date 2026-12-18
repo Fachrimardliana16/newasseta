@@ -56,6 +56,6 @@ class FuelVehicle extends Model
 
     public function setOwnerAttribute($value): void
     {
-        $this->attributes['owner'] = TextNormalizer::titleCase((string) $value);
+        $this->attributes['owner'] = TextNormalizer::uppercase((string) $value);
     }
 }

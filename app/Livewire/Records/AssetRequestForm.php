@@ -158,7 +158,7 @@ class AssetRequestForm extends Component
         }
 
         if (preg_match('/^items\.(\d+)\.asset_name$/', $property, $matches)) {
-            $this->items[(int) $matches[1]]['asset_name'] = TextNormalizer::titleCase($value ?? '');
+            $this->items[(int) $matches[1]]['asset_name'] = TextNormalizer::uppercase($value ?? '');
         }
     }
 
@@ -171,7 +171,7 @@ class AssetRequestForm extends Component
 
         foreach ($this->items as $index => $item) {
             if (is_array($item)) {
-                $this->items[$index]['asset_name'] = TextNormalizer::titleCase($item['asset_name'] ?? '');
+                $this->items[$index]['asset_name'] = TextNormalizer::uppercase($item['asset_name'] ?? '');
             }
         }
 

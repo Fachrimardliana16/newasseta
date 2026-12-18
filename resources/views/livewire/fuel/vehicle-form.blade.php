@@ -36,7 +36,7 @@
 
                     <div>
                         <label for="owner" class="block text-sm font-medium text-slate-700">Pemilik <span class="text-rose-600">*</span></label>
-                        <input id="owner" type="text" wire:model="form.owner" oninput="assetaFormatTitle(this)" placeholder="Nama pemilik atau unit" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        <input id="owner" type="text" wire:model="form.owner" oninput="assetaFormatUppercase(this)" placeholder="Nama pemilik atau unit" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                         @error('form.owner') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
