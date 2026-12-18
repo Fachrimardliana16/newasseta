@@ -18,7 +18,7 @@
     ], fn (array $link) => $user->can($link['permission'])));
 @endphp
 
-<div class="space-y-5">
+<div class="min-w-0 space-y-5">
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
             <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Panel Administrasi</p>
@@ -113,8 +113,8 @@
                 </div>
             </div>
 
-            <div class="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-                <svg viewBox="0 0 600 150" class="h-32 w-full sm:h-36" role="img" aria-label="Grafik tren akses dan pengiriman">
+            <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                <svg viewBox="0 0 600 150" class="h-32 w-full min-w-0 sm:h-36" role="img" aria-label="Grafik tren akses dan pengiriman">
                     @foreach ([10, 69, 128] as $gridY)
                         <line x1="8" y1="{{ $gridY }}" x2="592" y2="{{ $gridY }}" stroke="#e2e8f0" stroke-width="1" />
                     @endforeach
@@ -222,9 +222,9 @@
         </div>
     </section>
 
-    <div class="grid gap-5 xl:grid-cols-3">
+    <div class="grid grid-cols-1 gap-5 xl:grid-cols-3">
         @if ($canActivities)
-        <section class="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm xl:col-span-2">
+        <section class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm xl:col-span-2">
             <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
                 <h2 class="text-sm font-semibold text-slate-900">Aktivitas Terbaru</h2>
                 @can('view_any_activity')
@@ -253,9 +253,9 @@
         </section>
         @endif
 
-        <div class="space-y-5">
+        <div class="min-w-0 space-y-5">
             @if ($canRoles)
-            <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <section class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="border-b border-slate-100 px-4 py-3.5">
                     <h2 class="text-sm font-semibold text-slate-900">Sebaran Role</h2>
                 </div>
@@ -273,7 +273,7 @@
             @endif
 
             @if ($canExceptions)
-                <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <section class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                     <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3.5">
                         <h2 class="text-sm font-semibold text-slate-900">Exception Terbaru</h2>
                         <a href="{{ route('app.admin.exceptions.index') }}" wire:navigate class="text-xs font-semibold text-blue-700 hover:text-blue-900">Lihat</a>
