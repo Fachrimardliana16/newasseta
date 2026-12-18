@@ -17,6 +17,8 @@ class MailSettingsPage extends Component
     /** @var array<string, mixed> */
     public array $form = [];
 
+    public bool $showPasswordModal = false;
+
     public string $adminPassword = '';
 
     public string $flashMessage = '';
@@ -43,11 +45,27 @@ class MailSettingsPage extends Component
         ];
     }
 
+    public function closePasswordModal(): void
+    {
+        $this->showPasswordModal = false;
+        $this->adminPassword = '';
+        $this->resetValidation('adminPassword');
+    }
+
     public function save(): void
     {
         abort_unless(auth()->user()?->can('page_ManageMail'), 403);
 
-        $validated = $this->validate($this->rules() + [
+        $rules = $this->rules();
+
+        if ($this->adminPassword === '') {
+            $this->validate($rules);
+            $this->showPasswordModal = true;
+
+            return;
+        }
+
+        $validated = $this->validate($rules + [
             'adminPassword' => ['required', 'current_password'],
         ]);
 
@@ -62,6 +80,7 @@ class MailSettingsPage extends Component
         ]);
 
         $this->adminPassword = '';
+        $this->showPasswordModal = false;
         $this->flashType = 'success';
         $this->flashMessage = 'Pengaturan mail berhasil disimpan.';
     }

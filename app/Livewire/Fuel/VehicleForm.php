@@ -45,6 +45,17 @@ class VehicleForm extends Component
         ];
     }
 
+    public function updated(string $property): void
+    {
+        if ($property === 'form.license_plate') {
+            $this->form['license_plate'] = TextNormalizer::licensePlate($this->form['license_plate'] ?? '');
+        }
+
+        if ($property === 'form.owner') {
+            $this->form['owner'] = TextNormalizer::titleCase($this->form['owner'] ?? '');
+        }
+    }
+
     public function toggleActive(): void
     {
         $this->form['is_active'] = ! (bool) ($this->form['is_active'] ?? false);

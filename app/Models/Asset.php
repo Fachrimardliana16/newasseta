@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\GeoBoundary;
+use App\Support\TextNormalizer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -183,6 +184,11 @@ class Asset extends Model
     public function conditionAsset(): BelongsTo
     {
         return $this->belongsTo(MasterAssetsCondition::class, 'condition_id');
+    }
+
+    public function setNameAttribute($value): void
+    {
+        $this->attributes['name'] = TextNormalizer::titleCase((string) $value);
     }
 
     public function getActivitylogOptions(): LogOptions

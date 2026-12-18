@@ -81,21 +81,26 @@
             @endif
         </section>
 
-        <div class="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-end sm:justify-between">
-            <div class="min-w-0 flex-1">
-                <label for="role-admin-password" class="mb-1.5 block text-sm font-semibold text-amber-900">Konfirmasi password Anda <span class="text-rose-600">*</span></label>
-                <input id="role-admin-password" type="password" wire:model="adminPassword" autocomplete="current-password" class="block w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20">
-                <p class="mt-1 text-xs text-amber-800">Diperlukan untuk menyimpan perubahan nama, guard, atau permission role.</p>
-                @error('adminPassword') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
-            </div>
+        <div class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-xs leading-relaxed text-slate-500">Menyimpan perubahan nama, guard, atau permission role akan meminta konfirmasi password.</p>
             <div class="flex flex-wrap items-center justify-end gap-2">
                 <a href="{{ route('app.admin.roles.index') }}" wire:navigate class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Batal</a>
-            <button type="submit" wire:loading.attr="disabled" wire:target="save" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60">
-                <svg aria-hidden="true" focusable="false" wire:loading.remove wire:target="save" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                <span wire:loading.remove wire:target="save">{{ $editing ? 'Simpan Role' : 'Buat Role' }}</span>
+                <button type="submit" wire:loading.attr="disabled" wire:target="save" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60">
+                    <svg aria-hidden="true" focusable="false" wire:loading.remove wire:target="save" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                    <span wire:loading.remove wire:target="save">{{ $editing ? 'Simpan Role' : 'Buat Role' }}</span>
                     <span wire:loading wire:target="save">Menyimpan…</span>
                 </button>
             </div>
         </div>
     </form>
+
+    <x-password-modal
+        :show="$showPasswordModal"
+        action="save"
+        cancel-action="closePasswordModal"
+        :title="$editing ? 'Konfirmasi Simpan Role' : 'Konfirmasi Buat Role'"
+        description="Masukkan password akun Anda untuk menyimpan perubahan role."
+        submit-label="Konfirmasi & Simpan"
+        loading-label="Menyimpan…"
+    />
 </div>

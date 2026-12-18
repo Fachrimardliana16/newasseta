@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\TextNormalizer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,6 +17,11 @@ class PettyCashCategory extends Model
     protected $fillable = ['name', 'description', 'is_active'];
 
     protected $casts = ['is_active' => 'boolean'];
+
+    public function setNameAttribute($value): void
+    {
+        $this->attributes['name'] = TextNormalizer::titleCase((string) $value);
+    }
 
     public function expenses(): HasMany
     {

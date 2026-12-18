@@ -127,6 +127,10 @@ class AssetForm extends Component
 
     public function updated(string $property): void
     {
+        if ($property === 'form.name') {
+            $this->form['name'] = TextNormalizer::titleCase($this->form['name'] ?? '');
+        }
+
         if ($property === 'form.category_id') {
             $this->syncTaxes();
             $this->syncCategoryFields();

@@ -24,7 +24,16 @@ class RoleForm extends Component
     /** @var array<string, mixed> */
     public array $form = [];
 
+    public bool $showPasswordModal = false;
+
     public string $adminPassword = '';
+
+    public function closePasswordModal(): void
+    {
+        $this->showPasswordModal = false;
+        $this->adminPassword = '';
+        $this->resetValidation('adminPassword');
+    }
 
     public function mount(?Role $role = null): void
     {
@@ -77,7 +86,7 @@ class RoleForm extends Component
         abort_unless($actor->can($isEditing ? 'update_shield::role' : 'create_shield::role'), 403);
         abort_if($isEditing && $this->role->name === config('app.super_admin_role', 'super_admin'), 403);
 
-        $validated = $this->validate([
+        $rules = [
             'form.name' => [
                 'required',
                 'string',
@@ -89,6 +98,17 @@ class RoleForm extends Component
             'form.guard_name' => ['required', 'string', 'max:255'],
             'form.permissions' => ['array'],
             'form.permissions.*' => ['string', 'exists:permissions,name'],
+        ];
+
+        if ($this->adminPassword === '') {
+            $this->validate($rules);
+            $this->showPasswordModal = true;
+
+            return;
+        }
+
+        $validated = $this->validate($rules + [
+            'adminPassword' => ['required', 'current_password'],
         ]);
 
         $guard = $validated['form']['guard_name'];
@@ -118,6 +138,9 @@ class RoleForm extends Component
         ]);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        $this->showPasswordModal = false;
+        $this->adminPassword = '';
 
         $this->redirectRoute('app.admin.roles.index', navigate: true);
     }

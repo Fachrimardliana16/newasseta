@@ -113,14 +113,14 @@
     @endif
 
     @if (count($tabs) > 1)
-        <div class="flex w-full gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm sm:w-fit" role="tablist" aria-label="Pilih dashboard">
+        <div class="grid w-full grid-cols-1 gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm sm:flex sm:w-fit" role="tablist" aria-label="Pilih dashboard">
             @foreach ($tabs as $key => $label)
                 <button
                     type="button"
                     wire:click="setTab('{{ $key }}')"
                     role="tab"
                     aria-selected="{{ $tab === $key ? 'true' : 'false' }}"
-                    class="inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 {{ $tab === $key ? 'bg-blue-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 {{ $tab === $key ? 'bg-blue-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
                 >
                     @if ($key === 'bbm')
                         <svg aria-hidden="true" focusable="false" class="h-4 w-4 {{ $tab === $key ? 'text-blue-100' : 'text-slate-500' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-3.6 4.2-6.75 7.35-6.75 11.25a6.75 6.75 0 0013.5 0c0-3.9-3.15-7.05-6.75-11.25z"/></svg>
@@ -169,29 +169,29 @@
     @endif
 
     @if ($canAssets || $canTaxes)
-        <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <div class="grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
             @if ($canAssets)
-                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-                    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Total Aset</p>
-                    <p class="mt-2 text-2xl font-semibold tabular-nums sm:text-3xl text-slate-900">{{ number_format($totalAssets, 0, ',', '.') }}</p>
-                    <p class="mt-1 text-xs text-slate-500">Seluruh aset terdaftar</p>
+                <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
+                    <p class="break-words text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Total Aset</p>
+                    <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-slate-900 sm:mt-2 sm:text-3xl">{{ number_format($totalAssets, 0, ',', '.') }}</p>
+                    <p class="mt-1 text-[11px] leading-snug text-slate-500 sm:text-xs">Seluruh aset terdaftar</p>
                 </div>
-                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-                    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Aset Aktif</p>
-                    <p class="mt-2 text-2xl font-semibold tabular-nums sm:text-3xl text-emerald-700">{{ number_format($activeAssets, 0, ',', '.') }}</p>
-                    <p class="mt-1 text-xs text-slate-500">Status ditandai aktif</p>
+                <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
+                    <p class="break-words text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Aset Aktif</p>
+                    <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-emerald-700 sm:mt-2 sm:text-3xl">{{ number_format($activeAssets, 0, ',', '.') }}</p>
+                    <p class="mt-1 text-[11px] leading-snug text-slate-500 sm:text-xs">Status ditandai aktif</p>
                 </div>
-                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-                    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Perlu Perhatian</p>
-                    <p class="mt-2 text-2xl font-semibold tabular-nums sm:text-3xl text-amber-700">{{ number_format($needsAttention, 0, ',', '.') }}</p>
-                    <p class="mt-1 text-xs text-slate-500">Kondisi butuh perhatian</p>
+                <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
+                    <p class="break-words text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Perlu Perhatian</p>
+                    <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-amber-700 sm:mt-2 sm:text-3xl">{{ number_format($needsAttention, 0, ',', '.') }}</p>
+                    <p class="mt-1 text-[11px] leading-snug text-slate-500 sm:text-xs">Kondisi butuh perhatian</p>
                 </div>
             @endif
             @if ($canTaxes)
-                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-                    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Pajak Terlambat</p>
-                    <p class="mt-2 text-2xl font-semibold tabular-nums sm:text-3xl text-rose-600">{{ number_format($overdueTaxes, 0, ',', '.') }}</p>
-                    <p class="mt-1 text-xs text-slate-500">Tunggakan Rp {{ number_format($outstandingTax, 0, ',', '.') }}</p>
+                <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
+                    <p class="break-words text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Pajak Terlambat</p>
+                    <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-rose-600 sm:mt-2 sm:text-3xl">{{ number_format($overdueTaxes, 0, ',', '.') }}</p>
+                    <p class="mt-1 break-words text-[11px] leading-snug text-slate-500 sm:text-xs">Tunggakan Rp {{ number_format($outstandingTax, 0, ',', '.') }}</p>
                 </div>
             @endif
         </div>

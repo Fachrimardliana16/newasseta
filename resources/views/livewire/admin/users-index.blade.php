@@ -1,4 +1,4 @@
-<div class="space-y-5" x-data="{ filtersOpen: {{ $q !== '' ? 'true' : 'false' }} }">
+<div class="min-w-0 space-y-5" x-data="{ filtersOpen: {{ $q !== '' ? 'true' : 'false' }} }">
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
             <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Akses</p>
@@ -24,25 +24,25 @@
     @endif
 
     <div class="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
-        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Total Pengguna</p>
-            <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ number_format($stats['total'], 0, ',', '.') }}</p>
-            <p class="mt-0.5 text-xs text-slate-500">Akun terlihat oleh Anda</p>
+        <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+            <p class="break-words text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Total Pengguna</p>
+            <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-slate-900 sm:mt-2 sm:text-2xl">{{ number_format($stats['total'], 0, ',', '.') }}</p>
+            <p class="mt-0.5 text-[11px] leading-snug text-slate-500 sm:text-xs">Akun terlihat oleh Anda</p>
         </div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Terverifikasi</p>
-            <p class="mt-2 text-2xl font-semibold tabular-nums text-emerald-700">{{ number_format($stats['verified'], 0, ',', '.') }}</p>
-            <p class="mt-0.5 text-xs text-slate-500">Email sudah diverifikasi</p>
+        <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+            <p class="break-words text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Terverifikasi</p>
+            <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-emerald-700 sm:mt-2 sm:text-2xl">{{ number_format($stats['verified'], 0, ',', '.') }}</p>
+            <p class="mt-0.5 text-[11px] leading-snug text-slate-500 sm:text-xs">Email sudah diverifikasi</p>
         </div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Belum Verifikasi</p>
-            <p class="mt-2 text-2xl font-semibold tabular-nums {{ $stats['unverified'] > 0 ? 'text-amber-700' : 'text-slate-900' }}">{{ number_format($stats['unverified'], 0, ',', '.') }}</p>
-            <p class="mt-0.5 text-xs text-slate-500">Perlu tindakan admin</p>
+        <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+            <p class="break-words text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Belum Verifikasi</p>
+            <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums {{ $stats['unverified'] > 0 ? 'text-amber-700' : 'text-slate-900' }} sm:mt-2 sm:text-2xl">{{ number_format($stats['unverified'], 0, ',', '.') }}</p>
+            <p class="mt-0.5 text-[11px] leading-snug text-slate-500 sm:text-xs">Perlu tindakan admin</p>
         </div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Role Aktif</p>
-            <p class="mt-2 text-2xl font-semibold tabular-nums text-blue-700">{{ number_format($roleTabs->count(), 0, ',', '.') }}</p>
-            <p class="mt-0.5 text-xs text-slate-500">Role dengan pengguna</p>
+        <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+            <p class="break-words text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Role Aktif</p>
+            <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-blue-700 sm:mt-2 sm:text-2xl">{{ number_format($roleTabs->count(), 0, ',', '.') }}</p>
+            <p class="mt-0.5 text-[11px] leading-snug text-slate-500 sm:text-xs">Role dengan pengguna</p>
         </div>
     </div>
 
@@ -52,7 +52,7 @@
                 Semua ({{ number_format($stats['total'], 0, ',', '.') }})
             </button>
             @foreach ($roleTabs as $role)
-                <button type="button" wire:click="$set('tab', '{{ $role->name }}')" class="rounded-lg px-3 py-1.5 text-xs font-semibold transition {{ $tab === $role->name ? 'bg-blue-900 text-white shadow-sm' : 'bg-white text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-50' }}">
+                <button type="button" wire:click="$set('tab', '{{ $role->name }}')" class="max-w-full whitespace-normal break-words rounded-lg px-3 py-1.5 text-left text-xs font-semibold transition {{ $tab === $role->name ? 'bg-blue-900 text-white shadow-sm' : 'bg-white text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-50' }}">
                     {{ $roleLabel($role->name) }} ({{ number_format($roleCounts[$role->name] ?? 0, 0, ',', '.') }})
                 </button>
             @endforeach
@@ -188,12 +188,12 @@
         @endif
     </div>
 
-    <div class="grid gap-3 md:grid-cols-2 2xl:hidden">
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:hidden">
         @forelse ($users as $user)
             @php $avatar = $user->getFirstMediaUrl('avatars', 'thumb'); @endphp
-            <article wire:key="admin-user-mobile-{{ $user->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <article wire:key="admin-user-mobile-{{ $user->id }}" class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start justify-between gap-2">
-                    <div class="flex min-w-0 items-center gap-2.5">
+                    <div class="flex min-w-0 flex-1 items-center gap-2.5">
                         <input type="checkbox" wire:model.live.debounce.250ms="selected" value="{{ $user->id }}" class="h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih {{ $user->username }}">
                         <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-blue-600 to-blue-900 text-xs font-semibold text-white">
                             @if ($avatar)
@@ -214,15 +214,15 @@
                     @endif
                 </div>
                 <p class="mt-2 text-xs text-slate-500">Login terakhir: {{ $user->last_login_at?->format('d M Y H:i') ?? 'Belum pernah' }}</p>
-                <div class="mt-3 flex flex-wrap gap-1.5">
+                <div class="mt-3 flex min-w-0 flex-wrap gap-1.5">
                     @foreach ($user->roles as $role)
-                        <span class="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">{{ $roleLabel($role->name) }}</span>
+                        <span class="max-w-full truncate rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-200" title="{{ $roleLabel($role->name) }}">{{ $roleLabel($role->name) }}</span>
                     @endforeach
                     @if ($user->employee)
-                        <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">{{ $user->employee->name }}</span>
+                        <span class="max-w-full truncate rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700" title="{{ $user->employee->name }}">{{ $user->employee->name }}</span>
                     @endif
                 </div>
-                <div class="mt-3 flex items-center justify-end gap-1 border-t border-slate-100 pt-3">
+                <div class="mt-3 flex flex-wrap items-center justify-end gap-1 border-t border-slate-100 pt-3">
                     @if (! $user->email_verified_at && $isSuperAdmin)
                         <button type="button" wire:click="verifyEmail('{{ $user->id }}')" wire:confirm="Verifikasi akun {{ $user->username }}?" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">Verifikasi</button>
                     @endif
@@ -244,7 +244,9 @@
             <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center text-sm text-slate-500">Tidak ada pengguna yang cocok.</div>
         @endforelse
         @if ($users->hasPages())
-            <x-table-pagination :paginator="$users" />
+            <div class="md:col-span-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <x-table-pagination :paginator="$users" />
+            </div>
         @endif
     </div>
 </div>

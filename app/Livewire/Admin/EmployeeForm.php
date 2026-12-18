@@ -36,6 +36,8 @@ class EmployeeForm extends Component
 
     public bool $showUserModal = false;
 
+    public bool $showPasswordModal = false;
+
     public string $adminPassword = '';
 
     /** @var array<string, mixed> */
@@ -114,6 +116,7 @@ class EmployeeForm extends Component
 
         $this->resetUserForm();
         $this->adminPassword = '';
+        $this->showPasswordModal = false;
         $this->resetValidation();
         $this->showUserModal = true;
     }
@@ -121,9 +124,17 @@ class EmployeeForm extends Component
     public function closeUserModal(): void
     {
         $this->showUserModal = false;
+        $this->showPasswordModal = false;
         $this->resetUserForm();
         $this->adminPassword = '';
         $this->resetValidation();
+    }
+
+    public function closePasswordModal(): void
+    {
+        $this->showPasswordModal = false;
+        $this->adminPassword = '';
+        $this->resetValidation('adminPassword');
     }
 
     public function saveUser(): void
@@ -131,8 +142,7 @@ class EmployeeForm extends Component
         $actor = auth()->user();
         abort_unless($actor && $actor->can('create_user'), 403);
 
-        $validated = $this->validate([
-            'adminPassword' => ['required', 'current_password'],
+        $rules = [
             'userForm.username' => ['required', 'string', 'max:255', Rule::unique('users', 'username')],
             'userForm.email' => ['required', 'bail', 'safe_email', Rule::unique('users', 'email')],
             'userForm.firstname' => ['required', 'string', 'max:255'],
@@ -140,7 +150,21 @@ class EmployeeForm extends Component
             'userForm.role_id' => ['required', 'integer', Rule::in($this->allowedRoles()->pluck('id')->all())],
             'userForm.password' => ['required', 'string', 'min:8', 'same:userForm.password_confirmation'],
             'userForm.password_confirmation' => ['required', 'string'],
+        ];
+
+        if ($this->adminPassword === '') {
+            $this->validate($rules);
+            $this->showPasswordModal = true;
+
+            return;
+        }
+
+        $validated = $this->validate($rules + [
+            'adminPassword' => ['required', 'current_password'],
         ]);
+
+        $this->showPasswordModal = false;
+        $this->adminPassword = '';
 
         $role = Role::query()->findOrFail($validated['userForm']['role_id']);
 

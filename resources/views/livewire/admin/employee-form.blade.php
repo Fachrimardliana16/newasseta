@@ -210,12 +210,7 @@
                             @error('userForm.password_confirmation') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                         </div>
                     </div>
-                    <div class="rounded-xl border border-amber-200 bg-amber-50 p-3">
-                        <label for="employee-admin-password" class="mb-1.5 block text-xs font-semibold text-amber-900">Konfirmasi password Anda <span class="text-rose-600">*</span></label>
-                        <input id="employee-admin-password" type="password" wire:model="adminPassword" autocomplete="current-password" class="block w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20">
-                        <p class="mt-1 text-xs text-amber-800">Diperlukan untuk membuat akun dengan role.</p>
-                        @error('adminPassword') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
-                    </div>
+                    <p class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800">Membuat akun dengan role akan meminta konfirmasi password saat disimpan.</p>
                     <div class="flex justify-end gap-2 border-t border-slate-100 pt-3">
                         <button type="button" wire:click="closeUserModal" class="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600">Batal</button>
                         <button type="submit" wire:loading.attr="disabled" wire:target="saveUser" class="rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-60">
@@ -257,4 +252,14 @@
             </div>
         </div>
     @endif
+
+    <x-password-modal
+        :show="$showPasswordModal"
+        action="saveUser"
+        cancel-action="closePasswordModal"
+        title="Konfirmasi Password"
+        description="Masukkan password akun Anda untuk membuat akun user baru dengan role."
+        submit-label="Konfirmasi & Buat"
+        loading-label="Menyimpan…"
+    />
 </div>

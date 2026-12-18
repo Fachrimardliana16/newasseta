@@ -59,6 +59,16 @@ abstract class MasterDataIndex extends Component
         if (in_array($property, ['q', 'sort', 'direction'], true)) {
             $this->resetPage();
         }
+
+        if (str_starts_with($property, 'form.')) {
+            $key = substr($property, 5);
+
+            foreach ($this->fields() as $field) {
+                if (($field['key'] ?? null) === $key && ($field['case'] ?? null) === 'title' && is_string($this->form[$key] ?? null)) {
+                    $this->form[$key] = TextNormalizer::titleCase($this->form[$key]);
+                }
+            }
+        }
     }
 
     public function sortBy(string $column): void

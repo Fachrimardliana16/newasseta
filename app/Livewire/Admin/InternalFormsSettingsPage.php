@@ -8,6 +8,7 @@ use App\Support\InternalFormAccess;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Spatie\LaravelSettings\Support\SettingsCacheFactory;
@@ -23,6 +24,11 @@ class InternalFormsSettingsPage extends Component
         'atk_enabled' => true,
         'atk_expires_at' => '',
     ];
+
+    public bool $showPasswordModal = false;
+
+    #[Locked]
+    public string $passwordAction = 'save';
 
     public string $adminPassword = '';
 
@@ -43,16 +49,35 @@ class InternalFormsSettingsPage extends Component
         ];
     }
 
+    public function closePasswordModal(): void
+    {
+        $this->showPasswordModal = false;
+        $this->passwordAction = 'save';
+        $this->adminPassword = '';
+        $this->resetValidation('adminPassword');
+    }
+
     public function save(): void
     {
         abort_unless(auth()->user()?->can('page_ManageGeneral'), 403);
 
-        $validated = $this->validate([
-            'adminPassword' => ['required', 'current_password'],
+        $rules = [
             'form.complaint_enabled' => ['boolean'],
             'form.complaint_expires_at' => ['nullable', 'date', 'after:now'],
             'form.atk_enabled' => ['boolean'],
             'form.atk_expires_at' => ['nullable', 'date', 'after:now'],
+        ];
+
+        if ($this->adminPassword === '') {
+            $this->validate($rules);
+            $this->passwordAction = 'save';
+            $this->showPasswordModal = true;
+
+            return;
+        }
+
+        $validated = $this->validate($rules + [
+            'adminPassword' => ['required', 'current_password'],
         ], [
             'adminPassword.required' => 'Password wajib diisi untuk menyimpan pengaturan.',
             'adminPassword.current_password' => 'Password yang Anda masukkan salah.',
@@ -73,6 +98,8 @@ class InternalFormsSettingsPage extends Component
         ]);
 
         $this->adminPassword = '';
+        $this->showPasswordModal = false;
+        $this->passwordAction = 'save';
         $this->flashType = 'success';
         $this->flashMessage = 'Pengaturan tautan internal disimpan.';
     }
@@ -90,6 +117,13 @@ class InternalFormsSettingsPage extends Component
     private function rotateToken(string $form): void
     {
         abort_unless(auth()->user()?->can('page_ManageGeneral'), 403);
+
+        if ($this->adminPassword === '') {
+            $this->passwordAction = $form === 'complaint' ? 'rotateComplaint' : 'rotateAtk';
+            $this->showPasswordModal = true;
+
+            return;
+        }
 
         $this->validate([
             'adminPassword' => ['required', 'current_password'],
@@ -116,6 +150,8 @@ class InternalFormsSettingsPage extends Component
         ]);
 
         $this->adminPassword = '';
+        $this->showPasswordModal = false;
+        $this->passwordAction = 'save';
         $this->flashType = 'success';
         $this->flashMessage = 'Token '.$form.' sudah diacak. Tautan lama tidak berlaku lagi.';
     }

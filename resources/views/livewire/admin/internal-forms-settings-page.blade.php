@@ -12,23 +12,12 @@
         </div>
     @endif
 
-    @error('adminPassword')
-        <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $message }}</div>
-    @enderror
-
-    <form wire:submit="save" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div class="max-w-sm">
-            <label for="internal-forms-password" class="mb-1.5 block text-xs font-semibold text-slate-600">Password Anda <span class="text-rose-600">*</span></label>
-            <input id="internal-forms-password" type="password" wire:model="adminPassword" autocomplete="current-password" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-            @error('adminPassword') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-            <p class="mt-1 text-[11px] leading-relaxed text-slate-500">Wajib diisi sebelum menyimpan status atau menekan <strong>Acak Ulang</strong>.</p>
-        </div>
-
-        <div class="mt-4 flex justify-end border-t border-slate-100 pt-4">
-            <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
-                Simpan Pengaturan
-            </button>
-        </div>
+    <form wire:submit="save" class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <p class="text-xs leading-relaxed text-slate-500">Perubahan status dan kedaluwarsa tautan akan meminta konfirmasi password saat disimpan.</p>
+        <button type="submit" wire:loading.attr="disabled" wire:target="save" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60">
+            <span wire:loading.remove wire:target="save">Simpan Pengaturan</span>
+            <span wire:loading wire:target="save">Menyimpan…</span>
+        </button>
     </form>
 
     @foreach ([
@@ -60,7 +49,7 @@
                         Acak Ulang
                     </button>
                 </div>
-                <p class="mt-1 text-[11px] text-slate-500">Isi password di atas terlebih dahulu, lalu klik Acak Ulang.</p>
+                <p class="mt-1 text-[11px] text-slate-500">Klik Acak Ulang untuk konfirmasi password terlebih dahulu.</p>
                 @if (! $item['url'])
                     <p class="mt-1 text-xs text-rose-600">Token belum tersedia. Jalankan migration settings.</p>
                 @endif
@@ -74,4 +63,14 @@
             </div>
         </section>
     @endforeach
+
+    <x-password-modal
+        :show="$showPasswordModal"
+        :action="$passwordAction"
+        cancel-action="closePasswordModal"
+        :title="$passwordAction === 'save' ? 'Konfirmasi Simpan Pengaturan' : 'Konfirmasi Acak Ulang Tautan'"
+        :description="$passwordAction === 'save' ? 'Masukkan password akun Anda untuk menyimpan pengaturan tautan internal.' : 'Masukkan password akun Anda untuk mengacak ulang token tautan. Tautan lama tidak akan berlaku lagi.'"
+        submit-label="Konfirmasi"
+        loading-label="Memproses…"
+    />
 </div>

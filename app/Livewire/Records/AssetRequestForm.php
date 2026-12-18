@@ -156,6 +156,10 @@ class AssetRequestForm extends Component
         if (preg_match('/^items\.(\d+)\.location_id$/', $property, $matches)) {
             $this->items[(int) $matches[1]]['sub_location_id'] = '';
         }
+
+        if (preg_match('/^items\.(\d+)\.asset_name$/', $property, $matches)) {
+            $this->items[(int) $matches[1]]['asset_name'] = TextNormalizer::titleCase($value ?? '');
+        }
     }
 
     public function save()

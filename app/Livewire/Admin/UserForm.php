@@ -45,6 +45,8 @@ class UserForm extends Component
 
     public string $passwordConfirmation = '';
 
+    public bool $showPasswordModal = false;
+
     public string $adminPassword = '';
 
     public string $flashMessage = '';
@@ -92,6 +94,13 @@ class UserForm extends Component
         }
     }
 
+    public function closePasswordModal(): void
+    {
+        $this->showPasswordModal = false;
+        $this->adminPassword = '';
+        $this->resetValidation('adminPassword');
+    }
+
     public function save(): void
     {
         $isEditing = (bool) ($this->user?->exists);
@@ -135,6 +144,15 @@ class UserForm extends Component
             $rules['form.password_confirmation'] = ['required', 'string', 'max:255'];
         }
 
+        if ($roleWillChange && $this->adminPassword === '') {
+            $this->validate($rules, [], [
+                'adminPassword' => 'password Anda',
+            ]);
+            $this->showPasswordModal = true;
+
+            return;
+        }
+
         if ($roleWillChange) {
             $rules['adminPassword'] = ['required', 'current_password'];
         }
@@ -142,6 +160,9 @@ class UserForm extends Component
         $this->validate($rules, [], [
             'adminPassword' => 'password Anda',
         ]);
+
+        $this->showPasswordModal = false;
+        $this->adminPassword = '';
 
         $data = [
             'username' => $this->form['username'],

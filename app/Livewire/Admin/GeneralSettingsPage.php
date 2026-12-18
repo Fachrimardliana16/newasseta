@@ -26,6 +26,8 @@ class GeneralSettingsPage extends Component
     #[Locked]
     public ?string $brandLogo = null;
 
+    public bool $showPasswordModal = false;
+
     public string $adminPassword = '';
 
     public string $flashMessage = '';
@@ -121,12 +123,18 @@ class GeneralSettingsPage extends Component
         );
     }
 
+    public function closePasswordModal(): void
+    {
+        $this->showPasswordModal = false;
+        $this->adminPassword = '';
+        $this->resetValidation('adminPassword');
+    }
+
     public function save(): void
     {
         abort_unless(auth()->user()?->can('page_ManageGeneral'), 403);
 
-        $validated = $this->validate([
-            'adminPassword' => ['required', 'current_password'],
+        $rules = [
             'form.brand_name' => ['required', 'string', 'max:255'],
             'logoUpload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'form.site_active' => ['required', 'in:0,1'],
@@ -141,6 +149,17 @@ class GeneralSettingsPage extends Component
             'form.site_theme.danger' => ['nullable', 'string', 'max:50'],
             'form.site_theme.info' => ['nullable', 'string', 'max:50'],
             'form.site_theme.warning' => ['nullable', 'string', 'max:50'],
+        ];
+
+        if ($this->adminPassword === '') {
+            $this->validate($rules);
+            $this->showPasswordModal = true;
+
+            return;
+        }
+
+        $validated = $this->validate($rules + [
+            'adminPassword' => ['required', 'current_password'],
         ]);
 
         $settings = app(GeneralSettings::class);
@@ -181,6 +200,7 @@ class GeneralSettingsPage extends Component
         ]);
 
         $this->adminPassword = '';
+        $this->showPasswordModal = false;
         $this->flashType = 'success';
         $this->flashMessage = 'Pengaturan umum berhasil disimpan.';
     }

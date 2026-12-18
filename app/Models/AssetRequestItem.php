@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\TextNormalizer;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -32,6 +33,11 @@ class AssetRequestItem extends Model
     protected $casts = [
         'quantity' => 'integer',
     ];
+
+    public function setAssetNameAttribute($value): void
+    {
+        $this->attributes['asset_name'] = TextNormalizer::titleCase((string) $value);
+    }
 
     public function getActivitylogOptions(): LogOptions
     {

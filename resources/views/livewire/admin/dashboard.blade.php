@@ -32,33 +32,33 @@
     </div>
 
     @if ($canUsers || $canEmployees || $canOrganization || $canActivities || $canExceptions)
-        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
             @if ($canUsers)
-                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Pengguna</p>
-                    <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ number_format($stats['users'], 0, ',', '.') }}</p>
-                    <p class="mt-0.5 text-xs text-slate-500">{{ $canRoles ? number_format($stats['roles'], 0, ',', '.').' role terdaftar' : 'Akun pengguna' }}</p>
+                <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+                    <p class="break-words text-[11px] font-semibold uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Pengguna</p>
+                    <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-slate-900 sm:mt-2 sm:text-2xl">{{ number_format($stats['users'], 0, ',', '.') }}</p>
+                    <p class="mt-0.5 break-words text-[11px] leading-snug text-slate-500 sm:text-xs">{{ $canRoles ? number_format($stats['roles'], 0, ',', '.').' role terdaftar' : 'Akun pengguna' }}</p>
                 </div>
             @endif
             @if ($canEmployees)
-                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Pegawai</p>
-                    <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ number_format($stats['employees'], 0, ',', '.') }}</p>
-                    <p class="mt-0.5 text-xs text-slate-500">Data pegawai aktif</p>
+                <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+                    <p class="break-words text-[11px] font-semibold uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Pegawai</p>
+                    <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-slate-900 sm:mt-2 sm:text-2xl">{{ number_format($stats['employees'], 0, ',', '.') }}</p>
+                    <p class="mt-0.5 break-words text-[11px] leading-snug text-slate-500 sm:text-xs">Data pegawai aktif</p>
                 </div>
             @endif
             @if ($canOrganization)
-                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Organisasi</p>
-                    <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ number_format($stats['departments'] + $stats['sub_departments'] + $stats['positions'] + $stats['cabang_units'], 0, ',', '.') }}</p>
-                    <p class="mt-0.5 text-xs text-slate-500">Bagian, sub bagian, jabatan, unit</p>
+                <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+                    <p class="break-words text-[11px] font-semibold uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Organisasi</p>
+                    <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-slate-900 sm:mt-2 sm:text-2xl">{{ number_format($stats['departments'] + $stats['sub_departments'] + $stats['positions'] + $stats['cabang_units'], 0, ',', '.') }}</p>
+                    <p class="mt-0.5 break-words text-[11px] leading-snug text-slate-500 sm:text-xs">Bagian, sub bagian, jabatan, unit</p>
                 </div>
             @endif
             @if ($canActivities || $canExceptions)
-                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ $canActivities ? 'Aktivitas 24 Jam' : 'Exception' }}</p>
-                    <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{{ number_format($canActivities ? $stats['activities'] : $stats['exceptions'], 0, ',', '.') }}</p>
-                    <p class="mt-0.5 text-xs text-slate-500">{{ $canActivities && $canExceptions ? number_format($stats['exceptions'], 0, ',', '.').' exception tersimpan' : ($canActivities ? 'Aktivitas tercatat' : 'Exception tersimpan') }}</p>
+                <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+                    <p class="break-words text-[11px] font-semibold uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">{{ $canActivities ? 'Aktivitas 24 Jam' : 'Exception' }}</p>
+                    <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-slate-900 sm:mt-2 sm:text-2xl">{{ number_format($canActivities ? $stats['activities'] : $stats['exceptions'], 0, ',', '.') }}</p>
+                    <p class="mt-0.5 break-words text-[11px] leading-snug text-slate-500 sm:text-xs">{{ $canActivities && $canExceptions ? number_format($stats['exceptions'], 0, ',', '.').' exception tersimpan' : ($canActivities ? 'Aktivitas tercatat' : 'Exception tersimpan') }}</p>
                 </div>
             @endif
         </div>
@@ -69,7 +69,7 @@
             <h2 class="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Akses Cepat</h2>
             <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
                 @foreach ($quickLinks as $link)
-                    <a href="{{ route($link['route']) }}" wire:navigate class="group rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-blue-200 hover:bg-blue-50/40">
+                    <a href="{{ route($link['route']) }}" wire:navigate class="group min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-blue-200 hover:bg-blue-50/40">
                         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-800 transition group-hover:bg-white">
                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
                                 @foreach ($quickIcons[$link['icon']] ?? [] as $path)
@@ -77,8 +77,8 @@
                                 @endforeach
                             </svg>
                         </span>
-                        <p class="mt-2 text-[13px] font-semibold leading-tight text-slate-900">{{ $link['label'] }}</p>
-                        <p class="mt-0.5 text-xs leading-tight text-slate-500">{{ $link['desc'] }}</p>
+                        <p class="mt-2 break-words text-[13px] font-semibold leading-tight text-slate-900">{{ $link['label'] }}</p>
+                        <p class="mt-0.5 break-words text-xs leading-tight text-slate-500">{{ $link['desc'] }}</p>
                     </a>
                 @endforeach
             </div>
@@ -134,13 +134,13 @@
             </div>
         </div>
 
-        <div class="grid gap-3 p-4 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
             @foreach ([
                 \App\Models\InternalFormEvent::FORM_COMPLAINT => ['label' => 'Pengaduan Fasilitas', 'tone' => 'rose', 'icon' => 'M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z'],
                 \App\Models\InternalFormEvent::FORM_ATK => ['label' => 'Pengambilan ATK', 'tone' => 'indigo', 'icon' => 'M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m16.5 0l-1.006-3.018A2.25 2.25 0 0017.111 3H6.889a2.25 2.25 0 00-2.133 1.482L3.75 7.5m16.5 0H3.75m6 3h4.5'],
             ] as $formKey => $meta)
                 @php $monitor = $internalMonitor[$formKey]; @endphp
-                <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-4">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex min-w-0 items-center gap-2">
                             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl {{ $meta['tone'] === 'rose' ? 'bg-rose-50 text-rose-700' : 'bg-indigo-50 text-indigo-700' }}">
@@ -151,17 +151,17 @@
                         <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">{{ $monitor['submissions'] }} kirim</span>
                     </div>
 
-                    <div class="mt-3 grid grid-cols-3 gap-2 text-center">
-                        <div class="rounded-xl bg-slate-50 px-2 py-2">
-                            <p class="text-lg font-semibold tabular-nums text-slate-900">{{ number_format($monitor['access'], 0, ',', '.') }}</p>
+                    <div class="mt-3 grid grid-cols-3 gap-1.5 text-center sm:gap-2">
+                        <div class="min-w-0 rounded-xl bg-slate-50 px-1.5 py-2 sm:px-2">
+                            <p class="break-words text-base font-semibold leading-tight tabular-nums text-slate-900 sm:text-lg">{{ number_format($monitor['access'], 0, ',', '.') }}</p>
                             <p class="text-[10px] font-medium uppercase tracking-wide text-slate-500">Akses</p>
                         </div>
-                        <div class="rounded-xl bg-slate-50 px-2 py-2">
-                            <p class="text-lg font-semibold tabular-nums text-slate-900">{{ number_format($monitor['unique_ips'], 0, ',', '.') }}</p>
+                        <div class="min-w-0 rounded-xl bg-slate-50 px-1.5 py-2 sm:px-2">
+                            <p class="break-words text-base font-semibold leading-tight tabular-nums text-slate-900 sm:text-lg">{{ number_format($monitor['unique_ips'], 0, ',', '.') }}</p>
                             <p class="text-[10px] font-medium uppercase tracking-wide text-slate-500">IP unik</p>
                         </div>
-                        <div class="rounded-xl px-2 py-2 {{ $monitor['blocked'] > 0 ? 'bg-rose-50' : 'bg-slate-50' }}">
-                            <p class="text-lg font-semibold tabular-nums {{ $monitor['blocked'] > 0 ? 'text-rose-700' : 'text-slate-900' }}">{{ number_format($monitor['blocked'], 0, ',', '.') }}</p>
+                        <div class="min-w-0 rounded-xl px-1.5 py-2 sm:px-2 {{ $monitor['blocked'] > 0 ? 'bg-rose-50' : 'bg-slate-50' }}">
+                            <p class="break-words text-base font-semibold leading-tight tabular-nums sm:text-lg {{ $monitor['blocked'] > 0 ? 'text-rose-700' : 'text-slate-900' }}">{{ number_format($monitor['blocked'], 0, ',', '.') }}</p>
                             <p class="text-[10px] font-medium uppercase tracking-wide {{ $monitor['blocked'] > 0 ? 'text-rose-600' : 'text-slate-500' }}">Diblokir</p>
                         </div>
                     </div>
@@ -179,60 +179,45 @@
         </div>
 
         <div class="border-t border-slate-100">
-            <div class="flex items-center justify-between px-4 py-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-2.5">
                 <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Aktivitas terbaru</p>
                 <p class="text-[11px] text-slate-400">IP &amp; perangkat dicatat</p>
             </div>
-            <div class="overflow-x-auto">
-                <table class="w-full min-w-[760px] divide-y divide-slate-100 text-left text-sm">
-                    <thead class="bg-slate-50/80 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
-                        <tr>
-                            <th class="whitespace-nowrap px-4 py-2">Waktu</th>
-                            <th class="px-3 py-2">Form</th>
-                            <th class="px-3 py-2">Event</th>
-                            <th class="px-3 py-2">Nama / Referensi</th>
-                            <th class="px-3 py-2">IP</th>
-                            <th class="px-4 py-2">Perangkat</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @forelse ($recentInternalEvents as $event)
-                            @php
-                                $eventLabel = match ($event->event) {
-                                    'access' => 'Akses',
-                                    'submission' => 'Kirim',
-                                    'blocked' => 'Diblokir',
-                                    default => \Illuminate\Support\Str::headline($event->event),
-                                };
-                                $eventTone = match ($event->event) {
-                                    'submission' => 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-                                    'blocked' => 'bg-rose-50 text-rose-700 ring-rose-200',
-                                    default => 'bg-slate-100 text-slate-600 ring-slate-200',
-                                };
-                                $desc = $event->details['item'] ?? $event->details['task'] ?? null;
-                            @endphp
-                            <tr class="transition hover:bg-slate-50/70">
-                                <td class="whitespace-nowrap px-4 py-2.5 text-xs tabular-nums text-slate-600">{{ $event->created_at?->copy()->timezone(\App\Support\Wib::TIMEZONE)->format('d/m H:i') }}</td>
-                                <td class="whitespace-nowrap px-3 py-2.5 text-xs font-medium text-slate-700">{{ $event->form === 'complaint' ? 'Pengaduan' : 'ATK' }}</td>
-                                <td class="whitespace-nowrap px-3 py-2.5"><span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset {{ $eventTone }}">{{ $eventLabel }}</span></td>
-                                <td class="max-w-[220px] px-3 py-2.5">
-                                    <p class="truncate text-xs font-medium text-slate-800">{{ $event->name ?: '—' }}</p>
-                                    @if ($desc)
-                                        <p class="truncate text-[11px] text-slate-500">{{ $desc }}</p>
-                                    @endif
-                                </td>
-                                <td class="whitespace-nowrap px-3 py-2.5 font-mono text-[11px] text-slate-600">{{ $event->ip ?: '—' }}</td>
-                                <td class="max-w-[180px] px-4 py-2.5">
-                                    <p class="truncate text-[11px] text-slate-500" title="{{ $event->user_agent }}">{{ \Illuminate\Support\Str::limit($event->user_agent ?: '—', 60) }}</p>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="px-4 py-8 text-center text-xs text-slate-500">Belum ada akses atau pengiriman.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+            <div class="divide-y divide-slate-100">
+                @forelse ($recentInternalEvents as $event)
+                    @php
+                        $eventLabel = match ($event->event) {
+                            'access' => 'Akses',
+                            'submission' => 'Kirim',
+                            'blocked' => 'Diblokir',
+                            default => \Illuminate\Support\Str::headline($event->event),
+                        };
+                        $eventTone = match ($event->event) {
+                            'submission' => 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+                            'blocked' => 'bg-rose-50 text-rose-700 ring-rose-200',
+                            default => 'bg-slate-100 text-slate-600 ring-slate-200',
+                        };
+                        $desc = $event->details['item'] ?? $event->details['task'] ?? null;
+                    @endphp
+                    <div class="px-4 py-3 transition hover:bg-slate-50/70">
+                        <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                            <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset {{ $eventTone }}">{{ $eventLabel }}</span>
+                            <span class="text-xs font-medium text-slate-700">{{ $event->form === 'complaint' ? 'Pengaduan' : 'ATK' }}</span>
+                            <span class="text-xs text-slate-300" aria-hidden="true">·</span>
+                            <time class="text-xs tabular-nums text-slate-600">{{ $event->created_at?->copy()->timezone(\App\Support\Wib::TIMEZONE)->format('d/m H:i') }}</time>
+                        </div>
+                        <p class="mt-1 truncate text-xs font-medium text-slate-800">{{ $event->name ?: '—' }}</p>
+                        @if ($desc)
+                            <p class="truncate text-[11px] text-slate-500">{{ $desc }}</p>
+                        @endif
+                        <div class="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500">
+                            <span class="font-mono text-slate-600">{{ $event->ip ?: '—' }}</span>
+                            <span class="min-w-0 truncate" title="{{ $event->user_agent }}">{{ \Illuminate\Support\Str::limit($event->user_agent ?: '—', 60) }}</span>
+                        </div>
+                    </div>
+                @empty
+                    <p class="px-4 py-8 text-center text-xs text-slate-500">Belum ada akses atau pengiriman.</p>
+                @endforelse
             </div>
         </div>
     </section>
@@ -259,7 +244,7 @@
                                 @endif
                             </p>
                         </div>
-                        <time class="shrink-0 text-xs text-slate-500">{{ $activity->created_at?->diffForHumans() }}</time>
+                        <time class="shrink-0 whitespace-nowrap text-[11px] text-slate-500 sm:text-xs">{{ $activity->created_at?->diffForHumans() }}</time>
                     </div>
                 @empty
                     <p class="px-5 py-10 text-center text-sm text-slate-500">Belum ada aktivitas.</p>

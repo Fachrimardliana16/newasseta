@@ -258,9 +258,29 @@ class AdminPanelTest extends TestCase
         Livewire::test(UserForm::class, ['user' => $target])
             ->set('form.role_id', $superRole->id)
             ->call('save')
+            ->assertSet('showPasswordModal', true)
+            ->assertHasNoErrors();
+
+        $this->assertFalse($target->fresh()->hasRole('super_admin'));
+
+        Livewire::test(UserForm::class, ['user' => $target])
+            ->set('form.role_id', $superRole->id)
+            ->set('adminPassword', 'wrong-password')
+            ->call('save')
             ->assertHasErrors('adminPassword');
 
         $this->assertFalse($target->fresh()->hasRole('super_admin'));
+    }
+
+    public function test_general_settings_save_opens_password_modal_without_password(): void
+    {
+        Livewire::test(GeneralSettingsPage::class)
+            ->set('form.atk_low_stock_threshold', 9)
+            ->call('save')
+            ->assertSet('showPasswordModal', true)
+            ->assertHasNoErrors();
+
+        $this->assertSame(5, app(GeneralSettings::class)->atk_low_stock_threshold);
     }
 
     public function test_non_super_admin_cannot_change_roles_or_edit_super_admin(): void

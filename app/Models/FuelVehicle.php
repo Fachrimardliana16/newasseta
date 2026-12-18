@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\TextNormalizer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -50,6 +51,11 @@ class FuelVehicle extends Model
 
     public function setLicensePlateAttribute($value): void
     {
-        $this->attributes['license_plate'] = strtoupper(trim((string) $value));
+        $this->attributes['license_plate'] = TextNormalizer::licensePlate($value);
+    }
+
+    public function setOwnerAttribute($value): void
+    {
+        $this->attributes['owner'] = TextNormalizer::titleCase((string) $value);
     }
 }

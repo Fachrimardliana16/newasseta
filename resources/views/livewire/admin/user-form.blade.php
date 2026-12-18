@@ -117,12 +117,7 @@
                 @endif
 
                 @if ($needsRolePassword)
-                    <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
-                        <label for="admin-password-role" class="mb-1.5 block text-xs font-semibold text-amber-900">Konfirmasi password Anda <span class="text-rose-600">*</span></label>
-                        <input id="admin-password-role" type="password" wire:model="adminPassword" autocomplete="current-password" class="block w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20">
-                        <p class="mt-1 text-xs text-amber-800">Diperlukan karena perubahan role adalah aksi sensitif.</p>
-                        @error('adminPassword') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
-                    </div>
+                    <p class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800">Perubahan role adalah aksi sensitif dan akan meminta konfirmasi password saat disimpan.</p>
                 @endif
 
                 @if (! $editing && $canVerifyAccount)
@@ -199,4 +194,14 @@
             </div>
         </form>
     @endif
+
+    <x-password-modal
+        :show="$showPasswordModal"
+        action="save"
+        cancel-action="closePasswordModal"
+        title="Konfirmasi Perubahan Role"
+        description="Masukkan password akun Anda untuk menyimpan perubahan role pengguna."
+        submit-label="Konfirmasi & Simpan"
+        loading-label="Menyimpan…"
+    />
 </div>
