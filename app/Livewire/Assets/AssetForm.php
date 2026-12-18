@@ -131,6 +131,10 @@ class AssetForm extends Component
             $this->form['name'] = TextNormalizer::uppercase($this->form['name'] ?? '');
         }
 
+        if ($property === 'form.assets_number') {
+            $this->form['assets_number'] = TextNormalizer::uppercase($this->form['assets_number'] ?? '');
+        }
+
         if ($property === 'form.category_id') {
             $this->syncTaxes();
             $this->syncCategoryFields();
@@ -181,6 +185,7 @@ class AssetForm extends Component
         abort_unless(auth()->user()?->can($this->asset ? 'update_asset' : 'create_asset'), 403);
 
         $this->form['name'] = TextNormalizer::uppercase($this->form['name'] ?? '');
+        $this->form['assets_number'] = TextNormalizer::uppercase($this->form['assets_number'] ?? '');
 
         $rules = [
             'form.assets_number' => [

@@ -186,6 +186,11 @@ class Asset extends Model
         return $this->belongsTo(MasterAssetsCondition::class, 'condition_id');
     }
 
+    public function setAssetsNumberAttribute($value): void
+    {
+        $this->attributes['assets_number'] = TextNormalizer::uppercase((string) $value);
+    }
+
     public function setNameAttribute($value): void
     {
         $this->attributes['name'] = TextNormalizer::uppercase((string) $value);

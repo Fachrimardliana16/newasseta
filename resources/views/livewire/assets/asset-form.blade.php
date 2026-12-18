@@ -114,7 +114,7 @@
             <div class="mt-5 grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="assets_number" class="block text-sm font-medium text-slate-700">Nomor Aset <span class="text-rose-600">*</span></label>
-                    <input id="assets_number" type="text" wire:model="form.assets_number" placeholder="Contoh: AST-2025-001" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    <input id="assets_number" type="text" wire:model="form.assets_number" oninput="assetaFormatUppercase(this)" placeholder="Contoh: AST-2025-001" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @error('form.assets_number') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
 
