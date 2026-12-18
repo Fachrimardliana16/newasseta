@@ -52,6 +52,34 @@
                     <p class="mt-1.5 text-xs text-slate-500">Dashboard menampilkan notifikasi jika stok ATK berada pada atau di bawah angka ini. Stok minimum per barang tetap diprioritaskan.</p>
                     @error('form.atk_low_stock_threshold') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
+                <div class="sm:col-span-2">
+                    <p class="mb-1.5 block text-sm font-medium text-slate-700">Logo Aplikasi</p>
+                    <div class="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                        <span class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-2 shadow-sm ring-1 ring-slate-200">
+                            @if ($logoUpload)
+                                <img src="{{ $logoUpload->temporaryUrl() }}" alt="Pratinjau logo" class="h-full w-full object-contain">
+                            @elseif ($logoUrl)
+                                <img src="{{ $logoUrl }}" alt="Logo aplikasi" class="h-full w-full object-contain">
+                            @else
+                                <span class="text-xl font-bold tracking-tight text-blue-900">A</span>
+                            @endif
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                                    Pilih Logo
+                                    <input type="file" wire:model="logoUpload" accept="image/jpeg,image/png,image/webp" class="sr-only">
+                                </label>
+                                @if ($brandLogo || $logoUpload)
+                                    <button type="button" wire:click="removeLogo" wire:confirm="Hapus logo aplikasi?" class="rounded-xl px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50">Hapus Logo</button>
+                                @endif
+                            </div>
+                            <p class="mt-2 text-xs text-slate-500">JPG/PNG/WebP, maksimal 2 MB. Logo langsung tersimpan saat dipilih dan tampil di blok putih sidebar serta header. Jika kosong, logo memakai huruf "A".</p>
+                            <div wire:loading wire:target="logoUpload" class="mt-1 text-xs font-medium text-blue-700">Mengunggah…</div>
+                            @error('logoUpload') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 

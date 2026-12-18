@@ -4,6 +4,7 @@ namespace App\Livewire\MasterData;
 
 use App\Support\AdminActivity;
 use App\Support\MasterOptions;
+use App\Support\TextNormalizer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Livewire\Attributes\Locked;
@@ -167,6 +168,12 @@ abstract class MasterDataIndex extends Component
 
         foreach ($this->fields() as $field) {
             $rules['form.'.$field['key']] = $this->rulesFor($field);
+        }
+
+        foreach ($this->fields() as $field) {
+            if (($field['case'] ?? null) === 'title' && is_string($this->form[$field['key']] ?? null)) {
+                $this->form[$field['key']] = TextNormalizer::titleCase($this->form[$field['key']]);
+            }
         }
 
         $this->validate($rules);

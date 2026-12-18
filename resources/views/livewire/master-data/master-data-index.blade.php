@@ -296,6 +296,7 @@
                                     id="field-{{ $field['key'] }}"
                                     type="{{ $type === 'number' ? 'number' : 'text' }}"
                                     @if ($type === 'number') step="any" @endif
+                                    @if (($field['case'] ?? null) === 'title') oninput="assetaFormatTitle(this)" @endif
                                     wire:model="form.{{ $field['key'] }}"
                                     class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                                 >

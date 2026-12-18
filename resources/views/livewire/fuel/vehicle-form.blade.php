@@ -29,14 +29,14 @@
                 <div class="mt-5 grid gap-5 sm:grid-cols-2">
                     <div>
                         <label for="license_plate" class="block text-sm font-medium text-slate-700">Nomor Kendaraan <span class="text-rose-600">*</span></label>
-                        <input id="license_plate" type="text" wire:model.blur="form.license_plate" placeholder="B 1234 ABC" autocomplete="off" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold uppercase tracking-wide shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                        <p class="mt-1.5 text-xs text-slate-500">Format: kode wilayah, angka, dan huruf. Otomatis huruf kapital.</p>
+                        <input id="license_plate" type="text" wire:model.blur="form.license_plate" oninput="assetaFormatPlate(this)" placeholder="B 1234 ABC" autocomplete="off" spellcheck="false" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold uppercase tracking-wide shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        <p class="mt-1.5 text-xs text-slate-500">Format <strong class="font-semibold text-slate-600">XX YYYY ZZZ</strong> — kode wilayah 1–2 huruf, nomor 1–4 angka, akhiran 1–3 huruf. Otomatis kapital dan spasi.</p>
                         @error('form.license_plate') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
                         <label for="owner" class="block text-sm font-medium text-slate-700">Pemilik <span class="text-rose-600">*</span></label>
-                        <input id="owner" type="text" wire:model="form.owner" placeholder="Nama pemilik atau unit" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        <input id="owner" type="text" wire:model="form.owner" oninput="assetaFormatTitle(this)" placeholder="Nama pemilik atau unit" class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                         @error('form.owner') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 

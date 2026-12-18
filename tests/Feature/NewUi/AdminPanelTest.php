@@ -15,8 +15,10 @@ use App\Models\MasterEmployeePosition;
 use App\Models\User;
 use App\Settings\GeneralSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
@@ -367,6 +369,22 @@ class AdminPanelTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertSame(8, app(GeneralSettings::class)->atk_low_stock_threshold);
+    }
+
+    public function test_general_settings_logo_upload_is_saved_immediately(): void
+    {
+        Storage::fake('public');
+
+        Livewire::test(GeneralSettingsPage::class)
+            ->set('logoUpload', UploadedFile::fake()->image('logo.png', 64, 64))
+            ->assertHasNoErrors()
+            ->assertDispatched('brand-logo-updated');
+
+        $logo = app(GeneralSettings::class)->refresh()->brand_logo;
+
+        $this->assertIsString($logo);
+        $this->assertStringStartsWith('brand/', $logo);
+        Storage::disk('public')->assertExists($logo);
     }
 
     public function test_activity_logs_require_a_date_before_loading(): void

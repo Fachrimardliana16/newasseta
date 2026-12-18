@@ -6,6 +6,7 @@ use App\Models\FuelType;
 use App\Models\FuelVehicle;
 use App\Models\FuelVehicleType;
 use App\Support\AdminActivity;
+use App\Support\TextNormalizer;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -56,14 +57,15 @@ class VehicleForm extends Component
             403,
         );
 
-        $this->form['license_plate'] = strtoupper(trim((string) ($this->form['license_plate'] ?? '')));
+        $this->form['license_plate'] = TextNormalizer::licensePlate($this->form['license_plate'] ?? '');
+        $this->form['owner'] = TextNormalizer::titleCase($this->form['owner'] ?? '');
 
         $rules = [
             'form.license_plate' => [
                 'required',
                 'string',
                 'max:20',
-                'regex:/^[A-Z]{1,2}\\s*\\d{1,4}\\s*[A-Z]{0,3}$/',
+                'regex:/^[A-Z]{1,2} \\d{1,4} [A-Z]{1,3}$/',
                 Rule::unique('fuel_vehicles', 'license_plate')->ignore($this->vehicle?->getKey()),
             ],
             'form.owner' => ['required', 'string', 'max:255'],
@@ -77,7 +79,7 @@ class VehicleForm extends Component
         ];
 
         $this->validate($rules, [
-            'form.license_plate.regex' => 'Format nomor kendaraan tidak valid. Contoh: B 1234 ABC.',
+            'form.license_plate.regex' => 'Format nomor kendaraan tidak valid. Gunakan format XX YYYY ZZZ, contoh: B 1234 ABC.',
             'form.license_plate.unique' => 'Nomor kendaraan sudah terdaftar.',
             'form.owner.required' => 'Pemilik kendaraan wajib diisi.',
             'form.vehicle_type_id.required' => 'Jenis kendaraan wajib dipilih.',

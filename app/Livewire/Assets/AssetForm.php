@@ -17,6 +17,7 @@ use App\Support\AgendaAutoCreator;
 use App\Support\GeoBoundary;
 use App\Support\ImageUpload;
 use App\Support\MasterOptions;
+use App\Support\TextNormalizer;
 use App\Support\Wib;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -174,6 +175,8 @@ class AssetForm extends Component
     public function save()
     {
         abort_unless(auth()->user()?->can($this->asset ? 'update_asset' : 'create_asset'), 403);
+
+        $this->form['name'] = TextNormalizer::titleCase($this->form['name'] ?? '');
 
         $rules = [
             'form.assets_number' => [

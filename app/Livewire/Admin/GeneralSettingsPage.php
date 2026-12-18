@@ -4,16 +4,27 @@ namespace App\Livewire\Admin;
 
 use App\Settings\GeneralSettings;
 use App\Support\AdminActivity;
+use App\Support\ImageUpload;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 #[Layout('layouts.app')]
 #[Title('Pengaturan Umum')]
 class GeneralSettingsPage extends Component
 {
+    use WithFileUploads;
+
     /** @var array<string, mixed> */
     public array $form = [];
+
+    public $logoUpload = null;
+
+    #[Locked]
+    public ?string $brandLogo = null;
 
     public string $adminPassword = '';
 
@@ -27,6 +38,13 @@ class GeneralSettingsPage extends Component
 
         $settings = app(GeneralSettings::class);
         $theme = $settings->site_theme;
+        $brandLogo = $settings->brand_logo;
+
+        if (! is_string($brandLogo) || $brandLogo === '' || ! Storage::disk('public')->exists($brandLogo)) {
+            $brandLogo = null;
+        }
+
+        $this->brandLogo = $brandLogo;
 
         $this->form = [
             'brand_name' => $settings->brand_name,
@@ -47,6 +65,62 @@ class GeneralSettingsPage extends Component
         ];
     }
 
+    public function updatedLogoUpload(): void
+    {
+        abort_unless(auth()->user()?->can('page_ManageGeneral'), 403);
+
+        $this->validate([
+            'logoUpload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        if (! $this->logoUpload) {
+            return;
+        }
+
+        $newLogo = ImageUpload::store($this->logoUpload, 'brand', 'public', 512, 90);
+
+        $this->logoUpload = null;
+        $this->persistLogo($newLogo);
+
+        $this->flashType = 'success';
+        $this->flashMessage = 'Logo aplikasi berhasil diperbarui.';
+    }
+
+    public function removeLogo(): void
+    {
+        abort_unless(auth()->user()?->can('page_ManageGeneral'), 403);
+
+        $this->logoUpload = null;
+        $this->persistLogo(null);
+
+        $this->flashType = 'success';
+        $this->flashMessage = 'Logo aplikasi dihapus.';
+    }
+
+    private function persistLogo(?string $newLogo): void
+    {
+        $settings = app(GeneralSettings::class);
+        $oldLogo = $settings->brand_logo;
+
+        $settings->brand_logo = $newLogo;
+        $settings->save();
+
+        if ($oldLogo && $oldLogo !== $newLogo && Storage::disk('public')->exists($oldLogo)) {
+            Storage::disk('public')->delete($oldLogo);
+        }
+
+        $this->brandLogo = $newLogo;
+
+        AdminActivity::log('updated', 'Logo aplikasi diperbarui', null, [
+            'brand_logo' => $newLogo,
+        ]);
+
+        $this->dispatch(
+            'brand-logo-updated',
+            url: $newLogo !== null ? Storage::disk('public')->url($newLogo) : null,
+        );
+    }
+
     public function save(): void
     {
         abort_unless(auth()->user()?->can('page_ManageGeneral'), 403);
@@ -54,6 +128,7 @@ class GeneralSettingsPage extends Component
         $validated = $this->validate([
             'adminPassword' => ['required', 'current_password'],
             'form.brand_name' => ['required', 'string', 'max:255'],
+            'logoUpload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'form.site_active' => ['required', 'in:0,1'],
             'form.atk_low_stock_threshold' => ['required', 'integer', 'min:0', 'max:1000000'],
             'form.petty_cash_max_balance' => ['required', 'integer', 'min:0', 'max:999999999999'],
@@ -69,8 +144,16 @@ class GeneralSettingsPage extends Component
         ]);
 
         $settings = app(GeneralSettings::class);
+        $oldLogo = $settings->brand_logo;
+        $newLogo = $this->brandLogo;
+
+        if ($this->logoUpload) {
+            $newLogo = ImageUpload::store($this->logoUpload, 'brand', 'public', 512, 90);
+        }
+
         $settings->fill([
             'brand_name' => $validated['form']['brand_name'],
+            'brand_logo' => $newLogo,
             'site_active' => $validated['form']['site_active'] === '1',
             'atk_low_stock_threshold' => (int) $validated['form']['atk_low_stock_threshold'],
             'petty_cash_max_balance' => (int) $validated['form']['petty_cash_max_balance'],
@@ -80,8 +163,16 @@ class GeneralSettingsPage extends Component
         ]);
         $settings->save();
 
+        if ($oldLogo && $oldLogo !== $newLogo && Storage::disk('public')->exists($oldLogo)) {
+            Storage::disk('public')->delete($oldLogo);
+        }
+
+        $this->brandLogo = $newLogo;
+        $this->logoUpload = null;
+
         AdminActivity::log('updated', 'Pengaturan umum diperbarui', null, [
             'brand_name' => $settings->brand_name,
+            'brand_logo' => $newLogo,
             'site_active' => $settings->site_active,
             'atk_low_stock_threshold' => $settings->atk_low_stock_threshold,
             'petty_cash_max_balance' => $settings->petty_cash_max_balance,
@@ -96,6 +187,12 @@ class GeneralSettingsPage extends Component
 
     public function render()
     {
-        return view('livewire.admin.general-settings-page');
+        $logoPath = $this->brandLogo;
+
+        return view('livewire.admin.general-settings-page', [
+            'logoUrl' => is_string($logoPath) && $logoPath !== '' && Storage::disk('public')->exists($logoPath)
+                ? Storage::disk('public')->url($logoPath)
+                : null,
+        ]);
     }
 }

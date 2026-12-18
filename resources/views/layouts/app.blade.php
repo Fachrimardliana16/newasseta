@@ -28,6 +28,17 @@
         $permissionNames = $currentUser?->getAllPermissions()->pluck('name')->all() ?? [];
         $isAdminArea = request()->routeIs('app.admin.*');
         $canAccessAdminPanel = $currentUser?->hasRole('super_admin') ?? false;
+        $brandLogoUrl = null;
+
+        try {
+            $brandLogo = app(\App\Settings\GeneralSettings::class)->brand_logo;
+
+            if (is_string($brandLogo) && $brandLogo !== '' && \Illuminate\Support\Facades\Storage::disk('public')->exists($brandLogo)) {
+                $brandLogoUrl = \Illuminate\Support\Facades\Storage::disk('public')->url($brandLogo);
+            }
+        } catch (\Throwable) {
+            $brandLogoUrl = null;
+        }
         $todayAgendaCount = ! $isAdminArea && $currentUser !== null && in_array('view_any_agenda', $permissionNames, true)
             ? \Illuminate\Support\Facades\Cache::remember(
                 'layout:agenda-badge:'.$currentUser->getKey().':'.\App\Support\Wib::now()->toDateString().':'.\Illuminate\Support\Facades\Cache::get('agenda:dashboard-version', '0'),
@@ -231,8 +242,12 @@
             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-blue-950/80 to-transparent"></div>
 
             <div class="relative flex h-20 items-center gap-3 border-b border-white/10 px-5">
-                <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-lg font-bold tracking-tight text-blue-900 shadow-lg shadow-blue-950/30 ring-1 ring-white/60">
-                    A
+                <span data-brand-logo-box class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 text-lg font-bold tracking-tight text-blue-900 shadow-lg shadow-blue-950/30 ring-1 ring-white/60">
+                    @if ($brandLogoUrl)
+                        <img src="{{ $brandLogoUrl }}" alt="Logo" class="h-full w-full object-contain">
+                    @else
+                        A
+                    @endif
                 </span>
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-[15px] font-semibold tracking-tight text-white">{{ $isAdminArea ? 'Asseta Admin' : 'Asseta' }}</p>
@@ -254,12 +269,12 @@
                                     href="{{ $itemUrl }}"
                                     @if (empty($item['external'])) wire:navigate.hover @else target="_blank" rel="noopener" @endif
                                     @if ($isActive) aria-current="page" @endif
-                                    class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 {{ $isActive ? 'bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ring-1 ring-inset ring-white/15' : 'text-blue-100/90 hover:bg-white/5 hover:text-white' }}"
+                                    class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 {{ $isActive ? 'bg-white text-blue-900 shadow-sm' : 'text-blue-100/90 hover:bg-white/5 hover:text-white' }}"
                                 >
                                     @if ($isActive)
-                                        <span class="absolute inset-y-2.5 left-0 w-0.5 rounded-full bg-white"></span>
+                                        <span class="absolute inset-y-2.5 left-0 w-0.5 rounded-full bg-blue-900"></span>
                                     @endif
-                                    <svg class="h-[18px] w-[18px] shrink-0 transition {{ $isActive ? 'text-white' : 'text-blue-300 group-hover:text-blue-100' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><use href="#icon-{{ $item['icon'] }}"/></svg>
+                                    <svg class="h-[18px] w-[18px] shrink-0 transition {{ $isActive ? 'text-blue-900' : 'text-blue-300 group-hover:text-blue-100' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><use href="#icon-{{ $item['icon'] }}"/></svg>
                                     <span class="truncate">{{ $item['label'] }}</span>
                                     @if (! empty($item['badge']))
                                         <span aria-label="{{ $item['badge'] }} agenda hari ini" class="ml-auto inline-flex min-w-[1.35rem] shrink-0 items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 text-xs font-semibold leading-none text-white">{{ $item['badge'] > 99 ? '99+' : $item['badge'] }}</span>
@@ -277,7 +292,13 @@
             <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-white/75">
                 <div class="flex h-16 items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:h-20 lg:px-8">
                     <a href="{{ route('app.dashboard') }}" wire:navigate class="flex shrink-0 items-center gap-2 lg:hidden" aria-label="Asseta">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-900 text-sm font-bold text-white shadow-sm">A</span>
+                        <span data-brand-logo-box class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1 text-sm font-bold text-blue-900 shadow-sm ring-1 ring-slate-200">
+                            @if ($brandLogoUrl)
+                                <img src="{{ $brandLogoUrl }}" alt="Logo" class="h-full w-full object-contain">
+                            @else
+                                A
+                            @endif
+                        </span>
                     </a>
 
                     <div class="min-w-0 flex-1">
@@ -638,6 +659,9 @@
     @endif
     @include('partials.searchable-select-script')
     @include('partials.image-upload-scripts')
+    @include('partials.input-format-scripts')
+    @include('partials.sidebar-scroll-script')
+    @include('partials.brand-logo-script')
     @include('partials.dialog-a11y')
     @livewireScripts
 </body>

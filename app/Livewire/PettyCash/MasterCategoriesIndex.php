@@ -40,7 +40,7 @@ class MasterCategoriesIndex extends MasterDataIndex
                 ['key' => 'is_active', 'label' => 'Aktif', 'format' => 'bool'],
             ],
             'fields' => [
-                ['key' => 'name', 'label' => 'Nama Kategori', 'type' => 'text', 'required' => true, 'max' => 255],
+                ['key' => 'name', 'label' => 'Nama Kategori', 'type' => 'text', 'required' => true, 'max' => 255, 'case' => 'title'],
                 ['key' => 'description', 'label' => 'Keterangan', 'type' => 'textarea'],
                 ['key' => 'is_active', 'label' => 'Aktif', 'type' => 'toggle', 'default' => true],
             ],

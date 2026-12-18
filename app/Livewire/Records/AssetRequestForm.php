@@ -9,6 +9,7 @@ use App\Models\Employee;
 use App\Models\MasterSubDepartments;
 use App\Support\ImageUpload;
 use App\Support\MasterOptions;
+use App\Support\TextNormalizer;
 use App\Support\Wib;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Storage;
@@ -163,6 +164,12 @@ class AssetRequestForm extends Component
             auth()->user()?->can($this->recordId !== null ? 'update_asset::requests' : 'create_asset::requests'),
             403,
         );
+
+        foreach ($this->items as $index => $item) {
+            if (is_array($item)) {
+                $this->items[$index]['asset_name'] = TextNormalizer::titleCase($item['asset_name'] ?? '');
+            }
+        }
 
         $pusat = $this->form['request_origin_type'] === 'pusat';
         $departmentId = $this->form['department_id'] ?? null;
