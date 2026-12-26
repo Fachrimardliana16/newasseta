@@ -27,6 +27,49 @@
         $currentUser = auth()->user();
         $permissionNames = $currentUser?->getAllPermissions()->pluck('name')->all() ?? [];
         $isAdminArea = request()->routeIs('app.admin.*');
+        $pageSkeletonRoutes = [
+            'app.activity-log',
+            'app.agenda.index',
+            'app.assets.map',
+            'app.assets.show',
+            'app.atk',
+            'app.atk.stock',
+            'app.disposals.index',
+            'app.facility-complaints',
+            'app.fuel.balances.index',
+            'app.fuel.balances.show',
+            'app.fuel.master.*',
+            'app.fuel.signatures.index',
+            'app.fuel.transactions.archive',
+            'app.fuel.transactions.index',
+            'app.fuel.transactions.show',
+            'app.fuel.vehicles.index',
+            'app.fuel.vehicles.show',
+            'app.maintenances.index',
+            'app.master.*',
+            'app.monitorings.index',
+            'app.mutations.index',
+            'app.ob-reports',
+            'app.petty-cash.categories',
+            'app.petty-cash.deposits.index',
+            'app.petty-cash.expenses.archive',
+            'app.petty-cash.expenses.index',
+            'app.petty-cash.expenses.show',
+            'app.purchases.index',
+            'app.requests.index',
+            'app.requests.show',
+            'app.taxes.index',
+            'app.admin.activity-logs.index',
+            'app.admin.cabang-units.index',
+            'app.admin.departments.index',
+            'app.admin.employees.index',
+            'app.admin.exceptions.index',
+            'app.admin.positions.index',
+            'app.admin.roles.index',
+            'app.admin.sub-departments.index',
+            'app.admin.users.index',
+        ];
+        $showPageSkeleton = request()->routeIs($pageSkeletonRoutes);
         $canAccessAdminPanel = $currentUser?->hasRole('super_admin') ?? false;
         $brandLogoUrl = null;
 
@@ -438,7 +481,7 @@
             @include('partials.app-alerts')
             <livewire:notifications.notification-strip />
 
-            <main id="main-content" class="mx-auto w-full max-w-[1600px] bg-white px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-6">
+            <main id="main-content" class="relative mx-auto w-full max-w-[1600px] bg-white px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-6">
                 {{-- Inline install prompt: pushes content instead of covering cards/actions. --}}
                 <div id="pwa-install-banner" class="mb-4 hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-3 shadow-sm sm:p-4" role="status" aria-live="polite">
                     <div class="flex flex-wrap items-center gap-3">
@@ -457,6 +500,10 @@
                 </div>
 
                 {{ $slot }}
+
+                @if ($showPageSkeleton)
+                    <x-page-loading-skeleton />
+                @endif
             </main>
         </div>
 
@@ -664,6 +711,7 @@
     @include('partials.brand-logo-script')
     @include('partials.dialog-a11y')
     @include('partials.bulk-print-script')
+    @include('partials.page-skeleton-script')
     @livewireScripts
 </body>
 </html>
