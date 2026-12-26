@@ -505,7 +505,7 @@
                         <h3 class="text-sm font-semibold text-slate-900">5.9 Barang &amp; Stok ATK</h3>
                         <ul class="mt-1 list-disc space-y-1 pl-5">
                             <li><strong>Daftar Barang ATK:</strong> kelola data barang, kategori, satuan, stok minimum, harga, dan barcode. Gunakan tombol QR atau pilih barang lalu <em>Cetak QR</em> untuk mencetak label QR yang bisa di-scan saat pengambilan.</li>
-                            <li><strong>Stok &amp; Pengambilan:</strong> catat barang masuk, ambil ATK dengan scan barcode (pengambil, bagian otomatis dari pegawai, tanggal, keperluan, dan foto bukti), lalu lihat laporannya.</li>
+                            <li><strong>Stok &amp; Pengambilan:</strong> catat barang masuk, ambil ATK dengan scan kamera/QR atau pilih manual (pengambil, bagian otomatis dari pegawai, tanggal, keperluan, dan foto bukti), lalu lihat laporannya. Stok memakai FIFO: batch lama dipakai lebih dulu, dan saat restock masih ada stok lama akan muncul peringatan untuk menghabiskannya dulu.</li>
                             <li>Barang dengan stok di bawah minimum ditandai dan tampil pada ringkasan dashboard.</li>
                         </ul>
                     </div>

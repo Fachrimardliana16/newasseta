@@ -223,7 +223,7 @@
         @foreach ($items as $item)
             @php
                 $qrValue = $item->barcode ?: $item->id;
-                $qrPng = DNS2D::getBarcodePNG($qrValue, 'QRCODE', 8, 8);
+                $qrPng = DNS2D::getBarcodePNG($qrValue, 'QRCODE', 12, 12);
             @endphp
             <div class="sticker">
                 <div class="qr-column">

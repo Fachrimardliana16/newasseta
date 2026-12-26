@@ -2,11 +2,13 @@
 
 namespace Tests\Feature\NewUi;
 
+use App\Actions\RecordAtkStockMovementAction;
 use App\Livewire\Operations\AtkItemsIndex;
 use App\Livewire\Operations\AtkRestockIndex;
 use App\Livewire\Operations\FacilityComplaintIndex;
 use App\Livewire\Operations\ObReportsIndex;
 use App\Models\AtkItem;
+use App\Models\AtkStockLot;
 use App\Models\AtkStockMovement;
 use App\Models\Employee;
 use App\Models\MasterDepartments;
@@ -455,6 +457,113 @@ class OperationsPagesTest extends TestCase
 
         $this->assertDatabaseMissing('atk_items', ['id' => $first->id]);
         $this->assertDatabaseMissing('atk_items', ['id' => $second->id]);
+    }
+
+    public function test_atk_stock_movements_consume_lots_in_fifo_order(): void
+    {
+        $item = AtkItem::query()->create([
+            'name' => 'Kertas Continuous',
+            'unit' => 'box',
+            'stock' => 0,
+            'min_stock' => 2,
+            'price' => 30000,
+            'users_id' => $this->user->id,
+        ]);
+
+        RecordAtkStockMovementAction::run(
+            itemId: $item->id,
+            type: 'in',
+            quantity: 5,
+            movementDate: '2026-01-01',
+            notes: 'Batch lama',
+            userId: $this->user->id,
+        );
+
+        RecordAtkStockMovementAction::run(
+            itemId: $item->id,
+            type: 'in',
+            quantity: 10,
+            movementDate: '2026-01-05',
+            notes: 'Batch baru',
+            userId: $this->user->id,
+        );
+
+        $lots = AtkStockLot::query()
+            ->where('atk_item_id', $item->id)
+            ->orderBy('received_date')
+            ->get();
+
+        $this->assertCount(2, $lots);
+        $this->assertSame(5, $lots[0]->remaining);
+        $this->assertSame(10, $lots[1]->remaining);
+
+        RecordAtkStockMovementAction::run(
+            itemId: $item->id,
+            type: 'out',
+            quantity: 7,
+            movementDate: '2026-01-10',
+            recipientName: 'Rina',
+            userId: $this->user->id,
+        );
+
+        $this->assertSame(8, $item->fresh()->stock);
+        $this->assertSame(0, $lots[0]->fresh()->remaining);
+        $this->assertSame(8, $lots[1]->fresh()->remaining);
+
+        RecordAtkStockMovementAction::run(
+            itemId: $item->id,
+            type: 'out',
+            quantity: 3,
+            movementDate: '2026-01-11',
+            recipientName: 'Rina',
+            userId: $this->user->id,
+        );
+
+        $this->assertSame(5, $item->fresh()->stock);
+        $this->assertSame(5, $lots[1]->fresh()->remaining);
+    }
+
+    public function test_atk_stock_in_warns_to_clear_old_remaining_stock_first(): void
+    {
+        $item = AtkItem::query()->create([
+            'name' => 'Amplop Coklat',
+            'barcode' => 'ATK-00040',
+            'unit' => 'pack',
+            'stock' => 3,
+            'min_stock' => 5,
+            'price' => 7000,
+            'users_id' => $this->user->id,
+        ]);
+
+        Livewire::test(AtkRestockIndex::class)
+            ->set('form.atk_item_id', $item->id)
+            ->set('form.quantity', 10)
+            ->set('form.movement_date', now()->toDateString())
+            ->set('form.notes', 'Restock baru')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertSet('flashType', 'warning')
+            ->assertSee('Utamakan mengambil stok lama dulu (FIFO)');
+
+        $this->assertSame(13, $item->fresh()->stock);
+
+        $lots = AtkStockLot::query()
+            ->where('atk_item_id', $item->id)
+            ->orderBy('received_date')
+            ->orderBy('created_at')
+            ->get();
+
+        $this->assertCount(2, $lots);
+        $this->assertSame(3, $lots[0]->remaining);
+        $this->assertSame(10, $lots[1]->remaining);
+
+        Livewire::test(AtkRestockIndex::class)
+            ->call('openUsage')
+            ->set('scanCode', 'ATK-00040')
+            ->call('addScan')
+            ->assertHasNoErrors()
+            ->assertSee('FIFO: ada 2 batch')
+            ->assertSee('ambil stok lama dulu');
     }
 
     public function test_atk_pos_manual_item_picker_is_searchable_and_adds_item(): void

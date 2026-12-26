@@ -50,6 +50,20 @@ class AtkItem extends Model
         return $this->hasMany(AtkStockMovement::class, 'atk_item_id');
     }
 
+    public function lots(): HasMany
+    {
+        return $this->hasMany(AtkStockLot::class, 'atk_item_id');
+    }
+
+    public function activeLots(): HasMany
+    {
+        return $this->lots()
+            ->where('remaining', '>', 0)
+            ->orderBy('received_date')
+            ->orderBy('created_at')
+            ->orderBy('id');
+    }
+
     public function latestMovement(): HasOne
     {
         return $this->hasOne(AtkStockMovement::class, 'atk_item_id')->latestOfMany('movement_date');

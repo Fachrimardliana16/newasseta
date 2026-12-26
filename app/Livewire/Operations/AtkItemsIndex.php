@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Operations;
 
+use App\Actions\RecordAtkStockMovementAction;
 use App\Models\AtkItem;
 use App\Models\AtkStockMovement;
 use App\Settings\GeneralSettings;
@@ -197,18 +198,18 @@ class AtkItemsIndex extends Component
             }
 
             $initialStock = (int) $data['stock'];
-            $data['stock'] = $initialStock;
+            $data['stock'] = 0;
             $item = AtkItem::query()->create($data);
 
             if ($initialStock > 0) {
-                AtkStockMovement::query()->create([
-                    'atk_item_id' => $item->id,
-                    'type' => 'in',
-                    'quantity' => $initialStock,
-                    'movement_date' => Wib::now()->toDateString(),
-                    'notes' => 'Saldo awal barang',
-                    'users_id' => auth()->id(),
-                ]);
+                RecordAtkStockMovementAction::run(
+                    itemId: $item->id,
+                    type: 'in',
+                    quantity: $initialStock,
+                    movementDate: Wib::now()->toDateString(),
+                    notes: 'Saldo awal barang',
+                    userId: auth()->id(),
+                );
             }
         }
 

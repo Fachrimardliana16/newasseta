@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AtkStockMovement extends Model
@@ -50,6 +51,11 @@ class AtkStockMovement extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'users_id');
+    }
+
+    public function lot(): HasOne
+    {
+        return $this->hasOne(AtkStockLot::class, 'atk_stock_movement_id');
     }
 
     public function shouldAutoCreateAgenda(): bool

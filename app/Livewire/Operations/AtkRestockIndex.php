@@ -4,6 +4,7 @@ namespace App\Livewire\Operations;
 
 use App\Actions\RecordAtkStockMovementAction;
 use App\Models\AtkItem;
+use App\Models\AtkStockLot;
 use App\Models\AtkStockMovement;
 use App\Models\Employee;
 use App\Settings\GeneralSettings;
@@ -63,6 +64,8 @@ class AtkRestockIndex extends Component
     public array $usageForm = [];
 
     public $usagePhoto = null;
+
+    public string $usageMessage = '';
 
     public function mount(): void
     {
@@ -150,6 +153,10 @@ class AtkRestockIndex extends Component
             'form.notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
+        $itemBefore = AtkItem::query()->find($validated['form']['atk_item_id']);
+        $previousStock = (int) ($itemBefore?->stock ?? 0);
+        $unit = $itemBefore?->unit ?? 'unit';
+
         try {
             $movement = RecordAtkStockMovementAction::run(
                 itemId: $validated['form']['atk_item_id'],
@@ -169,8 +176,16 @@ class AtkRestockIndex extends Component
 
         $name = $movement->item?->name ?? 'Barang ATK';
 
-        $this->flashType = 'success';
-        $this->flashMessage = 'Stock '.$name.' berhasil dicatat.';
+        if ($previousStock > 0) {
+            $this->flashType = 'warning';
+            $this->flashMessage = 'Stok '.$name.' berhasil ditambah, tetapi stok lama masih tersisa '
+                .number_format($previousStock, 0, ',', '.').' '.$unit
+                .'. Utamakan mengambil stok lama dulu (FIFO) untuk clearing stok.';
+        } else {
+            $this->flashType = 'success';
+            $this->flashMessage = 'Stok '.$name.' berhasil dicatat.';
+        }
+
         $this->resetForm();
     }
 
@@ -194,6 +209,7 @@ class AtkRestockIndex extends Component
     public function addScan(): void
     {
         $this->resetValidation('scanCode');
+        $this->usageMessage = '';
         $code = trim($this->scanCode);
 
         if ($code === '') {
@@ -218,6 +234,7 @@ class AtkRestockIndex extends Component
     public function addManualItem(): void
     {
         $this->resetValidation('scanCode');
+        $this->usageMessage = '';
 
         if ($this->manualItemId === '') {
             return;
@@ -388,6 +405,7 @@ class AtkRestockIndex extends Component
                 }
 
                 $this->usageCart[$index]['quantity'] = (int) $line['quantity'] + 1;
+                $this->usageMessage = $item->name.' ditambahkan ke daftar.';
 
                 return;
             }
@@ -409,6 +427,7 @@ class AtkRestockIndex extends Component
             'quantity' => 1,
         ];
 
+        $this->usageMessage = $item->name.' ditambahkan ke daftar.';
         $this->dispatch('atk-pos-scanned');
     }
 
@@ -441,6 +460,7 @@ class AtkRestockIndex extends Component
         $this->manualItemId = '';
         $this->usageCart = [];
         $this->usagePhoto = null;
+        $this->usageMessage = '';
         $this->usageForm = [
             'employee_id' => '',
             'recipient_name' => '',
@@ -470,12 +490,44 @@ class AtkRestockIndex extends Component
         $selectedItem = $itemOptions->firstWhere('id', $this->form['atk_item_id'] ?? null);
 
         $history = AtkStockMovement::query()
-            ->with(['item', 'user'])
+            ->with(['item', 'user', 'lot'])
             ->where('type', 'in')
             ->when($this->q !== '', fn ($query) => $query->whereHas('item', fn ($query) => $query->where('name', 'like', '%'.$this->q.'%')))
             ->orderByDesc('movement_date')
             ->orderByDesc('created_at')
             ->paginate(10, ['*'], 'historyPage');
+
+        $selectedItemLots = $selectedItem
+            ? AtkStockLot::query()
+                ->where('atk_item_id', $selectedItem->id)
+                ->where('remaining', '>', 0)
+                ->orderBy('received_date')
+                ->orderBy('created_at')
+                ->get()
+            : collect();
+
+        $usageLotInfo = [];
+
+        if ($this->usageCart !== []) {
+            $cartLots = AtkStockLot::query()
+                ->whereIn('atk_item_id', array_column($this->usageCart, 'id'))
+                ->where('remaining', '>', 0)
+                ->orderBy('received_date')
+                ->orderBy('created_at')
+                ->orderBy('id')
+                ->get()
+                ->groupBy('atk_item_id');
+
+            foreach ($cartLots as $cartItemId => $lots) {
+                $oldest = $lots->first();
+
+                $usageLotInfo[$cartItemId] = [
+                    'count' => $lots->count(),
+                    'oldest_date' => $oldest?->received_date?->format('d/m/Y') ?? '-',
+                    'oldest_remaining' => (int) ($oldest?->remaining ?? 0),
+                ];
+            }
+        }
 
         $usageMovements = collect();
         $usageTransactions = 0;
@@ -561,6 +613,8 @@ class AtkRestockIndex extends Component
             'topRecipient' => $topRecipient,
             'employeeOptions' => $employeeOptions,
             'manualItemOptions' => $manualItemOptions,
+            'selectedItemLots' => $selectedItemLots,
+            'usageLotInfo' => $usageLotInfo,
         ]);
     }
 }

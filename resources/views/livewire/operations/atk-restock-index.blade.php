@@ -29,7 +29,7 @@
     </div>
 
     @if ($flashMessage !== '')
-        <div class="flex items-start gap-2 rounded-xl border px-4 py-3 text-sm {{ $flashType === 'error' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700' }}">
+        <div class="flex items-start gap-2 rounded-xl border px-4 py-3 text-sm {{ $flashType === 'error' ? 'border-rose-200 bg-rose-50 text-rose-700' : ($flashType === 'warning' ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-emerald-200 bg-emerald-50 text-emerald-700') }}">
             <svg aria-hidden="true" focusable="false" class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             <span>{{ $flashMessage }}</span>
         </div>
@@ -94,6 +94,14 @@
                                 @if ($selectedItem->isLowStock($lowStockThreshold))
                                     <p class="mt-1 font-medium text-amber-700">Stok menipis, segera tambah persediaan.</p>
                                 @endif
+                                @if ($selectedItemLots->isNotEmpty())
+                                    <p class="mt-1 text-[11px] text-emerald-800/80">
+                                        FIFO · batch tertua {{ $selectedItemLots->first()->received_date?->format('d/m/Y') }} sisa {{ number_format((int) $selectedItemLots->first()->remaining, 0, ',', '.') }} {{ $selectedItem->unit }}.
+                                    </p>
+                                    @if ($selectedItemLots->count() > 1)
+                                        <p class="mt-1 text-[11px] font-medium text-amber-700">Ada {{ $selectedItemLots->count() }} batch. Utamakan ambil stok lama dulu agar stok lama habis.</p>
+                                    @endif
+                                @endif
                             </div>
                         @endif
                     @endif
@@ -151,6 +159,7 @@
                             <th class="px-5 py-3">Tanggal</th>
                             <th class="px-5 py-3">Barang</th>
                             <th class="px-5 py-3 text-right">Jumlah</th>
+                            <th class="px-5 py-3">Sisa Batch FIFO</th>
                             <th class="px-5 py-3">Catatan</th>
                             <th class="px-5 py-3">Petugas</th>
                         </tr>
@@ -164,11 +173,22 @@
                                     <p class="text-xs text-slate-500">{{ $movement->item?->category ?: 'Tanpa kategori' }}</p>
                                 </td>
                                 <td class="whitespace-nowrap px-5 py-3 text-right font-semibold tabular-nums text-emerald-700">+{{ number_format($movement->quantity, 0, ',', '.') }}</td>
+                                <td class="whitespace-nowrap px-5 py-3 text-xs">
+                                    @if ($movement->lot)
+                                        @if ((int) $movement->lot->remaining > 0)
+                                            <span class="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">Sisa {{ number_format((int) $movement->lot->remaining, 0, ',', '.') }}</span>
+                                        @else
+                                            <span class="text-slate-400">Habis</span>
+                                        @endif
+                                    @else
+                                        <span class="text-slate-400">—</span>
+                                    @endif
+                                </td>
                                 <td class="px-5 py-3 text-xs text-slate-600">{{ $movement->notes ?: '—' }}</td>
                                 <td class="whitespace-nowrap px-5 py-3 text-xs text-slate-500">{{ $movement->user?->name ?? ($movement->source === \App\Models\AtkStockMovement::SOURCE_INTERNAL_FORM ? 'Internal' : 'Sistem') }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="px-5 py-12 text-center text-sm text-slate-500">Belum ada riwayat stock.</td></tr>
+                            <tr><td colspan="6" class="px-5 py-12 text-center text-sm text-slate-500">Belum ada riwayat stock.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -186,6 +206,11 @@
                         </div>
                         @if ($movement->notes)
                             <p class="text-xs text-slate-500">{{ $movement->notes }}</p>
+                        @endif
+                        @if ($movement->lot)
+                            <p class="text-xs {{ (int) $movement->lot->remaining > 0 ? 'font-medium text-amber-700' : 'text-slate-400' }}">
+                                {{ (int) $movement->lot->remaining > 0 ? 'Sisa batch FIFO: '.number_format((int) $movement->lot->remaining, 0, ',', '.') : 'Batch sudah habis' }}
+                            </p>
                         @endif
                     </div>
                 @empty
@@ -313,6 +338,12 @@
                                         <span>{{ $message }}</span>
                                     </p>
                                 @enderror
+                                @if ($usageMessage !== '')
+                                    <p class="mt-1 flex items-center gap-1 text-xs font-medium text-emerald-700">
+                                        <svg aria-hidden="true" focusable="false" class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                        <span>{{ $usageMessage }}</span>
+                                    </p>
+                                @endif
                                 <div x-show="cameraActive" x-cloak class="mt-2 overflow-hidden rounded-xl bg-slate-900">
                                     <div id="atk-pos-camera" wire:ignore class="w-full"></div>
                                 </div>
@@ -351,6 +382,7 @@
                                             @php
                                                 $lineThreshold = (int) ($line['min_stock'] ?? 0) > 0 ? (int) $line['min_stock'] : (int) $lowStockThreshold;
                                                 $lineLow = (int) $line['stock'] <= $lineThreshold;
+                                                $lotInfo = $usageLotInfo[$line['id']] ?? null;
                                             @endphp
                                             <div class="flex flex-wrap items-center gap-2 px-3 py-2" wire:key="usage-cart-{{ $line['id'] }}">
                                                 <div class="min-w-0 flex-1">
@@ -361,6 +393,9 @@
                                                         @endif
                                                     </div>
                                                     <p class="mt-0.5 text-xs text-slate-500">{{ $line['barcode'] ?: 'Tanpa barcode' }} · stok {{ number_format($line['stock'], 0, ',', '.') }} {{ $line['unit'] }}</p>
+                                                    @if ($lotInfo && $lotInfo['count'] > 1)
+                                                        <p class="mt-0.5 text-[11px] font-medium text-amber-700">FIFO: ada {{ $lotInfo['count'] }} batch — ambil stok lama dulu (batch {{ $lotInfo['oldest_date'] }}, sisa {{ number_format($lotInfo['oldest_remaining'], 0, ',', '.') }} {{ $line['unit'] }}).</p>
+                                                    @endif
                                                 </div>
                                                 <div class="flex items-center gap-1">
                                                     <button type="button" wire:click="changeCartQuantity({{ $index }}, -1)" class="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50" aria-label="Kurangi {{ $line['name'] }}">−</button>
@@ -516,6 +551,7 @@
             scanner: null,
             lastScanCode: null,
             lastScanAt: 0,
+            processing: false,
 
             init() {
                 if (window.assetaAtkPosCleanup) {
@@ -599,22 +635,23 @@
             async handleDecoded(decodedText) {
                 const value = String(decodedText || '').trim();
 
-                if (value === '') {
+                if (value === '' || this.processing) {
                     return;
                 }
 
-                const now = Date.now();
-
-                if (value === this.lastScanCode && now - this.lastScanAt < 1800) {
-                    return;
-                }
-
-                this.lastScanCode = value;
-                this.lastScanAt = now;
+                this.processing = true;
+                this.cameraError = null;
                 this.lastScanned = value;
 
-                await this.$wire.set('scanCode', value, false);
-                await this.$wire.addScan();
+                try {
+                    await this.$wire.set('scanCode', value, false);
+                    await this.$wire.addScan();
+                } catch (error) {
+                    this.cameraError = 'Gagal menambahkan barang. Coba scan ulang.';
+                } finally {
+                    this.processing = false;
+                    await this.stopCamera();
+                }
             },
 
             async stopCamera() {
