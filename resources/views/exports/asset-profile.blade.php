@@ -6,7 +6,7 @@
     <title>Profil Aset - {{ $asset->assets_number }}</title>
 
     <style>
-        @page { margin: 2.5cm 3cm 3cm 4cm; }
+        @page { margin: 1.2cm 1.6cm 1.4cm 1.8cm; }
         body {
             font-family: Arial, Helvetica, sans-serif;
             font-size: 10px;
@@ -56,32 +56,32 @@
 
         /* ===== TITLE ===== */
         .report-title {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: bold;
             text-align: center;
             text-transform: uppercase;
-            margin-bottom: 20px;
+            margin-bottom: 12px;
         }
 
         /* ===== SECTION ===== */
         .section {
-            margin-bottom: 20px;
+            margin-bottom: 12px;
             page-break-inside: avoid;
         }
 
         .section-title {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: bold;
             background-color: #f2f2f2;
-            padding: 8px 10px;
-            margin-bottom: 10px;
+            padding: 6px 9px;
+            margin-bottom: 8px;
             border-left: 4px solid #3b82f6;
         }
 
         .section-description {
-            font-size: 9px;
+            font-size: 8.5px;
             color: #666;
-            margin-top: 3px;
+            margin-top: 2px;
         }
 
         /* ===== QR CODE ===== */
@@ -100,11 +100,11 @@
         .info-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .info-table td {
-            padding: 6px 8px;
+            padding: 4px 7px;
             border: 1px solid #ddd;
             vertical-align: top;
         }
@@ -217,11 +217,164 @@
             page-break-after: always;
         }
 
+        /* Uniform 4:3 frame (matches PdfImage crop) keeps row height constant. */
         .asset-image {
-            max-width: 150px;
-            max-height: 150px;
+            width: 140px;
+            height: 105px;
             border: 1px solid #ddd;
-            padding: 5px;
+            padding: 4px;
+        }
+
+        /* ===== COMPACT AUTO-FIT (see ExportPdfController::renderProfilePdf) ===== */
+        .compact-1 {
+            font-size: 9px;
+            line-height: 1.25;
+        }
+
+        .compact-1 .report-title {
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .compact-1 .section {
+            margin-bottom: 8px;
+        }
+
+        .compact-1 .section-title {
+            font-size: 10.5px;
+            padding: 5px 8px;
+            margin-bottom: 6px;
+        }
+
+        .compact-1 .section-description {
+            font-size: 8px;
+        }
+
+        .compact-1 .info-table {
+            margin-bottom: 6px;
+        }
+
+        .compact-1 .info-table td {
+            padding: 3px 6px;
+        }
+
+        .compact-1 .asset-image {
+            width: 100px;
+            height: 75px;
+            padding: 3px;
+        }
+
+        .compact-1 .lh-rule {
+            margin: 6px 0 8px;
+        }
+
+        .compact-1 .report-verification {
+            margin-top: 10px;
+            padding-top: 5px;
+        }
+
+        .compact-1 .report-verification .qr-cell {
+            width: 60px;
+            padding-right: 6px;
+        }
+
+        .compact-1 .report-verification .qr-image {
+            width: 54px;
+            height: 54px;
+        }
+
+        .compact-1 .report-verification .verification-title {
+            font-size: 7px;
+        }
+
+        .compact-1 .report-verification .verification-text {
+            font-size: 6.3px;
+        }
+
+        .compact-1 .report-verification .verification-code {
+            font-size: 6.5px;
+        }
+
+        .compact-2 {
+            font-size: 8px;
+            line-height: 1.2;
+        }
+
+        .compact-2 .report-title {
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        .compact-2 .section {
+            margin-bottom: 5px;
+        }
+
+        .compact-2 .section-title {
+            font-size: 10px;
+            padding: 4px 7px;
+            margin-bottom: 4px;
+        }
+
+        .compact-2 .section-description {
+            font-size: 7.5px;
+        }
+
+        .compact-2 .info-table {
+            margin-bottom: 4px;
+        }
+
+        .compact-2 .info-table td {
+            padding: 2px 5px;
+        }
+
+        .compact-2 .asset-image {
+            width: 76px;
+            height: 57px;
+            padding: 2px;
+        }
+
+        .compact-2 .lh-type {
+            font-size: 11px;
+        }
+
+        .compact-2 .lh-name {
+            font-size: 13px;
+        }
+
+        .compact-2 .lh-address {
+            font-size: 8px;
+        }
+
+        .compact-2 .lh-rule {
+            margin: 5px 0 6px;
+        }
+
+        .compact-2 .report-verification {
+            margin-top: 6px;
+            padding-top: 4px;
+        }
+
+        .compact-2 .report-verification .qr-cell {
+            width: 48px;
+            padding-right: 5px;
+        }
+
+        .compact-2 .report-verification .qr-image {
+            width: 42px;
+            height: 42px;
+        }
+
+        .compact-2 .report-verification .verification-title {
+            font-size: 6.5px;
+        }
+
+        .compact-2 .report-verification .verification-text {
+            font-size: 6px;
+            line-height: 1.25;
+        }
+
+        .compact-2 .report-verification .verification-code {
+            font-size: 6px;
         }
     </style>
 </head>

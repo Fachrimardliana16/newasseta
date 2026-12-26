@@ -13,6 +13,7 @@ use App\Models\AssetTax;
 use App\Models\MasterTaxType;
 use App\Support\Wib;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Barryvdh\DomPDF\PDF as PdfDocument;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
@@ -550,7 +551,7 @@ class ExportPdfController extends Controller
                 .implode('<div style="page-break-after: always;"></div>', $bodies)
                 .'</body></html>';
 
-            $pdf = Pdf::loadHTML($combined)->setPaper('a4', 'portrait');
+            $pdf = $this->renderProfilePdf($combined, $assets->count());
 
             return $pdf->download('profil-aset-terpilih-'.date('Y-m-d').'.pdf');
         } catch (\Throwable $e) {
@@ -620,11 +621,13 @@ class ExportPdfController extends Controller
                 $qrCode = base64_encode(DNS2D::getBarcodeSVG($asset->assets_number, 'QRCODE', 5, 5));
             }
 
-            $pdf = Pdf::loadView('exports.asset-profile', [
+            $html = view('exports.asset-profile', [
                 'asset' => $asset,
                 'selectedSections' => $selectedSections,
                 'qrCode' => $qrCode,
-            ])->setPaper('a4', 'portrait');
+            ])->render();
+
+            $pdf = $this->renderProfilePdf($html, 1);
 
             return $pdf->download('profil-aset-'.$asset->assets_number.'-'.date('Y-m-d').'.pdf');
         } catch (ModelNotFoundException $e) {
@@ -641,5 +644,47 @@ class ExportPdfController extends Controller
                 'error' => 'Gagal mengekspor profil aset.',
             ], 500);
         }
+    }
+
+    /**
+     * Render the profile PDF, progressively applying tighter layouts until the
+     * document uses at most the expected number of pages (one per asset).
+     */
+    private function renderProfilePdf(string $html, int $expectedPages): PdfDocument
+    {
+        $pdf = Pdf::loadHTML($html)->setPaper('a4', 'portrait');
+        $pdf->render();
+
+        if ($pdf->getDomPDF()->getCanvas()->get_page_count() <= $expectedPages) {
+            return $pdf;
+        }
+
+        foreach (['compact-1', 'compact-2'] as $class) {
+            $pdf = Pdf::loadHTML($this->wrapProfileBody($html, $class))->setPaper('a4', 'portrait');
+            $pdf->render();
+
+            if ($pdf->getDomPDF()->getCanvas()->get_page_count() <= $expectedPages) {
+                return $pdf;
+            }
+        }
+
+        return $pdf;
+    }
+
+    private function wrapProfileBody(string $html, string $class): string
+    {
+        $wrapped = preg_replace('/<body([^>]*)>/i', '<body$1><div class="'.$class.'">', $html, 1);
+
+        if ($wrapped !== null) {
+            $html = $wrapped;
+        }
+
+        $position = strripos($html, '</body>');
+
+        if ($position !== false) {
+            $html = substr($html, 0, $position).'</div>'.substr($html, $position);
+        }
+
+        return $html;
     }
 }

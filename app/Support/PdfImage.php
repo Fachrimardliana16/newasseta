@@ -10,12 +10,17 @@ use App\Models\Asset;
  * Dompdf converts WebP photos to lossless PNGs through GD, which is slow,
  * memory heavy, and bloats multi-page PDFs. Downscaling photos to a compact
  * JPEG here keeps profile PDFs small and fast enough for bulk printing.
+ *
+ * Photos are also centre-cropped to a uniform 4:3 frame so every profile row
+ * has the same height and fits on a single page.
  */
 final class PdfImage
 {
     private const MAX_SOURCE_PIXELS = 40_000_000;
 
     private const MAX_FALLBACK_BYTES = 5_242_880;
+
+    private const ASPECT_RATIO = 4 / 3;
 
     public static function photoDataUri(Asset $asset, int $maxDimension = 600, int $quality = 75): ?string
     {
@@ -70,9 +75,19 @@ final class PdfImage
 
     private static function toJpeg(\GdImage $source, int $width, int $height, int $maxDimension, int $quality): ?string
     {
-        $scale = min(1.0, $maxDimension / max($width, $height));
-        $targetWidth = max(1, (int) round($width * $scale));
-        $targetHeight = max(1, (int) round($height * $scale));
+        if ($width / $height > self::ASPECT_RATIO) {
+            $cropHeight = $height;
+            $cropWidth = max(1, (int) round($height * self::ASPECT_RATIO));
+        } else {
+            $cropWidth = $width;
+            $cropHeight = max(1, (int) round($width / self::ASPECT_RATIO));
+        }
+
+        $sourceX = (int) floor(($width - $cropWidth) / 2);
+        $sourceY = (int) floor(($height - $cropHeight) / 2);
+
+        $targetWidth = max(1, min($cropWidth, $maxDimension));
+        $targetHeight = max(1, (int) round($targetWidth / self::ASPECT_RATIO));
 
         $canvas = imagecreatetruecolor($targetWidth, $targetHeight);
 
@@ -83,7 +98,18 @@ final class PdfImage
         // Flatten transparency onto white so the PDF never gets alpha masks.
         $white = imagecolorallocate($canvas, 255, 255, 255);
         imagefilledrectangle($canvas, 0, 0, $targetWidth, $targetHeight, $white);
-        imagecopyresampled($canvas, $source, 0, 0, 0, 0, $targetWidth, $targetHeight, $width, $height);
+        imagecopyresampled(
+            $canvas,
+            $source,
+            0,
+            0,
+            $sourceX,
+            $sourceY,
+            $targetWidth,
+            $targetHeight,
+            $cropWidth,
+            $cropHeight,
+        );
 
         ob_start();
         $encoded = imagejpeg($canvas, null, max(1, min(100, $quality)));
