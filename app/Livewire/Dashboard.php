@@ -7,6 +7,11 @@ use App\Models\Asset;
 use App\Models\AssetMutation;
 use App\Models\AssetTax;
 use App\Models\AtkItem;
+use App\Models\AtkStockMovement;
+use App\Models\FuelBalance;
+use App\Models\FuelTransaction;
+use App\Models\PettyCashDeposit;
+use App\Models\PettyCashExpense;
 use App\Models\User;
 use App\Settings\GeneralSettings;
 use App\Support\Wib;
@@ -21,7 +26,7 @@ use Livewire\Component;
 class Dashboard extends Component
 {
     #[Url]
-    public string $tab = 'aset';
+    public string $tab = 'semua';
 
     public function mount(): void
     {
@@ -39,14 +44,30 @@ class Dashboard extends Component
             'view_any_asset',
             'view_any_asset::tax',
             'view_any_asset::mutation',
-            'view_any_atk',
         ]) ?? false;
         $canFuelTab = $user?->can('view_any_fuel') ?? false;
         $canPettyCashTab = $user?->can('view_any_petty_cash') ?? false;
+        $canAtkTab = $user?->can('view_any_atk') ?? false;
 
-        if (($tab === 'aset' && $canAssetTab)
-            || ($tab === 'bbm' && $canFuelTab)
-            || ($tab === 'kas-kecil' && $canPettyCashTab)) {
+        $allowed = ['semua'];
+
+        if ($canAssetTab) {
+            $allowed[] = 'aset';
+        }
+
+        if ($canFuelTab) {
+            $allowed[] = 'bbm';
+        }
+
+        if ($canPettyCashTab) {
+            $allowed[] = 'kas-kecil';
+        }
+
+        if ($canAtkTab) {
+            $allowed[] = 'atk';
+        }
+
+        if (in_array($tab, $allowed, true)) {
             $this->tab = $tab;
         }
     }
@@ -66,9 +87,15 @@ class Dashboard extends Component
         $canPettyCash = in_array('view_any_petty_cash', $permissions, true);
         $canAgenda = in_array('view_any_agenda', $permissions, true);
 
+        $canAssetTab = $canAssets || $canTaxes || $canMutations;
+        $hasOverview = $canAssetTab || $canAtk || $canFuel || $canPettyCash || $canAgenda;
         $tabs = [];
 
-        if ($canAssets || $canTaxes || $canMutations || $canAtk) {
+        if ($hasOverview) {
+            $tabs['semua'] = 'Ringkasan';
+        }
+
+        if ($canAssetTab) {
             $tabs['aset'] = 'Aset';
         }
 
@@ -80,13 +107,17 @@ class Dashboard extends Component
             $tabs['kas-kecil'] = 'Kas Kecil';
         }
 
-        $tab = array_key_exists($this->tab, $tabs) ? $this->tab : (array_key_first($tabs) ?? 'aset');
+        if ($canAtk) {
+            $tabs['atk'] = 'ATK';
+        }
+
+        $tab = array_key_exists($this->tab, $tabs) ? $this->tab : (array_key_first($tabs) ?? '');
 
         $atkLowStockThreshold = (int) app(GeneralSettings::class)->atk_low_stock_threshold;
 
         $cacheKey = 'dashboard:user:'.$user->getKey().':'.sha1(implode('|', $permissions).'|atk-low:'.$atkLowStockThreshold.'|date:'.Wib::now()->toDateString().'|agenda:'.Cache::get('agenda:dashboard-version', '0'));
 
-        $data = Cache::remember($cacheKey, now()->addSeconds(30), function () use ($user, $canAssets, $canTaxes, $canMutations, $canAtk, $canAgenda, $atkLowStockThreshold): array {
+        $data = Cache::remember($cacheKey, now()->addSeconds(30), function () use ($user, $canAssets, $canTaxes, $canMutations, $canAtk, $canFuel, $canPettyCash, $canAgenda, $atkLowStockThreshold): array {
             $assetStats = $canAssets
                 ? Asset::query()
                     ->leftJoin('master_assets_status as asset_status', 'asset_status.id', '=', 'assets.status_id')
@@ -185,6 +216,113 @@ class Dashboard extends Component
                     ->first()
                 : null;
 
+            $todayDate = Wib::now()->toDateString();
+            $monthStart = Wib::now()->startOfMonth()->toDateString();
+
+            $atkOverview = null;
+
+            if ($canAtk) {
+                $atkStats = AtkItem::query()
+                    ->selectRaw(
+                        'count(*) as items_total,
+                        coalesce(sum(stock), 0) as stock_total,
+                        coalesce(sum(stock * price), 0) as stock_value,
+                        sum(case when stock <= 0 then 1 else 0 end) as out_count,
+                        sum(case when stock > 0 and stock <= case when min_stock > 0 then min_stock else ? end then 1 else 0 end) as low_count',
+                        [$atkLowStockThreshold],
+                    )
+                    ->first();
+
+                $recentAtkPickups = AtkStockMovement::query()
+                    ->with(['item:id,name,unit'])
+                    ->where('type', 'out')
+                    ->orderByDesc('movement_date')
+                    ->orderByDesc('created_at')
+                    ->limit(4)
+                    ->get();
+
+                $atkOverview = [
+                    'items_total' => (int) ($atkStats?->items_total ?? 0),
+                    'stock_total' => (int) ($atkStats?->stock_total ?? 0),
+                    'stock_value' => (float) ($atkStats?->stock_value ?? 0),
+                    'out_count' => (int) ($atkStats?->out_count ?? 0),
+                    'low_count' => (int) ($atkStats?->low_count ?? 0),
+                    'recent_pickups' => $recentAtkPickups,
+                ];
+            }
+
+            $fuelOverview = null;
+
+            if ($canFuel) {
+                $latestBalanceIds = FuelBalance::query()
+                    ->selectRaw('max(id) as id')
+                    ->groupBy('fuel_type_id');
+
+                $latestBalances = FuelBalance::query()
+                    ->whereIn('id', $latestBalanceIds)
+                    ->with('fuelType:id,name')
+                    ->get();
+
+                $fuelThreshold = (int) app(GeneralSettings::class)->fuel_low_balance_threshold;
+                $fuelUsageMonth = (float) FuelTransaction::query()
+                    ->whereBetween('usage_date', [$monthStart, $todayDate])
+                    ->sum('amount');
+                $recentFuel = FuelTransaction::query()
+                    ->with(['fuelType:id,name'])
+                    ->orderByDesc('usage_date')
+                    ->orderByDesc('id')
+                    ->limit(3)
+                    ->get();
+
+                $fuelOverview = [
+                    'total_balance' => (float) $latestBalances->sum('remaining_balance'),
+                    'low_count' => $latestBalances->filter(fn (FuelBalance $balance): bool => $fuelThreshold > 0 && (float) $balance->remaining_balance <= $fuelThreshold)->count(),
+                    'threshold' => $fuelThreshold,
+                    'usage_month' => $fuelUsageMonth,
+                    'recent' => $recentFuel,
+                ];
+            }
+
+            $pettyCashOverview = null;
+
+            if ($canPettyCash) {
+                $expenseStats = PettyCashExpense::query()
+                    ->selectRaw(
+                        'coalesce(sum(amount), 0) as total_expense,
+                        coalesce(sum(case when status = ? then amount else 0 end), 0) as bon,
+                        sum(case when status = ? then 1 else 0 end) as bon_count,
+                        coalesce(sum(case when date between ? and ? then amount else 0 end), 0) as expense_month,
+                        sum(case when date between ? and ? then 1 else 0 end) as expense_month_count',
+                        [PettyCashExpense::STATUS_BON, PettyCashExpense::STATUS_BON, $monthStart, $todayDate, $monthStart, $todayDate],
+                    )
+                    ->first();
+
+                $depositStats = PettyCashDeposit::query()
+                    ->selectRaw(
+                        'coalesce(sum(amount), 0) as total_deposit,
+                        coalesce(sum(case when date between ? and ? then amount else 0 end), 0) as deposit_month',
+                        [$monthStart, $todayDate],
+                    )
+                    ->first();
+
+                $recentExpenses = PettyCashExpense::query()
+                    ->with(['category:id,name'])
+                    ->orderByDesc('date')
+                    ->orderByDesc('id')
+                    ->limit(3)
+                    ->get();
+
+                $pettyCashOverview = [
+                    'balance' => round((float) ($depositStats?->total_deposit ?? 0) - (float) ($expenseStats?->total_expense ?? 0), 2),
+                    'bon' => (float) ($expenseStats?->bon ?? 0),
+                    'bon_count' => (int) ($expenseStats?->bon_count ?? 0),
+                    'deposit_month' => (float) ($depositStats?->deposit_month ?? 0),
+                    'expense_month' => (float) ($expenseStats?->expense_month ?? 0),
+                    'expense_month_count' => (int) ($expenseStats?->expense_month_count ?? 0),
+                    'recent' => $recentExpenses,
+                ];
+            }
+
             return [
                 'totalAssets' => (int) ($assetStats?->total_assets ?? 0),
                 'activeAssets' => (int) ($assetStats?->active_assets ?? 0),
@@ -201,6 +339,9 @@ class Dashboard extends Component
                 'agendaUpcomingCount' => $agendaUpcomingCount,
                 'agendaOverdueCount' => $agendaOverdueCount,
                 'agendaNextRealization' => $agendaNextRealization,
+                'atkOverview' => $atkOverview,
+                'fuelOverview' => $fuelOverview,
+                'pettyCashOverview' => $pettyCashOverview,
             ];
         });
 

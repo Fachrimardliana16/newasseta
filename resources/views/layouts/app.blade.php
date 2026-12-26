@@ -260,8 +260,8 @@
             : [
                 ['label' => 'Dashboard', 'route' => 'app.dashboard', 'active' => 'app.dashboard', 'icon' => 'dashboard'],
                 ['label' => 'Aset', 'route' => 'app.assets.index', 'active' => 'app.assets.*', 'icon' => 'assets', 'permission' => 'view_any_asset'],
-                ['label' => 'Permintaan', 'route' => 'app.requests.index', 'active' => 'app.requests.*', 'icon' => 'requests', 'permission' => 'view_any_asset::requests'],
-                ['label' => 'Monitoring', 'route' => 'app.monitorings.index', 'active' => 'app.monitorings.*', 'icon' => 'monitorings', 'permission' => 'view_any_asset::monitoring'],
+                ['label' => 'Monitoring', 'route' => 'app.monitorings.index', 'active' => 'app.monitorings.*', 'icon' => 'monitorings', 'permission' => 'view_any_asset::monitoring', 'center' => true],
+                ['label' => 'Stok ATK', 'route' => 'app.atk.stock', 'active' => 'app.atk*', 'icon' => 'atk', 'permission' => 'view_any_atk'],
             ];
 
         $mobileTabs = array_values(array_filter(
@@ -561,20 +561,34 @@
     <div class="contents">
     {{-- Mobile bottom tabs --}}
     <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-lg lg:hidden" style="padding-bottom: env(safe-area-inset-bottom)" aria-label="Navigasi aplikasi">
-        <div class="grid h-16" style="grid-template-columns: repeat({{ count($mobileTabs) + 1 }}, minmax(0, 1fr));">
+        <div class="grid h-[4.5rem]" style="grid-template-columns: repeat({{ count($mobileTabs) + 1 }}, minmax(0, 1fr));">
             @foreach ($mobileTabs as $tab)
-                @php $tabActive = request()->routeIs($tab['active']); @endphp
-                <a
-                    href="{{ route($tab['route']) }}"
-                    wire:navigate.hover
-                    @if ($tabActive) aria-current="page" @endif
-                    class="group flex flex-col items-center justify-center gap-1 text-xs font-medium transition {{ $tabActive ? 'text-blue-900' : 'text-slate-500' }}"
-                >
-                    <span class="flex h-7 w-12 items-center justify-center rounded-xl transition {{ $tabActive ? 'bg-blue-50 text-blue-900' : 'text-slate-500 group-hover:bg-slate-50 group-hover:text-slate-700' }}">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="#icon-{{ $tab['icon'] }}"/></svg>
-                    </span>
-                    <span class="truncate px-1">{{ $tab['label'] }}</span>
-                </a>
+                @php $tabActive = request()->routeIs($tab['active']); $isCenterTab = ! empty($tab['center']); @endphp
+                @if ($isCenterTab)
+                    <a
+                        href="{{ route($tab['route']) }}"
+                        wire:navigate.hover
+                        @if ($tabActive) aria-current="page" @endif
+                        class="group relative flex flex-col items-center justify-end gap-0.5 pb-2 text-[11px] font-semibold transition {{ $tabActive ? 'text-blue-900' : 'text-slate-500' }}"
+                    >
+                        <span class="absolute -top-5 flex h-[3.25rem] w-[3.25rem] items-center justify-center rounded-full bg-gradient-to-br from-blue-700 to-blue-950 text-white shadow-lg shadow-blue-900/30 ring-4 ring-white transition group-hover:scale-105 {{ $tabActive ? 'ring-blue-100' : '' }}">
+                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><use href="#icon-{{ $tab['icon'] }}"/></svg>
+                        </span>
+                        <span class="max-w-full truncate px-1">{{ $tab['label'] }}</span>
+                    </a>
+                @else
+                    <a
+                        href="{{ route($tab['route']) }}"
+                        wire:navigate.hover
+                        @if ($tabActive) aria-current="page" @endif
+                        class="group flex flex-col items-center justify-center gap-1 text-xs font-medium transition {{ $tabActive ? 'text-blue-900' : 'text-slate-500' }}"
+                    >
+                        <span class="flex h-7 w-12 items-center justify-center rounded-xl transition {{ $tabActive ? 'bg-blue-50 text-blue-900' : 'text-slate-500 group-hover:bg-slate-50 group-hover:text-slate-700' }}">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="#icon-{{ $tab['icon'] }}"/></svg>
+                        </span>
+                        <span class="truncate px-1">{{ $tab['label'] }}</span>
+                    </a>
+                @endif
             @endforeach
 
             <button

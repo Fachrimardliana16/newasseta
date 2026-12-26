@@ -1,4 +1,4 @@
-<div class="mx-auto max-w-[1400px] space-y-5">
+<div class="mx-auto max-w-[1400px] space-y-5" x-data="{ photoUrl: null }" @atk-photo-open.window="photoUrl = $event.detail.url">
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="flex min-w-0 items-start gap-3">
             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-700 text-white shadow-sm">
@@ -192,7 +192,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="text-xs text-slate-500">{{ number_format($latestUsage->total(), 0, ',', '.') }} transaksi</span>
-                    <button type="button" wire:click="openReport" class="rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800 transition hover:bg-blue-100">Filter Tanggal</button>
+                    <button type="button" wire:click="openReport" class="rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800 transition hover:bg-blue-100">Report</button>
                 </div>
             </div>
 
@@ -211,7 +211,7 @@
                             <p class="text-xs text-slate-600">Keperluan: {{ $movement->purpose }}</p>
                         @endif
                         @if ($movement->photo)
-                            <a href="{{ route('app.atk.usage-photo', $movement) }}" target="_blank" rel="noopener" class="inline-flex text-xs font-semibold text-blue-700">Lihat bukti foto</a>
+                            <button type="button" @click="$dispatch('atk-photo-open', { url: '{{ route('app.atk.usage-photo', $movement) }}' })" class="inline-flex text-xs font-semibold text-blue-700 hover:underline">Lihat bukti foto</button>
                         @endif
                     </div>
                 @empty
@@ -507,7 +507,7 @@
                                             </td>
                                             <td class="px-4 py-2.5 text-xs text-slate-600">{{ $movement->purpose ?: ($movement->notes ?: '—') }}</td>
                                             <td class="whitespace-nowrap px-4 py-2.5 text-xs text-slate-500">{{ $movement->user?->name ?? ($movement->source === \App\Models\AtkStockMovement::SOURCE_INTERNAL_FORM ? 'Internal' : 'Sistem') }}</td>
-                                            <td class="px-4 py-2.5">@if ($movement->photo)<a href="{{ route('app.atk.usage-photo', $movement) }}" target="_blank" rel="noopener" class="text-xs font-semibold text-blue-700 hover:underline">Lihat Foto</a>@else<span class="text-xs text-slate-500">—</span>@endif</td>
+                                            <td class="px-4 py-2.5">@if ($movement->photo)<button type="button" @click="$dispatch('atk-photo-open', { url: '{{ route('app.atk.usage-photo', $movement) }}' })" class="text-xs font-semibold text-blue-700 hover:underline">Lihat Foto</button>@else<span class="text-xs text-slate-500">—</span>@endif</td>
                                         </tr>
                                     @empty
                                         <tr><td colspan="7" class="px-4 py-10 text-center text-sm text-slate-500">Tidak ada pengambilan pada periode ini.</td></tr>
@@ -523,7 +523,7 @@
                                         <span class="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">-{{ number_format($movement->quantity, 0, ',', '.') }}</span>
                                     </div>
                                     @if ($movement->purpose)<p class="text-xs text-slate-600">Keperluan: {{ $movement->purpose }}</p>@endif
-                                    @if ($movement->photo)<a href="{{ route('app.atk.usage-photo', $movement) }}" target="_blank" rel="noopener" class="text-xs font-semibold text-blue-700">Lihat bukti foto</a>@endif
+                                    @if ($movement->photo)<button type="button" @click="$dispatch('atk-photo-open', { url: '{{ route('app.atk.usage-photo', $movement) }}' })" class="text-xs font-semibold text-blue-700 hover:underline">Lihat bukti foto</button>@endif
                                 </div>
                             @empty
                                 <p class="px-4 py-10 text-center text-sm text-slate-500">Tidak ada pengambilan pada periode ini.</p>
@@ -535,12 +535,30 @@
                     </div>
                 </div>
 
-                <div class="flex justify-end border-t border-slate-200 bg-slate-50/60 px-5 py-3">
+                <div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 bg-slate-50/60 px-5 py-3">
+                    <a href="{{ route('export.atk-pickups', array_filter(['start_date' => $reportFrom, 'end_date' => $reportTo, 'q' => $reportQ])) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-800 transition hover:bg-blue-100">
+                        <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5z"/></svg>
+                        Print
+                    </a>
                     <button type="button" wire:click="closeReport" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Tutup</button>
                 </div>
             </div>
         </div>
     @endif
+
+<div x-cloak x-show="photoUrl" @click.self="photoUrl = null" class="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Bukti foto pengambilan">
+    <div class="w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
+            <p class="text-sm font-semibold text-slate-900">Bukti Foto Pengambilan</p>
+            <button type="button" @click="photoUrl = null" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup foto">
+                <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="max-h-[75dvh] overflow-auto bg-slate-50 p-3">
+            <img x-bind:src="photoUrl" alt="Bukti foto pengambilan ATK" class="mx-auto max-h-[70dvh] w-auto rounded-xl object-contain shadow-sm">
+        </div>
+    </div>
+</div>
 </div>
 
 <script>

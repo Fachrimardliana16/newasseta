@@ -3,6 +3,8 @@
 namespace Tests\Feature\NewUi;
 
 use App\Actions\RecordAtkStockMovementAction;
+use App\Livewire\Dashboard;
+use App\Livewire\Operations\AtkDashboard;
 use App\Livewire\Operations\AtkItemsIndex;
 use App\Livewire\Operations\AtkRestockIndex;
 use App\Livewire\Operations\FacilityComplaintIndex;
@@ -627,6 +629,102 @@ class OperationsPagesTest extends TestCase
             ->call('addScan')
             ->assertHasErrors(['scanCode'])
             ->assertSee('Stok habis: Map Arsip tidak dapat diambil.');
+    }
+
+    public function test_dashboard_overview_and_atk_tab_render(): void
+    {
+        AtkItem::query()->create([
+            'name' => 'Kertas HVS',
+            'barcode' => 'ATK-00050',
+            'unit' => 'rim',
+            'stock' => 3,
+            'min_stock' => 0,
+            'price' => 50000,
+            'users_id' => $this->user->id,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Dashboard::class)
+            ->assertOk()
+            ->assertSee('Ringkasan Semua')
+            ->assertSee('Dashboard ATK')
+            ->assertSee('Ringkasan ATK')
+            ->assertSee('Stok ATK Menipis')
+            ->assertSee('Kertas HVS')
+            ->call('setTab', 'atk')
+            ->assertSee('Analisa Stok & Pengambilan ATK')
+            ->assertSee('Arus Stok 6 Bulan')
+            ->assertSee('Barang Paling Diambil')
+            ->assertSee('Pengambil Terbanyak');
+    }
+
+    public function test_atk_dashboard_shows_monthly_analysis_and_recent_pickups(): void
+    {
+        $item = AtkItem::query()->create([
+            'name' => 'Map Plastik',
+            'barcode' => 'ATK-00051',
+            'unit' => 'pcs',
+            'stock' => 20,
+            'min_stock' => 2,
+            'price' => 2500,
+            'users_id' => $this->user->id,
+        ]);
+
+        RecordAtkStockMovementAction::run(
+            itemId: $item->id,
+            type: 'out',
+            quantity: 4,
+            movementDate: \App\Support\Wib::now()->toDateString(),
+            recipientName: 'Budi Santoso',
+            departmentName: 'Bagian Umum',
+            purpose: 'Rapat koordinasi',
+            userId: $this->user->id,
+        );
+
+        Livewire::actingAs($this->user)
+            ->test(AtkDashboard::class)
+            ->assertOk()
+            ->assertSee('Analisa Stok & Pengambilan ATK')
+            ->assertSee('Barang Paling Diambil')
+            ->assertSee('Map Plastik')
+            ->assertSee('Pengambil Terbanyak')
+            ->assertSee('Budi Santoso')
+            ->assertSee('Batch FIFO Terlama')
+            ->assertSee('Pengambilan Terbaru');
+    }
+
+    public function test_atk_pickup_report_can_be_printed_as_pdf(): void
+    {
+        $item = AtkItem::query()->create([
+            'name' => 'Kertas Continuous',
+            'barcode' => 'ATK-00052',
+            'unit' => 'box',
+            'stock' => 10,
+            'min_stock' => 2,
+            'price' => 30000,
+            'users_id' => $this->user->id,
+        ]);
+
+        RecordAtkStockMovementAction::run(
+            itemId: $item->id,
+            type: 'out',
+            quantity: 2,
+            movementDate: \App\Support\Wib::now()->toDateString(),
+            recipientName: 'Rina',
+            departmentName: 'Bagian Umum',
+            purpose: 'Kebutuhan rapat',
+            userId: $this->user->id,
+        );
+
+        $response = $this->actingAs($this->user)->get(route('export.atk-pickups', [
+            'start_date' => \App\Support\Wib::now()->toDateString(),
+            'end_date' => \App\Support\Wib::now()->toDateString(),
+        ]));
+
+        $response->assertOk();
+        $this->assertStringContainsString('application/pdf', (string) $response->headers->get('content-type'));
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertDatabaseHas('report_verifications', ['report' => 'Laporan Pengambilan ATK']);
     }
 
     public function test_atk_qr_labels_can_be_printed_for_selected_items(): void

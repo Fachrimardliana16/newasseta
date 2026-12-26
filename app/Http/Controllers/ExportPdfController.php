@@ -10,6 +10,7 @@ use App\Models\AssetMutation;
 use App\Models\AssetPurchase;
 use App\Models\AssetRequestItem;
 use App\Models\AssetTax;
+use App\Models\AtkStockMovement;
 use App\Models\MasterTaxType;
 use App\Support\ExportProgress;
 use App\Support\PdfMerger;
@@ -435,6 +436,59 @@ class ExportPdfController extends Controller
 
             return response()->json([
                 'error' => 'Gagal mengekspor data pajak. Silakan coba lagi.',
+            ], 500);
+        }
+    }
+
+    public function atkPickups(Request $request)
+    {
+        abort_unless($request->user()?->can('view_any_atk'), 403);
+
+        $startDate = $request->filled('start_date') ? (string) $request->query('start_date') : null;
+        $endDate = $request->filled('end_date') ? (string) $request->query('end_date') : null;
+        $q = trim((string) $request->query('q', ''));
+
+        try {
+            $query = AtkStockMovement::query()
+                ->with(['item', 'user'])
+                ->where('type', 'out')
+                ->when($startDate, fn (Builder $query) => $query->whereDate('movement_date', '>=', $startDate))
+                ->when($endDate, fn (Builder $query) => $query->whereDate('movement_date', '<=', $endDate))
+                ->when($q !== '', function (Builder $query) use ($q) {
+                    $term = '%'.$q.'%';
+                    $query->where(fn (Builder $query) => $query
+                        ->where('recipient_name', 'like', $term)
+                        ->orWhere('department_name', 'like', $term)
+                        ->orWhere('purpose', 'like', $term)
+                        ->orWhere('notes', 'like', $term)
+                        ->orWhereHas('item', fn (Builder $query) => $query->where('name', 'like', $term)));
+                });
+
+            $movements = $query
+                ->orderByDesc('movement_date')
+                ->orderByDesc('created_at')
+                ->get();
+
+            $summary = [
+                'transactions' => $movements->count(),
+                'units' => (int) $movements->sum('quantity'),
+                'recipients' => $movements->pluck('recipient_name')->filter()->unique()->count(),
+            ];
+
+            $pdf = Pdf::loadView('exports.atk-pickups', [
+                'movements' => $movements,
+                'startDate' => $startDate,
+                'endDate' => $endDate,
+                'q' => $q,
+                'summary' => $summary,
+            ])->setPaper('a4', 'landscape');
+
+            return $pdf->stream('laporan-pengambilan-atk.pdf');
+        } catch (\Throwable $e) {
+            \Log::error('Export ATK Pickups PDF Error: '.$e->getMessage());
+
+            return response()->json([
+                'error' => 'Gagal membuat laporan pengambilan ATK. Silakan coba lagi.',
             ], 500);
         }
     }

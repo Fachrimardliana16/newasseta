@@ -233,6 +233,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/export/activity-log', [ExportPdfController::class, 'activityLog'])
         ->name('export.activity-log');
+
+    Route::get('/export/atk-pickups', [ExportPdfController::class, 'atkPickups'])
+        ->name('export.atk-pickups');
 });
 
 // QR Code Scan Route - redirect ke monitoring (dengan login required)

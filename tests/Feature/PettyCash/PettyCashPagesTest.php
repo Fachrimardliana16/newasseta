@@ -101,6 +101,18 @@ class PettyCashPagesTest extends TestCase
             ->assertSee('Pengeluaran Terbaru');
     }
 
+    public function test_dashboard_overview_previews_petty_cash(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(\App\Livewire\Dashboard::class)
+            ->assertOk()
+            ->assertSee('Ringkasan Semua')
+            ->assertSee('Ringkasan Kas Kecil')
+            ->assertSee('BON Belum SPJ')
+            ->call('setTab', 'kas-kecil')
+            ->assertSee('Arus Kas 6 Bulan');
+    }
+
     public function test_petty_cash_reports_generate_pdf_files(): void
     {
         foreach ([

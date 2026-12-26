@@ -199,6 +199,18 @@ class FuelPagesTest extends TestCase
             ->assertSee('Saldo per Jenis BBM');
     }
 
+    public function test_dashboard_overview_previews_fuel(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(\App\Livewire\Dashboard::class)
+            ->assertOk()
+            ->assertSee('Ringkasan Semua')
+            ->assertSee('Ringkasan BBM')
+            ->assertSee('Total Saldo')
+            ->call('setTab', 'bbm')
+            ->assertSee('Saldo per Jenis BBM');
+    }
+
     public function test_livewire_pages_render(): void
     {
         Livewire::actingAs($this->user)->test(Dashboard::class)->assertOk()->assertSee('Dashboard BBM');
