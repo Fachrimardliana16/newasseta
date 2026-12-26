@@ -188,6 +188,7 @@ class AtkRestockIndex extends Component
         $this->usageOpen = false;
         $this->resetValidation();
         $this->resetUsageForm();
+        $this->dispatch('atk-pos-closed');
     }
 
     public function addScan(): void
@@ -368,6 +369,7 @@ class AtkRestockIndex extends Component
         $count = count($lines);
         $this->usageOpen = false;
         $this->resetUsageForm();
+        $this->dispatch('atk-pos-closed');
 
         $this->flashType = 'success';
         $this->flashMessage = 'Pengambilan '.$count.' item ATK berhasil dicatat.';

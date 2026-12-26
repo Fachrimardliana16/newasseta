@@ -201,8 +201,8 @@
         </section>
     </div>
     @if ($usageOpen)
-        <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-0 backdrop-blur-sm sm:items-center sm:p-4" wire:click="closeUsage" x-data x-on:atk-pos-opened.window="$nextTick(() => $refs.scanInput?.focus())" x-on:atk-pos-scanned.window="$nextTick(() => $refs.scanInput?.focus())" x-on:keydown.escape.window="$wire.closeUsage()">
-            <div class="flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden sheet-safe-bottom rounded-t-3xl bg-white shadow-2xl sm:max-h-[92dvh] sm:rounded-2xl" wire:click.stop>
+        <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-0 backdrop-blur-sm sm:items-center sm:p-4" wire:click.self="closeUsage" wire:key="atk-pos-modal" x-data="atkPosScanner()" x-on:atk-pos-opened.window="$nextTick(() => $refs.scanInput?.focus())" x-on:atk-pos-scanned.window="if (! cameraActive) $nextTick(() => $refs.scanInput?.focus())" x-on:keydown.escape.window="$wire.closeUsage()">
+            <div class="flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden sheet-safe-bottom rounded-t-3xl bg-white shadow-2xl sm:max-h-[92dvh] sm:rounded-2xl">
                 <div class="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-3.5">
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-[0.15em] text-emerald-700">Pengambilan ATK</p>
@@ -282,6 +282,11 @@
                                 <div class="grid gap-1.5 sm:grid-cols-2">
                                     <form wire:submit="addScan" class="flex min-w-0 items-center gap-1.5">
                                         <input x-ref="scanInput" id="usage-scan" type="text" wire:model="scanCode" inputmode="text" autocomplete="off" placeholder="Scan barcode…" aria-label="Scan barcode barang" class="block h-9 min-w-0 flex-1 rounded-lg border border-emerald-300 bg-white px-2.5 text-sm shadow-sm outline-none placeholder:text-slate-500 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20">
+                                        <button type="button" @click="cameraActive ? stopCamera() : startCamera()" :disabled="busy" title="Scan dengan kamera" aria-label="Scan dengan kamera" class="inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-lg border px-2 text-xs font-semibold shadow-sm transition disabled:cursor-wait disabled:opacity-60" :class="cameraActive ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100' : 'border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50'">
+                                            <svg aria-hidden="true" focusable="false" x-show="! cameraActive" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/></svg>
+                                            <svg aria-hidden="true" focusable="false" x-show="cameraActive" x-cloak class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
+                                            <span x-text="cameraActive ? 'Stop' : 'Kamera'">Kamera</span>
+                                        </button>
                                         <button type="submit" wire:loading.attr="disabled" wire:target="addScan" title="Tambah dari barcode" aria-label="Tambah dari barcode" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60">
                                             <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                                         </button>
@@ -305,6 +310,13 @@
                                         <span>{{ $message }}</span>
                                     </p>
                                 @enderror
+                                <div x-show="cameraActive" x-cloak class="mt-2 overflow-hidden rounded-xl bg-slate-900">
+                                    <div id="atk-pos-camera" wire:ignore class="w-full"></div>
+                                </div>
+                                <p x-show="cameraActive" x-cloak class="mt-1 text-center text-[11px] text-slate-500">
+                                    Arahkan kamera ke QR / barcode barang<span x-show="lastScanned" x-cloak> · terakhir: <span class="font-semibold text-emerald-700" x-text="lastScanned"></span></span>
+                                </p>
+                                <p x-show="cameraError" x-cloak class="mt-1 break-words text-xs text-rose-600" x-text="cameraError"></p>
                             </div>
 
                             @php
@@ -371,8 +383,8 @@
         </div>
     @endif
     @if ($reportOpen)
-        <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-0 backdrop-blur-sm sm:items-center sm:p-4" wire:click="closeReport" x-data @keydown.escape.window="$wire.closeReport()">
-            <div class="flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden sheet-safe-bottom rounded-t-3xl bg-white shadow-2xl sm:max-h-[92dvh] sm:rounded-2xl" wire:click.stop>
+        <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-0 backdrop-blur-sm sm:items-center sm:p-4" wire:click.self="closeReport" x-data @keydown.escape.window="$wire.closeReport()">
+            <div class="flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden sheet-safe-bottom rounded-t-3xl bg-white shadow-2xl sm:max-h-[92dvh] sm:rounded-2xl">
                 <div class="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-[0.15em] text-blue-700">Laporan</p>
@@ -491,3 +503,130 @@
     @endif
 </div>
 
+<script>
+    function atkPosScanner() {
+        return {
+            cameraActive: false,
+            busy: false,
+            cameraError: null,
+            lastScanned: null,
+            scanner: null,
+            lastScanCode: null,
+            lastScanAt: 0,
+
+            init() {
+                if (window.assetaAtkPosCleanup) {
+                    try {
+                        window.assetaAtkPosCleanup();
+                    } catch (error) {
+                        // Previous scanner already cleaned up.
+                    }
+                }
+
+                const stop = () => this.stopCamera();
+
+                window.addEventListener('atk-pos-closed', stop);
+                window.addEventListener('beforeunload', stop);
+
+                window.assetaAtkPosCleanup = () => {
+                    window.removeEventListener('atk-pos-closed', stop);
+                    window.removeEventListener('beforeunload', stop);
+                    this.stopCamera();
+                };
+            },
+
+            async loadLibrary() {
+                if (window.Html5Qrcode) {
+                    return;
+                }
+
+                await new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = @js(asset('js/html5-qrcode.min.js'));
+                    script.onload = resolve;
+                    script.onerror = () => reject(new Error('Gagal memuat pustaka scanner.'));
+                    document.head.appendChild(script);
+                });
+            },
+
+            async startCamera() {
+                this.cameraError = null;
+                this.busy = true;
+
+                try {
+                    if (! navigator.mediaDevices || ! navigator.mediaDevices.getUserMedia) {
+                        throw new Error('Kamera memerlukan koneksi aman (HTTPS) dan browser yang mendukung.');
+                    }
+
+                    document.activeElement?.blur();
+                    document.getElementById('usage-scan')?.blur();
+
+                    await this.loadLibrary();
+
+                    this.cameraActive = true;
+                    await new Promise((resolve) => setTimeout(resolve, 150));
+
+                    this.scanner = new window.Html5Qrcode('atk-pos-camera');
+
+                    await this.scanner.start(
+                        { facingMode: 'environment' },
+                        {
+                            fps: 10,
+                            qrbox: (width, height) => {
+                                const edge = Math.floor(Math.min(width, height) * 0.7);
+                                return { width: edge, height: Math.max(120, edge) };
+                            },
+                            showTorchButtonIfSupported: false,
+                        },
+                        (decodedText) => this.handleDecoded(decodedText),
+                        () => {},
+                    );
+                } catch (error) {
+                    this.cameraActive = false;
+                    this.cameraError = error?.name === 'NotAllowedError'
+                        ? 'Izin kamera ditolak. Silakan izinkan akses kamera di pengaturan browser.'
+                        : error?.name === 'NotFoundError'
+                            ? 'Kamera tidak ditemukan di perangkat ini.'
+                            : 'Gagal mengakses kamera: ' + (error?.message || error);
+                } finally {
+                    this.busy = false;
+                }
+            },
+
+            async handleDecoded(decodedText) {
+                const value = String(decodedText || '').trim();
+
+                if (value === '') {
+                    return;
+                }
+
+                const now = Date.now();
+
+                if (value === this.lastScanCode && now - this.lastScanAt < 1800) {
+                    return;
+                }
+
+                this.lastScanCode = value;
+                this.lastScanAt = now;
+                this.lastScanned = value;
+
+                await this.$wire.set('scanCode', value, false);
+                await this.$wire.addScan();
+            },
+
+            async stopCamera() {
+                try {
+                    if (this.scanner) {
+                        await this.scanner.stop();
+                        this.scanner.clear();
+                    }
+                } catch (error) {
+                    // Scanner may already be stopped.
+                } finally {
+                    this.scanner = null;
+                    this.cameraActive = false;
+                }
+            },
+        };
+    }
+</script>

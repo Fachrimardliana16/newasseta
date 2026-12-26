@@ -299,11 +299,11 @@
     @if ($showModal)
         <div
             class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-0 backdrop-blur-sm sm:items-center sm:p-4"
-            wire:click="closeModal"
+            wire:click.self="closeModal"
             x-data
             @keydown.escape.window="$wire.closeModal()"
         >
-            <div class="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden sheet-safe-bottom rounded-t-3xl bg-white shadow-2xl sm:max-h-[90dvh] sm:rounded-2xl" wire:click.stop>
+            <div class="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden sheet-safe-bottom rounded-t-3xl bg-white shadow-2xl sm:max-h-[90dvh] sm:rounded-2xl">
                 <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
                     <div>
                         <h2 class="text-base font-semibold text-slate-900">{{ $editingId ? 'Ubah Barang ATK' : 'Barang ATK Baru' }}</h2>
