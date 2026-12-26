@@ -125,10 +125,65 @@ class Dashboard extends Component
                     ->selectRaw(
                         'count(*) as total_assets,
                         sum(case when asset_status.is_active = 1 then 1 else 0 end) as active_assets,
-                        sum(case when asset_condition.requires_attention = 1 then 1 else 0 end) as needs_attention',
+                        sum(case when asset_condition.requires_attention = 1 then 1 else 0 end) as needs_attention,
+                        coalesce(sum(assets.price), 0) as purchase_value',
                     )
                     ->first()
                 : null;
+
+            $assetByCondition = $canAssets
+                ? Asset::query()
+                    ->leftJoin('master_assets_condition as asset_condition', 'asset_condition.id', '=', 'assets.condition_id')
+                    ->selectRaw(
+                        'coalesce(asset_condition.name, ?) as name,
+                        max(case when asset_condition.requires_attention = 1 then 1 else 0 end) as needs_attention,
+                        count(*) as total',
+                        ['Tanpa kondisi'],
+                    )
+                    ->groupBy('asset_condition.name')
+                    ->orderByDesc('total')
+                    ->get()
+                : collect();
+
+            $assetByCategory = $canAssets
+                ? Asset::query()
+                    ->leftJoin('master_assets_category as asset_category', 'asset_category.id', '=', 'assets.category_id')
+                    ->selectRaw(
+                        'coalesce(asset_category.name, ?) as name,
+                        count(*) as total,
+                        coalesce(sum(assets.price), 0) as total_value',
+                        ['Tanpa kategori'],
+                    )
+                    ->groupBy('asset_category.name')
+                    ->orderByDesc('total')
+                    ->limit(6)
+                    ->get()
+                : collect();
+
+            $assetByFunding = $canAssets
+                ? Asset::query()
+                    ->selectRaw('funding_source as name, count(*) as total, coalesce(sum(price), 0) as total_value')
+                    ->groupBy('funding_source')
+                    ->orderByDesc('total')
+                    ->limit(5)
+                    ->get()
+                : collect();
+
+            $recentAssets = $canAssets
+                ? Asset::query()
+                    ->leftJoin('master_assets_category as asset_category', 'asset_category.id', '=', 'assets.category_id')
+                    ->orderByDesc('assets.created_at')
+                    ->orderByDesc('assets.id')
+                    ->limit(5)
+                    ->get([
+                        'assets.id',
+                        'assets.assets_number',
+                        'assets.name',
+                        'assets.purchase_date',
+                        'assets.price',
+                        'asset_category.name as category_name',
+                    ])
+                : collect();
 
             $taxStats = $canTaxes
                 ? AssetTax::query()
@@ -327,6 +382,11 @@ class Dashboard extends Component
                 'totalAssets' => (int) ($assetStats?->total_assets ?? 0),
                 'activeAssets' => (int) ($assetStats?->active_assets ?? 0),
                 'needsAttention' => (int) ($assetStats?->needs_attention ?? 0),
+                'purchaseValue' => (float) ($assetStats?->purchase_value ?? 0),
+                'assetByCondition' => $assetByCondition,
+                'assetByCategory' => $assetByCategory,
+                'assetByFunding' => $assetByFunding,
+                'recentAssets' => $recentAssets,
                 'overdueTaxes' => (int) ($taxStats?->overdue_count ?? 0),
                 'outstandingTax' => (float) ($taxStats?->outstanding_total ?? 0),
                 'recentMutations' => $recentMutations,

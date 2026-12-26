@@ -157,7 +157,7 @@
                     </div>
                     <div class="space-y-4 p-5">
                         @if ($canAssets || $canTaxes)
-                            <div class="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
+                            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-5">
                                 @if ($canAssets)
                                     <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
                                         <p class="break-words text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Total Aset</p>
@@ -173,6 +173,11 @@
                                         <p class="break-words text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Perlu Perhatian</p>
                                         <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-amber-700 sm:text-2xl">{{ number_format($needsAttention, 0, ',', '.') }}</p>
                                         <p class="mt-1 text-[11px] leading-snug text-slate-500 sm:text-xs">Kondisi butuh perhatian</p>
+                                    </div>
+                                    <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+                                        <p class="break-words text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Nilai Perolehan</p>
+                                        <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-slate-900 sm:text-2xl">Rp {{ number_format($purchaseValue, 0, ',', '.') }}</p>
+                                        <p class="mt-1 text-[11px] leading-snug text-slate-500 sm:text-xs">Total harga perolehan</p>
                                     </div>
                                 @endif
                                 @if ($canTaxes)
@@ -419,31 +424,155 @@
         @elseif ($tab === 'aset')
             <div class="space-y-5">
                 @if ($canAssets || $canTaxes)
-                    <div class="grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
+                    <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
                         @if ($canAssets)
-                            <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
+                            <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
                                 <p class="break-words text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Total Aset</p>
-                                <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-slate-900 sm:mt-2 sm:text-3xl">{{ number_format($totalAssets, 0, ',', '.') }}</p>
-                                <p class="mt-1 text-[11px] leading-snug text-slate-500 sm:text-xs">Seluruh aset terdaftar</p>
+                                <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-slate-900 sm:text-2xl">{{ number_format($totalAssets, 0, ',', '.') }}</p>
+                                <p class="mt-1 text-[11px] leading-snug text-slate-500">Seluruh aset terdaftar</p>
                             </div>
-                            <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
+                            <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
                                 <p class="break-words text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Aset Aktif</p>
-                                <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-emerald-700 sm:mt-2 sm:text-3xl">{{ number_format($activeAssets, 0, ',', '.') }}</p>
-                                <p class="mt-1 text-[11px] leading-snug text-slate-500 sm:text-xs">Status ditandai aktif</p>
+                                <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-emerald-700 sm:text-2xl">{{ number_format($activeAssets, 0, ',', '.') }}</p>
+                                <p class="mt-1 text-[11px] leading-snug text-slate-500">Status ditandai aktif</p>
                             </div>
-                            <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
+                            <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
                                 <p class="break-words text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Perlu Perhatian</p>
-                                <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-amber-700 sm:mt-2 sm:text-3xl">{{ number_format($needsAttention, 0, ',', '.') }}</p>
-                                <p class="mt-1 text-[11px] leading-snug text-slate-500 sm:text-xs">Kondisi butuh perhatian</p>
+                                <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-amber-700 sm:text-2xl">{{ number_format($needsAttention, 0, ',', '.') }}</p>
+                                <p class="mt-1 text-[11px] leading-snug text-slate-500">Kondisi butuh perhatian</p>
+                            </div>
+                            <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+                                <p class="break-words text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Nilai Perolehan</p>
+                                <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-slate-900 sm:text-2xl">Rp {{ number_format($purchaseValue, 0, ',', '.') }}</p>
+                                <p class="mt-1 text-[11px] leading-snug text-slate-500">Total harga perolehan</p>
                             </div>
                         @endif
                         @if ($canTaxes)
-                            <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
+                            <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
                                 <p class="break-words text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Pajak Terlambat</p>
-                                <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-rose-600 sm:mt-2 sm:text-3xl">{{ number_format($overdueTaxes, 0, ',', '.') }}</p>
-                                <p class="mt-1 break-words text-[11px] leading-snug text-slate-500 sm:text-xs">Tunggakan Rp {{ number_format($outstandingTax, 0, ',', '.') }}</p>
+                                <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-rose-600 sm:text-2xl">{{ number_format($overdueTaxes, 0, ',', '.') }}</p>
+                                <p class="mt-1 text-[11px] leading-snug text-slate-500">Tagihan melewati jatuh tempo</p>
+                            </div>
+                            <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+                                <p class="break-words text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">Tunggakan Pajak</p>
+                                <p class="mt-1.5 break-words text-xl font-semibold leading-tight tabular-nums text-rose-600 sm:text-2xl">Rp {{ number_format($outstandingTax, 0, ',', '.') }}</p>
+                                <p class="mt-1 text-[11px] leading-snug text-slate-500">Pajak pending + terlambat</p>
                             </div>
                         @endif
+                    </div>
+                @endif
+
+                @if ($canAssets)
+                    <div class="grid gap-4 xl:grid-cols-2">
+                        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <h2 class="text-sm font-semibold text-slate-900">Aset per Kategori</h2>
+                                    <p class="mt-0.5 text-xs text-slate-500">Jumlah dan nilai perolehan kategori terbanyak.</p>
+                                </div>
+                                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">{{ $assetByCategory->count() }} kategori</span>
+                            </div>
+                            @php $maxCategory = max(1, (int) $assetByCategory->max('total')); @endphp
+                            <div class="mt-4 space-y-3">
+                                @forelse ($assetByCategory as $row)
+                                    <div>
+                                        <div class="flex items-center justify-between gap-2 text-xs">
+                                            <p class="min-w-0 truncate font-semibold text-slate-800">{{ $row->name }}</p>
+                                            <p class="shrink-0 tabular-nums text-slate-500">{{ number_format((int) $row->total, 0, ',', '.') }} aset</p>
+                                        </div>
+                                        <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
+                                            <div class="h-full rounded-full bg-blue-700" style="width: {{ round((int) $row->total / $maxCategory * 100) }}%"></div>
+                                        </div>
+                                        <p class="mt-1 text-[11px] text-slate-500">Nilai Rp {{ number_format((float) $row->total_value, 0, ',', '.') }}</p>
+                                    </div>
+                                @empty
+                                    <p class="py-8 text-center text-xs text-slate-500">Belum ada data aset.</p>
+                                @endforelse
+                            </div>
+                        </section>
+
+                        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <h2 class="text-sm font-semibold text-slate-900">Kondisi Aset</h2>
+                                    <p class="mt-0.5 text-xs text-slate-500">Sebaran kondisi seluruh aset.</p>
+                                </div>
+                                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">{{ $assetByCondition->count() }} kondisi</span>
+                            </div>
+                            @php $maxCondition = max(1, (int) $assetByCondition->max('total')); @endphp
+                            <div class="mt-4 space-y-3">
+                                @forelse ($assetByCondition as $row)
+                                    <div>
+                                        <div class="flex items-center justify-between gap-2 text-xs">
+                                            <p class="min-w-0 truncate font-semibold text-slate-800">{{ $row->name }} @if ((int) $row->needs_attention === 1)<span class="ml-1 rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">Perlu perhatian</span>@endif</p>
+                                            <p class="shrink-0 tabular-nums text-slate-500">{{ number_format((int) $row->total, 0, ',', '.') }} aset</p>
+                                        </div>
+                                        <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
+                                            <div class="h-full rounded-full {{ (int) $row->needs_attention === 1 ? 'bg-amber-500' : 'bg-emerald-500' }}" style="width: {{ round((int) $row->total / $maxCondition * 100) }}%"></div>
+                                        </div>
+                                    </div>
+                                @empty
+                                    <p class="py-8 text-center text-xs text-slate-500">Belum ada data aset.</p>
+                                @endforelse
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="grid gap-4 xl:grid-cols-2">
+                        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <h2 class="text-sm font-semibold text-slate-900">Sumber Dana</h2>
+                                    <p class="mt-0.5 text-xs text-slate-500">Sebaran aset berdasarkan sumber dana.</p>
+                                </div>
+                            </div>
+                            @php $maxFunding = max(1, (int) $assetByFunding->max('total')); @endphp
+                            <div class="mt-4 space-y-3">
+                                @forelse ($assetByFunding as $row)
+                                    <div>
+                                        <div class="flex items-center justify-between gap-2 text-xs">
+                                            <p class="min-w-0 truncate font-semibold text-slate-800">{{ $row->name ?: 'Tidak diketahui' }}</p>
+                                            <p class="shrink-0 tabular-nums text-slate-500">{{ number_format((int) $row->total, 0, ',', '.') }} aset</p>
+                                        </div>
+                                        <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
+                                            <div class="h-full rounded-full bg-indigo-500" style="width: {{ round((int) $row->total / $maxFunding * 100) }}%"></div>
+                                        </div>
+                                        <p class="mt-1 text-[11px] text-slate-500">Nilai Rp {{ number_format((float) $row->total_value, 0, ',', '.') }}</p>
+                                    </div>
+                                @empty
+                                    <p class="py-8 text-center text-xs text-slate-500">Belum ada data sumber dana.</p>
+                                @endforelse
+                            </div>
+                        </section>
+
+                        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <h2 class="text-sm font-semibold text-slate-900">Aset Terbaru</h2>
+                                    <p class="mt-0.5 text-xs text-slate-500">Lima aset yang terakhir ditambahkan.</p>
+                                </div>
+                                <a href="{{ route('app.assets.index') }}" wire:navigate class="text-xs font-semibold text-blue-700">Semua</a>
+                            </div>
+                            <div class="mt-3 divide-y divide-slate-100">
+                                @forelse ($recentAssets as $asset)
+                                    <div class="flex items-center gap-3 py-2.5">
+                                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-800">
+                                            <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m16.5 0l-1.006-3.018A2.25 2.25 0 0017.111 3H6.889a2.25 2.25 0 00-2.133 1.482L3.75 7.5m16.5 0H3.75"/></svg>
+                                        </span>
+                                        <div class="min-w-0 flex-1">
+                                            <p class="truncate text-xs font-semibold text-slate-800">{{ $asset->name }}</p>
+                                            <p class="mt-0.5 truncate text-xs text-slate-500">{{ $asset->assets_number }} · {{ $asset->category_name ?: 'Tanpa kategori' }}</p>
+                                        </div>
+                                        <div class="shrink-0 text-right">
+                                            <p class="text-xs font-medium tabular-nums text-slate-700">Rp {{ number_format((float) $asset->price, 0, ',', '.') }}</p>
+                                            <p class="text-[11px] text-slate-500">{{ $asset->purchase_date?->format('d/m/Y') ?? '-' }}</p>
+                                        </div>
+                                    </div>
+                                @empty
+                                    <p class="py-8 text-center text-xs text-slate-500">Belum ada data aset.</p>
+                                @endforelse
+                            </div>
+                        </section>
                     </div>
                 @endif
 

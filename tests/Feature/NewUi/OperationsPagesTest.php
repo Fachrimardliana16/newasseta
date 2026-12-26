@@ -658,6 +658,23 @@ class OperationsPagesTest extends TestCase
             ->assertSee('Pengambil Terbanyak');
     }
 
+    public function test_dashboard_asset_tab_shows_detailed_analytics(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(Dashboard::class)
+            ->call('setTab', 'aset')
+            ->assertOk()
+            ->assertSee('Total Aset')
+            ->assertSee('Nilai Perolehan')
+            ->assertSee('Tunggakan Pajak')
+            ->assertSee('Aset per Kategori')
+            ->assertSee('Kondisi Aset')
+            ->assertSee('Sumber Dana')
+            ->assertSee('Aset Terbaru')
+            ->assertSee('Mutasi Terbaru')
+            ->assertSee('Pajak Jatuh Tempo 30 Hari');
+    }
+
     public function test_atk_dashboard_shows_monthly_analysis_and_recent_pickups(): void
     {
         $item = AtkItem::query()->create([
@@ -745,7 +762,8 @@ class OperationsPagesTest extends TestCase
             ->assertSee('Cetak QR Label ATK')
             ->assertSee('Kertas HVS A4 70gsm')
             ->assertSee('ATK-00001')
-            ->assertSee('data:image/png;base64,', false);
+            ->assertSee('data:image/png;base64,', false)
+            ->assertSee('3 kolom × 7 baris');
 
         $this->post(route('app.atk.qr-bulk'), ['ids' => $item->id])
             ->assertOk()

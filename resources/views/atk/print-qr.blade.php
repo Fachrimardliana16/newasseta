@@ -26,14 +26,15 @@
         }
 
         body {
-            font-family: Arial, sans-serif;
-            background: #f8f9fa;
-            padding: 20px;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f1f5f9;
+            padding: 18px;
+            color: #0f172a;
         }
 
         #print-area {
             display: grid;
-            grid-template-columns: repeat(2, 100mm);
+            grid-template-columns: repeat(3, 62mm);
             gap: 2mm;
             justify-content: center;
             max-width: 210mm;
@@ -41,38 +42,47 @@
         }
 
         .sticker {
-            width: 100mm;
-            height: 40mm;
-            background: white;
+            width: 62mm;
+            height: 36mm;
+            background: #fff;
             display: flex;
+            align-items: center;
+            gap: 2.5mm;
+            padding: 2.5mm;
             overflow: hidden;
             page-break-inside: avoid;
             position: relative;
             border: 1px dashed #cbd5e1;
+            border-radius: 2.5mm;
         }
 
-        .qr-column {
-            width: 34mm;
-            min-width: 34mm;
-            height: 40mm;
+        .sticker::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 3mm;
+            bottom: 3mm;
+            width: 1mm;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #059669, #047857);
+        }
+
+        .qr-box {
+            width: 25mm;
+            height: 25mm;
+            flex: 0 0 25mm;
+            padding: 1mm;
+            background: #fff;
+            border: 0.4mm solid #d1fae5;
+            border-radius: 2mm;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 2mm;
-            border-right: 1px dashed #cbd5e1;
-            flex-shrink: 0;
+            overflow: hidden;
+            margin-left: 0.8mm;
         }
 
-        .qr-code {
-            width: 28mm;
-            height: 28mm;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .qr-code img {
+        .qr-box img {
             width: 100%;
             height: 100%;
             display: block;
@@ -80,62 +90,82 @@
             image-rendering: pixelated;
         }
 
-        .content-column {
-            flex: 1;
+        .content {
             min-width: 0;
-            padding: 3mm 3.5mm;
+            flex: 1;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 1.2mm;
-            overflow: hidden;
         }
 
         .eyebrow {
-            font-size: 5.5pt;
+            display: flex;
+            align-items: center;
+            gap: 1mm;
+            font-size: 5pt;
             font-weight: bold;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.12em;
             text-transform: uppercase;
             color: #047857;
+            margin-bottom: 1mm;
+        }
+
+        .eyebrow::before {
+            content: '';
+            width: 1.4mm;
+            height: 1.4mm;
+            border-radius: 50%;
+            background: #10b981;
+            flex: 0 0 auto;
         }
 
         .item-name {
-            font-size: 9pt;
+            font-size: 7.5pt;
             font-weight: bold;
             color: #0f172a;
-            line-height: 1.25;
+            line-height: 1.22;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
+            max-height: 9.2mm;
         }
 
-        .item-barcode {
-            font-size: 10pt;
-            font-weight: bold;
+        .item-code {
+            margin-top: 1.2mm;
             font-family: "Courier New", monospace;
+            font-size: 8.5pt;
+            font-weight: bold;
+            letter-spacing: 0.04em;
             color: #1e3a8a;
-            letter-spacing: 0.4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .item-meta {
-            font-size: 6.5pt;
-            color: #475569;
+            margin-top: 0.8mm;
+            font-size: 5.5pt;
+            color: #64748b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .no-print {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .btn-print {
-            padding: 14px 36px;
-            font-size: 18px;
+            padding: 13px 34px;
+            font-size: 17px;
             background: #047857;
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: pointer;
+            font-weight: bold;
         }
 
         .btn-print:hover {
@@ -147,7 +177,7 @@
                 width: 210mm;
                 margin: 0;
                 padding: 0;
-                background: white !important;
+                background: #fff !important;
             }
 
             body {
@@ -156,44 +186,48 @@
 
             #print-area {
                 display: grid;
-                grid-template-columns: repeat(2, 100mm);
+                grid-template-columns: repeat(3, 62mm);
                 gap: 2mm;
                 justify-content: center;
+                max-width: none;
+                margin: 0 auto;
             }
 
             .sticker {
-                border: none;
+                width: 62mm;
+                height: 36mm;
                 margin: 0;
+                border: none;
+                border-radius: 0;
                 page-break-inside: avoid;
                 overflow: hidden;
             }
 
-            .sticker:nth-child(odd)::after {
+            .sticker::before {
+                display: none;
+            }
+
+            .sticker:nth-child(3n)::after {
                 content: '';
                 position: absolute;
                 right: -1mm;
                 top: 0;
                 bottom: 0;
                 width: 1px;
-                border-right: 1px dashed #999;
+                border-right: 1px dashed #cbd5e1;
             }
 
-            .sticker:nth-child(2n)::after {
-                content: '';
-                position: absolute;
-                left: -101mm;
-                bottom: -1mm;
-                width: 202mm;
-                height: 1px;
-                border-bottom: 1px dashed #999;
+            .sticker:nth-child(3n) + .sticker {
+                padding-left: 3mm;
             }
 
-            .sticker:nth-child(14n)::after,
-            .sticker:nth-child(14n-1)::after {
-                border-bottom: none;
+            .sticker:nth-child(21n)::after,
+            .sticker:nth-child(21n-1)::after,
+            .sticker:nth-child(21n-2)::after {
+                border-right: none;
             }
 
-            .sticker:nth-child(14n) {
+            .sticker:nth-child(21n) {
                 page-break-after: always;
             }
 
@@ -201,8 +235,8 @@
                 display: none !important;
             }
 
-            .qr-column {
-                border-right: none;
+            .qr-box {
+                border: 0.3mm solid #d1fae5;
             }
         }
     </style>
@@ -212,10 +246,10 @@
     <div class="no-print">
         <h2>Preview QR Label ATK — {{ $items->count() }} Barang</h2>
         <button class="btn-print" onclick="window.print()">Print Semua Label QR (Ctrl + P)</button>
-        <p style="margin-top:10px; color:#666;">
-            Ukuran Label: 100 × 40 mm | Kertas: A4<br>
-            Total: {{ $items->count() }} label | Halaman: {{ ceil($items->count() / 14) }} lembar<br>
-            Layout: 2 kolom × 7 baris per halaman (14 label/halaman)
+        <p style="margin-top:10px; color:#64748b;">
+            Ukuran Label: 62 × 36 mm | Kertas: A4<br>
+            Total: {{ $items->count() }} label | Halaman: {{ ceil($items->count() / 21) }} lembar<br>
+            Layout: 3 kolom × 7 baris per halaman (21 label/halaman)
         </p>
     </div>
 
@@ -226,15 +260,13 @@
                 $qrPng = DNS2D::getBarcodePNG($qrValue, 'QRCODE', 12, 12);
             @endphp
             <div class="sticker">
-                <div class="qr-column">
-                    <div class="qr-code">
-                        <img src="data:image/png;base64,{{ $qrPng }}" alt="QR Code {{ $item->name }}">
-                    </div>
+                <div class="qr-box">
+                    <img src="data:image/png;base64,{{ $qrPng }}" alt="QR Code {{ $item->name }}">
                 </div>
-                <div class="content-column">
-                    <div class="eyebrow">Ambil ATK · Scan QR</div>
+                <div class="content">
+                    <div class="eyebrow">Ambil ATK</div>
                     <div class="item-name">{{ $item->name }}</div>
-                    <div class="item-barcode">{{ $qrValue }}</div>
+                    <div class="item-code">{{ $qrValue }}</div>
                     <div class="item-meta">{{ $item->category ?: 'Tanpa kategori' }} · {{ $item->unit }}</div>
                 </div>
             </div>
