@@ -12,8 +12,21 @@
             clearTimeout(this.printingTimer);
             this.printing = null;
         },
+        submitBulkPrint(event) {
+            const form = event.target;
+            const mode = form.dataset.printMode || 'pdf';
+            const handled = window.assetaBulkPrint ? window.assetaBulkPrint(form, mode) : false;
+
+            if (! handled) {
+                return;
+            }
+
+            event.preventDefault();
+            this.startPrint(form.dataset.printLabel || 'Menyiapkan dokumen…');
+        },
     }"
     x-on:focus.window="stopPrint()"
+    x-on:bulk-print-finished.window="stopPrint()"
     class="w-full min-w-0 space-y-5"
 >
     @php
@@ -228,7 +241,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" wire:click="clearSelection" class="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800 transition hover:bg-blue-50">Batal pilih</button>
                 @can('view_asset')
-                    <form method="POST" action="{{ route('asset.print-barcode-bulk') }}" target="_blank" x-on:submit="startPrint('Menyiapkan label {{ count($selected) }} aset…')" class="inline-flex">
+                    <form method="POST" action="{{ route('asset.print-barcode-bulk') }}" target="_blank" data-print-mode="label" data-print-label="Menyiapkan label {{ count($selected) }} aset…" data-filename="label-aset-{{ date('Y-m-d') }}.html" x-on:submit="submitBulkPrint($event)" class="inline-flex">
                         @csrf
                         <input type="hidden" name="ids" value="{{ implode(',', $selected) }}">
                         <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-800">
@@ -238,7 +251,7 @@
                     </form>
                 @endcan
                 @can('view_asset')
-                    <form method="POST" action="{{ route('export.asset-profile-bulk') }}" target="_blank" x-on:submit="startPrint('Menyiapkan PDF profil {{ count($selected) }} aset…')" class="inline-flex">
+                    <form method="POST" action="{{ route('export.asset-profile-bulk') }}" target="_blank" data-print-mode="pdf" data-print-label="Menyiapkan PDF profil {{ count($selected) }} aset…" data-filename="profil-aset-terpilih-{{ date('Y-m-d') }}.pdf" x-on:submit="submitBulkPrint($event)" class="inline-flex">
                         @csrf
                         <input type="hidden" name="ids" value="{{ implode(',', $selected) }}">
                         <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl border border-blue-900/20 bg-white px-3 py-1.5 text-xs font-semibold text-blue-900 transition hover:bg-blue-50">

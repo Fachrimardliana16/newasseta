@@ -663,6 +663,7 @@
     @include('partials.sidebar-scroll-script')
     @include('partials.brand-logo-script')
     @include('partials.dialog-a11y')
+    @include('partials.bulk-print-script')
     @livewireScripts
 </body>
 </html>
