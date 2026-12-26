@@ -386,6 +386,7 @@ class AtkRestockIndex extends Component
         $count = count($lines);
         $this->usageOpen = false;
         $this->resetUsageForm();
+        $this->resetPage('usagePage');
         $this->dispatch('atk-pos-closed');
 
         $this->flashType = 'success';
@@ -529,6 +530,13 @@ class AtkRestockIndex extends Component
             }
         }
 
+        $latestUsage = AtkStockMovement::query()
+            ->with(['item', 'user'])
+            ->where('type', 'out')
+            ->orderByDesc('movement_date')
+            ->orderByDesc('created_at')
+            ->paginate(5, ['*'], 'usagePage');
+
         $usageMovements = collect();
         $usageTransactions = 0;
         $usageUnits = 0;
@@ -615,6 +623,7 @@ class AtkRestockIndex extends Component
             'manualItemOptions' => $manualItemOptions,
             'selectedItemLots' => $selectedItemLots,
             'usageLotInfo' => $usageLotInfo,
+            'latestUsage' => $latestUsage,
         ]);
     }
 }

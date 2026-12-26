@@ -10,7 +10,6 @@ use App\Models\AssetMutation;
 use App\Models\AssetPurchase;
 use App\Models\AssetRequests;
 use App\Models\AssetTax;
-use App\Models\AtkStockMovement;
 use App\Models\Employee;
 use App\Models\FuelBalance;
 use App\Models\FuelTransaction;
@@ -144,10 +143,6 @@ final class AgendaAutoCreator
                 $record->expense_number,
                 $record->recipient,
             ),
-            $record instanceof AtkStockMovement => $this->joinDetails(
-                $record->item?->name ?? 'ATK',
-                $record->type === 'in' ? 'Stok Masuk' : 'Stok Keluar',
-            ),
             default => null,
         };
 
@@ -169,7 +164,6 @@ final class AgendaAutoCreator
             $record instanceof ObWorkReport => $record->report_date,
             $record instanceof PettyCashDeposit => $record->date,
             $record instanceof PettyCashExpense => $record->date,
-            $record instanceof AtkStockMovement => $record->movement_date,
             default => null,
         };
 

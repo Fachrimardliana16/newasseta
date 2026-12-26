@@ -137,7 +137,8 @@
             </div>
         </section>
 
-        <section class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="min-w-0 space-y-5">
+        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
                 <div>
                     <h2 class="text-sm font-semibold text-slate-900">Riwayat Stok Masuk</h2>
@@ -224,6 +225,94 @@
                 </div>
             @endif
         </section>
+
+        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Riwayat Pengambilan</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Transaksi pengambilan ATK terbaru.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-500">{{ number_format($latestUsage->total(), 0, ',', '.') }} transaksi</span>
+                    <button type="button" wire:click="openReport" class="rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800 transition hover:bg-blue-100">Filter Tanggal</button>
+                </div>
+            </div>
+
+            <div class="table-scroll hidden xl:block">
+                <table class="w-full min-w-[760px] text-left text-sm">
+                    <thead class="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <tr>
+                            <th class="px-5 py-3">Tanggal</th>
+                            <th class="px-5 py-3">Barang</th>
+                            <th class="px-5 py-3 text-right">Jumlah</th>
+                            <th class="px-5 py-3">Pengambil</th>
+                            <th class="px-5 py-3">Keperluan</th>
+                            <th class="px-5 py-3">Bukti</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse ($latestUsage as $movement)
+                            <tr class="transition hover:bg-slate-50/70">
+                                <td class="whitespace-nowrap px-5 py-3 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }}</td>
+                                <td class="px-5 py-3">
+                                    <p class="font-medium text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p>
+                                    <p class="text-xs text-slate-500">{{ $movement->item?->category ?: 'Tanpa kategori' }}</p>
+                                </td>
+                                <td class="whitespace-nowrap px-5 py-3 text-right font-semibold tabular-nums text-rose-600">-{{ number_format($movement->quantity, 0, ',', '.') }} {{ $movement->item?->unit }}</td>
+                                <td class="px-5 py-3 text-xs text-slate-700">
+                                    <p class="font-medium text-slate-900">{{ $movement->recipient_name ?: '—' }}</p>
+                                    @if ($movement->department_name)
+                                        <p class="mt-0.5 text-slate-500">{{ $movement->department_name }}</p>
+                                    @endif
+                                </td>
+                                <td class="px-5 py-3 text-xs text-slate-600">{{ $movement->purpose ?: ($movement->notes ?: '—') }}</td>
+                                <td class="px-5 py-3">
+                                    @if ($movement->photo)
+                                        <a href="{{ route('app.atk.usage-photo', $movement) }}" target="_blank" rel="noopener" class="text-xs font-semibold text-blue-700 hover:underline">Lihat Foto</a>
+                                    @else
+                                        <span class="text-xs text-slate-400">—</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="6" class="px-5 py-10 text-center text-sm text-slate-500">Belum ada pengambilan ATK.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="divide-y divide-slate-100 xl:hidden">
+                @forelse ($latestUsage as $movement)
+                    <div class="space-y-1.5 px-4 py-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-semibold text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p>
+                                <p class="mt-0.5 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }} · {{ $movement->recipient_name ?: 'Tanpa nama' }}</p>
+                                @if ($movement->department_name)
+                                    <p class="mt-0.5 text-xs text-slate-500">{{ $movement->department_name }}</p>
+                                @endif
+                            </div>
+                            <span class="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">-{{ number_format($movement->quantity, 0, ',', '.') }}</span>
+                        </div>
+                        @if ($movement->purpose)
+                            <p class="text-xs text-slate-600">Keperluan: {{ $movement->purpose }}</p>
+                        @endif
+                        @if ($movement->photo)
+                            <a href="{{ route('app.atk.usage-photo', $movement) }}" target="_blank" rel="noopener" class="inline-flex text-xs font-semibold text-blue-700">Lihat bukti foto</a>
+                        @endif
+                    </div>
+                @empty
+                    <p class="px-4 py-10 text-center text-sm text-slate-500">Belum ada pengambilan ATK.</p>
+                @endforelse
+            </div>
+
+            @if ($latestUsage->hasPages())
+                <div class="border-t border-slate-100 px-4 py-3">
+                    <x-table-pagination :paginator="$latestUsage" />
+                </div>
+            @endif
+        </section>
+        </div>
     </div>
     @if ($usageOpen)
         <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-0 backdrop-blur-sm sm:items-center sm:p-4" wire:click.self="closeUsage" wire:key="atk-pos-modal" x-data="atkPosScanner()" x-on:atk-pos-opened.window="$nextTick(() => $refs.scanInput?.focus())" x-on:atk-pos-scanned.window="if (! cameraActive) $nextTick(() => $refs.scanInput?.focus())" x-on:keydown.escape.window="$wire.closeUsage()">

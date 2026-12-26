@@ -704,7 +704,7 @@ class AgendaPagesTest extends TestCase
         $this->assertTrue($agenda->assignees->isEmpty());
     }
 
-    public function test_facility_and_atk_records_are_added_to_agenda(): void
+    public function test_facility_records_are_added_to_agenda_but_atk_stock_is_not(): void
     {
         $report = ObWorkReport::query()->create([
             'report_date' => Wib::now()->toDateString(),
@@ -712,7 +712,7 @@ class AgendaPagesTest extends TestCase
             'location' => 'Lobi',
             'task' => 'Perbaikan lampu',
             'status' => 'pending',
-            'report_type' => 'complaint',
+            'report_type' => 'task',
             'users_id' => $this->user->getKey(),
         ]);
 
@@ -745,9 +745,8 @@ class AgendaPagesTest extends TestCase
             ->first();
 
         $this->assertNotNull($reportAgenda);
-        $this->assertSame('Pengaduan Fasilitas: Perbaikan lampu', $reportAgenda->title);
-        $this->assertNotNull($atkAgenda);
-        $this->assertStringContainsString('Kertas HVS', $atkAgenda->title);
+        $this->assertSame('Facility Care: Perbaikan lampu', $reportAgenda->title);
+        $this->assertNull($atkAgenda);
     }
 
     public function test_agenda_scopes_separate_today_upcoming_and_overdue_items(): void

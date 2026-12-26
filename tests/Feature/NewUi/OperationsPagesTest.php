@@ -335,12 +335,16 @@ class OperationsPagesTest extends TestCase
             'users_id' => $this->user->id,
         ]);
 
-        Livewire::test(AtkRestockIndex::class)
+        $html = Livewire::test(AtkRestockIndex::class)
             ->call('openReport')
             ->set('reportFrom', now()->toDateString())
             ->set('reportTo', now()->toDateString())
-            ->assertSee('Pengambil Baru')
-            ->assertDontSee('Pengambil Lama');
+            ->html();
+
+        $reportHtml = substr($html, (int) strpos($html, 'Laporan Pengambilan ATK'));
+
+        $this->assertStringContainsString('Pengambil Baru', $reportHtml);
+        $this->assertStringNotContainsString('Pengambil Lama', $reportHtml);
     }
 
     public function test_facility_complaint_is_created_and_appears_in_facility_care_list(): void
@@ -767,7 +771,14 @@ class OperationsPagesTest extends TestCase
             'purpose' => 'Kebutuhan rapat koordinasi',
         ]);
 
+        $this->assertDatabaseMissing('agendas', [
+            'related_type' => AtkStockMovement::class,
+        ]);
+
         Livewire::test(AtkRestockIndex::class)
+            ->assertSee('Riwayat Pengambilan')
+            ->assertSee('Siti Aminah')
+            ->assertSee('Kebutuhan rapat koordinasi')
             ->call('openUsage')
             ->set('scanCode', 'ATK-00001')
             ->call('addScan')

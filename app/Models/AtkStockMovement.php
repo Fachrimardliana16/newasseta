@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\CreatesAgenda;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AtkStockMovement extends Model
 {
-    use CreatesAgenda, HasFactory, HasUuids, SoftDeletes;
+    use HasFactory, HasUuids, SoftDeletes;
 
     public const SOURCE_APP = 'app';
 
@@ -56,10 +55,5 @@ class AtkStockMovement extends Model
     public function lot(): HasOne
     {
         return $this->hasOne(AtkStockLot::class, 'atk_stock_movement_id');
-    }
-
-    public function shouldAutoCreateAgenda(): bool
-    {
-        return $this->source !== self::SOURCE_INTERNAL_FORM;
     }
 }
