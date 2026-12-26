@@ -162,6 +162,21 @@ class AssetPagesTest extends TestCase
             ->assertSeeHtml('animate-pulse');
     }
 
+    public function test_asset_thumbnail_shows_loading_indicator_until_image_loads(): void
+    {
+        $this->laptop->update(['img' => 'asset-photos/demo.webp']);
+
+        $html = view('components.asset-thumbnail', [
+            'asset' => $this->laptop->fresh(),
+            'size' => 'sm',
+        ])->render();
+
+        $this->assertStringContainsString('animate-spin', $html);
+        $this->assertStringContainsString('x-on:load="loaded = true; failed = false"', $html);
+        $this->assertStringContainsString('x-on:error="failed = true"', $html);
+        $this->assertStringContainsString("x-bind:class=\"{ 'opacity-100': loaded, 'opacity-0': ! loaded }\"", $html);
+    }
+
     public function test_the_asset_list_can_be_searched(): void
     {
         $this->actingAs($this->user);

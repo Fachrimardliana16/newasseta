@@ -318,13 +318,7 @@
             <article wire:key="asset-mobile-{{ $asset->id }}" class="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex min-w-0 items-start gap-3">
                     <input type="checkbox" value="{{ $asset->id }}" wire:model.live="selected" aria-label="Pilih aset {{ $asset->name }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
-                    @if ($asset->photoUrl())
-                        <img src="{{ $asset->photoUrl() }}" alt="{{ $asset->name }}" loading="lazy" class="h-11 w-11 shrink-0 rounded-xl border border-slate-200 bg-slate-50 object-cover">
-                    @else
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100">
-                            <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
-                        </span>
-                    @endif
+                    <x-asset-thumbnail :asset="$asset" size="md" />
                     <div class="min-w-0 flex-1">
                         <a href="{{ route('app.assets.show', $asset) }}" wire:navigate.hover title="{{ $asset->name }}" class="line-clamp-2 block break-words text-sm font-semibold leading-5 text-slate-900">{{ $asset->name }}</a>
                         <p class="mt-0.5 max-w-full truncate text-xs text-slate-500">{{ $asset->assets_number }}@if ($asset->brand) · {{ $asset->brand }} @endif</p>
@@ -498,13 +492,7 @@
                             </td>
                             <td class="px-3 py-3 align-middle">
                                 <div class="flex min-w-0 items-center gap-3">
-                                    @if ($asset->photoUrl())
-                                        <img src="{{ $asset->photoUrl() }}" alt="{{ $asset->name }}" loading="lazy" class="h-10 w-10 shrink-0 rounded-lg border border-slate-200 bg-slate-50 object-cover">
-                                    @else
-                                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100">
-                                            <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
-                                        </span>
-                                    @endif
+                                    <x-asset-thumbnail :asset="$asset" size="sm" />
                                     <div class="min-w-0">
                                         <a href="{{ route('app.assets.show', $asset) }}" wire:navigate.hover title="{{ $asset->name }}" class="block truncate text-[13px] font-semibold leading-5 text-slate-900 transition group-hover:text-blue-700">{{ $asset->name }}</a>
                                         <p class="truncate text-xs leading-4 text-slate-500" title="{{ $asset->assets_number }}@if ($asset->brand) · {{ $asset->brand }} @endif">{{ $asset->assets_number }}@if ($asset->brand) · {{ $asset->brand }} @endif</p>
