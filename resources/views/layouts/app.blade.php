@@ -458,6 +458,10 @@
                                     <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     Log Aktivitas
                                 </a>
+                                <button type="button" onclick="window.AssetaPwa && window.AssetaPwa.showInstall()" class="flex w-full items-center gap-2 border-b border-slate-100 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+                                    <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M9 8.25H7.5A2.25 2.25 0 005.25 10.5v9A2.25 2.25 0 007.5 21.75h9A2.25 2.25 0 0018.75 19.5v-9A2.25 2.25 0 0016.5 8.25H15m-6 0V6.75A2.25 2.25 0 0111.25 4.5h1.5A2.25 2.25 0 0115 6.75v1.5m-6 0h6M12 12v5.25m0-5.25l-2.25 2.25M12 12l2.25 2.25"/></svg>
+                                    Pasang Aplikasi
+                                </button>
                                 <a href="{{ route('app.profile') }}" wire:navigate class="flex items-center gap-2 border-b border-slate-100 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
                                     <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
                                     Ubah Profil
@@ -482,22 +486,7 @@
             <livewire:notifications.notification-strip />
 
             <main id="main-content" class="relative mx-auto w-full max-w-[1600px] bg-white px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-6">
-                {{-- Inline install prompt: pushes content instead of covering cards/actions. --}}
-                <div id="pwa-install-banner" class="mb-4 hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-3 shadow-sm sm:p-4" role="status" aria-live="polite">
-                    <div class="flex flex-wrap items-center gap-3">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-700 to-blue-950 text-sm font-bold text-white">A</span>
-                        <div class="min-w-[10rem] flex-1">
-                            <p class="text-sm font-semibold text-slate-900">Pasang Asseta</p>
-                            <p class="mt-0.5 text-xs text-slate-600">Buka lebih cepat dari layar utama seperti aplikasi.</p>
-                        </div>
-                        <div class="flex shrink-0 items-center gap-1.5">
-                            <button type="button" id="pwa-install-button" class="rounded-xl bg-blue-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-800">Pasang</button>
-                            <button type="button" id="pwa-install-dismiss" class="rounded-lg p-2 text-slate-500 transition hover:bg-white hover:text-slate-700" aria-label="Tutup promosi pasang aplikasi">
-                                <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                @include('partials.pwa-install-banner')
 
                 {{ $slot }}
 
@@ -634,6 +623,13 @@
                 </button>
             </div>
 
+            <div class="border-b border-slate-100 px-4 py-3">
+                <button type="button" @click="menuOpen = false; $nextTick(() => window.AssetaPwa && window.AssetaPwa.showInstall())" class="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
+                    <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 8.25H7.5A2.25 2.25 0 005.25 10.5v9A2.25 2.25 0 007.5 21.75h9A2.25 2.25 0 0018.75 19.5v-9A2.25 2.25 0 0016.5 8.25H15m-6 0V6.75A2.25 2.25 0 0111.25 4.5h1.5A2.25 2.25 0 0115 6.75v1.5m-6 0h6M12 12v5.25m0-5.25l-2.25 2.25M12 12l2.25 2.25"/></svg>
+                    Pasang Aplikasi
+                </button>
+            </div>
+
             <nav class="flex-1 overflow-y-auto px-4 py-4" aria-label="Semua menu">
                 @foreach ($navGroups as $group)
                     @php
@@ -677,43 +673,7 @@
     </div>
     </div>
 
-    <script>
-        (function () {
-            var banner = document.getElementById('pwa-install-banner');
-            var deferredPrompt = null;
 
-            if (!banner) return;
-
-            try {
-                if (localStorage.getItem('asseta-install-dismissed') === '1') return;
-            } catch (e) {}
-
-            if (window.matchMedia('(display-mode: standalone)').matches) return;
-
-            window.addEventListener('beforeinstallprompt', function (event) {
-                event.preventDefault();
-                deferredPrompt = event;
-                banner.classList.remove('hidden');
-            });
-
-            document.getElementById('pwa-install-button')?.addEventListener('click', async function () {
-                if (!deferredPrompt) return;
-                deferredPrompt.prompt();
-                await deferredPrompt.userChoice;
-                deferredPrompt = null;
-                banner.classList.add('hidden');
-            });
-
-            document.getElementById('pwa-install-dismiss')?.addEventListener('click', function () {
-                banner.classList.add('hidden');
-                try { localStorage.setItem('asseta-install-dismissed', '1'); } catch (e) {}
-            });
-
-            window.addEventListener('appinstalled', function () {
-                banner.classList.add('hidden');
-            });
-        })();
-    </script>
 
     @if (request()->routeIs('app.assets.map', 'app.assets.create', 'app.assets.edit'))
         @include('partials.leaflet-map-scripts')

@@ -626,7 +626,7 @@
                     </div>
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">8.4 Pemasangan Aplikasi (PWA)</h3>
-                        <p class="mt-1">Saat membuka aplikasi di browser yang mendukung, muncul ajakan <strong>Pasang Asseta</strong>. Setelah dipasang, aplikasi dapat dibuka dari layar utama seperti aplikasi biasa. Halaman offline sederhana tersedia bila koneksi terputus.</p>
+                        <p class="mt-1">Saat membuka aplikasi di browser yang mendukung, muncul ajakan <strong>Pasang Asseta</strong>. Di iPhone/iPad, buka lewat <strong>Safari</strong>, ketuk tombol <strong>Bagikan</strong>, pilih <strong>Tambahkan ke Layar Utama</strong>, lalu ketuk <strong>Tambah</strong>. Setelah dipasang, aplikasi dapat dibuka dari layar utama seperti aplikasi biasa. Halaman offline sederhana tersedia bila koneksi terputus.</p>
                     </div>
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">8.5 Catatan</h3>
