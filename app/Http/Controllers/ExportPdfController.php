@@ -11,6 +11,7 @@ use App\Models\AssetPurchase;
 use App\Models\AssetRequestItem;
 use App\Models\AssetTax;
 use App\Models\MasterTaxType;
+use App\Support\PdfMerger;
 use App\Support\Wib;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as PdfDocument;
@@ -477,6 +478,8 @@ class ExportPdfController extends Controller
         }
     }
 
+    private const BULK_PROFILE_LIMIT = 200;
+
     public function assetProfileBulk(Request $request)
     {
         abort_unless($request->user()?->can('view_asset'), 403);
@@ -489,7 +492,6 @@ class ExportPdfController extends Controller
                 ->map(fn ($id): string => trim((string) $id))
                 ->filter()
                 ->unique()
-                ->take(100)
                 ->values()
                 ->all();
 
@@ -497,19 +499,15 @@ class ExportPdfController extends Controller
                 return redirect()->back()->with('error', 'Tidak ada asset yang dipilih');
             }
 
-            $assets = Asset::query()
-                ->with(['categoryAsset.fields', 'assetsStatus', 'conditionAsset', 'AssetTransactionStatus'])
-                ->whereIn('id', $ids)
-                ->get()
-                ->sortBy(fn ($asset) => array_search((string) $asset->getKey(), $ids, true))
-                ->values();
-
-            if ($assets->isEmpty()) {
-                return redirect()->back()->with('error', 'Asset tidak ditemukan');
+            if (count($ids) > self::BULK_PROFILE_LIMIT) {
+                return response(
+                    'Maksimal '.self::BULK_PROFILE_LIMIT.' aset untuk sekali cetak profil. Silakan pilih lebih sedikit aset.',
+                    422,
+                )->header('Content-Type', 'text/plain; charset=UTF-8');
             }
 
             if (function_exists('set_time_limit')) {
-                @set_time_limit(180);
+                @set_time_limit(300);
             }
 
             $memoryLimit = ini_get('memory_limit');
@@ -528,32 +526,56 @@ class ExportPdfController extends Controller
             }
 
             $selectedSections = explode(',', (string) $request->get('sections', 'asset_info'));
-            $style = '';
-            $bodies = [];
+            $documentPaths = [];
+            $rendered = 0;
 
-            foreach ($assets as $asset) {
-                $html = view('exports.asset-profile', [
-                    'asset' => $asset,
-                    'selectedSections' => $selectedSections,
-                    'qrCode' => null,
-                ])->render();
+            try {
+                // Render one small PDF per asset into temp files and merge them
+                // afterwards so large bulk prints stay well below PHP's limits.
+                foreach ($ids as $id) {
+                    $asset = Asset::query()
+                        ->with(['categoryAsset.fields', 'assetsStatus', 'conditionAsset', 'AssetTransactionStatus'])
+                        ->find($id);
 
-                if ($style === '' && preg_match('/<style>(.*?)<\/style>/s', $html, $match)) {
-                    $style = $match[1];
+                    if ($asset === null) {
+                        continue;
+                    }
+
+                    $html = view('exports.asset-profile', [
+                        'asset' => $asset,
+                        'selectedSections' => $selectedSections,
+                        'qrCode' => null,
+                    ])->render();
+
+                    $documentPath = tempnam(sys_get_temp_dir(), 'profile_');
+
+                    if ($documentPath === false) {
+                        throw new \RuntimeException('Gagal membuat berkas sementara PDF.');
+                    }
+
+                    $documentPaths[] = $documentPath;
+                    file_put_contents($documentPath, $this->renderProfilePdf($html, 1)->output());
+                    $rendered++;
                 }
 
-                if (preg_match('/<body>(.*?)<\/body>/s', $html, $match)) {
-                    $bodies[] = $match[1];
+                if ($rendered === 0) {
+                    return redirect()->back()->with('error', 'Asset tidak ditemukan');
+                }
+
+                $merged = PdfMerger::mergeFiles($documentPaths);
+            } finally {
+                foreach ($documentPaths as $documentPath) {
+                    @unlink($documentPath);
                 }
             }
 
-            $combined = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>'.$style.'</style></head><body>'
-                .implode('<div style="page-break-after: always;"></div>', $bodies)
-                .'</body></html>';
+            $filename = 'profil-aset-terpilih-'.date('Y-m-d').'.pdf';
 
-            $pdf = $this->renderProfilePdf($combined, $assets->count());
-
-            return $pdf->download('profil-aset-terpilih-'.date('Y-m-d').'.pdf');
+            return response($merged, 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+                'Content-Length' => (string) strlen($merged),
+            ]);
         } catch (\Throwable $e) {
             \Log::error('Export Asset Profile Bulk PDF Error: '.$e->getMessage(), [
                 'exception' => $e,

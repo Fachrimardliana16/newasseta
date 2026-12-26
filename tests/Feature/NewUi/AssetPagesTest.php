@@ -445,6 +445,20 @@ class AssetPagesTest extends TestCase
         $this->assertStringStartsWith('%PDF', $response->getContent());
     }
 
+    public function test_bulk_asset_profile_pdf_accepts_post_form_payload(): void
+    {
+        $response = $this->actingAs($this->user)->post(route('export.asset-profile-bulk'), [
+            'ids' => $this->laptop->id.','.$this->printer->id,
+        ]);
+
+        $response->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+
+        $content = $response->getContent();
+        $this->assertStringStartsWith('%PDF', $content);
+        $this->assertSame(2, preg_match_all('/\/Type\s*\/Page\b/', $content));
+    }
+
     public function test_the_asset_detail_page_renders(): void
     {
         $this->actingAs($this->user)

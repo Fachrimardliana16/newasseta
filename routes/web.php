@@ -185,7 +185,7 @@ Route::middleware(['auth'])->group(function () {
         ->name('asset.print-barcode');
 
     // Print barcode massal
-    Route::get('/asset/print-barcode-bulk', [AssetBarcodeController::class, 'printBarcodeBulk'])
+    Route::match(['get', 'post'], '/asset/print-barcode-bulk', [AssetBarcodeController::class, 'printBarcodeBulk'])
         ->name('asset.print-barcode-bulk');
 
     // Print Purchase Invoice
@@ -225,7 +225,7 @@ Route::middleware(['auth'])->group(function () {
         ->name('export.asset-tax');
     Route::get('/export/asset-profile/{id}', [ExportPdfController::class, 'assetProfile'])
         ->name('export.asset-profile');
-    Route::get('/export/asset-profile-bulk', [ExportPdfController::class, 'assetProfileBulk'])
+    Route::match(['get', 'post'], '/export/asset-profile-bulk', [ExportPdfController::class, 'assetProfileBulk'])
         ->name('export.asset-profile-bulk');
 
     Route::get('/export/activity-log', [ExportPdfController::class, 'activityLog'])
