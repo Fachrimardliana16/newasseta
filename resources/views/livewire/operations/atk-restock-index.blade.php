@@ -278,31 +278,33 @@
                         </section>
 
                         <section class="min-w-0 space-y-3">
-                            <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3">
-                                <form wire:submit="addScan" class="flex items-center gap-2">
-                                    <input x-ref="scanInput" id="usage-scan" type="text" wire:model="scanCode" inputmode="text" autocomplete="off" placeholder="Scan / ketik barcode, lalu Enter…" aria-label="Scan barcode barang" class="block h-9 min-w-0 flex-1 rounded-lg border border-emerald-300 bg-white px-3 text-sm shadow-sm outline-none placeholder:text-slate-500 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20">
-                                    <button type="submit" wire:loading.attr="disabled" wire:target="addScan" class="inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60">
-                                        <svg aria-hidden="true" focusable="false" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                                        Tambah
-                                    </button>
-                                </form>
+                            <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-2">
+                                <div class="grid gap-1.5 sm:grid-cols-2">
+                                    <form wire:submit="addScan" class="flex min-w-0 items-center gap-1.5">
+                                        <input x-ref="scanInput" id="usage-scan" type="text" wire:model="scanCode" inputmode="text" autocomplete="off" placeholder="Scan barcode…" aria-label="Scan barcode barang" class="block h-9 min-w-0 flex-1 rounded-lg border border-emerald-300 bg-white px-2.5 text-sm shadow-sm outline-none placeholder:text-slate-500 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20">
+                                        <button type="submit" wire:loading.attr="disabled" wire:target="addScan" title="Tambah dari barcode" aria-label="Tambah dari barcode" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60">
+                                            <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                        </button>
+                                    </form>
+                                    <div class="flex min-w-0 items-center gap-1.5">
+                                        <select id="usage-manual-item" wire:model="manualItemId" aria-label="Pilih barang manual" class="block h-9 min-w-0 flex-1 rounded-lg border border-emerald-300 bg-white px-2 text-xs shadow-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20">
+                                            <option value="">Pilih manual…</option>
+                                            @foreach ($itemOptions as $option)
+                                                @php $isOutOption = (int) $option->stock <= 0; $isLowOption = ! $isOutOption && $option->isLowStock($lowStockThreshold); @endphp
+                                                <option value="{{ $option->id }}" @disabled($isOutOption)>{{ $option->barcode ? '['.$option->barcode.'] ' : '' }}{{ $option->name }} — {{ $isOutOption ? 'STOK HABIS' : number_format($option->stock, 0, ',', '.').' '.$option->unit.($isLowOption ? ' (menipis)' : '') }}</option>
+                                            @endforeach
+                                        </select>
+                                        <button type="button" wire:click="addManualItem" title="Tambah barang pilihan" aria-label="Tambah barang pilihan" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-300 bg-white text-emerald-800 transition hover:bg-emerald-50">
+                                            <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
                                 @error('scanCode')
-                                    <p class="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-rose-600">
+                                    <p class="mt-1 flex items-start gap-1 text-xs font-medium text-rose-600">
                                         <svg aria-hidden="true" focusable="false" class="mt-0.5 h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
                                         <span>{{ $message }}</span>
                                     </p>
                                 @enderror
-
-                                <div class="mt-2 flex items-center gap-2 border-t border-emerald-200/70 pt-2">
-                                    <select id="usage-manual-item" wire:model="manualItemId" aria-label="Pilih barang manual" class="block h-9 min-w-0 flex-1 rounded-lg border border-emerald-200 bg-white px-2.5 text-xs shadow-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20">
-                                        <option value="">Atau pilih barang manual…</option>
-                                        @foreach ($itemOptions as $option)
-                                            @php $isOutOption = (int) $option->stock <= 0; $isLowOption = ! $isOutOption && $option->isLowStock($lowStockThreshold); @endphp
-                                            <option value="{{ $option->id }}" @disabled($isOutOption)>{{ $option->barcode ? '['.$option->barcode.'] ' : '' }}{{ $option->name }} — {{ $isOutOption ? 'STOK HABIS' : 'stok '.number_format($option->stock, 0, ',', '.').' '.$option->unit.($isLowOption ? ' (menipis)' : '') }}</option>
-                                        @endforeach
-                                    </select>
-                                    <button type="button" wire:click="addManualItem" class="h-9 shrink-0 rounded-lg border border-emerald-300 bg-white px-3 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-50">Pilih</button>
-                                </div>
                             </div>
 
                             @php

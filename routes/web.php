@@ -7,6 +7,7 @@ use App\Http\Controllers\AssetInventoryReportController;
 use App\Http\Controllers\AssetPhotoController;
 use App\Http\Controllers\AssetPurchasePhotoController;
 use App\Http\Controllers\AssetRequestDocumentController;
+use App\Http\Controllers\AtkBarcodeController;
 use App\Http\Controllers\AtkUsagePhotoController;
 use App\Http\Controllers\ObReportPhotoController;
 use App\Http\Controllers\ExportPdfController;
@@ -302,6 +303,7 @@ Route::prefix('app')->name('app.')->group(function () {
         Route::get('ob-reports/{report}/photo', ObReportPhotoController::class)->middleware('can:view_any_facility_care')->name('ob-reports.photo');
         Route::get('facility-complaints', FacilityComplaintIndex::class)->middleware('can:view_any_facility_care')->name('facility-complaints');
         Route::get('atk', AtkItemsIndex::class)->middleware('can:view_any_atk')->name('atk');
+        Route::match(['get', 'post'], 'atk/qr-bulk', AtkBarcodeController::class)->middleware('can:view_any_atk')->name('atk.qr-bulk');
         Route::get('atk/stock', AtkRestockIndex::class)->middleware('can:view_any_atk')->name('atk.stock');
         Route::redirect('atk/restock', '/app/atk/stock')->middleware('can:view_any_atk')->name('atk.restock.legacy');
         Route::get('atk/usage/{movement}/photo', AtkUsagePhotoController::class)->middleware('can:view_any_atk')->name('atk.usage-photo');

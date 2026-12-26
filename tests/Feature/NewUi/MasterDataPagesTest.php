@@ -4,6 +4,7 @@ namespace Tests\Feature\NewUi;
 
 use App\Livewire\MasterData\MasterCategoriesIndex;
 use App\Livewire\MasterData\MasterConditionsIndex;
+use App\Livewire\MasterData\MasterLocationsIndex;
 use App\Livewire\MasterData\MasterStatusesIndex;
 use App\Livewire\MasterData\MasterTaxTypesIndex;
 use App\Models\MasterAssetsCategory;
@@ -78,6 +79,37 @@ class MasterDataPagesTest extends TestCase
             ->assertOk()
             ->assertSee('Cetak Inventaris')
             ->assertSee('assets/inventory');
+    }
+
+    public function test_edit_modal_is_not_hidden_behind_responsive_table_wrapper(): void
+    {
+        $location = MasterAssetsLocation::create([
+            'kode' => 'MOD1',
+            'name' => 'Lokasi Modal',
+            'users_id' => $this->user->id,
+        ]);
+
+        $html = Livewire::actingAs($this->user)
+            ->test(MasterLocationsIndex::class)
+            ->call('openEdit', $location->id)
+            ->assertSet('showModal', true)
+            ->html();
+
+        $dom = new \DOMDocument();
+        @$dom->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+        $xpath = new \DOMXPath($dom);
+        $modals = $xpath->query('//div[contains(@class, "fixed inset-0 z-50")]');
+
+        $this->assertGreaterThan(0, $modals->length);
+
+        foreach ($modals as $modal) {
+            $ancestor = $modal->parentNode;
+
+            while ($ancestor instanceof \DOMElement) {
+                $this->assertStringNotContainsString('2xl:block', $ancestor->getAttribute('class'));
+                $ancestor = $ancestor->parentNode;
+            }
+        }
     }
 
     public function test_a_category_can_be_created_edited_and_deleted(): void

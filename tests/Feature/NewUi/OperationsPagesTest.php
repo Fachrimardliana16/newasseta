@@ -492,6 +492,31 @@ class OperationsPagesTest extends TestCase
             ->assertSee('Stok habis: Map Arsip tidak dapat diambil.');
     }
 
+    public function test_atk_qr_labels_can_be_printed_for_selected_items(): void
+    {
+        $item = AtkItem::query()->create([
+            'name' => 'Kertas HVS A4 70gsm',
+            'barcode' => 'ATK-00001',
+            'category' => 'Kertas',
+            'unit' => 'rim',
+            'stock' => 25,
+            'min_stock' => 5,
+            'price' => 55000,
+            'users_id' => $this->user->id,
+        ]);
+
+        $this->get(route('app.atk.qr-bulk', ['ids' => $item->id]))
+            ->assertOk()
+            ->assertSee('Cetak QR Label ATK')
+            ->assertSee('Kertas HVS A4 70gsm')
+            ->assertSee('ATK-00001')
+            ->assertSee('data:image/png;base64,', false);
+
+        $this->post(route('app.atk.qr-bulk'), ['ids' => $item->id])
+            ->assertOk()
+            ->assertSee('ATK-00001');
+    }
+
     public function test_atk_item_barcode_is_auto_generated_and_unique(): void
     {
         Livewire::test(AtkItemsIndex::class)

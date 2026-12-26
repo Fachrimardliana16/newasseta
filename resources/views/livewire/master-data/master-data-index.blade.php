@@ -240,7 +240,10 @@
                     @endforelse
                 </tbody>
             </table>
-        <x-table-pagination :paginator="$records" />
+        </div>
+        @if ($records->hasPages())
+            <x-table-pagination :paginator="$records" />
+        @endif
     </div>
 
     @if ($showModal)
