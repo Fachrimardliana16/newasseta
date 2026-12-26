@@ -1,6 +1,25 @@
-<div x-data="{ filtersOpen: false }" class="w-full min-w-0 space-y-5">
+<div
+    x-data="{
+        filtersOpen: false,
+        printing: null,
+        printingTimer: null,
+        startPrint(label) {
+            this.printing = label;
+            clearTimeout(this.printingTimer);
+            this.printingTimer = setTimeout(() => (this.printing = null), 180000);
+        },
+        stopPrint() {
+            clearTimeout(this.printingTimer);
+            this.printing = null;
+        },
+    }"
+    x-on:focus.window="stopPrint()"
+    class="w-full min-w-0 space-y-5"
+>
     @php
         $activeFilters = collect([$q, $category, $condition, $status, $holding, $location, $subLocation])->filter(fn ($value) => trim((string) $value) !== '')->count();
+        $listLoadingTarget = 'q,category,condition,status,holding,location,subLocation,perPage,sortBy,resetFilters,gotoPage,nextPage,previousPage,confirmDelete,confirmBulkDelete,toggleSelectPage';
+        $statsLoadingTarget = 'q,category,condition,status,holding,location,subLocation,resetFilters';
         $subLocationOptions = $subLocations
             ->when($location !== '', fn ($collection) => $collection->where('location_id', $location))
             ->pluck('name', 'id')
@@ -63,7 +82,20 @@
         <p class="-mt-1 text-xs text-slate-500">Ringkasan dan daftar mengikuti {{ $activeFilters }} filter aktif.</p>
     @endif
 
-    <div class="grid w-full min-w-0 grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+    <div wire:loading.delay.grid wire:target="{{ $statsLoadingTarget }}" class="hidden w-full min-w-0 grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+        @for ($i = 0; $i < 4; $i++)
+            <div class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+                <div class="flex items-center justify-between gap-1">
+                    <x-skeleton class="h-3 w-24" />
+                    <x-skeleton class="hidden h-8 w-8 shrink-0 rounded-lg sm:block" />
+                </div>
+                <x-skeleton class="mt-2 h-6 w-20 sm:h-7 sm:w-28" />
+                <x-skeleton class="mt-1.5 h-3 w-24 sm:w-32" />
+            </div>
+        @endfor
+    </div>
+
+    <div wire:loading.remove.delay.grid wire:target="{{ $statsLoadingTarget }}" class="grid w-full min-w-0 grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         <div class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
             <div class="flex items-center justify-between gap-1">
                 <p class="min-w-0 break-words text-xs font-medium uppercase tracking-wide text-slate-500 sm:text-xs">Total Aset</p>
@@ -196,13 +228,13 @@
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" wire:click="clearSelection" class="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800 transition hover:bg-blue-50">Batal pilih</button>
                 @can('view_asset')
-                    <a href="{{ route('asset.print-barcode-bulk', ['ids' => implode(',', $selected)]) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-800">
+                    <a href="{{ route('asset.print-barcode-bulk', ['ids' => implode(',', $selected)]) }}" target="_blank" rel="noopener" x-on:click="startPrint('Menyiapkan label {{ count($selected) }} aset…')" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-800">
                         <svg aria-hidden="true" focusable="false" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5z"/></svg>
                         Cetak Label ({{ count($selected) }})
                     </a>
                 @endcan
                 @can('view_asset')
-                    <a href="{{ route('export.asset-profile-bulk', ['ids' => implode(',', $selected)]) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-blue-900/20 bg-white px-3 py-1.5 text-xs font-semibold text-blue-900 transition hover:bg-blue-50">
+                    <a href="{{ route('export.asset-profile-bulk', ['ids' => implode(',', $selected)]) }}" target="_blank" rel="noopener" x-on:click="startPrint('Menyiapkan PDF profil {{ count($selected) }} aset…')" class="inline-flex items-center gap-1.5 rounded-xl border border-blue-900/20 bg-white px-3 py-1.5 text-xs font-semibold text-blue-900 transition hover:bg-blue-50">
                         Cetak Profil ({{ count($selected) }})
                     </a>
                 @endcan
@@ -214,7 +246,35 @@
     @endif
 
     {{-- Mobile cards --}}
-    <div class="grid gap-3 md:grid-cols-2 2xl:hidden">
+    <div class="2xl:hidden">
+        <div wire:loading.delay.grid wire:target="{{ $listLoadingTarget }}" class="hidden gap-3 md:grid-cols-2">
+            @for ($i = 0; $i < 4; $i++)
+                <div class="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <div class="flex min-w-0 items-start gap-3">
+                        <x-skeleton class="h-11 w-11 shrink-0 rounded-xl" />
+                        <div class="min-w-0 flex-1 space-y-1.5">
+                            <x-skeleton class="h-4 w-3/4" />
+                            <x-skeleton class="h-3 w-1/2" />
+                            <div class="flex gap-1.5 pt-1">
+                                <x-skeleton class="h-4 w-16 rounded-full" />
+                                <x-skeleton class="h-4 w-14 rounded-full" />
+                            </div>
+                        </div>
+                        <x-skeleton class="h-4 w-14 shrink-0" />
+                    </div>
+                    <div class="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3">
+                        @for ($j = 0; $j < 4; $j++)
+                            <div class="space-y-1">
+                                <x-skeleton class="h-2.5 w-16" />
+                                <x-skeleton class="h-3 w-24" />
+                            </div>
+                        @endfor
+                    </div>
+                </div>
+            @endfor
+        </div>
+
+        <div wire:loading.remove.delay.grid wire:target="{{ $listLoadingTarget }}" class="grid gap-3 md:grid-cols-2">
         @forelse ($assets as $asset)
             @php
                 $mutation = $asset->latestMutation;
@@ -302,9 +362,36 @@
                 <x-table-pagination :paginator="$assets" />
             </div>
         @endif
+        </div>
     </div>
 
-    <div class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm 2xl:block">
+    <div class="hidden 2xl:block">
+        <div wire:loading.delay.block wire:target="{{ $listLoadingTarget }}" class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+                <div class="space-y-1.5">
+                    <x-skeleton class="h-4 w-28" />
+                    <x-skeleton class="h-3 w-48" />
+                </div>
+                <x-skeleton class="h-6 w-16 rounded-full" />
+            </div>
+            <div class="divide-y divide-slate-100">
+                @for ($i = 0; $i < 8; $i++)
+                    <div class="flex items-center gap-3 px-4 py-3">
+                        <x-skeleton class="h-4 w-4 shrink-0 rounded" />
+                        <x-skeleton class="h-10 w-10 shrink-0 rounded-lg" />
+                        <div class="min-w-0 flex-1 space-y-1.5">
+                            <x-skeleton class="h-3.5 w-2/3" />
+                            <x-skeleton class="h-3 w-1/3" />
+                        </div>
+                        <x-skeleton class="hidden h-5 w-20 rounded-full lg:block" />
+                        <x-skeleton class="hidden h-5 w-24 rounded-full xl:block" />
+                        <x-skeleton class="h-4 w-16 shrink-0" />
+                    </div>
+                @endfor
+            </div>
+        </div>
+
+        <div wire:loading.remove.delay.block wire:target="{{ $listLoadingTarget }}" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
             <div>
                 <h2 class="text-sm font-semibold text-slate-900">Daftar Aset</h2>
@@ -470,8 +557,41 @@
             </table>
         </div>
         <x-table-pagination :paginator="$assets" />
+        </div>
     </div>
 
     @include('partials.confirm-delete-asset')
     @include('partials.confirm-bulk-delete-asset')
+
+    <div
+        x-cloak
+        x-show="printing"
+        x-transition.opacity
+        class="fixed inset-0 z-[70] flex items-center justify-center bg-white/80 p-4 backdrop-blur-sm"
+        role="status"
+        aria-live="polite"
+    >
+        <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
+            <div class="flex items-start gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-800">
+                    <svg class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.5" class="opacity-20"/>
+                        <path d="M21 12a9 9 0 00-9-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <div class="min-w-0">
+                    <p class="text-sm font-semibold leading-snug text-slate-900" x-text="printing"></p>
+                    <p class="mt-1 text-xs leading-relaxed text-slate-500">Dokumen dibuat di tab baru. Mohon tunggu sebentar, halaman ini akan kembali normal setelah selesai.</p>
+                </div>
+            </div>
+            <div class="mt-4 space-y-2">
+                <x-skeleton class="h-3 w-full" />
+                <x-skeleton class="h-3 w-5/6" />
+                <x-skeleton class="h-3 w-2/3" />
+            </div>
+            <div class="mt-4 flex justify-end">
+                <button type="button" x-on:click="stopPrint()" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50">Tutup</button>
+            </div>
+        </div>
+    </div>
 </div>

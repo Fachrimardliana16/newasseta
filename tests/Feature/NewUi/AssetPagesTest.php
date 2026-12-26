@@ -151,6 +151,17 @@ class AssetPagesTest extends TestCase
             ->assertSee('Laptop Uji');
     }
 
+    public function test_the_asset_list_renders_loading_skeletons(): void
+    {
+        $this->actingAs($this->user);
+
+        Livewire::test(AssetIndex::class)
+            ->assertSeeHtml('wire:loading.delay.grid')
+            ->assertSeeHtml('wire:loading.remove.delay.grid')
+            ->assertSeeHtml('wire:loading.delay.block')
+            ->assertSeeHtml('animate-pulse');
+    }
+
     public function test_the_asset_list_can_be_searched(): void
     {
         $this->actingAs($this->user);
