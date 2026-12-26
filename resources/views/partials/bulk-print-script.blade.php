@@ -11,6 +11,13 @@
             .replace(/\u2029/g, '\\u2029');
     }
 
+    function jsValue(value) {
+        return JSON.stringify(value)
+            .replace(/</g, '\\u003c')
+            .replace(/\u2028/g, '\\u2028')
+            .replace(/\u2029/g, '\\u2029');
+    }
+
     function htmlEscape(value) {
         return String(value).replace(/[&<>"']/g, function (character) {
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
@@ -87,12 +94,12 @@
             script = notifyScript() + ';'
                 + '(function(){'
                 + 'window.addEventListener("pagehide", notifyOpener);'
-                + 'var pairs=' + jsString(JSON.stringify(params)) + ';'
+                + 'var pairs=' + jsValue(params) + ';'
                 + 'var form=document.createElement("form");'
                 + 'form.method="POST";form.action=' + jsString(action) + ';form.style.display="none";'
                 + 'pairs.forEach(function(pair){var input=document.createElement("input");input.type="hidden";input.name=pair[0];input.value=pair[1];form.appendChild(input);});'
-                + 'document.body.appendChild(form);'
-                + 'form.submit();'
+                + 'var submitForm=function(){document.body.appendChild(form);form.submit();};'
+                + 'if(document.readyState==="complete"){submitForm();}else{window.addEventListener("DOMContentLoaded",submitForm,{once:true});}'
                 + '})();';
         } else {
             var bodyParts = [];
