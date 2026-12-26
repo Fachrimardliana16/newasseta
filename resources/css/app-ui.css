@@ -380,15 +380,10 @@ html[data-theme="dark"] .profile-avatar-ring { --tw-ring-color: #020617; }
 html[data-theme="dark"] .profile-status-dot { border-color: #020617; }
 
 #atk-pos-camera {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
     min-height: 0 !important;
-}
-
-#atk-pos-camera video {
-    display: block !important;
-    width: 100% !important;
-    max-height: 220px !important;
-    height: auto !important;
-    object-fit: cover;
 }
 
 #atk-pos-camera__dashboard {
