@@ -17,7 +17,7 @@
         });
     }
 
-    function loadingPage(title, script) {
+    function loadingPage(title, script, estimatedMs) {
         return '<!doctype html><html lang="id"><head><meta charset="utf-8">'
             + '<meta name="viewport" content="width=device-width, initial-scale=1">'
             + '<title>Menyiapkan dokumen…</title>'
@@ -25,27 +25,37 @@
             + '*{box-sizing:border-box}'
             + 'body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f8fafc;color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:24px}'
             + '.card{width:100%;max-width:400px;border:1px solid #e2e8f0;border-radius:20px;background:#fff;padding:28px 24px;text-align:center;box-shadow:0 20px 45px -20px rgba(15,23,42,.25)}'
-            + '.donut{width:56px;height:56px;margin:0 auto 18px;border-radius:9999px;border:5px solid #dbeafe;border-top-color:#1e3a8a;animation:spin .8s linear infinite}'
+            + '.donut-wrap{position:relative;width:56px;height:56px;margin:0 auto 18px}'
+            + '.donut{width:56px;height:56px;border-radius:9999px;border:5px solid #dbeafe;border-top-color:#1e3a8a;animation:spin .8s linear infinite}'
             + '@keyframes spin{to{transform:rotate(360deg)}}'
+            + '.percent{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#1e3a8a}'
+            + '.percent.done{color:#047857}'
             + 'h1{font-size:15px;font-weight:700;margin:0;line-height:1.4}'
             + 'p{margin:8px 0 0;font-size:12px;line-height:1.6;color:#64748b}'
             + '.error{color:#b91c1c}'
             + '.done{animation:none;border-color:#10b981;border-top-color:#10b981}'
             + 'button{margin-top:18px;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:12px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer}'
             + '</style></head><body><main class="card">'
-            + '<div id="donut" class="donut" role="status" aria-label="Memuat"></div>'
+            + '<div id="progress" class="donut-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progres render dokumen">'
+            + '<div id="donut" class="donut"></div>'
+            + '<span id="percent" class="percent">0%</span>'
+            + '</div>'
             + '<h1 id="title">' + htmlEscape(title) + '</h1>'
             + '<p id="hint">Dokumen sedang dirender. Mohon tunggu sebentar…</p>'
             + '<button id="close" type="button" onclick="window.close()">Tutup tab</button>'
             + '</main><script>'
             + 'var __startedAt=Date.now();'
+            + 'var __estimatedMs=' + Math.max(4000, estimatedMs) + ';'
             + 'setInterval(function(){'
             + 'var hint=document.getElementById("hint");'
-            + 'if(hint&&!hint.classList.contains("error")&&hint.dataset.done!=="1"){'
-            + 'var seconds=Math.floor((Date.now()-__startedAt)/1000);'
-            + 'if(seconds>=1){hint.textContent="Dokumen sedang dirender ("+seconds+" detik)…";}'
+            + 'var percent=document.getElementById("percent");'
+            + 'if(hint&&percent&&!hint.classList.contains("error")&&hint.dataset.done!=="1"){'
+            + 'var elapsed=Date.now()-__startedAt;'
+            + 'var pct=Math.min(94,Math.max(0,Math.round(95*(1-Math.exp(-elapsed/(__estimatedMs*0.55))))));'
+            + 'percent.textContent=pct+"%";'
+            + 'var progress=document.getElementById("progress");if(progress){progress.setAttribute("aria-valuenow",String(pct));}'
             + '}'
-            + '},1000);'
+            + '},250);'
             + '<\/script><script>' + script + '<\/script></body></html>';
     }
 
@@ -63,6 +73,8 @@
         var title = form.dataset.printLabel || 'Menyiapkan dokumen…';
         var action = form.getAttribute('action') || window.location.href;
         var filename = form.dataset.filename || 'dokumen.pdf';
+        var count = parseInt(form.dataset.printCount || '0', 10) || 0;
+        var estimatedMs = Math.max(4000, count * 180);
         var formData = new FormData(form);
         var script;
 
@@ -112,6 +124,8 @@
                 + 'var link=document.createElement("a");link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();'
                 + 'setTimeout(function(){URL.revokeObjectURL(url);},60000);'
                 + 'document.getElementById("donut").className="donut done";'
+                + 'var percent=document.getElementById("percent");if(percent){percent.textContent="100%";percent.className="percent done";}'
+                + 'var progress=document.getElementById("progress");if(progress){progress.setAttribute("aria-valuenow","100");}'
                 + 'document.getElementById("title").textContent="Dokumen siap diunduh";'
                 + 'var hint=document.getElementById("hint");hint.dataset.done="1";hint.textContent=filename+" sedang diunduh…";'
                 + 'notifyOpener();'
@@ -120,6 +134,7 @@
                 + '}).catch(function(error){'
                 + 'clearTimeoutGuard();'
                 + 'var donut=document.getElementById("donut");if(donut){donut.style.display="none";}'
+                + 'var percent=document.getElementById("percent");if(percent){percent.style.display="none";}'
                 + 'document.getElementById("title").textContent="Gagal membuat dokumen";'
                 + 'var message=(error&&error.name==="AbortError")?"Waktu tunggu habis (3 menit). Coba lagi atau pilih lebih sedikit aset.":((error&&error.message)?error.message:"Terjadi kesalahan.");'
                 + 'var hint=document.getElementById("hint");hint.textContent=message;hint.className="error";'
@@ -129,7 +144,7 @@
         }
 
         win.document.open();
-        win.document.write(loadingPage(title, script));
+        win.document.write(loadingPage(title, script, estimatedMs));
         win.document.close();
 
         return true;
