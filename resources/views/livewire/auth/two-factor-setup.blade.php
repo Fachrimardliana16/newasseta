@@ -42,7 +42,7 @@
                 </li>
                 <li>
                     <span class="font-semibold text-slate-900">3. Masukkan kode 6 digit</span>
-                    <span class="mt-0.5 block text-xs text-slate-500">Setelah menambahkan akun di aplikasi autentikator.</span>
+                    <span class="mt-0.5 block text-xs text-slate-500">Setelah menambahkan akun di aplikasi autentikator. Pastikan jam perangkat disetel otomatis.</span>
                 </li>
             </ol>
 

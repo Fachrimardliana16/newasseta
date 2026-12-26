@@ -528,10 +528,55 @@ class ExportPdfController extends Controller
             $selectedSections = explode(',', (string) $request->get('sections', 'asset_info'));
             $documentPaths = [];
             $rendered = 0;
+            $chunkSize = 10;
 
             try {
-                // Render one small PDF per asset into temp files and merge them
-                // afterwards so large bulk prints stay well below PHP's limits.
+                // Render in small chunks so Dompdf can share images/fonts across
+                // a few pages while memory stays well below PHP's limit.
+                $style = '';
+                $chunkHtmls = [];
+                $chunkBodies = [];
+
+                $flushChunk = function () use (&$style, &$chunkHtmls, &$chunkBodies, &$documentPaths): void {
+                    if ($chunkHtmls === []) {
+                        return;
+                    }
+
+                    $expectedPages = count($chunkHtmls);
+                    $combined = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>'.$style.'</style></head><body>'
+                        .implode('<div style="page-break-after: always;"></div>', $chunkBodies)
+                        .'</body></html>';
+
+                    $pdf = Pdf::loadHTML($combined)->setPaper('a4', 'portrait');
+                    $pdf->render();
+
+                    if ($pdf->getDomPDF()->getCanvas()->get_page_count() <= $expectedPages) {
+                        $documentPath = tempnam(sys_get_temp_dir(), 'profile_');
+
+                        if ($documentPath === false) {
+                            throw new \RuntimeException('Gagal membuat berkas sementara PDF.');
+                        }
+
+                        $documentPaths[] = $documentPath;
+                        file_put_contents($documentPath, $pdf->output());
+                    } else {
+                        // A long asset overflowed this chunk — fit each one separately.
+                        foreach ($chunkHtmls as $chunkHtml) {
+                            $documentPath = tempnam(sys_get_temp_dir(), 'profile_');
+
+                            if ($documentPath === false) {
+                                throw new \RuntimeException('Gagal membuat berkas sementara PDF.');
+                            }
+
+                            $documentPaths[] = $documentPath;
+                            file_put_contents($documentPath, $this->renderProfilePdf($chunkHtml, 1)->output());
+                        }
+                    }
+
+                    $chunkHtmls = [];
+                    $chunkBodies = [];
+                };
+
                 foreach ($ids as $id) {
                     $asset = Asset::query()
                         ->with(['categoryAsset.fields', 'assetsStatus', 'conditionAsset', 'AssetTransactionStatus'])
@@ -547,16 +592,24 @@ class ExportPdfController extends Controller
                         'qrCode' => null,
                     ])->render();
 
-                    $documentPath = tempnam(sys_get_temp_dir(), 'profile_');
-
-                    if ($documentPath === false) {
-                        throw new \RuntimeException('Gagal membuat berkas sementara PDF.');
+                    if ($style === '' && preg_match('/<style>(.*?)<\/style>/s', $html, $match)) {
+                        $style = $match[1];
                     }
 
-                    $documentPaths[] = $documentPath;
-                    file_put_contents($documentPath, $this->renderProfilePdf($html, 1)->output());
+                    if (! preg_match('/<body>(.*?)<\/body>/s', $html, $match)) {
+                        continue;
+                    }
+
+                    $chunkHtmls[] = $html;
+                    $chunkBodies[] = $match[1];
                     $rendered++;
+
+                    if (count($chunkHtmls) >= $chunkSize) {
+                        $flushChunk();
+                    }
                 }
+
+                $flushChunk();
 
                 if ($rendered === 0) {
                     return redirect()->back()->with('error', 'Asset tidak ditemukan');

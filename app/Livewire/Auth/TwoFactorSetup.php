@@ -75,7 +75,7 @@ class TwoFactorSetup extends Component
 
         if (! TwoFactorAuth::verify($this->secret, $this->code)) {
             throw ValidationException::withMessages([
-                'code' => 'Kode 2FA tidak valid. Pastikan jam perangkat sudah benar.',
+                'code' => 'Kode 2FA tidak valid. Pastikan tanggal & jam perangkat disetel otomatis, lalu masukkan kode terbaru.',
             ]);
         }
 

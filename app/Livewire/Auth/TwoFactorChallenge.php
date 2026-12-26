@@ -82,7 +82,7 @@ class TwoFactorChallenge extends Component
             $user->forceFill(['two_factor_recovery_codes' => array_values($codes)])->save();
         } elseif (! TwoFactorAuth::verify((string) $user->two_factor_secret, $this->code)) {
             throw ValidationException::withMessages([
-                'code' => 'Kode 2FA tidak valid. Pastikan jam perangkat sudah benar.',
+                'code' => 'Kode 2FA tidak valid. Pastikan tanggal & jam perangkat disetel otomatis, lalu masukkan kode terbaru.',
             ]);
         }
 

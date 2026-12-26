@@ -107,6 +107,15 @@ class TwoFactorAuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_totp_accepts_small_clock_drift(): void
+    {
+        $secret = TwoFactorAuth::generateSecret();
+
+        $this->assertTrue(TwoFactorAuth::verify($secret, TwoFactorAuth::codeAt($secret, time() - 60)));
+        $this->assertTrue(TwoFactorAuth::verify($secret, TwoFactorAuth::codeAt($secret, time() + 60)));
+        $this->assertFalse(TwoFactorAuth::verify($secret, TwoFactorAuth::codeAt($secret, time() - 180)));
+    }
+
     public function test_recovery_code_can_be_used_once(): void
     {
         $admin = $this->admin();

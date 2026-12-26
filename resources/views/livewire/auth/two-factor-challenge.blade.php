@@ -33,6 +33,11 @@
                     placeholder="{{ $recoveryMode ? 'Kode pemulihan' : '000000' }}"
                 >
                 @error('code') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                @if (! $recoveryMode)
+                    <p class="mt-2 text-[11px] leading-relaxed text-slate-500">
+                        Kode berlaku sekitar 30–90 detik dan mengikuti jam server (sekarang {{ \App\Support\Wib::now()->format('H:i:s') }} WIB). Pastikan tanggal &amp; jam di perangkat Anda disetel otomatis.
+                    </p>
+                @endif
             </div>
 
             <button type="submit" wire:loading.attr="disabled" wire:target="verify" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60">

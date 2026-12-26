@@ -38,7 +38,7 @@ final class TwoFactorAuth
         return strtoupper((string) preg_replace('/[^A-Z0-9]/i', '', $code));
     }
 
-    public static function verify(string $secret, string $code, int $window = 1): bool
+    public static function verify(string $secret, string $code, int $window = 2): bool
     {
         $code = (string) preg_replace('/\s+/', '', $code);
 
