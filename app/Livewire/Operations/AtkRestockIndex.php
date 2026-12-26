@@ -22,7 +22,7 @@ use Livewire\WithPagination;
 use Throwable;
 
 #[Layout('layouts.app')]
-#[Title('Stock ATK')]
+#[Title('Stok & Pengambilan ATK')]
 class AtkRestockIndex extends Component
 {
     use WithFileUploads;
@@ -56,7 +56,7 @@ class AtkRestockIndex extends Component
 
     public string $manualItemId = '';
 
-    /** @var array<int, array{id: string, name: string, barcode: ?string, unit: string, stock: int, quantity: int}> */
+    /** @var array<int, array{id: string, name: string, barcode: ?string, unit: string, stock: int, min_stock: int, quantity: int}> */
     public array $usageCart = [];
 
     /** @var array<string, mixed> */
@@ -392,7 +392,7 @@ class AtkRestockIndex extends Component
         }
 
         if ((int) $item->stock < 1) {
-            $this->addError('scanCode', 'Stok '.$item->name.' habis.');
+            $this->addError('scanCode', 'Stok habis: '.$item->name.' tidak dapat diambil.');
 
             return;
         }
@@ -403,6 +403,7 @@ class AtkRestockIndex extends Component
             'barcode' => $item->barcode,
             'unit' => $item->unit,
             'stock' => (int) $item->stock,
+            'min_stock' => (int) $item->min_stock,
             'quantity' => 1,
         ];
 

@@ -175,7 +175,7 @@ class OperationsPagesTest extends TestCase
 
         $this->get('/app/atk')
             ->assertOk()
-            ->assertSee('Pengelolaan ATK')
+            ->assertSee('Daftar Barang ATK')
             ->assertSee('Kertas A4')
             ->assertSee('Menipis');
     }
@@ -203,62 +203,6 @@ class OperationsPagesTest extends TestCase
             'quantity' => 12,
             'notes' => 'Saldo awal barang',
         ]);
-    }
-
-    public function test_atk_usage_records_stock_out(): void
-    {
-        Storage::fake('local');
-
-        $item = AtkItem::query()->create([
-            'name' => 'Map Plastik',
-            'unit' => 'pcs',
-            'stock' => 10,
-            'min_stock' => 2,
-            'price' => 2500,
-            'users_id' => $this->user->id,
-        ]);
-
-        Livewire::test(AtkItemsIndex::class)
-            ->call('openUsage', $item->id)
-            ->set('usageForm.quantity', 4)
-            ->set('usageForm.recipient_name', 'Rina')
-            ->set('usageForm.movement_date', now()->toDateString())
-            ->set('usageForm.notes', 'Dipakai rapat')
-            ->set('usagePhoto', UploadedFile::fake()->image('bukti.jpg', 640, 480))
-            ->call('saveUsage')
-            ->assertHasNoErrors()
-            ->assertSet('usageOpen', false);
-
-        $this->assertSame(6, $item->fresh()->stock);
-
-        $movement = AtkStockMovement::query()->where('atk_item_id', $item->id)->firstOrFail();
-
-        $this->assertSame(4, $movement->quantity);
-        $this->assertSame('Rina', $movement->recipient_name);
-        $this->assertNotNull($movement->photo);
-        $this->assertSame($this->user->id, $movement->users_id);
-        Storage::disk('local')->assertExists($movement->photo);
-    }
-
-    public function test_atk_usage_requires_recipient_and_verification_photo(): void
-    {
-        $item = AtkItem::query()->create([
-            'name' => 'Map Plastik',
-            'unit' => 'pcs',
-            'stock' => 10,
-            'min_stock' => 2,
-            'price' => 2500,
-            'users_id' => $this->user->id,
-        ]);
-
-        Livewire::test(AtkItemsIndex::class)
-            ->call('openUsage', $item->id)
-            ->set('usageForm.quantity', 1)
-            ->set('usageForm.movement_date', now()->toDateString())
-            ->call('saveUsage')
-            ->assertHasErrors(['usageForm.recipient_name', 'usagePhoto']);
-
-        $this->assertSame(10, $item->fresh()->stock);
     }
 
     public function test_atk_stock_records_stock_in(): void
@@ -293,34 +237,8 @@ class OperationsPagesTest extends TestCase
     {
         $this->get('/app/atk/stock')
             ->assertOk()
-            ->assertSee('Stock ATK')
-            ->assertSee('Riwayat Stock');
-    }
-
-    public function test_atk_stock_out_cannot_exceed_available_stock(): void
-    {
-        Storage::fake('local');
-
-        $item = AtkItem::query()->create([
-            'name' => 'Stapler',
-            'unit' => 'pcs',
-            'stock' => 2,
-            'min_stock' => 1,
-            'price' => 15000,
-            'users_id' => $this->user->id,
-        ]);
-
-        Livewire::test(AtkItemsIndex::class)
-            ->call('openUsage', $item->id)
-            ->set('usageForm.quantity', 99)
-            ->set('usageForm.recipient_name', 'Rina')
-            ->set('usageForm.movement_date', now()->toDateString())
-            ->set('usagePhoto', UploadedFile::fake()->image('bukti.jpg', 640, 480))
-            ->call('saveUsage')
-            ->assertHasErrors('usageForm.quantity');
-
-        $this->assertSame(2, $item->fresh()->stock);
-        $this->assertSame(0, AtkStockMovement::query()->where('atk_item_id', $item->id)->count());
+            ->assertSee('Stok & Pengambilan ATK')
+            ->assertSee('Riwayat Stok Masuk');
     }
 
     public function test_stock_page_opens_the_usage_report_from_a_query_parameter(): void
@@ -537,6 +455,41 @@ class OperationsPagesTest extends TestCase
 
         $this->assertDatabaseMissing('atk_items', ['id' => $first->id]);
         $this->assertDatabaseMissing('atk_items', ['id' => $second->id]);
+    }
+
+    public function test_atk_pos_shows_low_stock_warning_and_marks_out_of_stock(): void
+    {
+        AtkItem::query()->create([
+            'name' => 'Tinta Printer',
+            'barcode' => 'ATK-00020',
+            'unit' => 'botol',
+            'stock' => 2,
+            'min_stock' => 5,
+            'price' => 45000,
+            'users_id' => $this->user->id,
+        ]);
+
+        AtkItem::query()->create([
+            'name' => 'Map Arsip',
+            'barcode' => 'ATK-00021',
+            'unit' => 'pcs',
+            'stock' => 0,
+            'min_stock' => 2,
+            'price' => 3000,
+            'users_id' => $this->user->id,
+        ]);
+
+        Livewire::test(AtkRestockIndex::class)
+            ->call('openUsage')
+            ->assertSee('STOK HABIS')
+            ->set('scanCode', 'ATK-00020')
+            ->call('addScan')
+            ->assertHasNoErrors()
+            ->assertSee('Stok menipis')
+            ->set('scanCode', 'ATK-00021')
+            ->call('addScan')
+            ->assertHasErrors(['scanCode'])
+            ->assertSee('Stok habis: Map Arsip tidak dapat diambil.');
     }
 
     public function test_atk_item_barcode_is_auto_generated_and_unique(): void

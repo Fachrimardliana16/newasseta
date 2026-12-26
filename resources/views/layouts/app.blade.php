@@ -132,8 +132,8 @@
                 'items' => [
                     ['label' => 'Laporan Facility Care', 'route' => 'app.ob-reports', 'active' => 'app.ob-reports', 'icon' => 'ob', 'permission' => 'view_any_facility_care'],
                     ['label' => 'Pengaduan Fasilitas', 'route' => 'app.facility-complaints', 'active' => 'app.facility-complaints', 'icon' => 'exception', 'permission' => 'view_any_facility_care'],
-                    ['label' => 'Pengelolaan ATK', 'route' => 'app.atk', 'active' => 'app.atk', 'icon' => 'atk', 'permission' => 'view_any_atk'],
-                    ['label' => 'Stock ATK', 'route' => 'app.atk.stock', 'active' => 'app.atk.stock', 'icon' => 'atk', 'permission' => 'view_any_atk'],
+                    ['label' => 'Daftar Barang ATK', 'route' => 'app.atk', 'active' => 'app.atk', 'icon' => 'atk', 'permission' => 'view_any_atk'],
+                    ['label' => 'Stok & Pengambilan', 'route' => 'app.atk.stock', 'active' => 'app.atk.stock', 'icon' => 'atk', 'permission' => 'view_any_atk'],
                 ],
             ],
             [

@@ -502,10 +502,10 @@
                     </div>
 
                     <div>
-                        <h3 class="text-sm font-semibold text-slate-900">5.9 Pengelolaan ATK</h3>
+                        <h3 class="text-sm font-semibold text-slate-900">5.9 Barang &amp; Stok ATK</h3>
                         <ul class="mt-1 list-disc space-y-1 pl-5">
-                            <li><strong>Pengelolaan ATK:</strong> kelola barang, satuan, stok, stok minimum, dan harga.</li>
-                            <li><strong>Stock ATK:</strong> catat barang masuk/keluar, penerima, tanggal, dan unggah foto pemakaian bila perlu.</li>
+                            <li><strong>Daftar Barang ATK:</strong> kelola data barang, kategori, satuan, stok minimum, harga, dan barcode.</li>
+                            <li><strong>Stok &amp; Pengambilan:</strong> catat barang masuk, ambil ATK dengan scan barcode (pengambil, bagian otomatis dari pegawai, tanggal, keperluan, dan foto bukti), lalu lihat laporannya.</li>
                             <li>Barang dengan stok di bawah minimum ditandai dan tampil pada ringkasan dashboard.</li>
                         </ul>
                     </div>
