@@ -525,6 +525,20 @@ class AtkRestockIndex extends Component
                 ->count(),
         ];
 
+        $manualItemOptions = $itemOptions
+            ->mapWithKeys(function (AtkItem $option) use ($lowStockThreshold): array {
+                $stock = (int) $option->stock;
+                $out = $stock <= 0;
+                $label = ($option->barcode ? '['.$option->barcode.'] ' : '')
+                    .$option->name.' — '
+                    .($out
+                        ? 'STOK HABIS'
+                        : number_format($stock, 0, ',', '.').' '.$option->unit.($option->isLowStock($lowStockThreshold) ? ' (menipis)' : ''));
+
+                return [$option->id => $label];
+            })
+            ->all();
+
         $employeeOptions = Employee::query()
             ->with(['department', 'subDepartment'])
             ->orderBy('name')
@@ -546,6 +560,7 @@ class AtkRestockIndex extends Component
             'usageRecipients' => $usageRecipients,
             'topRecipient' => $topRecipient,
             'employeeOptions' => $employeeOptions,
+            'manualItemOptions' => $manualItemOptions,
         ]);
     }
 }

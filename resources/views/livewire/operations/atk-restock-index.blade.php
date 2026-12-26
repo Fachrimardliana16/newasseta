@@ -292,13 +292,16 @@
                                         </button>
                                     </form>
                                     <div class="flex min-w-0 items-center gap-1.5">
-                                        <select id="usage-manual-item" wire:model="manualItemId" aria-label="Pilih barang manual" class="block h-9 min-w-0 flex-1 rounded-lg border border-emerald-300 bg-white px-2 text-xs shadow-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20">
-                                            <option value="">Pilih manual…</option>
-                                            @foreach ($itemOptions as $option)
-                                                @php $isOutOption = (int) $option->stock <= 0; $isLowOption = ! $isOutOption && $option->isLowStock($lowStockThreshold); @endphp
-                                                <option value="{{ $option->id }}" @disabled($isOutOption)>{{ $option->barcode ? '['.$option->barcode.'] ' : '' }}{{ $option->name }} — {{ $isOutOption ? 'STOK HABIS' : number_format($option->stock, 0, ',', '.').' '.$option->unit.($isLowOption ? ' (menipis)' : '') }}</option>
-                                            @endforeach
-                                        </select>
+                                        <x-searchable-select
+                                            id="usage-manual-item"
+                                            model="manualItemId"
+                                            :value="$manualItemId"
+                                            :options="$manualItemOptions"
+                                            placeholder="Cari barang…"
+                                            compact
+                                            live
+                                            class="min-w-0 flex-1"
+                                        />
                                         <button type="button" wire:click="addManualItem" title="Tambah barang pilihan" aria-label="Tambah barang pilihan" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-300 bg-white text-emerald-800 transition hover:bg-emerald-50">
                                             <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                                         </button>

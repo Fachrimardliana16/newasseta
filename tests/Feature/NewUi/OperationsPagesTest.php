@@ -457,6 +457,30 @@ class OperationsPagesTest extends TestCase
         $this->assertDatabaseMissing('atk_items', ['id' => $second->id]);
     }
 
+    public function test_atk_pos_manual_item_picker_is_searchable_and_adds_item(): void
+    {
+        $item = AtkItem::query()->create([
+            'name' => 'Penghapus Whiteboard',
+            'barcode' => 'ATK-00030',
+            'unit' => 'pcs',
+            'stock' => 10,
+            'min_stock' => 2,
+            'price' => 5000,
+            'users_id' => $this->user->id,
+        ]);
+
+        Livewire::test(AtkRestockIndex::class)
+            ->call('openUsage')
+            ->assertSee('Cari pilihan')
+            ->set('manualItemId', $item->id)
+            ->call('addManualItem')
+            ->assertHasNoErrors()
+            ->assertSet('manualItemId', '')
+            ->assertSet('usageCart.0.id', $item->id)
+            ->assertSet('usageCart.0.quantity', 1)
+            ->assertSee('Penghapus Whiteboard');
+    }
+
     public function test_atk_pos_shows_low_stock_warning_and_marks_out_of_stock(): void
     {
         AtkItem::query()->create([
