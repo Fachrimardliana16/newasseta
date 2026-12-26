@@ -422,6 +422,18 @@ class AssetPagesTest extends TestCase
             ->assertSee($this->printer->assets_number);
     }
 
+    public function test_bulk_asset_profile_pdf_can_be_printed_for_selected_assets(): void
+    {
+        $response = $this->actingAs($this->user)->get(route('export.asset-profile-bulk', [
+            'ids' => $this->laptop->id.','.$this->printer->id,
+        ]));
+
+        $response->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+    }
+
     public function test_the_asset_detail_page_renders(): void
     {
         $this->actingAs($this->user)

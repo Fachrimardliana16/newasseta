@@ -480,57 +480,88 @@ class ExportPdfController extends Controller
     {
         abort_unless($request->user()?->can('view_asset'), 403);
 
-        $rawIds = $request->input('ids');
-        $ids = collect(is_array($rawIds) ? $rawIds : explode(',', (string) $rawIds))
-            ->map(fn ($id): string => trim((string) $id))
-            ->filter()
-            ->unique()
-            ->take(100)
-            ->values()
-            ->all();
+        $ids = [];
 
-        if ($ids === []) {
-            return redirect()->back()->with('error', 'Tidak ada asset yang dipilih');
-        }
+        try {
+            $rawIds = $request->input('ids');
+            $ids = collect(is_array($rawIds) ? $rawIds : explode(',', (string) $rawIds))
+                ->map(fn ($id): string => trim((string) $id))
+                ->filter()
+                ->unique()
+                ->take(100)
+                ->values()
+                ->all();
 
-        $assets = Asset::query()
-            ->with(['categoryAsset.fields', 'assetsStatus', 'conditionAsset', 'AssetTransactionStatus'])
-            ->whereIn('id', $ids)
-            ->get()
-            ->sortBy(fn ($asset) => array_search((string) $asset->getKey(), $ids, true))
-            ->values();
-
-        if ($assets->isEmpty()) {
-            return redirect()->back()->with('error', 'Asset tidak ditemukan');
-        }
-
-        $selectedSections = explode(',', (string) $request->get('sections', 'asset_info'));
-        $style = '';
-        $bodies = [];
-
-        foreach ($assets as $asset) {
-            $html = view('exports.asset-profile', [
-                'asset' => $asset,
-                'selectedSections' => $selectedSections,
-                'qrCode' => null,
-            ])->render();
-
-            if ($style === '' && preg_match('/<style>(.*?)<\/style>/s', $html, $match)) {
-                $style = $match[1];
+            if ($ids === []) {
+                return redirect()->back()->with('error', 'Tidak ada asset yang dipilih');
             }
 
-            if (preg_match('/<body>(.*?)<\/body>/s', $html, $match)) {
-                $bodies[] = $match[1];
+            $assets = Asset::query()
+                ->with(['categoryAsset.fields', 'assetsStatus', 'conditionAsset', 'AssetTransactionStatus'])
+                ->whereIn('id', $ids)
+                ->get()
+                ->sortBy(fn ($asset) => array_search((string) $asset->getKey(), $ids, true))
+                ->values();
+
+            if ($assets->isEmpty()) {
+                return redirect()->back()->with('error', 'Asset tidak ditemukan');
             }
+
+            if (function_exists('set_time_limit')) {
+                @set_time_limit(180);
+            }
+
+            $memoryLimit = ini_get('memory_limit');
+
+            if ($memoryLimit !== false && $memoryLimit !== '-1') {
+                $limitBytes = (int) $memoryLimit * match (strtolower(substr($memoryLimit, -1))) {
+                    'g' => 1073741824,
+                    'm' => 1048576,
+                    'k' => 1024,
+                    default => 1,
+                };
+
+                if ($limitBytes < 536870912) {
+                    @ini_set('memory_limit', '512M');
+                }
+            }
+
+            $selectedSections = explode(',', (string) $request->get('sections', 'asset_info'));
+            $style = '';
+            $bodies = [];
+
+            foreach ($assets as $asset) {
+                $html = view('exports.asset-profile', [
+                    'asset' => $asset,
+                    'selectedSections' => $selectedSections,
+                    'qrCode' => null,
+                ])->render();
+
+                if ($style === '' && preg_match('/<style>(.*?)<\/style>/s', $html, $match)) {
+                    $style = $match[1];
+                }
+
+                if (preg_match('/<body>(.*?)<\/body>/s', $html, $match)) {
+                    $bodies[] = $match[1];
+                }
+            }
+
+            $combined = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>'.$style.'</style></head><body>'
+                .implode('<div style="page-break-after: always;"></div>', $bodies)
+                .'</body></html>';
+
+            $pdf = Pdf::loadHTML($combined)->setPaper('a4', 'portrait');
+
+            return $pdf->download('profil-aset-terpilih-'.date('Y-m-d').'.pdf');
+        } catch (\Throwable $e) {
+            \Log::error('Export Asset Profile Bulk PDF Error: '.$e->getMessage(), [
+                'exception' => $e,
+                'ids' => $ids,
+            ]);
+
+            return response('Gagal mencetak profil aset. Silakan coba lagi atau pilih lebih sedikit aset.', 500)
+                ->header('Content-Type', 'text/plain; charset=UTF-8');
         }
-
-        $combined = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>'.$style.'</style></head><body>'
-            .implode('<div style="page-break-after: always;"></div>', $bodies)
-            .'</body></html>';
-
-        $pdf = Pdf::loadHTML($combined)->setPaper('a4', 'portrait');
-
-        return $pdf->download('profil-aset-terpilih-'.date('Y-m-d').'.pdf');
     }
 
     public function assetProfile(Request $request, $id)
@@ -602,7 +633,7 @@ class ExportPdfController extends Controller
             return response()->json([
                 'error' => 'Aset tidak ditemukan',
             ], 404);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             \Log::error('Export Asset Profile PDF Error: '.$e->getMessage());
             \Log::error('Stack trace: '.$e->getTraceAsString());
 

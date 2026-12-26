@@ -257,7 +257,7 @@
         </div>
 
         <table class="info-table">
-            @php $assetPhoto = $asset->photoAbsolutePath(); @endphp
+            @php $assetPhoto = \App\Support\PdfImage::photoDataUri($asset); @endphp
             @if($assetPhoto)
             <tr>
                 <td class="label">Gambar Aset</td>
