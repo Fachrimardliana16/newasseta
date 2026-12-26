@@ -49,7 +49,9 @@ class AssetIndex extends Component
     public string $direction = 'asc';
 
     #[Url]
-    public int $perPage = 10;
+    public string $perPage = '10';
+
+    private const PER_PAGE_OPTIONS = ['10', '25', '50', '100', 'all'];
 
     #[Locked]
     public ?string $deletingId = null;
@@ -79,8 +81,8 @@ class AssetIndex extends Component
 
     public function updated(string $property): void
     {
-        if ($property === 'perPage' && ! in_array($this->perPage, [10, 25, 50], true)) {
-            $this->perPage = 10;
+        if ($property === 'perPage' && ! in_array((string) $this->perPage, self::PER_PAGE_OPTIONS, true)) {
+            $this->perPage = '10';
         }
 
         if ($property === 'location') {
@@ -223,7 +225,7 @@ class AssetIndex extends Component
     {
         $sort = in_array($this->sort, ['assets_number', 'name', 'purchase_date', 'price', 'condition', 'transaction_date'], true) ? $this->sort : 'name';
         $direction = $this->direction === 'desc' ? 'desc' : 'asc';
-        $perPage = in_array($this->perPage, [10, 25, 50], true) ? $this->perPage : 10;
+        $perPageOption = in_array((string) $this->perPage, self::PER_PAGE_OPTIONS, true) ? (string) $this->perPage : '10';
 
         $baseQuery = $this->filteredQuery();
 
@@ -262,6 +264,7 @@ class AssetIndex extends Component
             );
         }
 
+        $perPage = $perPageOption === 'all' ? max((int) ($stats->total_assets ?? 0), 1) : (int) $perPageOption;
         $assets = $assetsQuery->paginate($perPage);
 
         $this->pageIds = $assets->getCollection()->map(fn ($asset): string => (string) $asset->getKey())->all();

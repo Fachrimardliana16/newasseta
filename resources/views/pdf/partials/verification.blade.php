@@ -49,6 +49,9 @@
                     {{ $verification['issued_at']->translatedFormat('d F Y H:i') }} WIB oleh {{ $verification['issued_by'] }}.
                     Pindai QR untuk memeriksa keaslian dokumen.
                 </p>
+                @if (! empty($verificationOrganization))
+                    <p class="verification-text" style="margin-top:1px">{{ $verificationOrganization }}</p>
+                @endif
                 <p class="verification-code">Kode verifikasi: {{ $verification['code'] }}</p>
             </td>
         </tr>

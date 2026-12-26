@@ -471,7 +471,7 @@
             </div>
         </section>
 
-        @if (! $this->asset && $taxes !== [])
+        @if ($taxes !== [])
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
                     <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">

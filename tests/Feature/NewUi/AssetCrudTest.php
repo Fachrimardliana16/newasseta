@@ -9,6 +9,7 @@ use App\Livewire\Assets\AssetIndex;
 use App\Livewire\Assets\AssetShow;
 use App\Models\Asset;
 use App\Models\AssetMutation;
+use App\Models\AssetTax;
 use App\Models\Employee;
 use App\Models\MasterAssetsCategory;
 use App\Models\MasterAssetsCondition;
@@ -778,6 +779,43 @@ class AssetCrudTest extends TestCase
 
         $this->assertSame('asset-photos/old.jpg', $asset->img);
         Storage::disk('local')->assertExists('asset-photos/old.jpg');
+    }
+
+    public function test_asset_edit_shows_and_updates_existing_taxes(): void
+    {
+        $taxType = MasterTaxType::create([
+            'name' => 'PBB Edit Uji',
+            'code' => 'PBB-EDIT',
+            'asset_category_id' => $this->category->id,
+            'period_type' => 'yearly',
+            'is_active' => true,
+        ]);
+
+        $asset = $this->makeAsset(['name' => 'Aset Berpajak Lama']);
+
+        $tax = AssetTax::create([
+            'asset_id' => $asset->id,
+            'tax_type_id' => $taxType->id,
+            'tax_year' => 2027,
+            'tax_amount' => 1500000,
+            'due_date' => '2027-01-15',
+            'payment_status' => 'pending',
+            'approval_status' => 'pending',
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(AssetForm::class, ['asset' => $asset])
+            ->assertSee('PBB Edit Uji')
+            ->set('taxes.0.tax_amount', '2500000')
+            ->set('taxes.0.due_date', '2028-02-01')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $tax->refresh();
+
+        $this->assertSame('2500000.00', (string) $tax->tax_amount);
+        $this->assertSame('2028-02-01', $tax->due_date->format('Y-m-d'));
+        $this->assertSame(2028, $tax->tax_year);
     }
 
     private function makeAsset(array $overrides = []): Asset

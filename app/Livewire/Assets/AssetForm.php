@@ -393,6 +393,7 @@ class AssetForm extends Component
                     // like asset entry, do not create automatic agendas.
                     AgendaAutoCreator::withoutAutoAgenda(function () use ($asset): void {
                         $this->recordPlacementChange($asset);
+                        $this->syncAssetTaxes($asset);
                     });
                 } else {
                     $data['created_by'] = auth()->id();
@@ -403,7 +404,7 @@ class AssetForm extends Component
                     // activity; skip auto agendas from placement and taxes.
                     AgendaAutoCreator::withoutAutoAgenda(function () use ($asset): void {
                         $this->placeInitially($asset);
-                        $this->createAssetTaxes($asset);
+                        $this->syncAssetTaxes($asset);
                     });
                 }
 
@@ -621,12 +622,6 @@ class AssetForm extends Component
 
     private function syncTaxes(): void
     {
-        if ($this->asset !== null) {
-            $this->taxes = [];
-
-            return;
-        }
-
         $categoryId = $this->form['category_id'] ?? null;
 
         if (! is_string($categoryId) || $categoryId === '') {
@@ -636,14 +631,18 @@ class AssetForm extends Component
         }
 
         $existing = collect($this->taxes)->keyBy('tax_type_id');
+        $stored = $this->asset !== null
+            ? AssetTax::query()->where('asset_id', $this->asset->id)->orderBy('id')->get()->keyBy('tax_type_id')
+            : collect();
 
         $this->taxes = MasterTaxType::query()
             ->where('asset_category_id', $categoryId)
             ->where('is_active', true)
             ->orderBy('name')
             ->get()
-            ->map(function (MasterTaxType $taxType) use ($existing): array {
+            ->map(function (MasterTaxType $taxType) use ($existing, $stored): array {
                 $current = $existing->get($taxType->id, []);
+                $record = $stored->get($taxType->id);
 
                 return [
                     'enabled' => $current['enabled'] ?? true,
@@ -651,15 +650,15 @@ class AssetForm extends Component
                     'name' => $taxType->name,
                     'code' => $taxType->code,
                     'period_label' => $taxType->period_label,
-                    'tax_amount' => $current['tax_amount'] ?? '',
-                    'due_date' => $current['due_date'] ?? now()->addMonths($taxType->period_in_months)->toDateString(),
+                    'tax_amount' => $current['tax_amount'] ?? ($record !== null ? (float) $record->tax_amount : ''),
+                    'due_date' => $current['due_date'] ?? ($record?->due_date?->format('Y-m-d') ?? now()->addMonths($taxType->period_in_months)->toDateString()),
                 ];
             })
             ->values()
             ->all();
     }
 
-    private function createAssetTaxes(Asset $asset): void
+    private function syncAssetTaxes(Asset $asset): void
     {
         $categoryId = $this->form['category_id'] ?? null;
 
@@ -667,11 +666,13 @@ class AssetForm extends Component
             return;
         }
 
-        foreach ($this->taxes as $tax) {
-            if (! ($tax['enabled'] ?? false)) {
-                continue;
-            }
+        $records = AssetTax::query()
+            ->where('asset_id', $asset->id)
+            ->orderBy('id')
+            ->get()
+            ->keyBy('tax_type_id');
 
+        foreach ($this->taxes as $tax) {
             $taxType = MasterTaxType::query()
                 ->whereKey($tax['tax_type_id'] ?? null)
                 ->where('asset_category_id', $categoryId)
@@ -682,7 +683,29 @@ class AssetForm extends Component
                 continue;
             }
 
+            $record = $records->get($taxType->id);
+
+            if (! ($tax['enabled'] ?? false)) {
+                if ($record !== null && $record->payment_status === 'pending' && $record->approval_status === 'pending' && $record->payment_date === null) {
+                    $record->delete();
+                }
+
+                continue;
+            }
+
             $dueDate = Carbon::parse($tax['due_date']);
+
+            if ($record !== null) {
+                if ($record->payment_status !== 'paid') {
+                    $record->update([
+                        'tax_amount' => (float) $tax['tax_amount'],
+                        'due_date' => $dueDate->toDateString(),
+                        'tax_year' => (int) $dueDate->format('Y'),
+                    ]);
+                }
+
+                continue;
+            }
 
             AssetTax::create([
                 'asset_id' => $asset->id,
