@@ -24,7 +24,7 @@
         });
     }
 
-    function loadingPage(title, script, estimatedMs) {
+    function loadingPage(title, script, estimatedMs, progressKey, progressUrl) {
         return '<!doctype html><html lang="id"><head><meta charset="utf-8">'
             + '<meta name="viewport" content="width=device-width, initial-scale=1">'
             + '<title>Menyiapkan dokumen…</title>'
@@ -53,16 +53,34 @@
             + '</main><script>'
             + 'var __startedAt=Date.now();'
             + 'var __estimatedMs=' + Math.max(4000, estimatedMs) + ';'
+            + 'var __progressKey=' + jsString(progressKey || '') + ';'
+            + 'var __progressUrl=' + jsString(progressUrl || '') + ';'
+            + 'var __server=null;'
+            + 'var __hasServer=false;'
+            + 'function __pollProgress(){'
+            + 'if(!__progressKey||!__progressUrl){return;}'
+            + 'fetch(__progressUrl+(__progressUrl.indexOf("?")>=0?"&":"?")+"key="+encodeURIComponent(__progressKey),{credentials:"same-origin",headers:{"Accept":"application/json"}})'
+            + '.then(function(r){return r.ok?r.json():null;})'
+            + '.then(function(data){'
+            + 'if(data&&data.total>0&&typeof data.percent==="number"){'
+            + '__server=data;__hasServer=true;'
+            + 'var hint=document.getElementById("hint");'
+            + 'if(hint&&!hint.classList.contains("error")&&hint.dataset.done!=="1"&&data.stage){hint.textContent=String(data.stage);}'
+            + '}'
+            + '}).catch(function(){});'
+            + '}'
+            + 'setInterval(__pollProgress,350);__pollProgress();'
             + 'setInterval(function(){'
             + 'var hint=document.getElementById("hint");'
             + 'var percent=document.getElementById("percent");'
             + 'if(hint&&percent&&!hint.classList.contains("error")&&hint.dataset.done!=="1"){'
-            + 'var elapsed=Date.now()-__startedAt;'
-            + 'var pct=Math.min(94,Math.max(0,Math.round(95*(1-Math.exp(-elapsed/(__estimatedMs*0.55))))));'
+            + 'var pct;'
+            + 'if(__hasServer&&__server&&__server.total>0){pct=Math.min(99,Math.max(0,Math.round(__server.percent)));}'
+            + 'else{var elapsed=Date.now()-__startedAt;pct=Math.min(94,Math.max(0,Math.round(95*(1-Math.exp(-elapsed/(__estimatedMs*0.55))))));}'
             + 'percent.textContent=pct+"%";'
             + 'var progress=document.getElementById("progress");if(progress){progress.setAttribute("aria-valuenow",String(pct));}'
             + '}'
-            + '},250);'
+            + '},200);'
             + '<\/script><script>' + script + '<\/script></body></html>';
     }
 
@@ -82,11 +100,23 @@
         var filename = form.dataset.filename || 'dokumen.pdf';
         var count = parseInt(form.dataset.printCount || '0', 10) || 0;
         var estimatedMs = Math.max(4000, count * 180);
+        var progressUrl = form.dataset.progressUrl || '';
+        var progressKey = '';
+        if (window.crypto && window.crypto.getRandomValues) {
+            var bytes = new Uint8Array(12);
+            window.crypto.getRandomValues(bytes);
+            for (var index = 0; index < bytes.length; index++) {
+                progressKey += ('0' + bytes[index].toString(16)).slice(-2);
+            }
+        } else {
+            progressKey = Date.now().toString(36) + Math.random().toString(36).slice(2);
+        }
+        progressKey = 'exp-' + progressKey;
         var formData = new FormData(form);
         var script;
 
         if (mode === 'label') {
-            var params = [];
+            var params = [['progress_key', progressKey]];
             formData.forEach(function (value, key) {
                 params.push([key, value]);
             });
@@ -102,7 +132,7 @@
                 + 'if(document.readyState==="complete"){submitForm();}else{window.addEventListener("DOMContentLoaded",submitForm,{once:true});}'
                 + '})();';
         } else {
-            var bodyParts = [];
+            var bodyParts = ['progress_key=' + encodeURIComponent(progressKey)];
             formData.forEach(function (value, key) {
                 bodyParts.push(encodeURIComponent(key) + '=' + encodeURIComponent(value));
             });
@@ -151,7 +181,7 @@
         }
 
         win.document.open();
-        win.document.write(loadingPage(title, script, estimatedMs));
+        win.document.write(loadingPage(title, script, estimatedMs, progressKey, progressUrl));
         win.document.close();
 
         return true;

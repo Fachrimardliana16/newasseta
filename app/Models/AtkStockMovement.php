@@ -23,6 +23,9 @@ class AtkStockMovement extends Model
         'source',
         'quantity',
         'recipient_name',
+        'employee_id',
+        'department_name',
+        'purpose',
         'movement_date',
         'notes',
         'photo',
@@ -37,6 +40,11 @@ class AtkStockMovement extends Model
     public function item(): BelongsTo
     {
         return $this->belongsTo(AtkItem::class, 'atk_item_id');
+    }
+
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'employee_id');
     }
 
     public function user(): BelongsTo

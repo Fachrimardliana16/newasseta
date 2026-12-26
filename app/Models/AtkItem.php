@@ -17,6 +17,7 @@ class AtkItem extends Model
 
     protected $fillable = [
         'name',
+        'barcode',
         'category',
         'unit',
         'stock',
@@ -31,6 +32,18 @@ class AtkItem extends Model
         'min_stock' => 'integer',
         'price' => 'decimal:2',
     ];
+
+    public static function generateBarcode(): string
+    {
+        $number = static::withTrashed()->count() + 1;
+
+        do {
+            $code = 'ATK-'.str_pad((string) $number, 5, '0', STR_PAD_LEFT);
+            $number++;
+        } while (static::withTrashed()->where('barcode', $code)->exists());
+
+        return $code;
+    }
 
     public function movements(): HasMany
     {

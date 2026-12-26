@@ -16,6 +16,7 @@ use App\Models\MasterAssetsSubLocation;
 use App\Models\MasterAssetsTransactionStatus;
 use App\Models\MasterTaxType;
 use App\Models\User;
+use App\Support\ExportProgress;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\Concerns\GrantsAppPermissions;
@@ -438,14 +439,21 @@ class AssetPagesTest extends TestCase
 
     public function test_bulk_asset_labels_can_be_printed_for_selected_assets(): void
     {
+        $progressKey = 'test-label-'.uniqid();
+
         $response = $this->actingAs($this->user)->get(route('asset.print-barcode-bulk', [
             'ids' => $this->laptop->id.','.$this->printer->id,
+            'progress_key' => $progressKey,
         ]));
 
         $response->assertOk()
             ->assertSee('Preview Stiker Aset Massal')
             ->assertSee($this->laptop->assets_number)
             ->assertSee($this->printer->assets_number);
+
+        $this->assertSame(100, ExportProgress::get($progressKey)['percent'] ?? null);
+
+        ExportProgress::forget($progressKey);
     }
 
     public function test_bulk_asset_profile_pdf_can_be_printed_for_selected_assets(): void
@@ -462,8 +470,11 @@ class AssetPagesTest extends TestCase
 
     public function test_bulk_asset_profile_pdf_accepts_post_form_payload(): void
     {
+        $progressKey = 'test-bulk-'.uniqid();
+
         $response = $this->actingAs($this->user)->post(route('export.asset-profile-bulk'), [
             'ids' => $this->laptop->id.','.$this->printer->id,
+            'progress_key' => $progressKey,
         ]);
 
         $response->assertOk()
@@ -472,6 +483,9 @@ class AssetPagesTest extends TestCase
         $content = $response->getContent();
         $this->assertStringStartsWith('%PDF', $content);
         $this->assertSame(2, preg_match_all('/\/Type\s*\/Page\b/', $content));
+        $this->assertSame(100, ExportProgress::get($progressKey)['percent'] ?? null);
+
+        ExportProgress::forget($progressKey);
     }
 
     public function test_the_asset_detail_page_renders(): void

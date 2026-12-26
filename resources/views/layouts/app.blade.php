@@ -544,7 +544,7 @@
         }
     @endphp
 
-    @if ($mobileFab && auth()->user()?->can($mobileFab['permission']))
+    @if ($mobileFab && $mobileFab['type'] === 'route' && auth()->user()?->can($mobileFab['permission']))
         @if ($mobileFab['type'] === 'route')
             <a href="{{ route($mobileFab['target']) }}" wire:navigate.hover style="bottom: calc(4rem + env(safe-area-inset-bottom) + 0.75rem)" class="fixed right-3 z-30 inline-flex h-10 items-center gap-1.5 rounded-full bg-blue-900 px-3.5 text-xs font-semibold text-white shadow-md shadow-blue-900/30 transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 lg:hidden">
                 <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>

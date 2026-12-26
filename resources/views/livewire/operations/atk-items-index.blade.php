@@ -269,6 +269,9 @@
                                             <div class="min-w-0">
                                                 <p class="truncate font-medium text-slate-900" title="{{ $item->name }}">{{ $item->name }}</p>
                                                 <p class="mt-0.5 line-clamp-1 text-xs text-slate-500" title="{{ $item->category ?: 'Tanpa kategori' }}">{{ $item->category ?: 'Tanpa kategori' }}@if ($item->notes) · {{ $item->notes }}@endif</p>
+                                                @if ($item->barcode)
+                                                    <p class="mt-0.5 line-clamp-1 text-xs font-medium text-emerald-700" title="Barcode {{ $item->barcode }}">{{ $item->barcode }}</p>
+                                                @endif
                                             </div>
                                         </div>
                                     </td>
@@ -331,7 +334,7 @@
                                 </span>
                                 <div class="min-w-0">
                                     <h2 class="truncate text-sm font-semibold text-slate-900">{{ $item->name }}</h2>
-                                    <p class="mt-0.5 truncate text-xs text-slate-500">{{ $item->category ?: 'Tanpa kategori' }}</p>
+                                    <p class="mt-0.5 truncate text-xs text-slate-500">{{ $item->category ?: 'Tanpa kategori' }}@if ($item->barcode) · {{ $item->barcode }}@endif</p>
                                 </div>
                             </div>
                             <div class="flex shrink-0 items-center gap-2">
@@ -409,6 +412,12 @@
                                 <label for="atk-name" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Barang <span class="text-rose-600">*</span></label>
                                 <input id="atk-name" type="text" wire:model="form.name" placeholder="Contoh: Kertas A4 70gsm" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                                 @error('form.name') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="atk-barcode" class="mb-1.5 block text-sm font-medium text-slate-700">Barcode</label>
+                                <input id="atk-barcode" type="text" wire:model="form.barcode" placeholder="Kosongkan untuk dibuat otomatis (contoh: ATK-00001)" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium tracking-wide shadow-sm outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                <p class="mt-1.5 text-xs text-slate-500">Kode unik barang untuk scan di halaman Stock ATK. Barcode otomatis memakai format ATK-00001.</p>
+                                @error('form.barcode') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <label for="atk-category-field" class="mb-1.5 block text-sm font-medium text-slate-700">Kategori</label>

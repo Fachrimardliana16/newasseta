@@ -5,21 +5,27 @@ namespace App\Livewire\Operations;
 use App\Actions\RecordAtkStockMovementAction;
 use App\Models\AtkItem;
 use App\Models\AtkStockMovement;
+use App\Models\Employee;
 use App\Settings\GeneralSettings;
+use App\Support\ImageUpload;
 use App\Support\Wib;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Throwable;
 
 #[Layout('layouts.app')]
 #[Title('Stock ATK')]
 class AtkRestockIndex extends Component
 {
+    use WithFileUploads;
     use WithPagination;
 
     #[Url]
@@ -44,18 +50,33 @@ class AtkRestockIndex extends Component
 
     public string $flashType = 'success';
 
+    public bool $usageOpen = false;
+
+    public string $scanCode = '';
+
+    public string $manualItemId = '';
+
+    /** @var array<int, array{id: string, name: string, barcode: ?string, unit: string, stock: int, quantity: int}> */
+    public array $usageCart = [];
+
+    /** @var array<string, mixed> */
+    public array $usageForm = [];
+
+    public $usagePhoto = null;
+
     public function mount(): void
     {
         abort_unless(auth()->user()?->can('view_any_atk'), 403);
 
         $this->resetForm();
+        $this->resetUsageForm();
 
         if ($this->reportOpen) {
             $this->initializeReportDates();
         }
     }
 
-    public function updated(string $property): void
+    public function updated(string $property, $value = null): void
     {
         if ($property === 'q') {
             $this->resetPage('historyPage');
@@ -63,6 +84,10 @@ class AtkRestockIndex extends Component
 
         if (in_array($property, ['reportFrom', 'reportTo', 'reportQ'], true)) {
             $this->resetPage('reportPage');
+        }
+
+        if ($property === 'usageForm.employee_id') {
+            $this->syncEmployeeSelection();
         }
     }
 
@@ -149,6 +174,280 @@ class AtkRestockIndex extends Component
         $this->resetForm();
     }
 
+    public function openUsage(): void
+    {
+        $this->resetValidation();
+        $this->flashMessage = '';
+        $this->resetUsageForm();
+        $this->usageOpen = true;
+        $this->dispatch('atk-pos-opened');
+    }
+
+    public function closeUsage(): void
+    {
+        $this->usageOpen = false;
+        $this->resetValidation();
+        $this->resetUsageForm();
+    }
+
+    public function addScan(): void
+    {
+        $this->resetValidation('scanCode');
+        $code = trim($this->scanCode);
+
+        if ($code === '') {
+            return;
+        }
+
+        $item = AtkItem::query()
+            ->where('barcode', $code)
+            ->orWhere('barcode', strtoupper($code))
+            ->first();
+
+        if ($item === null) {
+            $this->addError('scanCode', 'Barcode "'.$code.'" tidak ditemukan.');
+
+            return;
+        }
+
+        $this->scanCode = '';
+        $this->pushItemToCart($item);
+    }
+
+    public function addManualItem(): void
+    {
+        $this->resetValidation('scanCode');
+
+        if ($this->manualItemId === '') {
+            return;
+        }
+
+        $item = AtkItem::query()->find($this->manualItemId);
+        $this->manualItemId = '';
+
+        if ($item === null) {
+            $this->addError('scanCode', 'Barang tidak ditemukan.');
+
+            return;
+        }
+
+        $this->pushItemToCart($item);
+    }
+
+    public function changeCartQuantity(int $index, int $delta): void
+    {
+        if (! isset($this->usageCart[$index])) {
+            return;
+        }
+
+        $quantity = (int) $this->usageCart[$index]['quantity'] + $delta;
+
+        if ($quantity <= 0) {
+            unset($this->usageCart[$index]);
+            $this->usageCart = array_values($this->usageCart);
+
+            return;
+        }
+
+        $this->usageCart[$index]['quantity'] = min($quantity, max(1, (int) $this->usageCart[$index]['stock']));
+    }
+
+    public function removeCartItem(int $index): void
+    {
+        unset($this->usageCart[$index]);
+        $this->usageCart = array_values($this->usageCart);
+    }
+
+    public function saveUsage(): void
+    {
+        abort_unless(auth()->user()?->can('create_atk'), 403);
+
+        $this->usageForm['purpose'] = trim((string) ($this->usageForm['purpose'] ?? ''));
+
+        $validated = $this->validate([
+            'usageForm.employee_id' => ['required', 'uuid', Rule::exists('employees', 'id')->whereNull('deleted_at')],
+            'usageForm.movement_date' => ['required', 'date', 'before_or_equal:'.Wib::now()->toDateString()],
+            'usageForm.purpose' => ['required', 'string', 'max:1000'],
+            'usagePhoto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'usageForm.employee_id.required' => 'Pilih pegawai yang mengambil ATK.',
+            'usageForm.purpose.required' => 'Keperluan pengambilan wajib diisi.',
+            'usagePhoto.required' => 'Foto bukti pengambilan wajib diunggah.',
+        ]);
+
+        if (count($this->usageCart) === 0) {
+            $this->addError('scanCode', 'Tambahkan minimal satu barang dengan scan barcode.');
+
+            return;
+        }
+
+        $employee = Employee::query()->with(['department', 'subDepartment'])->find($validated['usageForm']['employee_id']);
+
+        if ($employee === null) {
+            $this->addError('usageForm.employee_id', 'Pegawai tidak ditemukan.');
+
+            return;
+        }
+
+        $department = collect([$employee->department?->name, $employee->subDepartment?->name])
+            ->filter()
+            ->implode(' / ');
+
+        $items = AtkItem::query()
+            ->whereIn('id', array_column($this->usageCart, 'id'))
+            ->get()
+            ->keyBy('id');
+
+        $lines = [];
+
+        foreach ($this->usageCart as $line) {
+            $item = $items->get($line['id']);
+
+            if ($item === null) {
+                $this->addError('scanCode', 'Ada barang yang sudah tidak tersedia.');
+
+                return;
+            }
+
+            $quantity = (int) $line['quantity'];
+
+            if ($quantity < 1 || $quantity > (int) $item->stock) {
+                $this->addError('scanCode', 'Stok '.$item->name.' tidak cukup (sisa '.$item->stock.' '.$item->unit.').');
+
+                return;
+            }
+
+            $lines[] = ['item' => $item, 'quantity' => $quantity];
+        }
+
+        try {
+            $storedPhoto = ImageUpload::store($this->usagePhoto, 'atk-usage-photos', 'local', 1800);
+        } catch (Throwable $exception) {
+            report($exception);
+            $this->addError('usagePhoto', 'Foto gagal diproses. Gunakan JPG, PNG, atau WebP.');
+
+            return;
+        }
+
+        if (! is_string($storedPhoto) || $storedPhoto === '') {
+            $this->addError('usagePhoto', 'Foto bukti gagal disimpan. Silakan coba lagi.');
+
+            return;
+        }
+
+        try {
+            DB::transaction(function () use ($lines, $employee, $department, $validated, $storedPhoto): void {
+                foreach ($lines as $line) {
+                    RecordAtkStockMovementAction::run(
+                        itemId: $line['item']->id,
+                        type: 'out',
+                        quantity: $line['quantity'],
+                        movementDate: $validated['usageForm']['movement_date'],
+                        recipientName: $employee->name,
+                        employeeId: $employee->id,
+                        departmentName: $department ?: null,
+                        purpose: $validated['usageForm']['purpose'],
+                        photo: $storedPhoto,
+                        userId: auth()->id(),
+                    );
+                }
+            });
+        } catch (ValidationException $exception) {
+            Storage::disk('local')->delete($storedPhoto);
+            $this->addError('scanCode', collect($exception->errors())->flatten()->first() ?? 'Stok tidak cukup.');
+
+            return;
+        } catch (Throwable $exception) {
+            Storage::disk('local')->delete($storedPhoto);
+            report($exception);
+            $this->addError('scanCode', 'Pengambilan gagal disimpan. Silakan coba lagi.');
+
+            return;
+        }
+
+        $count = count($lines);
+        $this->usageOpen = false;
+        $this->resetUsageForm();
+
+        $this->flashType = 'success';
+        $this->flashMessage = 'Pengambilan '.$count.' item ATK berhasil dicatat.';
+    }
+
+    private function pushItemToCart(AtkItem $item): void
+    {
+        $this->resetValidation('scanCode');
+
+        foreach ($this->usageCart as $index => $line) {
+            if ($line['id'] === $item->id) {
+                if ((int) $line['quantity'] + 1 > (int) $item->stock) {
+                    $this->addError('scanCode', 'Stok '.$item->name.' tidak cukup (sisa '.$item->stock.' '.$item->unit.').');
+
+                    return;
+                }
+
+                $this->usageCart[$index]['quantity'] = (int) $line['quantity'] + 1;
+
+                return;
+            }
+        }
+
+        if ((int) $item->stock < 1) {
+            $this->addError('scanCode', 'Stok '.$item->name.' habis.');
+
+            return;
+        }
+
+        $this->usageCart[] = [
+            'id' => $item->id,
+            'name' => $item->name,
+            'barcode' => $item->barcode,
+            'unit' => $item->unit,
+            'stock' => (int) $item->stock,
+            'quantity' => 1,
+        ];
+
+        $this->dispatch('atk-pos-scanned');
+    }
+
+    private function syncEmployeeSelection(): void
+    {
+        $employeeId = (string) ($this->usageForm['employee_id'] ?? '');
+
+        if ($employeeId === '') {
+            $this->usageForm['recipient_name'] = '';
+            $this->usageForm['department_name'] = '';
+
+            return;
+        }
+
+        $employee = Employee::query()->with(['department', 'subDepartment'])->find($employeeId);
+
+        if ($employee === null) {
+            return;
+        }
+
+        $this->usageForm['recipient_name'] = $employee->name;
+        $this->usageForm['department_name'] = collect([$employee->department?->name, $employee->subDepartment?->name])
+            ->filter()
+            ->implode(' / ');
+    }
+
+    private function resetUsageForm(): void
+    {
+        $this->scanCode = '';
+        $this->manualItemId = '';
+        $this->usageCart = [];
+        $this->usagePhoto = null;
+        $this->usageForm = [
+            'employee_id' => '',
+            'recipient_name' => '',
+            'department_name' => '',
+            'movement_date' => Wib::now()->toDateString(),
+            'purpose' => '',
+        ];
+        $this->resetValidation();
+    }
+
     public function resetFilters(): void
     {
         $this->reset('q');
@@ -163,7 +462,7 @@ class AtkRestockIndex extends Component
 
         $itemOptions = AtkItem::query()
             ->orderBy('name')
-            ->get(['id', 'name', 'unit', 'stock', 'min_stock']);
+            ->get(['id', 'name', 'barcode', 'unit', 'stock', 'min_stock']);
 
         $selectedItem = $itemOptions->firstWhere('id', $this->form['atk_item_id'] ?? null);
 
@@ -190,6 +489,8 @@ class AtkRestockIndex extends Component
                     $term = '%'.$this->reportQ.'%';
                     $query->where(fn ($query) => $query
                         ->where('recipient_name', 'like', $term)
+                        ->orWhere('department_name', 'like', $term)
+                        ->orWhere('purpose', 'like', $term)
                         ->orWhere('notes', 'like', $term)
                         ->orWhereHas('item', fn ($query) => $query->where('name', 'like', $term)));
                 });
@@ -221,6 +522,15 @@ class AtkRestockIndex extends Component
                 ->count(),
         ];
 
+        $employeeOptions = Employee::query()
+            ->with(['department', 'subDepartment'])
+            ->orderBy('name')
+            ->get()
+            ->mapWithKeys(fn (Employee $employee): array => [
+                $employee->id => trim($employee->name.($employee->department ? ' — '.$employee->department->name : '')),
+            ])
+            ->all();
+
         return view('livewire.operations.atk-restock-index', [
             'itemOptions' => $itemOptions,
             'selectedItem' => $selectedItem,
@@ -232,6 +542,7 @@ class AtkRestockIndex extends Component
             'usageUnits' => $usageUnits,
             'usageRecipients' => $usageRecipients,
             'topRecipient' => $topRecipient,
+            'employeeOptions' => $employeeOptions,
         ]);
     }
 }

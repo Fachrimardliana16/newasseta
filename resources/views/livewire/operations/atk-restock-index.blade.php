@@ -14,10 +14,18 @@
             </div>
         </div>
 
-        <button type="button" wire:click="openReport" class="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-sm font-semibold text-blue-800 shadow-sm transition hover:bg-blue-100">
-            <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
-            Laporan Pengambilan
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+            @if (auth()->user()?->can('create_atk'))
+                <button type="button" wire:click="openUsage" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800">
+                    <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5zM6.75 6.75h.75v.75h-.75v-.75zM6.75 16.5h.75v.75h-.75v-.75zM16.5 6.75h.75v.75H16.5v-.75zM13.5 13.5h.75v.75h-.75v-.75zM13.5 19.5h.75v.75h-.75v-.75zM19.5 13.5h.75v.75h-.75v-.75zM19.5 19.5h.75v.75h-.75v-.75zM16.5 16.5h.75v.75h-.75v-.75z"/></svg>
+                    Ambil ATK
+                </button>
+            @endif
+            <button type="button" wire:click="openReport" class="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-sm font-semibold text-blue-800 shadow-sm transition hover:bg-blue-100">
+                <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+                Laporan Pengambilan
+            </button>
+        </div>
     </div>
 
     @if ($flashMessage !== '')
@@ -182,6 +190,148 @@
             @endif
         </section>
     </div>
+    @if ($usageOpen)
+        <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-0 backdrop-blur-sm sm:items-center sm:p-4" wire:click="closeUsage" x-data x-on:atk-pos-opened.window="$nextTick(() => $refs.scanInput?.focus())" x-on:atk-pos-scanned.window="$nextTick(() => $refs.scanInput?.focus())" x-on:keydown.escape.window="$wire.closeUsage()">
+            <div class="flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden sheet-safe-bottom rounded-t-3xl bg-white shadow-2xl sm:max-h-[92dvh] sm:rounded-2xl" wire:click.stop>
+                <div class="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.15em] text-emerald-700">Pengambilan ATK</p>
+                        <h2 class="mt-0.5 text-lg font-semibold text-slate-900">Ambil ATK</h2>
+                        <p class="mt-0.5 text-xs text-slate-500">Scan barcode barang, lalu isi pengambil, tanggal, keperluan, dan foto bukti.</p>
+                    </div>
+                    <button type="button" wire:click="closeUsage" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup pengambilan ATK">
+                        <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <div class="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+                    <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
+                        <section class="space-y-4">
+                            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
+                                <label for="usage-scan" class="mb-1.5 block text-sm font-semibold text-emerald-900">Scan Barcode Barang</label>
+                                <form wire:submit="addScan" class="flex flex-col gap-2 sm:flex-row">
+                                    <input x-ref="scanInput" id="usage-scan" type="text" wire:model="scanCode" inputmode="text" autocomplete="off" placeholder="Scan atau ketik barcode, lalu Enter…" class="block w-full flex-1 rounded-xl border border-emerald-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none placeholder:text-slate-500 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20">
+                                    <button type="submit" wire:loading.attr="disabled" wire:target="addScan" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60">
+                                        <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                        Tambah
+                                    </button>
+                                </form>
+                                @error('scanCode') <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p> @enderror
+
+                                <div class="mt-3 border-t border-emerald-200/70 pt-3">
+                                    <label for="usage-manual-item" class="mb-1.5 block text-xs font-semibold text-emerald-900">Atau pilih barang manual</label>
+                                    <div class="flex flex-col gap-2 sm:flex-row">
+                                        <select id="usage-manual-item" wire:model="manualItemId" class="block w-full flex-1 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20">
+                                            <option value="">Pilih barang…</option>
+                                            @foreach ($itemOptions as $option)
+                                                <option value="{{ $option->id }}">{{ $option->barcode ? '['.$option->barcode.'] ' : '' }}{{ $option->name }} — stok {{ number_format($option->stock, 0, ',', '.') }} {{ $option->unit }}</option>
+                                            @endforeach
+                                        </select>
+                                        <button type="button" wire:click="addManualItem" class="rounded-xl border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-50">Tambah</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="overflow-hidden rounded-2xl border border-slate-200">
+                                <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+                                    <h3 class="text-sm font-semibold text-slate-900">Daftar Barang Diambil</h3>
+                                    <span class="text-xs text-slate-500">{{ count($usageCart) }} jenis barang</span>
+                                </div>
+                                @if (count($usageCart) === 0)
+                                    <div class="px-4 py-10 text-center">
+                                        <svg aria-hidden="true" focusable="false" class="mx-auto h-9 w-9 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z"/></svg>
+                                        <p class="mt-2 text-sm text-slate-500">Belum ada barang. Scan barcode atau pilih barang manual.</p>
+                                    </div>
+                                @else
+                                    <div class="divide-y divide-slate-100">
+                                        @foreach ($usageCart as $index => $line)
+                                            <div class="flex flex-wrap items-center gap-3 px-4 py-3" wire:key="usage-cart-{{ $line['id'] }}">
+                                                <div class="min-w-0 flex-1">
+                                                    <p class="truncate text-sm font-semibold text-slate-900">{{ $line['name'] }}</p>
+                                                    <p class="mt-0.5 text-xs text-slate-500">{{ $line['barcode'] ?: 'Tanpa barcode' }} · stok {{ number_format($line['stock'], 0, ',', '.') }} {{ $line['unit'] }}</p>
+                                                </div>
+                                                <div class="flex items-center gap-1.5">
+                                                    <button type="button" wire:click="changeCartQuantity({{ $index }}, -1)" class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50" aria-label="Kurangi {{ $line['name'] }}">−</button>
+                                                    <span class="min-w-8 text-center text-sm font-semibold tabular-nums text-slate-900">{{ $line['quantity'] }}</span>
+                                                    <button type="button" wire:click="changeCartQuantity({{ $index }}, 1)" class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50" aria-label="Tambah {{ $line['name'] }}">+</button>
+                                                    <button type="button" wire:click="removeCartItem({{ $index }})" class="ml-1 flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" aria-label="Hapus {{ $line['name'] }}">
+                                                        <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <div class="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-xs text-slate-600">
+                                        <span>Total item</span>
+                                        <span class="font-semibold tabular-nums text-slate-900">{{ number_format(array_sum(array_column($usageCart, 'quantity')), 0, ',', '.') }} unit</span>
+                                    </div>
+                                @endif
+                            </div>
+                        </section>
+
+                        <section class="rounded-2xl border border-slate-200 bg-white">
+                            <div class="border-b border-slate-100 px-4 py-3">
+                                <h3 class="text-sm font-semibold text-slate-900">Data Pengambil</h3>
+                                <p class="mt-0.5 text-xs text-slate-500">Bagian mengikuti data pegawai yang dipilih.</p>
+                            </div>
+                            <form wire:submit="saveUsage" class="space-y-4 px-4 py-4">
+                                <div>
+                                    <label for="usage-employee" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Pengambil (Pegawai) <span class="text-rose-600">*</span></label>
+                                    <x-searchable-select
+                                        id="usage-employee"
+                                        model="usageForm.employee_id"
+                                        :value="$usageForm['employee_id'] ?? ''"
+                                        :options="$employeeOptions"
+                                        placeholder="Cari nama pegawai…"
+                                        :invalid="$errors->has('usageForm.employee_id')"
+                                        live
+                                    />
+                                    @error('usageForm.employee_id') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                                </div>
+
+                                <div>
+                                    <label for="usage-department" class="mb-1.5 block text-sm font-medium text-slate-700">Bagian / Departemen</label>
+                                    <input id="usage-department" type="text" wire:model="usageForm.department_name" readonly placeholder="Mengikuti data pegawai" class="block w-full cursor-default rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400">
+                                </div>
+
+                                <div>
+                                    <label for="usage-date" class="mb-1.5 block text-sm font-medium text-slate-700">Tanggal Ambil <span class="text-rose-600">*</span></label>
+                                    <input id="usage-date" type="date" wire:model="usageForm.movement_date" max="{{ \App\Support\Wib::now()->toDateString() }}" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                                    @error('usageForm.movement_date') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                                </div>
+
+                                <div>
+                                    <label for="usage-purpose" class="mb-1.5 block text-sm font-medium text-slate-700">Keperluan <span class="text-rose-600">*</span></label>
+                                    <textarea id="usage-purpose" rows="2" wire:model="usageForm.purpose" placeholder="Contoh: Kebutuhan rapat koordinasi" class="block w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-slate-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"></textarea>
+                                    @error('usageForm.purpose') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                                </div>
+
+                                <div>
+                                    <label for="usage-photo" class="mb-1.5 block text-sm font-medium text-slate-700">Foto Bukti Ambil <span class="text-rose-600">*</span></label>
+                                    <input id="usage-photo" type="file" wire:model="usagePhoto" accept="image/jpeg,image/png,image/webp" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-emerald-800 hover:file:bg-emerald-100">
+                                    <p class="mt-1 text-xs text-slate-500">Format JPG, PNG, atau WebP, maksimal 5 MB.</p>
+                                    <div wire:loading wire:target="usagePhoto" class="mt-2 text-xs font-medium text-emerald-700">Mengunggah foto…</div>
+                                    @error('usagePhoto') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                                    @if ($usagePhoto)
+                                        <img src="{{ $usagePhoto->temporaryUrl() }}" alt="Pratinjau foto bukti" class="mt-2 h-28 w-full rounded-xl border border-slate-200 object-cover">
+                                    @endif
+                                </div>
+
+                                <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
+                                    <button type="button" wire:click="closeUsage" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Batal</button>
+                                    <button type="submit" wire:loading.attr="disabled" wire:target="saveUsage" @disabled(count($usageCart) === 0) class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50">
+                                        <svg aria-hidden="true" focusable="false" wire:loading.remove wire:target="saveUsage" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                        <span wire:loading.remove wire:target="saveUsage">Simpan Pengambilan</span>
+                                        <span wire:loading wire:target="saveUsage">Menyimpan…</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
     @if ($reportOpen)
         <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-0 backdrop-blur-sm sm:items-center sm:p-4" wire:click="closeReport" x-data @keydown.escape.window="$wire.closeReport()">
             <div class="flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden sheet-safe-bottom rounded-t-3xl bg-white shadow-2xl sm:max-h-[92dvh] sm:rounded-2xl" wire:click.stop>
@@ -209,7 +359,7 @@
                             </div>
                             <div>
                                 <label for="report-q" class="mb-1.5 block text-xs font-semibold text-slate-600">Cari</label>
-                                <input id="report-q" type="search" wire:model.live.debounce.300ms="reportQ" placeholder="Barang, pengambil, atau catatan…" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                <input id="report-q" type="search" wire:model.live.debounce.300ms="reportQ" placeholder="Barang, pengambil, bagian, keperluan…" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                             </div>
                             <button type="button" wire:click="resetReportFilters" class="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-white">Reset</button>
                         </div>
@@ -241,13 +391,14 @@
                             <span class="text-xs text-slate-500">{{ $usageMovements->total() }} transaksi</span>
                         </div>
                         <div class="table-scroll hidden xl:block">
-                            <table class="w-full min-w-[760px] text-left text-sm">
+                            <table class="w-full min-w-[920px] text-left text-sm">
                                 <thead class="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
                                     <tr>
                                         <th class="px-4 py-2.5">Tanggal</th>
                                         <th class="px-4 py-2.5">Barang</th>
                                         <th class="px-4 py-2.5 text-right">Jumlah</th>
                                         <th class="px-4 py-2.5">Pengambil</th>
+                                        <th class="px-4 py-2.5">Keperluan</th>
                                         <th class="px-4 py-2.5">Dicatat</th>
                                         <th class="px-4 py-2.5">Bukti</th>
                                     </tr>
@@ -258,12 +409,18 @@
                                             <td class="whitespace-nowrap px-4 py-2.5 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }}</td>
                                             <td class="px-4 py-2.5"><p class="font-medium text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p><p class="text-xs text-slate-500">{{ $movement->item?->category ?: 'Tanpa kategori' }}</p></td>
                                             <td class="whitespace-nowrap px-4 py-2.5 text-right font-semibold tabular-nums text-rose-600">-{{ number_format($movement->quantity, 0, ',', '.') }}</td>
-                                            <td class="px-4 py-2.5 text-sm text-slate-700">{{ $movement->recipient_name ?: '—' }}</td>
+                                            <td class="px-4 py-2.5 text-sm text-slate-700">
+                                                <p class="font-medium text-slate-900">{{ $movement->recipient_name ?: '—' }}</p>
+                                                @if ($movement->department_name)
+                                                    <p class="text-xs text-slate-500">{{ $movement->department_name }}</p>
+                                                @endif
+                                            </td>
+                                            <td class="px-4 py-2.5 text-xs text-slate-600">{{ $movement->purpose ?: ($movement->notes ?: '—') }}</td>
                                             <td class="whitespace-nowrap px-4 py-2.5 text-xs text-slate-500">{{ $movement->user?->name ?? ($movement->source === \App\Models\AtkStockMovement::SOURCE_INTERNAL_FORM ? 'Internal' : 'Sistem') }}</td>
                                             <td class="px-4 py-2.5">@if ($movement->photo)<a href="{{ route('app.atk.usage-photo', $movement) }}" target="_blank" rel="noopener" class="text-xs font-semibold text-blue-700 hover:underline">Lihat Foto</a>@else<span class="text-xs text-slate-500">—</span>@endif</td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="6" class="px-4 py-10 text-center text-sm text-slate-500">Tidak ada pengambilan pada periode ini.</td></tr>
+                                        <tr><td colspan="7" class="px-4 py-10 text-center text-sm text-slate-500">Tidak ada pengambilan pada periode ini.</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>
@@ -272,9 +429,10 @@
                             @forelse ($usageMovements as $movement)
                                 <div class="space-y-2 px-4 py-3">
                                     <div class="flex items-start justify-between gap-2">
-                                        <div class="min-w-0"><p class="truncate text-sm font-semibold text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p><p class="mt-0.5 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }} · {{ $movement->recipient_name ?: 'Tanpa nama' }}</p></div>
+                                        <div class="min-w-0"><p class="truncate text-sm font-semibold text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p><p class="mt-0.5 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }} · {{ $movement->recipient_name ?: 'Tanpa nama' }}</p>@if ($movement->department_name)<p class="mt-0.5 text-xs text-slate-500">{{ $movement->department_name }}</p>@endif</div>
                                         <span class="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">-{{ number_format($movement->quantity, 0, ',', '.') }}</span>
                                     </div>
+                                    @if ($movement->purpose)<p class="text-xs text-slate-600">Keperluan: {{ $movement->purpose }}</p>@endif
                                     @if ($movement->photo)<a href="{{ route('app.atk.usage-photo', $movement) }}" target="_blank" rel="noopener" class="text-xs font-semibold text-blue-700">Lihat bukti foto</a>@endif
                                 </div>
                             @empty

@@ -427,6 +427,12 @@
 
     <div id="print-area">
         @foreach($assets as $asset)
+        @php
+            $qrPng = DNS2D::getBarcodePNG(route('asset.scan', $asset->id), 'QRCODE', 8, 8);
+            if (! empty($progressKey)) {
+                \App\Support\ExportProgress::advance($progressKey, 1, 'Menyiapkan label '.$loop->iteration.'/'.$loop->count.'…');
+            }
+        @endphp
         <div class="sticker">
             <!-- LOGO -->
             <div class="logo-column">
@@ -467,7 +473,7 @@
                     <!-- QR CODE DINAMIS DARI DATABASE -->
                     <div class="qr-section">
                         <div class="qr-code">
-                            <img src="data:image/png;base64,{{ DNS2D::getBarcodePNG(route('asset.scan', $asset->id), 'QRCODE', 8, 8) }}"
+                            <img src="data:image/png;base64,{{ $qrPng }}"
                                 alt="QR Code {{ $asset->assets_number }}">
                         </div>
                         <div class="qr-label">Scan untuk<br>Monitoring</div>

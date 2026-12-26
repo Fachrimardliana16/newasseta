@@ -227,6 +227,8 @@ Route::middleware(['auth'])->group(function () {
         ->name('export.asset-profile');
     Route::match(['get', 'post'], '/export/asset-profile-bulk', [ExportPdfController::class, 'assetProfileBulk'])
         ->name('export.asset-profile-bulk');
+    Route::get('/export/progress', [ExportPdfController::class, 'progress'])
+        ->name('export.progress');
 
     Route::get('/export/activity-log', [ExportPdfController::class, 'activityLog'])
         ->name('export.activity-log');

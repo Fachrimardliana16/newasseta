@@ -8,6 +8,9 @@ use App\Livewire\Operations\FacilityComplaintIndex;
 use App\Livewire\Operations\ObReportsIndex;
 use App\Models\AtkItem;
 use App\Models\AtkStockMovement;
+use App\Models\Employee;
+use App\Models\MasterDepartments;
+use App\Models\MasterSubDepartments;
 use App\Models\ObWorkReport;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -534,5 +537,160 @@ class OperationsPagesTest extends TestCase
 
         $this->assertDatabaseMissing('atk_items', ['id' => $first->id]);
         $this->assertDatabaseMissing('atk_items', ['id' => $second->id]);
+    }
+
+    public function test_atk_item_barcode_is_auto_generated_and_unique(): void
+    {
+        Livewire::test(AtkItemsIndex::class)
+            ->call('openCreate')
+            ->set('form.name', 'Buku Tulis A5')
+            ->set('form.unit', 'pcs')
+            ->set('form.stock', 5)
+            ->set('form.min_stock', 1)
+            ->set('form.price', 4000)
+            ->call('saveItem')
+            ->assertHasNoErrors();
+
+        Livewire::test(AtkItemsIndex::class)
+            ->call('openCreate')
+            ->set('form.name', 'Buku Tulis A4')
+            ->set('form.unit', 'pcs')
+            ->set('form.stock', 5)
+            ->set('form.min_stock', 1)
+            ->set('form.price', 5000)
+            ->call('saveItem')
+            ->assertHasNoErrors();
+
+        $first = AtkItem::query()->where('name', 'Buku Tulis A5')->firstOrFail();
+        $second = AtkItem::query()->where('name', 'Buku Tulis A4')->firstOrFail();
+
+        $this->assertMatchesRegularExpression('/^ATK-\d{5}$/', (string) $first->barcode);
+        $this->assertNotSame($first->barcode, $second->barcode);
+    }
+
+    public function test_atk_stock_pos_scan_records_usage_with_employee_department(): void
+    {
+        Storage::fake('local');
+
+        $department = MasterDepartments::query()->create([
+            'name' => 'Bagian Umum',
+            'users_id' => $this->user->id,
+        ]);
+
+        $subDepartment = MasterSubDepartments::query()->create([
+            'name' => 'Sub Bagian Rumah Tangga',
+            'departments_id' => $department->id,
+            'users_id' => $this->user->id,
+        ]);
+
+        $employee = Employee::query()->create([
+            'name' => 'Siti Aminah',
+            'departments_id' => $department->id,
+            'sub_department_id' => $subDepartment->id,
+            'work_location_type' => 'pusat',
+        ]);
+
+        $pen = AtkItem::query()->create([
+            'name' => 'Pulpen Biru',
+            'barcode' => 'ATK-00001',
+            'unit' => 'pcs',
+            'stock' => 10,
+            'min_stock' => 2,
+            'price' => 2500,
+            'users_id' => $this->user->id,
+        ]);
+
+        $paper = AtkItem::query()->create([
+            'name' => 'Kertas F4',
+            'barcode' => 'ATK-00002',
+            'unit' => 'rim',
+            'stock' => 4,
+            'min_stock' => 1,
+            'price' => 50000,
+            'users_id' => $this->user->id,
+        ]);
+
+        Livewire::test(AtkRestockIndex::class)
+            ->call('openUsage')
+            ->assertSet('usageOpen', true)
+            ->set('scanCode', 'ATK-00001')
+            ->call('addScan')
+            ->assertHasNoErrors()
+            ->set('scanCode', 'ATK-00001')
+            ->call('addScan')
+            ->assertHasNoErrors()
+            ->set('scanCode', 'ATK-00002')
+            ->call('addScan')
+            ->assertHasNoErrors()
+            ->assertSet('usageCart.0.quantity', 2)
+            ->assertSet('usageCart.1.quantity', 1)
+            ->set('usageForm.employee_id', $employee->id)
+            ->assertSet('usageForm.department_name', 'Bagian Umum / Sub Bagian Rumah Tangga')
+            ->set('usageForm.movement_date', now()->toDateString())
+            ->set('usageForm.purpose', 'Kebutuhan rapat koordinasi')
+            ->set('usagePhoto', UploadedFile::fake()->image('bukti.jpg', 640, 480))
+            ->call('saveUsage')
+            ->assertHasNoErrors()
+            ->assertSet('usageOpen', false);
+
+        $this->assertSame(8, $pen->fresh()->stock);
+        $this->assertSame(3, $paper->fresh()->stock);
+
+        $penMovement = AtkStockMovement::query()->where('atk_item_id', $pen->id)->firstOrFail();
+
+        $this->assertSame('out', $penMovement->type);
+        $this->assertSame(2, $penMovement->quantity);
+        $this->assertSame($employee->id, $penMovement->employee_id);
+        $this->assertSame('Siti Aminah', $penMovement->recipient_name);
+        $this->assertSame('Bagian Umum / Sub Bagian Rumah Tangga', $penMovement->department_name);
+        $this->assertSame('Kebutuhan rapat koordinasi', $penMovement->purpose);
+        $this->assertSame($this->user->id, $penMovement->users_id);
+        $this->assertNotNull($penMovement->photo);
+        Storage::disk('local')->assertExists($penMovement->photo);
+
+        $this->assertDatabaseHas('atk_stock_movements', [
+            'atk_item_id' => $paper->id,
+            'type' => 'out',
+            'quantity' => 1,
+            'employee_id' => $employee->id,
+            'purpose' => 'Kebutuhan rapat koordinasi',
+        ]);
+
+        Livewire::test(AtkRestockIndex::class)
+            ->call('openUsage')
+            ->set('scanCode', 'ATK-00001')
+            ->call('addScan')
+            ->set('usageForm.employee_id', $employee->id)
+            ->set('usageForm.movement_date', now()->toDateString())
+            ->set('usageForm.purpose', 'Uji')
+            ->call('saveUsage')
+            ->assertHasErrors(['usagePhoto']);
+    }
+
+    public function test_atk_stock_pos_scan_rejects_unknown_barcode_and_insufficient_stock(): void
+    {
+        $item = AtkItem::query()->create([
+            'name' => 'Stapler',
+            'barcode' => 'ATK-00009',
+            'unit' => 'pcs',
+            'stock' => 1,
+            'min_stock' => 1,
+            'price' => 15000,
+            'users_id' => $this->user->id,
+        ]);
+
+        Livewire::test(AtkRestockIndex::class)
+            ->call('openUsage')
+            ->set('scanCode', 'TIDAK-ADA')
+            ->call('addScan')
+            ->assertHasErrors(['scanCode'])
+            ->set('scanCode', 'ATK-00009')
+            ->call('addScan')
+            ->assertHasNoErrors()
+            ->set('scanCode', 'ATK-00009')
+            ->call('addScan')
+            ->assertHasErrors(['scanCode'])
+            ->assertCount('usageCart', 1)
+            ->assertSet('usageCart.0.quantity', 1);
     }
 }

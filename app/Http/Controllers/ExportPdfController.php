@@ -11,6 +11,7 @@ use App\Models\AssetPurchase;
 use App\Models\AssetRequestItem;
 use App\Models\AssetTax;
 use App\Models\MasterTaxType;
+use App\Support\ExportProgress;
 use App\Support\PdfMerger;
 use App\Support\Wib;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -478,6 +479,20 @@ class ExportPdfController extends Controller
         }
     }
 
+    public function progress(Request $request)
+    {
+        abort_unless($request->user() !== null, 403);
+
+        $progress = ExportProgress::get(is_string($request->query('key')) ? (string) $request->query('key') : null);
+
+        return response()->json($progress ?? [
+            'done' => 0,
+            'total' => 0,
+            'percent' => 0,
+            'stage' => null,
+        ]);
+    }
+
     private const BULK_PROFILE_LIMIT = 200;
 
     public function assetProfileBulk(Request $request)
@@ -505,6 +520,15 @@ class ExportPdfController extends Controller
                     422,
                 )->header('Content-Type', 'text/plain; charset=UTF-8');
             }
+
+            $progressKey = is_string($request->input('progress_key')) ? (string) $request->input('progress_key') : null;
+            $totalAssets = Asset::query()->whereIn('id', $ids)->count();
+
+            if ($totalAssets === 0) {
+                return redirect()->back()->with('error', 'Asset tidak ditemukan');
+            }
+
+            ExportProgress::start($progressKey, $totalAssets * 2 + 1, 'Menyiapkan halaman profil…');
 
             if (function_exists('set_time_limit')) {
                 @set_time_limit(300);
@@ -537,7 +561,7 @@ class ExportPdfController extends Controller
                 $chunkHtmls = [];
                 $chunkBodies = [];
 
-                $flushChunk = function () use (&$style, &$chunkHtmls, &$chunkBodies, &$documentPaths): void {
+                $flushChunk = function () use (&$style, &$chunkHtmls, &$chunkBodies, &$documentPaths, $progressKey): void {
                     if ($chunkHtmls === []) {
                         return;
                     }
@@ -559,6 +583,7 @@ class ExportPdfController extends Controller
 
                         $documentPaths[] = $documentPath;
                         file_put_contents($documentPath, $pdf->output());
+                        ExportProgress::advance($progressKey, $expectedPages, 'Membuat PDF…');
                     } else {
                         // A long asset overflowed this chunk — fit each one separately.
                         foreach ($chunkHtmls as $chunkHtml) {
@@ -570,6 +595,7 @@ class ExportPdfController extends Controller
 
                             $documentPaths[] = $documentPath;
                             file_put_contents($documentPath, $this->renderProfilePdf($chunkHtml, 1)->output());
+                            ExportProgress::advance($progressKey, 1, 'Membuat PDF…');
                         }
                     }
 
@@ -603,6 +629,7 @@ class ExportPdfController extends Controller
                     $chunkHtmls[] = $html;
                     $chunkBodies[] = $match[1];
                     $rendered++;
+                    ExportProgress::advance($progressKey, 1, 'Menyiapkan halaman '.$rendered.'/'.$totalAssets.'…');
 
                     if (count($chunkHtmls) >= $chunkSize) {
                         $flushChunk();
@@ -616,6 +643,7 @@ class ExportPdfController extends Controller
                 }
 
                 $merged = PdfMerger::mergeFiles($documentPaths);
+                ExportProgress::finish($progressKey, 'Menyelesaikan PDF…');
             } finally {
                 foreach ($documentPaths as $documentPath) {
                     @unlink($documentPath);

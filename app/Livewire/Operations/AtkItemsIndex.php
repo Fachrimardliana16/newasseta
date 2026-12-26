@@ -158,6 +158,7 @@ class AtkItemsIndex extends Component
         $this->editingId = $item->id;
         $this->form = [
             'name' => $item->name,
+            'barcode' => $item->barcode ?? '',
             'category' => $item->category ?? '',
             'unit' => $item->unit,
             'stock' => $item->stock,
@@ -184,6 +185,7 @@ class AtkItemsIndex extends Component
 
         $validated = $this->validate([
             'form.name' => ['required', 'string', 'max:255', Rule::unique('atk_items', 'name')->ignore($this->editingId)],
+            'form.barcode' => ['nullable', 'string', 'max:100', Rule::unique('atk_items', 'barcode')->ignore($this->editingId)],
             'form.category' => ['nullable', 'string', 'max:100'],
             'form.unit' => ['required', 'string', 'max:20'],
             'form.stock' => ['required', 'integer', 'min:0', 'max:1000000'],
@@ -193,6 +195,7 @@ class AtkItemsIndex extends Component
         ]);
 
         $data = $validated['form'];
+        $data['barcode'] = strtoupper(trim((string) ($data['barcode'] ?? '')));
         $data['category'] = $data['category'] ?: null;
         $data['notes'] = $data['notes'] ?: null;
         $data['users_id'] = auth()->id();
@@ -200,8 +203,17 @@ class AtkItemsIndex extends Component
         if ($isEditing) {
             $item = AtkItem::query()->findOrFail($this->editingId);
             unset($data['stock']);
+
+            if ($data['barcode'] === '') {
+                $data['barcode'] = $item->barcode ?: AtkItem::generateBarcode();
+            }
+
             $item->update($data);
         } else {
+            if ($data['barcode'] === '') {
+                $data['barcode'] = AtkItem::generateBarcode();
+            }
+
             $initialStock = (int) $data['stock'];
             $data['stock'] = $initialStock;
             $item = AtkItem::query()->create($data);
@@ -392,6 +404,7 @@ class AtkItemsIndex extends Component
         $this->editingId = null;
         $this->form = [
             'name' => '',
+            'barcode' => '',
             'category' => '',
             'unit' => 'pcs',
             'stock' => 0,

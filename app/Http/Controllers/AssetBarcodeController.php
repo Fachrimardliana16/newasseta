@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Asset;
+use App\Support\ExportProgress;
 use Illuminate\Http\Request;
 
 class AssetBarcodeController extends Controller
@@ -47,7 +48,13 @@ class AssetBarcodeController extends Controller
             return redirect()->back()->with('error', 'Asset tidak ditemukan');
         }
 
-        return view('assets.print-barcode-bulk', compact('assets'));
+        $progressKey = is_string($request->input('progress_key')) ? (string) $request->input('progress_key') : null;
+        ExportProgress::start($progressKey, $assets->count(), 'Menyiapkan label…');
+
+        $response = response()->view('assets.print-barcode-bulk', compact('assets', 'progressKey'));
+        ExportProgress::finish($progressKey, 'Menyelesaikan label…');
+
+        return $response;
     }
 
     /**
