@@ -137,15 +137,15 @@
             </div>
         </section>
 
-        <div class="min-w-0 space-y-5">
+        <div class="grid min-w-0 gap-5 xl:grid-cols-2 xl:items-start">
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
                 <div>
                     <h2 class="text-sm font-semibold text-slate-900">Riwayat Stok Masuk</h2>
                     <p class="mt-0.5 text-xs text-slate-500">Transaksi stok masuk terbaru.</p>
                 </div>
-                <div class="flex w-full gap-2 sm:w-auto">
-                    <div class="relative min-w-0 flex-1 sm:w-64">
+                <div class="flex w-full gap-2">
+                    <div class="relative min-w-0 flex-1">
                         <svg aria-hidden="true" focusable="false" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
                         <input type="search" wire:model.live.debounce.300ms="q" placeholder="Cari barang…" class="block w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm outline-none placeholder:text-slate-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
                     </div>
@@ -153,57 +153,15 @@
                 </div>
             </div>
 
-            <div class="table-scroll hidden xl:block">
-                <table class="w-full min-w-[680px] text-left text-sm">
-                    <thead class="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        <tr>
-                            <th class="px-5 py-3">Tanggal</th>
-                            <th class="px-5 py-3">Barang</th>
-                            <th class="px-5 py-3 text-right">Jumlah</th>
-                            <th class="px-5 py-3">Sisa Batch FIFO</th>
-                            <th class="px-5 py-3">Catatan</th>
-                            <th class="px-5 py-3">Petugas</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @forelse ($history as $movement)
-                            <tr class="transition hover:bg-slate-50/70">
-                                <td class="whitespace-nowrap px-5 py-3 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }}</td>
-                                <td class="px-5 py-3">
-                                    <p class="font-medium text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p>
-                                    <p class="text-xs text-slate-500">{{ $movement->item?->category ?: 'Tanpa kategori' }}</p>
-                                </td>
-                                <td class="whitespace-nowrap px-5 py-3 text-right font-semibold tabular-nums text-emerald-700">+{{ number_format($movement->quantity, 0, ',', '.') }}</td>
-                                <td class="whitespace-nowrap px-5 py-3 text-xs">
-                                    @if ($movement->lot)
-                                        @if ((int) $movement->lot->remaining > 0)
-                                            <span class="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">Sisa {{ number_format((int) $movement->lot->remaining, 0, ',', '.') }}</span>
-                                        @else
-                                            <span class="text-slate-400">Habis</span>
-                                        @endif
-                                    @else
-                                        <span class="text-slate-400">—</span>
-                                    @endif
-                                </td>
-                                <td class="px-5 py-3 text-xs text-slate-600">{{ $movement->notes ?: '—' }}</td>
-                                <td class="whitespace-nowrap px-5 py-3 text-xs text-slate-500">{{ $movement->user?->name ?? ($movement->source === \App\Models\AtkStockMovement::SOURCE_INTERNAL_FORM ? 'Internal' : 'Sistem') }}</td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="6" class="px-5 py-12 text-center text-sm text-slate-500">Belum ada riwayat stock.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="divide-y divide-slate-100 xl:hidden">
+            <div class="divide-y divide-slate-100">
                 @forelse ($history as $movement)
                     <div class="space-y-2 px-4 py-3">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-semibold text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p>
-                                <p class="mt-0.5 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }} · {{ $movement->user?->name ?? ($movement->source === \App\Models\AtkStockMovement::SOURCE_INTERNAL_FORM ? 'Internal' : 'Sistem') }}</p>
+                                <p class="mt-0.5 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }} · {{ $movement->item?->category ?: 'Tanpa kategori' }} · {{ $movement->user?->name ?? ($movement->source === \App\Models\AtkStockMovement::SOURCE_INTERNAL_FORM ? 'Internal' : 'Sistem') }}</p>
                             </div>
-                            <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">+{{ number_format($movement->quantity, 0, ',', '.') }}</span>
+                            <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">+{{ number_format($movement->quantity, 0, ',', '.') }} {{ $movement->item?->unit }}</span>
                         </div>
                         @if ($movement->notes)
                             <p class="text-xs text-slate-500">{{ $movement->notes }}</p>
@@ -238,61 +196,16 @@
                 </div>
             </div>
 
-            <div class="table-scroll hidden xl:block">
-                <table class="w-full min-w-[760px] text-left text-sm">
-                    <thead class="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        <tr>
-                            <th class="px-5 py-3">Tanggal</th>
-                            <th class="px-5 py-3">Barang</th>
-                            <th class="px-5 py-3 text-right">Jumlah</th>
-                            <th class="px-5 py-3">Pengambil</th>
-                            <th class="px-5 py-3">Keperluan</th>
-                            <th class="px-5 py-3">Bukti</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @forelse ($latestUsage as $movement)
-                            <tr class="transition hover:bg-slate-50/70">
-                                <td class="whitespace-nowrap px-5 py-3 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }}</td>
-                                <td class="px-5 py-3">
-                                    <p class="font-medium text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p>
-                                    <p class="text-xs text-slate-500">{{ $movement->item?->category ?: 'Tanpa kategori' }}</p>
-                                </td>
-                                <td class="whitespace-nowrap px-5 py-3 text-right font-semibold tabular-nums text-rose-600">-{{ number_format($movement->quantity, 0, ',', '.') }} {{ $movement->item?->unit }}</td>
-                                <td class="px-5 py-3 text-xs text-slate-700">
-                                    <p class="font-medium text-slate-900">{{ $movement->recipient_name ?: '—' }}</p>
-                                    @if ($movement->department_name)
-                                        <p class="mt-0.5 text-slate-500">{{ $movement->department_name }}</p>
-                                    @endif
-                                </td>
-                                <td class="px-5 py-3 text-xs text-slate-600">{{ $movement->purpose ?: ($movement->notes ?: '—') }}</td>
-                                <td class="px-5 py-3">
-                                    @if ($movement->photo)
-                                        <a href="{{ route('app.atk.usage-photo', $movement) }}" target="_blank" rel="noopener" class="text-xs font-semibold text-blue-700 hover:underline">Lihat Foto</a>
-                                    @else
-                                        <span class="text-xs text-slate-400">—</span>
-                                    @endif
-                                </td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="6" class="px-5 py-10 text-center text-sm text-slate-500">Belum ada pengambilan ATK.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="divide-y divide-slate-100 xl:hidden">
+            <div class="divide-y divide-slate-100">
                 @forelse ($latestUsage as $movement)
                     <div class="space-y-1.5 px-4 py-3">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-semibold text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p>
-                                <p class="mt-0.5 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }} · {{ $movement->recipient_name ?: 'Tanpa nama' }}</p>
-                                @if ($movement->department_name)
-                                    <p class="mt-0.5 text-xs text-slate-500">{{ $movement->department_name }}</p>
-                                @endif
+                                <p class="mt-0.5 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }} · {{ $movement->item?->category ?: 'Tanpa kategori' }}</p>
+                                <p class="mt-0.5 text-xs text-slate-600">{{ $movement->recipient_name ?: 'Tanpa nama' }}@if ($movement->department_name) · {{ $movement->department_name }}@endif</p>
                             </div>
-                            <span class="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">-{{ number_format($movement->quantity, 0, ',', '.') }}</span>
+                            <span class="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">-{{ number_format($movement->quantity, 0, ',', '.') }} {{ $movement->item?->unit }}</span>
                         </div>
                         @if ($movement->purpose)
                             <p class="text-xs text-slate-600">Keperluan: {{ $movement->purpose }}</p>
