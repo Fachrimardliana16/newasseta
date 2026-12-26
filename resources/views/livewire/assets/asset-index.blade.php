@@ -32,7 +32,7 @@
     @php
         $activeFilters = collect([$q, $category, $condition, $status, $holding, $location, $subLocation])->filter(fn ($value) => trim((string) $value) !== '')->count();
         $listLoadingTarget = 'q,category,condition,status,holding,location,subLocation,perPage,sortBy,resetFilters,gotoPage,nextPage,previousPage,confirmDelete,confirmBulkDelete,toggleSelectPage';
-        $statsLoadingTarget = 'q,category,condition,status,holding,location,subLocation,resetFilters';
+        $statsLoadingTarget = $listLoadingTarget;
         $subLocationOptions = $subLocations
             ->when($location !== '', fn ($collection) => $collection->where('location_id', $location))
             ->pluck('name', 'id')
@@ -65,7 +65,8 @@
             <p class="hidden mt-1 text-sm text-slate-500 sm:block">Aset beserta kondisi, status, dan pemegang.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <p class="mr-1 text-xs text-slate-500">{{ $assets->total() }} aset</p>
+            <span wire:loading.delay.block wire:target="{{ $listLoadingTarget }}" class="hidden h-3 w-14 animate-pulse rounded bg-slate-200" aria-hidden="true"></span>
+            <p wire:loading.remove.delay.block wire:target="{{ $listLoadingTarget }}" class="mr-1 text-xs text-slate-500">{{ number_format($assets->total(), 0, ',', '.') }} aset</p>
             <a href="{{ route('app.assets.map') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">
                 <svg aria-hidden="true" focusable="false" class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20.25l6-2.25 5.25 2.25V6L15 3.75 9 6 3.75 3.75V18L9 20.25zm0 0V6m6 12V3.75"/></svg>
                 Peta Aset
@@ -151,7 +152,7 @@
         </div>
     </div>
 
-    <div x-cloak x-show="filtersOpen" x-transition class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div x-cloak x-show="filtersOpen" x-transition wire:loading.delay.class="pointer-events-none opacity-60" wire:target="{{ $listLoadingTarget }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div class="mb-3 flex items-center justify-between">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pencarian &amp; Filter</p>
             <button type="button" @click="filtersOpen = false" class="text-xs font-medium text-slate-500 hover:text-slate-700">Tutup</button>
