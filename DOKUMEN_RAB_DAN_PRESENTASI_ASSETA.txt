@@ -1,0 +1,432 @@
+DOKUMEN PENGHITUNGAN MODUL/MENU (RAB) & PENGENALAN APLIKASI
+ASSETA — Aplikasi Sistem Sumber Elektronik Tata Aset
+Perumdam Tirta Perwira Kabupaten Purbalingga
+Tanggal: 28 Desember 2026
+Versi aplikasi/manual: 1.5
+
+
+====================================================================
+BAGIAN 1 — REKAP MODUL / MENU SEMUA PANEL (UNTUK PENGHITUNGAN RAB)
+====================================================================
+
+RINGKASAN ANGKA
+----------------
+1. Panel Aplikasi (panel utama pengguna)     : 8 grup menu, 32 item menu
+2. Panel Admin (khusus Super Admin)           : 9 grup menu, 16 item menu
+   - 15 menu fungsional + 1 tautan "Kembali ke Aplikasi"
+   - 1 di antaranya berupa tautan dokumen eksternal (Technical Documentation)
+3. Panel Internal / Layanan Publik            : 4 layanan
+   - 2 formulir internal (Pengaduan Fasilitas, Pengambilan ATK)
+   - 1 halaman verifikasi laporan publik
+   - 1 tautan publik Agenda
+
+TOTAL MENU PANEL (Panel Aplikasi + Panel Admin)
+= 32 + 16 = 48 item menu dalam 17 grup menu
+
+TOTAL BILA LAYANAN INTERNAL/PUBLIK DISERTAKAN
+= 48 + 4 = 52 item layanan
+
+Catatan penghitungan:
+- Tautan silang "Panel Admin" yang muncul di Panel Aplikasi untuk Super Admin
+  tidak dihitung sebagai modul baru (hanya pintasan menuju Panel Admin).
+- Tautan silang "Kembali ke Aplikasi" di Panel Admin tetap dihitung sebagai
+  item menu di Panel Admin, tetapi bila RAB hanya menghitung menu fungsional
+  maka angka menu fungsional panel menjadi 47 item (32 aplikasi + 15 admin).
+- Angka di atas adalah jumlah MENU/LAYANAN, belum termasuk halaman turunan
+  seperti form tambah/edit, halaman detail, modal, halaman cetak/ekspor,
+  dan halaman autentikasi. Daftar halaman turunan utama dijelaskan di bawah.
+- Rekomendasi angka dasar RAB: 48 item menu panel (17 grup), atau 52 layanan
+  bila formulir internal dan halaman publik masuk dalam ruang lingkup.
+
+
+A. RINCIAN PANEL APLIKASI — 8 GRUP, 32 MENU
+-------------------------------------------
+1. Utama (2 menu)
+   1.1 Dashboard
+   1.2 Agenda & Kegiatan
+
+2. Kepegawaian (1 menu)
+   2.1 Pegawai (direktori pegawai, read-only)
+
+3. Aset (8 menu)
+   3.1 Data Aset
+   3.2 Permintaan Barang
+   3.3 Pembelian Barang
+   3.4 Mutasi
+   3.5 Monitoring
+   3.6 Pemeliharaan
+   3.7 Penghapusan
+   3.8 Pajak Aset
+
+4. Kas BBM (3 menu)
+   4.1 Saldo & Deposit
+   4.2 Transaksi BBM
+   4.3 Kendaraan BBM
+
+5. Kas Kecil (3 menu)
+   5.1 Pengisian Kas
+   5.2 Pengeluaran Kas
+   5.3 Kategori Kas Kecil
+
+6. Operasional (4 menu)
+   6.1 Laporan Facility Care
+   6.2 Pengaduan Fasilitas
+   6.3 Daftar Barang ATK
+   6.4 Stok & Pengambilan ATK
+
+7. Master (7 menu)
+   7.1 Kategori
+   7.2 Atribut Kategori
+   7.3 Kondisi
+   7.4 Status
+   7.5 Lokasi
+   7.6 Sub Lokasi
+   7.7 Jenis Pajak
+
+8. Master BBM (4 menu)
+   8.1 Jenis Kendaraan
+   8.2 Jenis BBM
+   8.3 Produk BBM
+   8.4 Pengaturan Dokumen
+
+Total Panel Aplikasi = 2 + 1 + 8 + 3 + 3 + 4 + 7 + 4 = 32 menu.
+
+
+B. RINCIAN PANEL ADMIN — 9 GRUP, 16 MENU
+-----------------------------------------
+Panel Admin hanya dapat diakses oleh role super_admin.
+
+1. Ringkasan (1 menu)
+   1.1 Dashboard Admin
+       - Memuat ringkasan statistik, akses cepat, Aktivitas Terbaru,
+         Sebaran Role, Exception Terbaru, dan submodul Monitoring Form
+         Internal (filter 1/6/12/24 jam).
+   Submodul di dalam Dashboard Admin (tidak menambah menu sidebar):
+   - Monitoring Form Internal (Pantau akses & pengiriman form internal:
+     Pengaduan Fasilitas dan Pengambilan ATK)
+
+2. Master Pegawai (1 menu)
+   2.1 Pegawai (kelola data induk pegawai)
+
+3. Master (4 menu)
+   3.1 Bagian
+   3.2 Sub Bagian
+   3.3 Jabatan
+   3.4 Cabang & Unit
+
+4. Access (2 menu)
+   4.1 Pengguna
+   4.2 Role & Permission (termasuk pengaturan Menu Navigasi Role)
+
+5. Settings (3 menu)
+   5.1 Pengaturan Umum
+   5.2 Tautan Internal
+   5.3 Pengaturan Mail
+
+6. Activities (1 menu)
+   6.1 Log Aktivitas
+
+7. Exceptions (1 menu)
+   7.1 Exception
+
+8. Dokumen Aplikasi (2 menu)
+   8.1 Manual Book
+   8.2 Technical Documentation (tautan dokumen eksternal)
+
+9. Aplikasi (1 menu)
+   9.1 Kembali ke Aplikasi (tautan navigasi kembali ke Panel Aplikasi)
+
+Total Panel Admin = 1 + 1 + 4 + 2 + 3 + 1 + 1 + 2 + 1 = 16 menu
+(15 menu fungsional + 1 tautan kembali).
+
+
+C. PANEL INTERNAL / LAYANAN PUBLIK — 4 LAYANAN
+-----------------------------------------------
+1. Formulir Internal Pengaduan Fasilitas
+   - Diakses melalui tautan bertoken: /internal/pengaduan/{token}
+2. Formulir Internal Pengambilan / Pemakaian ATK
+   - Diakses melalui tautan bertoken: /internal/atk/{token}
+3. Halaman Verifikasi Laporan Publik
+   - Verifikasi keaslian dokumen melalui kode/QR: /verifikasi-laporan
+     dan /v/{code}
+4. Tautan Publik Agenda
+   - Agenda dibagikan ke pihak terkait melalui token: /agenda/{token}
+
+Total layanan internal/publik = 4.
+
+
+D. SUBMODUL & HALAMAN TURUNAN UTAMA (DI LUAR HITUNGAN MENU SIDEBAR)
+--------------------------------------------------------------------
+Daftar ini membantu bila RAB ingin menghitung halaman/komponen di dalam
+setiap menu. Bagian ini tidak menambah angka 48 menu panel di atas.
+
+1. Dashboard Aplikasi — 5 tab:
+   - Ringkasan (Semua)
+   - Aset
+   - BBM
+   - Kas Kecil
+   - ATK
+   Dashboard Aset, BBM, Kas Kecil, dan ATK memiliki analitik serta
+   tampilan terpisah di dalam tab; Dashboard ATK berdiri sendiri.
+
+2. Modul Aset — halaman/fungsi turunan:
+   - Form Tambah Aset dan Form Edit Aset
+   - Detail Aset (informasi, foto, dokumen, riwayat mutasi, pemeliharaan,
+     pajak, monitoring)
+   - Peta Aset (marker titik, polygon batas area, filter/pencarian daftar
+     aset, popup lengkap, tautan Google Maps dan Rute)
+   - Laporan Inventaris Aset (filter lokasi/sub lokasi, ekspor Word/PDF)
+   - Cetak Profil Aset satuan (PDF)
+   - Cetak Profil Aset massal (halaman cetak siap-print, satu aset per
+     halaman A4, auto-fit, dialog cetak browser)
+   - Cetak Label Aset: PDF halaman cetak stiker dan ZIP PNG 300 DPI
+     (label 100 x 40 mm, 14 label per A4)
+   - Ekspor PDF modul aset: permintaan, pembelian, mutasi, monitoring,
+     pemeliharaan, penghapusan, pajak
+   - Dokumen pendukung aset (unggah/unduh/hapus) dan foto aset privat
+
+3. Modul Monitoring:
+   - Halaman daftar Monitoring
+   - Scanner Aset (pindai QR/barcode kamera perangkat; tombol tengah
+     navigasi bawah langsung menuju scanner)
+   - Form monitoring manual dan edit monitoring
+
+4. Modul Agenda:
+   - Kalender agenda bulanan
+   - Form agenda, penugasan multi-pegawai, agenda berulang
+   - Penyelesaian tugas dengan catatan dan bukti foto
+   - Tautan publik agenda
+
+5. Modul Permintaan & Pembelian:
+   - Form permintaan multi-item, alur persetujuan/approval
+   - Proses pembelian, unggah foto/bukti, cetak invoice pembelian
+
+6. Modul Kas BBM:
+   - Saldo & deposit BBM, transaksi BBM (termasuk alur BON dan verifikasi SPJ)
+   - Kendaraan BBM, impor kendaraan, templat impor
+   - Laporan BBM: buku kas, rekap saldo, transaksi per kendaraan,
+     surat permintaan BBM, dokumen SPJ
+   - Pengaturan dokumen perusahaan dan daftar tanda tangan
+   - Master BBM: jenis kendaraan, jenis BBM, produk BBM
+
+7. Modul Kas Kecil:
+   - Pengisian kas (deposit) dan pengeluaran kas
+   - Kategori kas kecil
+   - Verifikasi SPJ, arsip pengeluaran, bukti/dokumen
+   - Laporan kas kecil: buku kas, laporan deposit, laporan pengeluaran,
+     detail pengeluaran PDF, surat permintaan/pengisian
+
+8. Modul Operasional / Facility Care:
+   - Laporan Facility Care: daftar, form, edit, penugasan petugas,
+     penyelesaian pekerjaan, foto bukti
+   - Pengaduan Fasilitas: daftar pengaduan, penugasan, tindak lanjut
+   - Monitoring Form Internal di Dashboard Admin
+
+9. Modul ATK:
+   - Daftar Barang ATK (tambah/edit, kategori, satuan, stok minimum,
+     harga, barcode/QR)
+   - Cetak QR massal barang ATK
+   - Stok & Pengambilan: stok masuk, pengambilan via scan/manual,
+     pengambil otomatis dari pegawai, keperluan, foto bukti
+   - Batch FIFO, peringatan stok menipis/habis, peringatan clear stock
+   - Laporan Stok ATK, Laporan Riwayat Stok Masuk, Laporan Pengambilan
+     (filter dan cetak PDF ber-kop + kode verifikasi)
+
+10. Modul Kepegawaian:
+    - Direktori Pegawai read-only di Panel Aplikasi
+    - Detail riwayat pegawai: kepemilikan aset, pengambilan ATK,
+      kas kecil, permintaan bahan bakar
+    - Pengelolaan data induk pegawai di Panel Admin
+
+11. Modul Administrasi & Keamanan:
+    - Pengguna: tambah/edit, verifikasi akun, reset password, hapus
+    - Role & Permission + Menu Navigasi Role (urutan dan visibilitas
+      menu per role untuk Panel Aplikasi dan Panel Admin)
+    - Pengaturan Umum (branding, logo, tema, ambang stok/saldo)
+    - Tautan Internal (token form pengaduan & ATK, masa berlaku, rotasi)
+    - Pengaturan Mail (SMTP, kirim tes)
+    - Log Aktivitas, Exception, Manual Book
+    - Profil pengguna, foto profil, ganti password, 2FA dan kode pemulihan,
+      Log Aktivitas Saya
+
+12. Halaman autentikasi & keamanan (bukan menu sidebar):
+    - Login, Register, Lupa Password, Reset Password
+    - Verifikasi Email
+    - Two-Factor Authentication (challenge & setup)
+    - Konfirmasi password aksi sensitif
+
+
+E. CONTOH PENYAJIAN ANGKA UNTUK RAB
+-----------------------------------
+Pilihan 1 — Menghitung menu panel saja:
+- Panel Aplikasi: 32 menu (8 grup)
+- Panel Admin: 16 menu (9 grup)
+- Total: 48 menu panel, 17 grup
+- Bila hanya menu fungsional (tanpa tautan Kembali ke Aplikasi): 47 menu
+
+Pilihan 2 — Menghitung menu panel + layanan internal/publik:
+- 48 menu panel + 4 layanan internal/publik = 52 item layanan
+
+Pilihan 3 — Menghitung domain/modul inti untuk presentasi:
+- 9 domain: Dashboard, Agenda, Kepegawaian, Aset, Kas BBM, Kas Kecil,
+  Operasional (Facility Care & ATK), Master Data, Administrasi
+
+
+====================================================================
+BAGIAN 2 — PENGENALAN APLIKASI, HIGHLIGHT, DAN PEMBEDA UNTUK PRESENTASI
+====================================================================
+
+A. PENGENALAN APLIKASI
+----------------------
+ASSETA adalah Aplikasi Sistem Sumber Elektronik Tata Aset milik Perumdam
+Tirta Perwira Kabupaten Purbalingga. ASSETA merupakan aplikasi berbasis web
+terpadu yang digunakan untuk mengelola siklus hidup aset daerah, mulai dari
+perencanaan kebutuhan, permintaan barang, pembelian, pencatatan aset,
+mutasi, monitoring, pemeliharaan, penghapusan, hingga pajak aset. Aplikasi
+ini tidak berhenti pada inventarisasi aset saja, tetapi juga mengintegrasikan
+operasional harian organisasi: agenda dan kegiatan, kas BBM, kas kecil,
+Facility Care, pengelolaan ATK, dan direktori pegawai.
+
+Seluruh data tersimpan terpusat dan dapat diakses dari komputer maupun
+ponsel sesuai hak akses masing-masing pengguna. ASSETA mendukung pemisahan
+kewenangan berbasis role dan permission, pengaturan menu per role, audit
+log, verifikasi dokumen, serta keamanan aksi sensitif. Aplikasi dapat
+dipasang ke layar utama perangkat melalui dukungan PWA, memiliki mode
+terang/gelap, dan tetap dapat diakses dengan nyaman di perangkat mobile.
+Dengan cakupan tersebut, ASSETA berperan sebagai satu pusat kendali
+administrasi aset dan operasional, bukan sekadar buku inventaris digital.
+
+B. YANG BISA DIHIGHLIGHT SAAT PENGENALAN APLIKASI
+-------------------------------------------------
+1. Satu aplikasi untuk banyak kebutuhan
+   Aset, agenda, BBM, kas kecil, ATK, Facility Care, kepegawaian, master
+   data, dan administrasi pengguna berada dalam satu sistem yang saling
+   terhubung.
+
+2. Siklus aset penuh dari hulu ke hilir
+   Permintaan -> persetujuan -> pembelian -> aset -> mutasi -> monitoring
+   -> pemeliharaan -> penghapusan -> pajak, lengkap dengan laporan dan
+   ekspor PDF.
+
+3. Peta Aset yang informatif
+   Aset dapat ditampilkan sebagai titik koordinat maupun batas area
+   (polygon), dengan filter/pencarian daftar aset, popup lengkap berisi
+   foto dan data aset, tautan langsung ke Google Maps dan rute, serta
+   peringatan aset yang belum memiliki titik/area.
+
+4. Identifikasi aset dengan QR/barcode
+   Cetak label QR/barcode aset dalam format PDF siap cetak atau ZIP PNG
+   300 DPI, serta label ATK massal. Tombol Scan Aset di navigasi bawah
+   ponsel langsung membuka kamera pemindai untuk monitoring aset.
+
+5. Dashboard multi-tab dan analitik
+   Dashboard memiliki tab Ringkasan, Aset, BBM, Kas Kecil, dan ATK.
+   Dashboard ATK berdiri sendiri dengan analisa stok, arus enam bulan,
+   pengambil terbanyak, dan batch FIFO. Tampilan dashboard memakai skeleton
+   loading dan mengikuti tema terang/gelap.
+
+6. ATK dengan stok FIFO
+   Stok ATK dikelola per batch FIFO: batch lama dipakai lebih dulu. Sistem
+   memberi peringatan saat stok menipis/habis dan mengingatkan untuk
+   menghabiskan batch lama sebelum restock. Pengambilan dapat melalui scan
+   barcode di kamera atau pilih manual, dengan data pengambil otomatis dari
+   pegawai, keperluan, dan foto bukti. Tersedia Laporan Stok, Laporan
+   Riwayat Stok Masuk, dan Laporan Pengambilan yang dapat dicetak PDF
+   ber-kop surat dan kode verifikasi.
+
+7. Kas BBM dan Kas Kecil yang terkontrol
+   Pencatatan saldo/deposit, transaksi, SPJ dengan bukti foto dan dokumen,
+   batas saldo, peringatan saldo menipis, verifikasi SPJ, arsip, serta
+   laporan buku kas dan surat permintaan/dokumen cetak.
+
+8. Facility Care dan Agenda yang kolaboratif
+   Agenda berbentuk kalender dengan penugasan multi-pegawai, agenda
+   berulang, bukti penyelesaian, dan tautan publik bertoken. Facility Care
+   mengelola laporan pekerjaan, pengaduan fasilitas, penugasan petugas,
+   serta formulir internal yang dipantau langsung melalui Monitoring Form
+   Internal di Dashboard Admin.
+
+9. Administrasi role dan menu yang fleksibel
+   Super Admin dapat mengatur pengguna, role, permission, dan Menu Navigasi
+   Role: memilih menu yang tampil dan mengatur urutannya untuk Panel
+   Aplikasi maupun Panel Admin, dengan default mengikuti menu yang berlaku.
+   Ini memudahkan penyesuaian tampilan untuk setiap jabatan tanpa mengubah
+   kode aplikasi.
+
+10. Keamanan dan audit yang melekat pada alur kerja
+    Verifikasi dua faktor (2FA), verifikasi akun oleh Super Admin,
+    konfirmasi password setiap menyimpan perubahan dan menghapus data,
+    penguncian percobaan login, hak akses berbasis permission, log
+    aktivitas, exception monitoring, soft delete, serta kode verifikasi
+    QR untuk keaslian dokumen laporan.
+
+11. Ramah perangkat mobile dan siap dipasang (PWA)
+    Navigasi bawah khusus mobile, tombol tengah Scan Aset, tampilan
+    responsif untuk tabel menjadi kartu, mode gelap/terang, pemasangan
+    aplikasi ke layar utama, dan halaman offline sederhana.
+
+12. Pencetakan massal yang ringan dan berskala
+    Cetak label dan profil aset dalam jumlah besar menggunakan proses
+    bertahap dengan progres. Cetak profil massal membuka halaman cetak
+    siap-print dengan auto-fit satu aset per halaman A4 sehingga ringan di
+    server, sedangkan label tersedia dalam PDF atau ZIP PNG.
+
+C. PEMBEDA / NILAI TERBAIK YANG COCOK DIPRESENTASIKAN
+----------------------------------------------------
+1. Bukan aplikasi terpisah-pisah: aset, BBM, kas kecil, ATK, Facility Care,
+   agenda, dan administrasi dalam satu ekosistem data.
+2. FIFO ATK dengan batch dan peringatan clear stock: kontrol persediaan
+   yang lebih ketat dibanding pencatatan stok biasa.
+3. Menu per role yang dapat dikonfigurasi: aplikasi terasa "milik" setiap
+   role, sementara izin akses tetap aman di sisi permission.
+4. Bukti dan verifikasi: foto bukti pengambilan/SPJ, kode verifikasi QR,
+   halaman verifikasi laporan publik, dan audit log memberi akuntabilitas.
+5. Konteks lokal Perumdam Tirta Perwira: kop surat, penandatangan SPJ,
+   peran organisasi (Kasubag, Kabag, Direksi, Kanit, Kacab, Kasie),
+   realisasi RKA pada agenda, serta pengelolaan aset dan ATK.
+6. Keamanan saat aksi, bukan hanya saat login: password diminta ketika
+   menyimpan perubahan dan menghapus data, ditambah 2FA dan verifikasi akun.
+7. Pengalaman lapangan: scan QR/barcode lewat kamera ponsel, PWA, mode
+   gelap, pencarian/filter ringkas, dan antrean cetak bertahap yang tidak
+   membebani server.
+8. Siap dipertanggungjawabkan: log aktivitas, exception, soft delete,
+   export PDF, dan laporan siap cetak untuk pimpinan/audit.
+
+D. NARASI SINGKAT SIAP PAKAI UNTUK PEMBUKA PRESENTASI
+------------------------------------------------------
+"ASSETA adalah Aplikasi Sistem Sumber Elektronik Tata Aset Perumdam Tirta
+Perwira Kabupaten Purbalingga. Aplikasi ini menghubungkan seluruh siklus
+aset—dari permintaan, pembelian, mutasi, monitoring, pemeliharaan,
+penghapusan, hingga pajak—dengan operasional harian seperti agenda, kas
+BBM, kas kecil, ATK, dan Facility Care dalam satu platform web yang dapat
+diakses dari komputer maupun ponsel. Yang membedakan ASSETA adalah
+kontrolnya: stok ATK memakai FIFO dengan peringatan batch, setiap
+pengambilan dan SPJ dilengkapi bukti, laporan memiliki kode verifikasi,
+menu dapat diatur per role, dan aksi sensitif seperti menyimpan perubahan
+atau menghapus data selalu meminta konfirmasi password. Dengan dashboard
+multi-tab, pemindaian QR/barcode lewat kamera, PWA, mode gelap, audit log,
+dan antrean cetak massal yang ringan, ASSETA siap menjadi satu pusat
+kendali aset dan operasional yang akuntabel dan mudah digunakan di lapangan."
+
+E. URUTAN DEMO YANG DISARANKAN (5–10 MENIT)
+-------------------------------------------
+1. Dashboard multi-tab: tunjukkan Ringkasan, Aset, BBM, Kas Kecil, ATK.
+2. Data Aset -> Peta Aset: marker/polygon, filter, popup, Google Maps.
+3. Detail Aset -> Cetak Profil dan Cetak Label (PDF / ZIP PNG).
+4. Scan Aset dari tombol tengah bawah -> monitoring aset.
+5. ATK: Daftar Barang, Stok & Pengambilan FIFO, Laporan Stok dan Riwayat.
+6. Kas BBM/Kas Kecil: transaksi dan verifikasi SPJ dengan bukti.
+7. Agenda/Facility Care: kalender, penugasan, bukti penyelesaian,
+   Monitoring Form Internal di Dashboard Admin.
+8. Panel Admin: Role & Permission, Menu Navigasi Role, Pengaturan.
+9. Keamanan: dialog konfirmasi password saat simpan/hapus, 2FA, audit log.
+
+====================================================================
+CATATAN AKHIR
+====================================================================
+- Jumlah menu dapat berubah bila Super Admin mengubah konfigurasi Menu
+  Navigasi Role per role, tetapi jumlah menu default sistem tetap mengacu
+  pada angka di Bagian 1.
+- Dokumen ini disusun berdasarkan struktur menu dan modul aplikasi ASSETA
+  versi 1.5. Silakan gunakan "Pilihan 1", "Pilihan 2", atau "Pilihan 3"
+  pada Bagian E sesuai format RAB yang diminta.
