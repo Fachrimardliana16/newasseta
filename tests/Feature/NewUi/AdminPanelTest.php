@@ -169,6 +169,15 @@ class AdminPanelTest extends TestCase
         Livewire::test(UserForm::class, ['user' => $user])
             ->set('form.firstname', 'User Diubah')
             ->call('save')
+            ->assertSet('showPasswordModal', true)
+            ->assertHasNoErrors();
+
+        $this->assertSame('User', $user->fresh()->firstname);
+
+        Livewire::test(UserForm::class, ['user' => $user])
+            ->set('form.firstname', 'User Diubah')
+            ->set('adminPassword', 'password')
+            ->call('save')
             ->assertHasNoErrors();
 
         $this->assertSame('User Diubah', $user->fresh()->firstname);

@@ -144,7 +144,9 @@ class UserForm extends Component
             $rules['form.password_confirmation'] = ['required', 'string', 'max:255'];
         }
 
-        if ($roleWillChange && $this->adminPassword === '') {
+        $requiresAdminPassword = $isEditing || $roleWillChange;
+
+        if ($requiresAdminPassword && $this->adminPassword === '') {
             $this->validate($rules, [], [
                 'adminPassword' => 'password Anda',
             ]);
@@ -153,7 +155,7 @@ class UserForm extends Component
             return;
         }
 
-        if ($roleWillChange) {
+        if ($requiresAdminPassword) {
             $rules['adminPassword'] = ['required', 'current_password'];
         }
 

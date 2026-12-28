@@ -253,7 +253,7 @@
                     {{ $editingId ? 'Edit' : 'Tambah' }} {{ $config['title'] }}
                 </h2>
 
-                <form wire:submit="save" class="mt-4 space-y-4">
+                <form wire:submit="save" @if ($editingId !== null) data-edit-password @endif class="mt-4 space-y-4">
                     @foreach ($config['fields'] as $field)
                         @php $type = $field['type'] ?? 'text'; @endphp
                         <div wire:key="field-{{ $field['key'] }}">

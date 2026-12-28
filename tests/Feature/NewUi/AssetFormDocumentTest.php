@@ -32,6 +32,8 @@ class AssetFormDocumentTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
+
+        $this->confirmSensitivePassword();
         Storage::fake('local');
 
         $this->user = User::factory()->create();

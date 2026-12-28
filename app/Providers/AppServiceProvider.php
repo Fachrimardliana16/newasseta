@@ -47,7 +47,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Livewire::listen('call', function ($component, $method): void {
-            if (! in_array($method, PasswordConfirmation::PROTECTED_LIVEWIRE_METHODS, true)) {
+            $requiresConfirmation = in_array($method, PasswordConfirmation::PROTECTED_LIVEWIRE_METHODS, true)
+                || PasswordConfirmation::requiresEditConfirmation($component, $method);
+
+            if (! $requiresConfirmation) {
                 return;
             }
 

@@ -4,7 +4,6 @@ namespace App\Http;
 
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\EncryptCookies;
-use App\Http\Middleware\EnsurePasswordConfirmedForEdit;
 use App\Http\Middleware\EnsureInternalFormToken;
 use App\Http\Middleware\LogUserActivity;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
@@ -66,7 +65,6 @@ class Kernel extends HttpKernel
             VerifyCsrfToken::class,
             SubstituteBindings::class,
             LogUserActivity::class,
-            EnsurePasswordConfirmedForEdit::class,
         ],
 
         'api' => [

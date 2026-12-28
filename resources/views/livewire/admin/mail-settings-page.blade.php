@@ -12,7 +12,7 @@
         <div class="rounded-xl border px-4 py-3 text-sm {{ $flashType === 'error' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700' }}">{{ $flashMessage }}</div>
     @endif
 
-    <form wire:submit="save" class="space-y-5">
+    <form wire:submit="save" data-password-gate-skip class="space-y-5">
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="border-b border-slate-100 pb-4">
                 <h2 class="text-sm font-semibold text-slate-900">Configuration</h2>

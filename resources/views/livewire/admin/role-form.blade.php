@@ -10,7 +10,7 @@
         <p class="hidden mt-1 text-sm text-slate-500 sm:block">Tentukan nama role dan izin yang dimiliki.</p>
     </div>
 
-    <form wire:submit="save" class="space-y-5">
+    <form wire:submit="save" data-password-gate-skip class="space-y-5">
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>

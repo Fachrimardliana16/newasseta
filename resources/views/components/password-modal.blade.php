@@ -44,7 +44,7 @@
                 </button>
             </div>
 
-            <form wire:submit="{{ $action }}" class="mt-4 space-y-4">
+            <form wire:submit="{{ $action }}" data-password-gate-skip class="mt-4 space-y-4">
                 <div>
                     <label for="password-confirm-input" class="block text-sm font-medium text-slate-700">Password Anda <span class="text-rose-600">*</span></label>
                     <div class="relative mt-1.5">

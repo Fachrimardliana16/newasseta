@@ -32,7 +32,7 @@
         <div class="relative">
             <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-blue-100">
                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
-                Manual Book · Versi 1.4
+                Manual Book · Versi 1.5
             </span>
 
             <p class="mt-5 text-xs font-semibold uppercase tracking-[0.3em] text-blue-300">Manual Book</p>
@@ -67,7 +67,7 @@
         </div>
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Terakhir diperbarui</p>
-            <p class="mt-1 text-sm font-semibold text-slate-800">Desember 2026 · Versi 1.4</p>
+            <p class="mt-1 text-sm font-semibold text-slate-800">Desember 2026 · Versi 1.5</p>
             <p class="mt-0.5 text-xs text-slate-500">Termasuk peta aset, laporan ATK, menu per role, dan keamanan aksi.</p>
         </div>
     </div>
@@ -149,7 +149,7 @@
                             <ul class="mt-2 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-slate-700">
                                 <li>Role <strong>super_admin</strong> dilindungi dan tidak dapat diedit atau dihapus melalui form role.</li>
                                 <li>Akun sendiri tidak dapat dihapus; penghapusan terakhir selalu melalui kebijakan server/backup.</li>
-                                <li>Semua tombol edit dan hapus tetap meminta password akun, walaupun Anda Super Admin.</li>
+                                <li>Semua penyimpanan perubahan data dan penghapusan tetap meminta password akun, walaupun Anda Super Admin.</li>
                                 <li>Jangan membagikan izin hapus atau perubahan role kepada role lain tanpa persetujuan pimpinan.</li>
                                 <li>Perubahan menu role hanya memengaruhi tampilan; izin akses tetap ditentukan permission.</li>
                             </ul>
@@ -189,7 +189,7 @@
                                 <li><strong>Tidak dapat membuka Panel Admin</strong> (pengguna, tambah/edit pegawai, role &amp; permission, pengaturan, log aktivitas, exception) — Panel Admin khusus Super Admin.</li>
                                 <li>Tidak dapat membuat/mengubah role, permission, atau <strong>Menu Navigasi Role</strong>; perubahan tersebut hanya melalui Super Admin.</li>
                                 <li>Tidak memiliki hak hapus data sesuai kebijakan aplikasi; tombol hapus tidak tersedia atau ditolak sistem.</li>
-                                <li>Semua aksi edit/hapus yang tersedia tetap meminta password akun.</li>
+                                <li>Setiap penyimpanan perubahan data dan penghapusan yang tersedia tetap meminta password akun.</li>
                                 <li>Menu yang tampil dapat disesuaikan Super Admin melalui pengaturan menu role; jumlah menu tidak menambah izin akses.</li>
                             </ul>
                         </div>
@@ -225,7 +225,7 @@
                                 <li>Agenda hanya menampilkan yang ditugaskan kepada Anda, kecuali memiliki izin manajer agenda.</li>
                                 <li>Staff OB diarahkan ke Facility Care dan agenda yang ditugaskan.</li>
                                 <li>Verifikasi SPJ BBM/Kas Kecil hanya untuk pengguna dengan izin verifikasi (manajemen/admin).</li>
-                                <li>Semua tombol edit/hapus yang muncul tetap meminta password akun; minta admin bila menu tidak sesuai tugas.</li>
+                                <li>Setiap penyimpanan perubahan data dan penghapusan yang muncul tetap meminta password akun; minta admin bila menu tidak sesuai tugas.</li>
                             </ul>
                         </div>
                     </div>
@@ -469,7 +469,7 @@
                             <li>Klik baris aset untuk membuka detail: informasi aset, foto, data tambahan per kategori, batas area, dokumen pendukung, riwayat mutasi, pemeliharaan, dan pajak.</li>
                             <li>Gunakan <strong>Peta Aset</strong> untuk melihat sebaran aset bertitik maupun aset yang hanya memiliki batas area, atau <strong>Laporan Inventaris</strong> untuk rekap.</li>
                             <li>Di halaman <strong>Peta Aset</strong>, panel <strong>Daftar Aset di Peta</strong> memiliki tombol kecil ikon <strong>cari</strong> dan <strong>filter</strong> (kategori, status, kondisi, jenis lokasi). Secara default semua aset di peta ditampilkan; buka panel filter hanya saat diperlukan. Filter juga menyaring marker/area di peta.</li>
-                            <li>Klik marker atau kartu daftar untuk membuka popup modern berisi foto, kategori, kondisi, status, penanggung jawab, alamat, luas area, koordinat, tombol <strong>Detail Aset</strong>, <strong>Edit Aset</strong> (tetap minta password), <strong>Google Maps</strong>, <strong>Rute</strong>, dan <strong>Salin koordinat</strong>.</li>
+                            <li>Klik marker atau kartu daftar untuk membuka popup modern berisi foto, kategori, kondisi, status, penanggung jawab, alamat, luas area, koordinat, tombol <strong>Detail Aset</strong>, <strong>Edit Aset</strong> (password diminta saat menyimpan perubahan), <strong>Google Maps</strong>, <strong>Rute</strong>, dan <strong>Salin koordinat</strong>.</li>
                             <li>Jika ada peringatan jumlah aset belum bertitik/berarea, peringatan tampil di bagian atas halaman. Buka aset, edit, lalu tandai titik atau gambar batas area pada tab <strong>Peta &amp; Area</strong>.</li>
                             <li>Cetak QR/barcode aset dari halaman detail untuk mempermudah pemindaian.</li>
                         </ul>
@@ -478,7 +478,7 @@
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">4.4 Mengubah Informasi Aset</h3>
                         <ol class="mt-1 list-decimal space-y-1.5 pl-5">
-                            <li>Buka detail aset, lalu klik <strong>Edit</strong>. Sistem meminta <strong>konfirmasi password akun</strong> terlebih dahulu sebelum halaman edit atau modal edit terbuka.</li>
+                            <li>Buka detail aset, lalu klik <strong>Edit</strong>. Halaman atau modal edit langsung terbuka; sistem meminta <strong>konfirmasi password akun</strong> saat Anda menekan <strong>Simpan</strong>.</li>
                             <li>Perbarui data yang berubah. Nomor aset tetap harus unik.</li>
                             <li>Perbarui nomor akun, tanggal transaksi, atau bukti akuntansi bila terjadi perubahan pencatatan.</li>
                             <li>Tambahkan dokumen pendukung baru pada bagian <strong>Dokumen Pendukung</strong> bila diperlukan; hapus atau ganti judul dokumen melalui halaman detail aset.</li>
@@ -831,7 +831,7 @@
                             <li>Selalu klik <strong>Keluar</strong> setelah memakai perangkat bersama.</li>
                             <li>Login dibatasi untuk mencegah percobaan berulang.</li>
                             <li>Akses aplikasi sebaiknya melalui HTTPS.</li>
-                            <li><strong>Konfirmasi password aksi sensitif:</strong> semua tombol edit dan hapus di panel aplikasi meminta password akun sebelum melanjutkan. Konfirmasi berlaku singkat di server; setiap klik edit/hapus tetap menampilkan dialog password.</li>
+                            <li><strong>Konfirmasi password aksi sensitif:</strong> membuka halaman/modal edit tidak meminta password, tetapi setiap penyimpanan perubahan data dan penghapusan di panel aplikasi meminta password akun. Konfirmasi berlaku singkat di server.</li>
                             <li>Verifikasi dua faktor (2FA) dan kode pemulihan dapat diatur dari menu profil. Simpan kode pemulihan di tempat aman.</li>
                         </ul>
                     </div>
@@ -871,7 +871,7 @@
                             ['title' => '10.4 Aplikasi Lambat atau Terputus', 'body' => 'Muat ulang halaman, periksa koneksi, dan coba browser lain. Bila memakai PWA, tutup lalu buka kembali aplikasi. Hindari membuka terlalu banyak tab aplikasi sekaligus.'],
                             ['title' => '10.5 Kode Error', 'body' => '403: akun tidak memiliki izin. 404: halaman/data tidak ditemukan atau tautan sudah tidak berlaku. 419: sesi kedaluwarsa, muat ulang lalu login kembali. 500: hubungi Admin Aplikasi dan sertakan waktu kejadian.'],
                             ['title' => '10.6 Tautan Agenda Tidak Bisa Dibuka', 'body' => 'Pastikan tautan disalin lengkap. Tautan menjadi tidak berlaku bila dicabut manajer atau agendanya dihapus. Minta manajer membuka kembali menu Bagikan untuk membuat tautan baru.'],
-                            ['title' => '10.7 Diminta Password Setiap Edit/Hapus', 'body' => 'Ini fitur keamanan. Masukkan password akun Anda pada dialog Konfirmasi Password; password salah akan ditolak. Setelah benar, aksi dilanjutkan otomatis. Bila Anda tidak memiliki izin edit/hapus, hubungi Admin/Super Admin.'],
+                            ['title' => '10.7 Diminta Password Saat Simpan Perubahan/Hapus', 'body' => 'Ini fitur keamanan. Membuka form edit tidak meminta password; password diminta saat Anda menekan Simpan atau tombol Hapus. Masukkan password akun Anda pada dialog Konfirmasi Password; password salah akan ditolak. Setelah benar, aksi dilanjutkan otomatis. Bila Anda tidak memiliki izin edit/hapus, hubungi Admin/Super Admin.'],
                             ['title' => '10.8 Aset Tidak Muncul di Peta Aset', 'body' => 'Buka aset, pilih Edit, lalu pada tab Peta & Area aktifkan Lokasi Peta dan pilih Titik atau tarik Polygon minimal 3 titik. Bila daftar di peta ter-filter, klik tombol ikon filter/cari untuk reset. Peringatan di atas halaman menampilkan jumlah aset yang belum bertitik/berarea.'],
                             ['title' => '10.9 Menu Tidak Sesuai Role', 'body' => 'Menu mengikuti izin role dan pengaturan Menu Navigasi Role. Super Admin dapat mengatur visibilitas/urutan menu pada form Role & Permission. Bila menu yang dibutuhkan tidak ada, periksa permission role Anda.'],
                             ['title' => '10.10 Scan Aset Tidak Membuka Kamera', 'body' => 'Pastikan membuka aplikasi melalui HTTPS, izin kamera browser aktif, dan perangkat memiliki kamera. Tombol tengah Scan Aset di navigasi bawah langsung menuju scanner monitoring; halaman daftar Monitoring tetap ada di menu samping.'],
@@ -925,7 +925,7 @@
                                     ['Menu Navigasi Role', 'Pengaturan urutan dan visibilitas menu per role; default mengikuti menu berlaku saat ini.'],
                                     ['Peta Aset', 'Halaman sebaran aset berdasarkan titik koordinat atau batas area (polygon) dengan filter, pencarian, dan tautan Google Maps.'],
                                     ['FIFO', 'First In First Out; stok ATK yang lebih dulu masuk dipakai lebih dulu.'],
-                                    ['Konfirmasi Password', 'Dialog keamanan yang meminta password akun sebelum aksi edit atau hapus dijalankan.'],
+                                    ['Konfirmasi Password', 'Dialog keamanan yang meminta password akun saat menyimpan perubahan data atau menghapus data.'],
                                     ['Soft Delete', 'Penghapusan data yang ditandai terhapus namun masih tersimpan untuk audit/arsip.'],
                                 ];
                             @endphp
@@ -990,7 +990,7 @@
             </section>
 
             <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-500">
-                Manual Book ASSETA · Versi 1.4 · Perumdam Tirta Perwira Kabupaten Purbalingga · Desember 2026
+                Manual Book ASSETA · Versi 1.5 · Perumdam Tirta Perwira Kabupaten Purbalingga · Desember 2026
             </div>
         </div>
     </div>

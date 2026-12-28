@@ -72,7 +72,7 @@
                     </button>
                 </div>
 
-                <form wire:submit="save" class="space-y-4 px-5 py-5">
+                <form wire:submit="save" @if ($editingId !== null) data-edit-password @endif class="space-y-4 px-5 py-5">
                     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
                         <div>
                             <label for="ob-date" class="mb-1.5 block text-sm font-medium text-slate-700">Tanggal <span class="text-rose-600">*</span></label>

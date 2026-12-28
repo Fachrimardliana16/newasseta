@@ -84,6 +84,8 @@ class RecordFormTest extends TestCase
 
         $this->withoutVite();
 
+        $this->confirmSensitivePassword();
+
         $this->user = User::factory()->create();
 
         $this->grantAppPermissions($this->user);

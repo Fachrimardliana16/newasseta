@@ -91,9 +91,6 @@
         bulkDelete: true,
         deleteUser: true,
         deleteEmployee: true,
-        openEdit: true,
-        edit: true,
-        updatePassword: true,
         revokeShare: true,
         removeLogo: true,
         removeAssignee: true,
@@ -102,6 +99,11 @@
         removeItem: true,
         removeReceipt: true,
         removeTax: true
+    };
+    var editSaveMethods = {
+        save: true,
+        saveItem: true,
+        updatePassword: true
     };
     var gateOpen = false;
     var submitting = false;
@@ -138,6 +140,23 @@
         }
 
         return '';
+    }
+
+    function hasNativeAdminPasswordField(formElement) {
+        var fields = formElement.querySelectorAll('input');
+
+        for (var i = 0; i < fields.length; i++) {
+            for (var j = 0; j < fields[i].attributes.length; j++) {
+                var attribute = fields[i].attributes[j];
+
+                if ((attribute.name === 'wire:model' || attribute.name.indexOf('wire:model.') === 0)
+                    && attribute.value === 'adminPassword') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     function setError(message) {
@@ -318,49 +337,19 @@
 
         var actionElement = findWireClick(target);
 
-        if (actionElement) {
-            if (window.__assetaPasswordGateBypass === actionElement) {
-                window.__assetaPasswordGateBypass = null;
-
-                return;
-            }
-
-            var method = wireMethod(actionElement, 'wire:click');
-
-            if (protectedMethods[method]) {
-                event.preventDefault();
-                event.stopImmediatePropagation();
-
-                var isEdit = method === 'openEdit' || method === 'edit';
-                var editElement = actionElement;
-                openGate(
-                    isEdit ? 'Konfirmasi Password untuk Edit' : 'Konfirmasi Password untuk Hapus',
-                    isEdit ? 'Masukkan password akun Anda untuk mengubah data ini.' : 'Masukkan password akun Anda untuk menghapus data ini.',
-                    function () {
-                        window.__assetaPasswordGateBypass = editElement;
-                        editElement.click();
-                    }
-                );
-
-                return;
-            }
-        }
-
-        var anchor = target.closest('a[href]');
-
-        if (! anchor || anchor.hasAttribute('target') || anchor.hasAttribute('download')) {
+        if (! actionElement) {
             return;
         }
 
-        var url;
+        if (window.__assetaPasswordGateBypass === actionElement) {
+            window.__assetaPasswordGateBypass = null;
 
-        try {
-            url = new URL(anchor.href, window.location.origin);
-        } catch (error) {
             return;
         }
 
-        if (url.origin !== window.location.origin || ! /\/edit\/?$/.test(url.pathname)) {
+        var method = wireMethod(actionElement, 'wire:click');
+
+        if (! protectedMethods[method]) {
             return;
         }
 
@@ -368,10 +357,11 @@
         event.stopImmediatePropagation();
 
         openGate(
-            'Konfirmasi Password untuk Edit',
-            'Masukkan password akun Anda untuk membuka halaman edit.',
+            'Konfirmasi Password untuk Hapus',
+            'Masukkan password akun Anda untuk menghapus data ini.',
             function () {
-                window.location.href = url.href;
+                window.__assetaPasswordGateBypass = actionElement;
+                actionElement.click();
             }
         );
     }, true);
@@ -393,9 +383,21 @@
             return;
         }
 
+        if (form.hasAttribute('data-password-gate-skip') || hasNativeAdminPasswordField(form)) {
+            return;
+        }
+
         var method = wireMethod(form, 'wire:submit');
 
-        if (! protectedMethods[method]) {
+        if (! method) {
+            return;
+        }
+
+        var isEditPage = /\/edit\/?$/.test(window.location.pathname);
+        var needsEditPassword = !! editSaveMethods[method] && (isEditPage || form.hasAttribute('data-edit-password'));
+        var needsProtectedAction = !! protectedMethods[method] || method === 'updatePassword';
+
+        if (! needsEditPassword && ! needsProtectedAction) {
             return;
         }
 
@@ -403,10 +405,16 @@
         event.stopImmediatePropagation();
 
         var submitter = event.submitter || null;
+        var gateTitle = needsEditPassword ? 'Konfirmasi Password untuk Simpan Perubahan' : 'Konfirmasi Password';
+        var gateDescription = method === 'updatePassword'
+            ? 'Masukkan password akun Anda untuk mengubah password pengguna.'
+            : (needsEditPassword
+                ? 'Masukkan password akun Anda untuk menyimpan perubahan ini.'
+                : 'Masukkan password akun Anda untuk melanjutkan aksi ini.');
 
         openGate(
-            'Konfirmasi Password untuk Edit',
-            'Masukkan password akun Anda untuk mengubah data ini.',
+            gateTitle,
+            gateDescription,
             function () {
                 window.__assetaPasswordGateBypass = form;
 

@@ -35,6 +35,8 @@ class AgendaPagesTest extends TestCase
 
         $this->withoutVite();
 
+        $this->confirmSensitivePassword();
+
         $permissions = [
             'view_any_agenda',
             'view_agenda',

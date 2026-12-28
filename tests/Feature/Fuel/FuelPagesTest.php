@@ -47,6 +47,8 @@ class FuelPagesTest extends TestCase
 
         $this->withoutVite();
 
+        $this->confirmSensitivePassword();
+
         $this->user = User::factory()->create();
         $this->grantFuelPermissions($this->user);
 

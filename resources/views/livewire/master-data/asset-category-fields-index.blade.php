@@ -94,7 +94,7 @@
                     <h2 class="text-sm font-semibold text-slate-900">{{ $editingId ? 'Ubah' : 'Tambah' }} Atribut</h2>
                     <button type="button" wire:click="cancel" class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Tutup">×</button>
                 </div>
-                <form wire:submit="save" class="max-h-[75dvh] space-y-4 overflow-y-auto p-4">
+                <form wire:submit="save" @if ($editingId !== null) data-edit-password @endif class="max-h-[75dvh] space-y-4 overflow-y-auto p-4">
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div>
                             <label class="mb-1.5 block text-xs font-semibold text-slate-700">Key <span class="text-rose-600">*</span></label>

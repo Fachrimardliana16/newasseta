@@ -314,7 +314,7 @@
                     </button>
                 </div>
 
-                <form wire:submit="saveItem" class="flex min-h-0 flex-1 flex-col">
+                <form wire:submit="saveItem" @if ($editingId !== null) data-edit-password @endif class="flex min-h-0 flex-1 flex-col">
                     <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5">
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div class="sm:col-span-2">

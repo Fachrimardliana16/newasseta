@@ -33,6 +33,8 @@ class PettyCashPagesTest extends TestCase
 
         $this->withoutVite();
 
+        $this->confirmSensitivePassword();
+
         $this->user = User::factory()->create();
         $this->grantPettyCashPermissions($this->user);
 
