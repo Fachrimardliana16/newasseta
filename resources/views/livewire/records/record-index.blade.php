@@ -104,11 +104,11 @@
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
             <span><strong>{{ count($selected) }}</strong> data dipilih</span>
             <div class="flex items-center gap-2">
-                <button type="button" wire:click="clearSelection" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">Batal pilih</button>
+                <button type="button" wire:click="clearSelection" wire:loading.attr="disabled" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">Batal pilih</button>
                 @if ($bulkEnabled)
-                    <button type="button" wire:click="bulkDelete" wire:confirm="Hapus semua data yang dipilih?" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Hapus terpilih</button>
+                    <button type="button" wire:click="bulkDelete" wire:loading.attr="disabled" wire:confirm="Hapus semua data yang dipilih?" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Hapus terpilih</button>
                 @else
-                    <button type="button" wire:click="requestBulkDelete" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Hapus terpilih</button>
+                    <button type="button" wire:click="requestBulkDelete" wire:loading.attr="disabled" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Hapus terpilih</button>
                 @endif
             </div>
         </div>
@@ -236,7 +236,7 @@
                     <tr>
                         @if ($bulkAvailable)
                             <th scope="col" class="w-10 py-3 pl-5 pr-2">
-                                <label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua data di halaman ini"></label>
+                                <label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" wire:loading.attr="disabled" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua data di halaman ini"></label>
                             </th>
                         @endif
                         <th scope="col" class="whitespace-nowrap py-3 {{ $bulkAvailable ? 'pl-2' : 'pl-5' }} pr-3">

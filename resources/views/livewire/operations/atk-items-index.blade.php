@@ -135,9 +135,9 @@
                             <input type="hidden" name="ids" value="{{ implode(',', $selected) }}">
                             <button type="submit" class="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800 transition hover:bg-blue-50">Cetak QR</button>
                         </form>
-                        <button type="button" wire:click="clearSelection" class="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800 transition hover:bg-blue-50">Batal pilih</button>
+                        <button type="button" wire:click="clearSelection" wire:loading.attr="disabled" class="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800 transition hover:bg-blue-50">Batal pilih</button>
                         @can('delete_atk')
-                            <button type="button" wire:click="bulkDelete" wire:confirm="Hapus {{ count($selected) }} barang ATK terpilih beserta riwayat stoknya?" class="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700">Hapus terpilih</button>
+                            <button type="button" wire:click="bulkDelete" wire:loading.attr="disabled" wire:confirm="Hapus {{ count($selected) }} barang ATK terpilih beserta riwayat stoknya?" class="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700">Hapus terpilih</button>
                         @endcan
                     </div>
                 </div>
@@ -148,7 +148,7 @@
                     <table class="w-full min-w-[760px] table-fixed text-left text-sm">
                         <thead class="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
                             <tr>
-                                <th scope="col" class="w-10 px-3 py-3"><label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" @checked($selectPage) title="Pilih semua di halaman ini" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500"></label></th>
+                                <th scope="col" class="w-10 px-3 py-3"><label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" wire:loading.attr="disabled" @checked($selectPage) title="Pilih semua di halaman ini" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500"></label></th>
                                 <th scope="col" class="px-4 py-3"><button type="button" wire:click="sortBy('name')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Barang @if ($sort === 'name')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                                 <th scope="col" class="w-[110px] px-4 py-3"><button type="button" wire:click="sortBy('stock')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Stok @if ($sort === 'stock')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                                 <th scope="col" class="w-[105px] px-4 py-3"><button type="button" wire:click="sortBy('price')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Harga @if ($sort === 'price')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
@@ -162,7 +162,7 @@
                                 @php $isLow = $item->isLowStock($lowStockThreshold); $isOut = (int) $item->stock <= 0; @endphp
                                 <tr wire:key="atk-desktop-{{ $item->id }}" class="transition hover:bg-slate-50/70">
                                     <td class="px-3 py-3 align-top">
-                                        <input type="checkbox" value="{{ $item->id }}" wire:model.live="selected" aria-label="Pilih {{ $item->name }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
+                                        <input type="checkbox" value="{{ $item->id }}" wire:model.live="selected" wire:loading.attr="disabled" aria-label="Pilih {{ $item->name }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
                                     </td>
                                     <td class="px-4 py-3 align-top">
                                         <div class="flex items-center gap-2.5">
@@ -245,7 +245,7 @@
                                 </div>
                             </div>
                             <div class="flex shrink-0 items-center gap-2">
-                                <input type="checkbox" value="{{ $item->id }}" wire:model.live="selected" aria-label="Pilih {{ $item->name }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
+                                <input type="checkbox" value="{{ $item->id }}" wire:model.live="selected" wire:loading.attr="disabled" aria-label="Pilih {{ $item->name }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
                                 @if ($isOut)
                                     <span class="inline-flex shrink-0 items-center rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-200">Habis</span>
                                 @elseif ($isLow)

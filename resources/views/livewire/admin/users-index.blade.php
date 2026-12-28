@@ -64,9 +64,9 @@
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
             <span><strong>{{ count($selected) }}</strong> pengguna dipilih</span>
             <div class="flex items-center gap-2">
-                <button type="button" wire:click="clearSelection" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">Batal pilih</button>
+                <button type="button" wire:click="clearSelection" wire:loading.attr="disabled" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">Batal pilih</button>
                 @can('delete_user')
-                    <button type="button" wire:click="bulkDelete" wire:confirm="Hapus semua pengguna yang dipilih?" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Hapus terpilih</button>
+                    <button type="button" wire:click="bulkDelete" wire:loading.attr="disabled" wire:confirm="Hapus semua pengguna yang dipilih?" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Hapus terpilih</button>
                 @endcan
             </div>
         </div>
@@ -85,7 +85,7 @@
                 <thead class="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
                     <tr>
                         <th scope="col" class="w-10 px-4 py-3">
-                            <label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua pengguna di halaman ini"></label>
+                            <label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" wire:loading.attr="disabled" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua pengguna di halaman ini"></label>
                         </th>
                         <th scope="col" class="px-4 py-3">
                             <button type="button" wire:click="sortBy('username')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Pengguna @if ($sort === 'username')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button>

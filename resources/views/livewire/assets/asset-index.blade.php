@@ -1,6 +1,7 @@
 <div
     x-data="{
         filtersOpen: false,
+        labelMenuOpen: false,
         printing: null,
         printingTimer: null,
         startPrint(label) {
@@ -237,28 +238,46 @@
     </div>
 
     @if ($selected !== [])
-        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3">
+        <div class="bulk-action-bar flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3">
             <p class="text-sm font-medium text-blue-900">{{ count($selected) }} aset dipilih</p>
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" wire:click="clearSelection" class="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800 transition hover:bg-blue-50">Batal pilih</button>
+                <button type="button" wire:click="clearSelection" wire:loading.attr="disabled" class="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800 transition hover:bg-blue-50 disabled:cursor-wait disabled:opacity-60">Batal pilih</button>
                 @can('view_asset')
-                    <form method="POST" action="{{ route('asset.print-barcode-bulk') }}" target="_blank" data-print-mode="label" data-print-count="{{ count($selected) }}" data-progress-url="{{ route('export.progress') }}" data-print-label="Menyiapkan label {{ count($selected) }} aset…" data-filename="label-aset-{{ date('Y-m-d') }}.html" x-on:submit="submitBulkPrint($event)" class="inline-flex">
-                        @csrf
-                        <input type="hidden" name="ids" value="{{ implode(',', $selected) }}">
-                        <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-800">
+                    <div class="relative inline-flex" x-on:keydown.escape.window="labelMenuOpen = false" x-on:click.outside="labelMenuOpen = false">
+                        <button type="button" x-on:click="labelMenuOpen = ! labelMenuOpen" :aria-expanded="labelMenuOpen.toString()" aria-haspopup="menu" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-800">
                             <svg aria-hidden="true" focusable="false" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5z"/></svg>
                             Cetak Label ({{ count($selected) }})
+                            <svg aria-hidden="true" focusable="false" class="h-3 w-3 transition-transform" :class="{ 'rotate-180': labelMenuOpen }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
                         </button>
-                    </form>
-                @endcan
-                @can('view_asset')
-                    <form method="POST" action="{{ route('asset.print-barcode-png-zip') }}" target="_blank" data-print-mode="zip" data-print-count="{{ count($selected) }}" data-progress-url="{{ route('export.progress') }}" data-print-label="Menyiapkan {{ count($selected) }} label PNG…" data-filename="label-aset-{{ date('Y-m-d') }}.zip" x-on:submit="submitBulkPrint($event)" class="inline-flex">
-                        @csrf
-                        <input type="hidden" name="ids" value="{{ implode(',', $selected) }}">
-                        <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100">
-                            Unduh PNG (ZIP)
-                        </button>
-                    </form>
+                        <div x-cloak x-show="labelMenuOpen" x-transition class="absolute left-0 top-full z-50 mt-1.5 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl sm:left-auto sm:right-0" role="menu">
+                            <form method="POST" action="{{ route('asset.print-barcode-bulk') }}" target="_blank" data-print-mode="label" data-print-count="{{ count($selected) }}" data-progress-url="{{ route('export.progress') }}" data-print-label="Menyiapkan label {{ count($selected) }} aset…" data-filename="label-aset-{{ date('Y-m-d') }}.html" x-on:submit="submitBulkPrint($event); labelMenuOpen = false" class="block">
+                                @csrf
+                                <input type="hidden" name="ids" value="{{ implode(',', $selected) }}">
+                                <button type="submit" role="menuitem" class="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition hover:bg-blue-50">
+                                    <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-800">
+                                        <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5z"/></svg>
+                                    </span>
+                                    <span class="min-w-0">
+                                        <span class="block text-xs font-semibold text-slate-900">PDF</span>
+                                        <span class="mt-0.5 block text-[11px] leading-4 text-slate-500">Buka halaman cetak stiker A4, lalu simpan sebagai PDF</span>
+                                    </span>
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ route('asset.print-barcode-png-zip') }}" target="_blank" data-print-mode="zip" data-print-count="{{ count($selected) }}" data-progress-url="{{ route('export.progress') }}" data-print-label="Menyiapkan {{ count($selected) }} label PNG…" data-filename="label-aset-{{ date('Y-m-d') }}.zip" x-on:submit="submitBulkPrint($event); labelMenuOpen = false" class="block">
+                                @csrf
+                                <input type="hidden" name="ids" value="{{ implode(',', $selected) }}">
+                                <button type="submit" role="menuitem" class="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition hover:bg-emerald-50">
+                                    <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+                                        <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 7.5L12 3m0 0L7.5 7.5M12 3v13.5"/></svg>
+                                    </span>
+                                    <span class="min-w-0">
+                                        <span class="block text-xs font-semibold text-slate-900">ZIP PNG</span>
+                                        <span class="mt-0.5 block text-[11px] leading-4 text-slate-500">Unduh gambar label 300 DPI (100 × 40 mm) per file</span>
+                                    </span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                 @endcan
                 @can('view_asset')
                     <form method="POST" action="{{ route('export.asset-profile-bulk') }}" target="_blank" data-print-mode="pdf" data-print-count="{{ count($selected) }}" data-progress-url="{{ route('export.progress') }}" data-print-label="Menyiapkan PDF profil {{ count($selected) }} aset…" data-filename="profil-aset-terpilih-{{ date('Y-m-d') }}.pdf" x-on:submit="submitBulkPrint($event)" class="inline-flex">
@@ -270,7 +289,7 @@
                     </form>
                 @endcan
                 @can('delete_asset')
-                    <button type="button" wire:click="requestBulkDelete" class="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700">Hapus terpilih</button>
+                    <button type="button" wire:click="requestBulkDelete" wire:loading.attr="disabled" class="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:cursor-wait disabled:opacity-60">Hapus terpilih</button>
                 @endcan
             </div>
         </div>
@@ -327,7 +346,7 @@
 
             <article wire:key="asset-mobile-{{ $asset->id }}" class="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex min-w-0 items-start gap-3">
-                    <input type="checkbox" value="{{ $asset->id }}" wire:model.live="selected" aria-label="Pilih aset {{ $asset->name }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
+                    <input type="checkbox" value="{{ $asset->id }}" wire:model.live="selected" wire:loading.attr="disabled" aria-label="Pilih aset {{ $asset->name }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
                     <x-asset-thumbnail :asset="$asset" size="md" />
                     <div class="min-w-0 flex-1">
                         <a href="{{ route('app.assets.show', $asset) }}" wire:navigate.hover title="{{ $asset->name }}" class="line-clamp-2 block break-words text-sm font-semibold leading-5 text-slate-900">{{ $asset->name }}</a>
@@ -439,7 +458,7 @@
                 </colgroup>
                 <thead class="bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
                     <tr>
-                        <th scope="col" class="py-3 pl-4 pr-2"><label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" @checked($selectPage) title="Pilih semua di halaman ini" aria-label="Pilih semua aset di halaman ini" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500"></label></th>
+                        <th scope="col" class="py-3 pl-4 pr-2"><label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" wire:loading.attr="disabled" @checked($selectPage) title="Pilih semua di halaman ini" aria-label="Pilih semua aset di halaman ini" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500"></label></th>
                         <th scope="col" class="px-3 py-3">
                             <button type="button" wire:click="sortBy('name')" class="inline-flex items-center gap-1 transition hover:text-slate-800">
                                 Aset
@@ -498,7 +517,7 @@
                             'bg-blue-50/40' => in_array((string) $asset->id, $selected, true),
                         ])>
                             <td class="py-3 pl-4 pr-2 align-middle">
-                                <input type="checkbox" value="{{ $asset->id }}" wire:model.live="selected" aria-label="Pilih aset {{ $asset->name }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
+                                <input type="checkbox" value="{{ $asset->id }}" wire:model.live="selected" wire:loading.attr="disabled" aria-label="Pilih aset {{ $asset->name }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
                             </td>
                             <td class="px-3 py-3 align-middle">
                                 <div class="flex min-w-0 items-center gap-3">

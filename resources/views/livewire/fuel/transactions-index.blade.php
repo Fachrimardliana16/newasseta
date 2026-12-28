@@ -171,8 +171,8 @@
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3">
             <p class="text-sm font-medium text-blue-900">{{ count($selected) }} transaksi dipilih</p>
             <div class="flex items-center gap-2">
-                <button type="button" wire:click="clearSelection" class="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800 transition hover:bg-blue-50">Batal pilih</button>
-                <button type="button" wire:click="requestBulkDelete" class="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700">Hapus terpilih</button>
+                <button type="button" wire:click="clearSelection" wire:loading.attr="disabled" class="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800 transition hover:bg-blue-50">Batal pilih</button>
+                <button type="button" wire:click="requestBulkDelete" wire:loading.attr="disabled" class="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700">Hapus terpilih</button>
             </div>
         </div>
         @endcan
@@ -184,7 +184,7 @@
             <article wire:key="trx-mobile-{{ $transaction->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start gap-2.5">
                     @can('delete_fuel::transaction')
-                    <input type="checkbox" value="{{ $transaction->id }}" wire:model.live="selected" aria-label="Pilih transaksi {{ $transaction->transaction_number }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
+                    <input type="checkbox" value="{{ $transaction->id }}" wire:model.live="selected" wire:loading.attr="disabled" aria-label="Pilih transaksi {{ $transaction->transaction_number }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
                     @endcan
                     <div class="min-w-0 flex-1">
                         @can('view_fuel::transaction')
@@ -256,7 +256,7 @@
                     <tr>
                         <th class="w-10 py-3.5 pl-6 pr-2">
                             @can('delete_fuel::transaction')
-                            <label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua transaksi di halaman ini"></label>
+                            <label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" wire:loading.attr="disabled" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua transaksi di halaman ini"></label>
                             @endcan
                         </th>
                         <th class="w-[150px] px-3 py-3.5">
@@ -280,7 +280,7 @@
                         <tr wire:key="trx-row-{{ $transaction->id }}" class="transition hover:bg-slate-50/60">
                             <td class="py-4 pl-6 pr-2 align-top">
                                 @can('delete_fuel::transaction')
-                                <input type="checkbox" value="{{ $transaction->id }}" wire:model.live="selected" class="mt-1 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih transaksi {{ $transaction->transaction_number }}">
+                                <input type="checkbox" value="{{ $transaction->id }}" wire:model.live="selected" wire:loading.attr="disabled" class="mt-1 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih transaksi {{ $transaction->transaction_number }}">
                                 @endcan
                             </td>
                             <td class="whitespace-nowrap px-3 py-4 align-top">

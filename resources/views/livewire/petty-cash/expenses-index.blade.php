@@ -87,7 +87,7 @@
 
     @if ($selected !== [])
         @can('delete_petty_cash::expense')
-        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3"><p class="text-sm font-medium text-blue-900">{{ count($selected) }} pengeluaran dipilih</p><div class="flex gap-2"><button type="button" wire:click="clearSelection" class="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800">Batal pilih</button><button type="button" wire:click="requestBulkDelete" class="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white">Hapus terpilih</button></div></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3"><p class="text-sm font-medium text-blue-900">{{ count($selected) }} pengeluaran dipilih</p><div class="flex gap-2"><button type="button" wire:click="clearSelection" wire:loading.attr="disabled" class="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800">Batal pilih</button><button type="button" wire:click="requestBulkDelete" wire:loading.attr="disabled" class="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white">Hapus terpilih</button></div></div>
         @endcan
     @endif
 
@@ -96,7 +96,7 @@
             <article wire:key="pc-expense-mobile-{{ $expense->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start gap-2.5">
                     @can('delete_petty_cash::expense')
-                    <input type="checkbox" value="{{ $expense->id }}" wire:model.live="selected" aria-label="Pilih {{ $expense->expense_number }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700">
+                    <input type="checkbox" value="{{ $expense->id }}" wire:model.live="selected" wire:loading.attr="disabled" aria-label="Pilih {{ $expense->expense_number }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700">
                     @endcan
                     <div class="min-w-0 flex-1">
                         @can('view_petty_cash::expense')
@@ -134,14 +134,14 @@
             <table class="w-full min-w-[960px] table-fixed divide-y divide-slate-100 text-sm">
                 <thead class="bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
                     <tr>
-                        <th class="w-10 py-3.5 pl-6 pr-2">@can('delete_petty_cash::expense')<label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700" aria-label="Pilih semua"></label>@endcan</th>
+                        <th class="w-10 py-3.5 pl-6 pr-2">@can('delete_petty_cash::expense')<label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" wire:loading.attr="disabled" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700" aria-label="Pilih semua"></label>@endcan</th>
                         <th class="w-[150px] px-3 py-3.5">Nomor</th><th class="w-[100px] px-3 py-3.5">Tanggal</th><th class="w-[120px] px-3 py-3.5">Kategori</th><th class="w-[140px] px-3 py-3.5">Penerima</th><th class="px-3 py-3.5">Keterangan</th><th class="w-[130px] px-3 py-3.5 text-right">Nominal</th><th class="w-[90px] py-3.5 pl-3 pr-6 text-right"><span class="sr-only">Aksi</span></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($expenses as $expense)
                         <tr wire:key="pc-expense-row-{{ $expense->id }}" class="hover:bg-slate-50/60">
-                            <td class="py-4 pl-6 pr-2">@can('delete_petty_cash::expense')<input type="checkbox" value="{{ $expense->id }}" wire:model.live="selected" class="h-4 w-4 rounded border-slate-300 text-blue-700" aria-label="Pilih {{ $expense->expense_number }}">@endcan</td>
+                            <td class="py-4 pl-6 pr-2">@can('delete_petty_cash::expense')<input type="checkbox" value="{{ $expense->id }}" wire:model.live="selected" wire:loading.attr="disabled" class="h-4 w-4 rounded border-slate-300 text-blue-700" aria-label="Pilih {{ $expense->expense_number }}">@endcan</td>
                             <td class="px-3 py-4">@can('view_petty_cash::expense')<a href="{{ route('app.petty-cash.expenses.show', $expense) }}" wire:navigate.hover class="font-medium text-slate-900 hover:text-blue-700">{{ $expense->expense_number }}</a>@else<span class="font-medium text-slate-900">{{ $expense->expense_number }}</span>@endcan<p class="mt-0.5 text-xs text-slate-500">{{ $expense->user?->name ?? '-' }}</p></td>
                             <td class="whitespace-nowrap px-3 py-4 text-slate-600">{{ $expense->date?->translatedFormat('d M Y') }}</td>
                             <td class="px-3 py-4 text-slate-600">{{ $expense->category?->name ?? '-' }}<span class="ml-1 text-xs font-semibold {{ $expense->isBon() ? 'text-amber-700' : 'text-emerald-700' }}">· {{ $expense->isBon() ? 'BON' : 'Selesai' }}</span></td>

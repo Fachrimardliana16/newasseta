@@ -555,8 +555,30 @@ class AssetPagesTest extends TestCase
 
         $this->assertStringContainsString('data-print-mode="zip"', $html);
         $this->assertStringContainsString('data-progress-url="'.route('export.progress').'"', $html);
-        $this->assertStringContainsString('x-on:submit="submitBulkPrint($event)"', $html);
+        $this->assertStringContainsString('x-on:submit="submitBulkPrint($event)', $html);
         $this->assertStringContainsString('data-print-label="Menyiapkan 1 label PNG', $html);
+        $this->assertStringContainsString('Cetak Label (1)', $html);
+        $this->assertSame(1, substr_count($html, 'Cetak Label (1)'));
+        $this->assertStringContainsString('>PDF</span>', $html);
+        $this->assertStringContainsString('ZIP PNG', $html);
+        $this->assertStringContainsString('aria-haspopup="menu"', $html);
+        $this->assertStringContainsString('data-print-mode="label"', $html);
+    }
+
+    public function test_asset_selection_controls_lock_and_show_processing_feedback(): void
+    {
+        $this->actingAs($this->user)
+            ->get('/app/assets')
+            ->assertOk()
+            ->assertSee('Memproses pilihan…', false)
+            ->assertSee('selection-pending', false);
+
+        $html = Livewire::actingAs($this->user)
+            ->test(AssetIndex::class)
+            ->html();
+
+        $this->assertStringContainsString('wire:model.live="selectPage" wire:loading.attr="disabled"', $html);
+        $this->assertStringContainsString('wire:model.live="selected" wire:loading.attr="disabled"', $html);
     }
 
     public function test_asset_selection_and_select_all_reset_when_filters_change(): void

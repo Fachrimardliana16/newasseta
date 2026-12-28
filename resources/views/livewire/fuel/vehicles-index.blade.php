@@ -37,8 +37,8 @@
             <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
                 <span><strong>{{ count($selected) }}</strong> kendaraan dipilih</span>
                 <div class="flex items-center gap-2">
-                    <button type="button" wire:click="clearSelection" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">Batal pilih</button>
-                    <button type="button" wire:click="bulkDelete" wire:confirm="Hapus semua kendaraan yang dipilih?" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Hapus terpilih</button>
+                    <button type="button" wire:click="clearSelection" wire:loading.attr="disabled" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">Batal pilih</button>
+                    <button type="button" wire:click="bulkDelete" wire:loading.attr="disabled" wire:confirm="Hapus semua kendaraan yang dipilih?" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Hapus terpilih</button>
                 </div>
             </div>
         @endif
@@ -155,7 +155,7 @@
                     <tr>
                         @can('delete_fuel::vehicle')
                             <th class="w-10 py-3.5 pl-6 pr-2">
-                                <label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua kendaraan di halaman ini"></label>
+                                <label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" wire:loading.attr="disabled" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua kendaraan di halaman ini"></label>
                             </th>
                         @endcan
                         <th class="w-[130px] py-3.5 {{ auth()->user()?->can('delete_fuel::vehicle') ? 'pl-2' : 'pl-6' }} pr-3"><button type="button" wire:click="sortBy('license_plate')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Kendaraan @if ($sort === 'license_plate')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
