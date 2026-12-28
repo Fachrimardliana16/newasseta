@@ -3,12 +3,18 @@
 namespace App\Livewire\Admin;
 
 use App\Livewire\Concerns\HandlesPageSelection;
+use App\Models\Asset;
+use App\Models\AtkStockMovement;
 use App\Models\Employee;
+use App\Models\FuelBalance;
+use App\Models\FuelTransaction;
 use App\Models\MasterCabangUnit;
 use App\Models\MasterDepartments;
 use App\Models\MasterEmployeePosition;
+use App\Models\PettyCashExpense;
 use App\Support\AdminActivity;
 use App\Support\MasterOptions;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -200,7 +206,140 @@ class EmployeesIndex extends Component
             'positions' => MasterEmployeePosition::query()->orderBy('name')->pluck('name', 'id'),
             'cabangs' => MasterCabangUnit::query()->orderBy('nama')->pluck('nama', 'id'),
             'sortable' => $this->sortableColumns(),
+            'history' => $this->viewing ? $this->employeeHistory($this->viewing) : null,
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function employeeHistory(Employee $employee): array
+    {
+        $name = mb_strtolower(trim((string) $employee->name));
+        $userId = filled($employee->users_id) ? (string) $employee->users_id : null;
+        $limit = 30;
+
+        $assetQuery = Asset::query()->whereHas('latestMutation', function (Builder $query) use ($employee): void {
+            $query->where('employees_id', $employee->getKey())
+                ->whereHas('transactionStatus', fn (Builder $status) => $status->where('name', 'Transaksi Keluar'));
+        });
+        $assetTotal = (clone $assetQuery)->count();
+        $assets = (clone $assetQuery)
+            ->with([
+                'categoryAsset',
+                'conditionAsset',
+                'latestMutation.AssetsMutationlocation',
+                'latestMutation.AssetsMutationsubLocation',
+            ])
+            ->orderBy('assets_number')
+            ->limit($limit)
+            ->get();
+
+        $atkQuery = AtkStockMovement::query()
+            ->where('type', 'out')
+            ->where(function (Builder $query) use ($employee, $name): void {
+                $query->where('employee_id', $employee->getKey());
+
+                if ($name !== '') {
+                    $query->orWhere(function (Builder $query) use ($name): void {
+                        $query->whereNull('employee_id')
+                            ->whereRaw('LOWER(TRIM(recipient_name)) = ?', [$name]);
+                    });
+                }
+            });
+        $atkTotal = (clone $atkQuery)->count();
+        $atkPickups = (clone $atkQuery)
+            ->with(['item'])
+            ->orderByDesc('movement_date')
+            ->orderByDesc('created_at')
+            ->limit($limit)
+            ->get();
+
+        $pettyQuery = PettyCashExpense::query();
+
+        if ($name !== '') {
+            $pettyQuery->whereRaw('LOWER(TRIM(recipient)) = ?', [$name]);
+        } else {
+            $pettyQuery->whereRaw('1 = 0');
+        }
+
+        $pettyTotal = (clone $pettyQuery)->count();
+        $pettyExpenses = (clone $pettyQuery)
+            ->with(['category'])
+            ->orderByDesc('date')
+            ->orderByDesc('created_at')
+            ->limit($limit)
+            ->get();
+
+        $fuelRequestQuery = FuelBalance::query();
+
+        if ($userId !== null) {
+            $fuelRequestQuery->where('user_id', $userId);
+        } else {
+            $fuelRequestQuery->whereRaw('1 = 0');
+        }
+
+        $fuelRequestTotal = (clone $fuelRequestQuery)->count();
+        $fuelRequests = (clone $fuelRequestQuery)
+            ->with(['fuelType'])
+            ->orderByDesc('date')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get();
+
+        $fuelTransactionQuery = FuelTransaction::query();
+
+        if ($userId !== null || $name !== '') {
+            $fuelTransactionQuery->where(function (Builder $query) use ($userId, $name): void {
+                if ($userId !== null) {
+                    $query->where('user_id', $userId);
+                }
+
+                if ($name !== '') {
+                    if ($userId !== null) {
+                        $query->orWhereRaw('LOWER(TRIM(owner)) = ?', [$name]);
+                    } else {
+                        $query->whereRaw('LOWER(TRIM(owner)) = ?', [$name]);
+                    }
+                }
+            });
+        } else {
+            $fuelTransactionQuery->whereRaw('1 = 0');
+        }
+
+        $fuelTransactionTotal = (clone $fuelTransactionQuery)->count();
+        $fuelTransactions = (clone $fuelTransactionQuery)
+            ->with(['fuelType', 'fuel'])
+            ->orderByDesc('usage_date')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get();
+
+        return [
+            'assets' => [
+                'total' => $assetTotal,
+                'items' => $assets,
+                'limit' => $limit,
+            ],
+            'atk' => [
+                'total' => $atkTotal,
+                'items' => $atkPickups,
+                'limit' => $limit,
+            ],
+            'petty_cash' => [
+                'total' => $pettyTotal,
+                'items' => $pettyExpenses,
+                'limit' => $limit,
+            ],
+            'fuel' => [
+                'total' => $fuelRequestTotal + $fuelTransactionTotal,
+                'request_total' => $fuelRequestTotal,
+                'requests' => $fuelRequests,
+                'transaction_total' => $fuelTransactionTotal,
+                'transactions' => $fuelTransactions,
+                'limit' => $limit,
+            ],
+        ];
     }
 
     /**

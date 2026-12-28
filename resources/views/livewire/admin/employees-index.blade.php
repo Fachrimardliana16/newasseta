@@ -216,30 +216,221 @@
         @endif
     </div>
 
-    @if ($viewing)
-        <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 backdrop-blur-sm sm:items-center sm:p-4" wire:click="closeView" x-data @keydown.escape.window="$wire.closeView()">
-            <div class="max-h-[92dvh] w-full max-w-2xl overflow-y-auto sheet-safe-bottom rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6" wire:click.stop>
+    @if ($viewing && $history)
+        @php
+            $historyTabs = [
+                ['key' => 'assets', 'label' => 'Kepunyaan Aset', 'count' => $history['assets']['total']],
+                ['key' => 'atk', 'label' => 'Pengambilan ATK', 'count' => $history['atk']['total']],
+                ['key' => 'petty_cash', 'label' => 'Kas Kecil', 'count' => $history['petty_cash']['total']],
+                ['key' => 'fuel', 'label' => 'Permintaan BBM', 'count' => $history['fuel']['total']],
+            ];
+        @endphp
+        <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 backdrop-blur-sm sm:items-center sm:p-4" wire:click="closeView" x-data="{ historyTab: 'assets' }" @keydown.escape.window="$wire.closeView()">
+            <div class="max-h-[92dvh] w-full max-w-5xl overflow-y-auto sheet-safe-bottom rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6" wire:click.stop>
                 <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
-                    <div>
+                    <div class="min-w-0">
                         <p class="text-xs font-semibold uppercase tracking-[0.15em] text-blue-700">Detail Pegawai</p>
-                        <h2 class="mt-1 text-lg font-semibold text-slate-900">{{ $viewing->name }}</h2>
+                        <h2 class="mt-1 truncate text-lg font-semibold text-slate-900">{{ $viewing->name }}</h2>
                         <p class="mt-0.5 font-mono text-xs text-slate-500">{{ $viewing->nippam }}</p>
                     </div>
-                    <button type="button" wire:click="closeView" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Tutup">
+                    <button type="button" wire:click="closeView" class="shrink-0 rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Tutup">
                         <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
-                <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+
+                <dl class="mt-4 grid gap-x-4 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
                     <div><dt class="text-xs text-slate-500">Lokasi Kerja</dt><dd class="mt-0.5 font-medium text-slate-800">{{ $viewing->work_location_type === 'cabang' ? 'Cabang & Unit' : 'Kantor Pusat' }}</dd></div>
                     <div><dt class="text-xs text-slate-500">Jabatan</dt><dd class="mt-0.5 font-medium text-slate-800">{{ $viewing->position?->name ?? '-' }}</dd></div>
                     <div><dt class="text-xs text-slate-500">Bagian</dt><dd class="mt-0.5 font-medium text-slate-800">{{ $viewing->department?->name ?? '-' }}</dd></div>
                     <div><dt class="text-xs text-slate-500">Sub Bagian</dt><dd class="mt-0.5 font-medium text-slate-800">{{ $viewing->subDepartment?->name ?? '-' }}</dd></div>
                     <div><dt class="text-xs text-slate-500">Cabang & Unit</dt><dd class="mt-0.5 font-medium text-slate-800">{{ $viewing->cabangUnit?->nama ?? '-' }}</dd></div>
                     <div><dt class="text-xs text-slate-500">Akun User</dt><dd class="mt-0.5 font-medium text-slate-800">{{ $viewing->user?->username ?? 'Tidak terhubung' }}</dd></div>
-                    <div><dt class="text-xs text-slate-500">Email</dt><dd class="mt-0.5 font-medium text-slate-800">{{ $viewing->email ?: '-' }}</dd></div>
+                    <div><dt class="text-xs text-slate-500">Email</dt><dd class="mt-0.5 break-all font-medium text-slate-800">{{ $viewing->email ?: '-' }}</dd></div>
                     <div><dt class="text-xs text-slate-500">Telepon</dt><dd class="mt-0.5 font-medium text-slate-800">{{ $viewing->phone_number ?: '-' }}</dd></div>
-                    <div class="sm:col-span-2"><dt class="text-xs text-slate-500">Alamat</dt><dd class="mt-0.5 font-medium text-slate-800">{{ $viewing->address ?: '-' }}</dd></div>
+                    <div class="sm:col-span-2 lg:col-span-3"><dt class="text-xs text-slate-500">Alamat</dt><dd class="mt-0.5 font-medium text-slate-800">{{ $viewing->address ?: '-' }}</dd></div>
                 </dl>
+
+                <section class="mt-5 border-t border-slate-100 pt-4">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.15em] text-blue-700">Histori Pegawai</p>
+                        <p class="mt-0.5 text-xs text-slate-500">Kepunyaan aset, pengambilan ATK, kas kecil, dan permintaan bahan bakar.</p>
+                    </div>
+
+                    <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist" aria-label="Histori pegawai">
+                        @foreach ($historyTabs as $tab)
+                            <button
+                                type="button"
+                                role="tab"
+                                @click="historyTab = '{{ $tab['key'] }}'"
+                                :aria-selected="(historyTab === '{{ $tab['key'] }}').toString()"
+                                :class="historyTab === '{{ $tab['key'] }}' ? 'border-blue-300 bg-blue-50 text-blue-900 shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'"
+                                class="flex min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition"
+                            >
+                                <span class="min-w-0 truncate">{{ $tab['label'] }}</span>
+                                <span class="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold tabular-nums text-slate-700 ring-1 ring-inset ring-slate-200">{{ number_format($tab['count'], 0, ',', '.') }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+
+                    <div class="mt-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+                        {{-- Kepunyaan Aset --}}
+                        <div x-show="historyTab === 'assets'" x-transition role="tabpanel" class="space-y-2">
+                            @if ($history['assets']['items']->isEmpty())
+                                <div class="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-500">Belum ada aset yang sedang menjadi kepunyaan pegawai ini.</div>
+                            @else
+                                <div class="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                                    @foreach ($history['assets']['items'] as $asset)
+                                        @php $mutation = $asset->latestMutation; @endphp
+                                        <div wire:key="employee-history-asset-{{ $asset->id }}" class="flex flex-wrap items-start justify-between gap-2 px-3.5 py-3">
+                                            <div class="min-w-0 flex-1">
+                                                @can('view_asset')
+                                                    <a href="{{ route('app.assets.show', $asset) }}" wire:navigate class="font-mono text-xs font-semibold text-blue-800 hover:underline">{{ $asset->assets_number }}</a>
+                                                @else
+                                                    <p class="font-mono text-xs font-semibold text-blue-800">{{ $asset->assets_number }}</p>
+                                                @endcan
+                                                <p class="mt-0.5 truncate text-sm font-semibold text-slate-900" title="{{ $asset->name }}">{{ $asset->name }}</p>
+                                                <p class="mt-0.5 text-xs text-slate-500">{{ $asset->categoryAsset?->display_name ?? 'Umum' }} · {{ $asset->conditionAsset?->name ?? '-' }}</p>
+                                            </div>
+                                            <div class="shrink-0 text-right text-xs">
+                                                <p class="font-medium text-slate-700">{{ $mutation?->AssetsMutationlocation?->name ?? '-' }}@if ($mutation?->AssetsMutationsubLocation) · {{ $mutation->AssetsMutationsubLocation->name }}@endif</p>
+                                                <p class="mt-0.5 text-slate-500">{{ $mutation?->mutation_date?->translatedFormat('d M Y') ?? '-' }}</p>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                @if ($history['assets']['total'] > $history['assets']['items']->count())
+                                    <p class="text-xs text-slate-500">Menampilkan {{ $history['assets']['items']->count() }} dari {{ number_format($history['assets']['total'], 0, ',', '.') }} aset.</p>
+                                @endif
+                            @endif
+                        </div>
+
+                        {{-- Pengambilan ATK --}}
+                        <div x-show="historyTab === 'atk'" x-transition role="tabpanel" class="space-y-2">
+                            @if ($history['atk']['items']->isEmpty())
+                                <div class="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-500">Belum ada riwayat pengambilan ATK untuk pegawai ini.</div>
+                            @else
+                                <div class="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                                    @foreach ($history['atk']['items'] as $pickup)
+                                        <div wire:key="employee-history-atk-{{ $pickup->id }}" class="flex flex-wrap items-start justify-between gap-2 px-3.5 py-3">
+                                            <div class="min-w-0 flex-1">
+                                                <p class="truncate text-sm font-semibold text-slate-900">{{ $pickup->item?->name ?? 'Barang ATK dihapus' }}</p>
+                                                <p class="mt-0.5 text-xs text-slate-500">{{ $pickup->movement_date?->translatedFormat('d M Y') ?? '-' }}@if ($pickup->purpose) · {{ $pickup->purpose }}@endif</p>
+                                                @if ($pickup->notes)
+                                                    <p class="mt-0.5 line-clamp-2 text-xs text-slate-500">{{ $pickup->notes }}</p>
+                                                @endif
+                                            </div>
+                                            <div class="shrink-0 text-right">
+                                                <p class="text-sm font-semibold tabular-nums text-slate-900">{{ number_format((int) $pickup->quantity, 0, ',', '.') }} {{ $pickup->item?->unit ?? '' }}</p>
+                                                @if ($pickup->source === \App\Models\AtkStockMovement::SOURCE_INTERNAL_FORM)
+                                                    <span class="mt-1 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">Tautan internal</span>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                @if ($history['atk']['total'] > $history['atk']['items']->count())
+                                    <p class="text-xs text-slate-500">Menampilkan {{ $history['atk']['items']->count() }} dari {{ number_format($history['atk']['total'], 0, ',', '.') }} pengambilan ATK.</p>
+                                @endif
+                            @endif
+                        </div>
+
+                        {{-- Kas Kecil --}}
+                        <div x-show="historyTab === 'petty_cash'" x-transition role="tabpanel" class="space-y-2">
+                            @if ($history['petty_cash']['items']->isEmpty())
+                                <div class="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-500">Belum ada riwayat kas kecil untuk pegawai ini.</div>
+                            @else
+                                <div class="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                                    @foreach ($history['petty_cash']['items'] as $expense)
+                                        <div wire:key="employee-history-petty-{{ $expense->id }}" class="flex flex-wrap items-start justify-between gap-2 px-3.5 py-3">
+                                            <div class="min-w-0 flex-1">
+                                                @can('view_petty_cash::expense')
+                                                    <a href="{{ route('app.petty-cash.expenses.show', $expense) }}" wire:navigate class="text-sm font-semibold text-blue-800 hover:underline">{{ $expense->expense_number ?: '#'.$expense->id }}</a>
+                                                @else
+                                                    <p class="text-sm font-semibold text-slate-900">{{ $expense->expense_number ?: '#'.$expense->id }}</p>
+                                                @endcan
+                                                <p class="mt-0.5 text-xs text-slate-500">{{ $expense->date?->translatedFormat('d M Y') ?? '-' }} · {{ $expense->category?->name ?? '-' }}</p>
+                                                <p class="mt-0.5 line-clamp-2 text-xs text-slate-600">{{ $expense->description }}</p>
+                                            </div>
+                                            <div class="shrink-0 text-right">
+                                                <p class="text-sm font-semibold tabular-nums text-slate-900">Rp {{ number_format((float) $expense->amount, 0, ',', '.') }}</p>
+                                                <span class="mt-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset {{ $expense->isBon() ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-emerald-50 text-emerald-700 ring-emerald-200' }}">{{ $expense->isBon() ? 'BON' : 'Selesai' }}</span>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                @if ($history['petty_cash']['total'] > $history['petty_cash']['items']->count())
+                                    <p class="text-xs text-slate-500">Menampilkan {{ $history['petty_cash']['items']->count() }} dari {{ number_format($history['petty_cash']['total'], 0, ',', '.') }} pengeluaran kas kecil.</p>
+                                @endif
+                            @endif
+                        </div>
+
+                        {{-- Permintaan Bahan Bakar --}}
+                        <div x-show="historyTab === 'fuel'" x-transition role="tabpanel" class="space-y-4">
+                            <div>
+                                <div class="mb-2 flex items-center justify-between gap-2">
+                                    <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Permintaan Bahan Bakar</h4>
+                                    <span class="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold tabular-nums text-slate-600 ring-1 ring-inset ring-slate-200">{{ number_format($history['fuel']['request_total'], 0, ',', '.') }}</span>
+                                </div>
+                                @if ($history['fuel']['requests']->isEmpty())
+                                    <div class="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-6 text-center text-xs text-slate-500">Belum ada permintaan bahan bakar dari akun pegawai ini.</div>
+                                @else
+                                    <div class="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                                        @foreach ($history['fuel']['requests'] as $balance)
+                                            <div wire:key="employee-history-fuel-request-{{ $balance->id }}" class="flex flex-wrap items-start justify-between gap-2 px-3.5 py-3">
+                                                <div class="min-w-0 flex-1">
+                                                    <p class="text-sm font-semibold text-slate-900">Pengajuan {{ $balance->fuelType?->name ?? 'BBM' }}</p>
+                                                    <p class="mt-0.5 text-xs text-slate-500">{{ $balance->date?->translatedFormat('d M Y') ?? '-' }} · Sisa saldo Rp {{ number_format((float) $balance->remaining_balance, 0, ',', '.') }}</p>
+                                                    @can('view_fuel::balance')
+                                                        <a href="{{ route('app.fuel.reports.fuel-request-letter', $balance) }}" target="_blank" rel="noopener" class="mt-1 inline-flex text-xs font-semibold text-blue-700 hover:underline">Surat Pengajuan</a>
+                                                    @endcan
+                                                </div>
+                                                <p class="shrink-0 text-sm font-semibold tabular-nums text-slate-900">Rp {{ number_format((float) $balance->deposit_amount, 0, ',', '.') }}</p>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    @if ($history['fuel']['request_total'] > $history['fuel']['requests']->count())
+                                        <p class="mt-1.5 text-xs text-slate-500">Menampilkan {{ $history['fuel']['requests']->count() }} dari {{ number_format($history['fuel']['request_total'], 0, ',', '.') }} permintaan bahan bakar.</p>
+                                    @endif
+                                @endif
+                            </div>
+
+                            <div>
+                                <div class="mb-2 flex items-center justify-between gap-2">
+                                    <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Transaksi Pemakaian BBM</h4>
+                                    <span class="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold tabular-nums text-slate-600 ring-1 ring-inset ring-slate-200">{{ number_format($history['fuel']['transaction_total'], 0, ',', '.') }}</span>
+                                </div>
+                                @if ($history['fuel']['transactions']->isEmpty())
+                                    <div class="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-6 text-center text-xs text-slate-500">Belum ada transaksi bahan bakar untuk pegawai ini.</div>
+                                @else
+                                    <div class="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                                        @foreach ($history['fuel']['transactions'] as $transaction)
+                                            <div wire:key="employee-history-fuel-transaction-{{ $transaction->id }}" class="flex flex-wrap items-start justify-between gap-2 px-3.5 py-3">
+                                                <div class="min-w-0 flex-1">
+                                                    @can('view_fuel::transaction')
+                                                        <a href="{{ route('app.fuel.transactions.show', $transaction) }}" wire:navigate class="text-sm font-semibold text-blue-800 hover:underline">{{ $transaction->transaction_number ?: '#'.$transaction->id }}</a>
+                                                    @else
+                                                        <p class="text-sm font-semibold text-slate-900">{{ $transaction->transaction_number ?: '#'.$transaction->id }}</p>
+                                                    @endcan
+                                                    <p class="mt-0.5 text-xs text-slate-500">{{ $transaction->usage_date?->translatedFormat('d M Y') ?? '-' }} · {{ $transaction->license_plate }} · {{ $transaction->owner }}</p>
+                                                    @if ($transaction->usage_description)
+                                                        <p class="mt-0.5 line-clamp-2 text-xs text-slate-600">{{ $transaction->usage_description }}</p>
+                                                    @endif
+                                                </div>
+                                                <div class="shrink-0 text-right">
+                                                    <p class="text-sm font-semibold tabular-nums text-slate-900">Rp {{ number_format((float) $transaction->amount, 0, ',', '.') }}</p>
+                                                    <span class="mt-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset {{ $transaction->isBon() ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-emerald-50 text-emerald-700 ring-emerald-200' }}">{{ $transaction->isBon() ? 'BON' : 'Selesai' }}</span>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    @if ($history['fuel']['transaction_total'] > $history['fuel']['transactions']->count())
+                                        <p class="mt-1.5 text-xs text-slate-500">Menampilkan {{ $history['fuel']['transactions']->count() }} dari {{ number_format($history['fuel']['transaction_total'], 0, ',', '.') }} transaksi bahan bakar.</p>
+                                    @endif
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </div>
         </div>
     @endif
