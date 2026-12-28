@@ -75,6 +75,7 @@ class PettyCashPagesTest extends TestCase
             route('app.petty-cash.expenses.edit', $this->expense),
             route('app.petty-cash.expenses.show', $this->expense),
         ] as $url) {
+            $this->confirmSensitivePassword();
             $this->actingAs($this->user)->get($url)->assertOk();
         }
     }

@@ -234,6 +234,7 @@ class RecordFormTest extends TestCase
         ];
 
         foreach ($pages as $route => $record) {
+            $this->confirmSensitivePassword();
             $this->actingAs($this->user)
                 ->get(route($route, $record))
                 ->assertOk();
@@ -499,6 +500,8 @@ class RecordFormTest extends TestCase
     {
         $maintenance = $this->makeMaintenance();
 
+        $this->confirmSensitivePassword();
+
         Livewire::actingAs($this->user)
             ->test(AssetMaintenancesIndex::class)
             ->call('delete', $maintenance->id);
@@ -510,6 +513,8 @@ class RecordFormTest extends TestCase
     {
         $mutation = $this->makeMutation();
         $this->asset->update(['transaction_status_id' => $this->outStatus->id]);
+
+        $this->confirmSensitivePassword();
 
         Livewire::actingAs($this->user)
             ->test(AssetMutationsIndex::class)
@@ -540,6 +545,7 @@ class RecordFormTest extends TestCase
 
         $request = $this->makeRequest();
 
+        $this->confirmSensitivePassword();
         $this->actingAs($this->user)->get(route('app.requests.edit', $request))->assertOk();
         $this->actingAs($this->user)->get(route('app.requests.show', $request))->assertOk()->assertSee('PR-EXISTING-0001');
         $this->actingAs($this->user)->get(route('app.requests.approve', $request))->assertOk()->assertSee('Persetujuan Permintaan');
@@ -691,6 +697,8 @@ class RecordFormTest extends TestCase
     {
         $request = $this->makeRequest();
         $request->update(['purchase_status' => 'in_progress']);
+
+        $this->confirmSensitivePassword();
 
         $this->actingAs($this->user)
             ->get(route('app.requests.edit', $request))

@@ -18,6 +18,7 @@ use App\Http\Controllers\MaintenanceInvoiceController;
 use App\Http\Controllers\MutationDocumentController;
 use App\Http\Controllers\PettyCash\PettyCashReportController;
 use App\Http\Controllers\PettyCash\PettyCashSpjDocumentController;
+use App\Http\Controllers\PasswordConfirmationController;
 use App\Http\Controllers\PublicAgendaController;
 use App\Http\Controllers\PurchaseInvoiceController;
 use App\Http\Controllers\ReportVerificationController;
@@ -304,6 +305,10 @@ Route::prefix('app')->name('app.')->group(function () {
     })->middleware(EnsureAppAuthenticated::class)->name('logout');
 
     Route::middleware([EnsureAppAuthenticated::class, 'verified', 'auth.session', EnsureTwoFactorVerified::class])->group(function () {
+        Route::post('confirm-password', [PasswordConfirmationController::class, 'confirm'])
+            ->middleware('throttle:20,1')
+            ->name('password.confirm');
+
         Route::get('/', Dashboard::class)->name('dashboard');
         Route::get('profile', Profile::class)->name('profile');
         Route::get('activity-log', UserActivityLog::class)->name('activity-log');

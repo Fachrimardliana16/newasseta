@@ -124,6 +124,8 @@ class DispatchedFlashTest extends TestCase
             'users_id' => $this->user->id,
         ]);
 
+        $this->confirmSensitivePassword();
+
         Livewire::test(AssetMonitoringsIndex::class)
             ->call('delete', $monitoring->id)
             ->assertDispatched('app-notification', type: 'success', message: 'Data berhasil dihapus.');
@@ -164,6 +166,8 @@ class DispatchedFlashTest extends TestCase
             'transaction_status_id' => $this->transactionStatus->id,
             'users_id' => $this->user->id,
         ]);
+
+        $this->confirmSensitivePassword();
 
         Livewire::test(AssetMutationsIndex::class)
             ->call('delete', $mutation->id)

@@ -317,6 +317,7 @@ class AdminPanelTest extends TestCase
         $superAdmin = User::factory()->create();
         $superAdmin->assignRole(Role::findOrCreate('super_admin', 'web'));
 
+        $this->confirmSensitivePassword();
         $this->get(route('app.admin.users.edit', $superAdmin))->assertForbidden();
     }
 
@@ -324,6 +325,7 @@ class AdminPanelTest extends TestCase
     {
         $role = Role::findOrCreate('super_admin', 'web');
 
+        $this->confirmSensitivePassword();
         $this->get(route('app.admin.roles.edit', $role))->assertForbidden();
     }
 
@@ -333,6 +335,8 @@ class AdminPanelTest extends TestCase
             'username' => 'reusable-user',
             'email' => 'reusable@example.test',
         ]);
+
+        $this->confirmSensitivePassword();
 
         Livewire::test(UserForm::class, ['user' => $target])
             ->call('deleteUser')

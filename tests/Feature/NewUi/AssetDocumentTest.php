@@ -83,6 +83,8 @@ class AssetDocumentTest extends TestCase
             ->assertOk()
             ->assertHeader('X-Content-Type-Options', 'nosniff');
 
+        $this->confirmSensitivePassword();
+
         Livewire::test(AssetDocuments::class, ['asset' => $this->asset])
             ->call('delete', $document->id)
             ->assertHasNoErrors();

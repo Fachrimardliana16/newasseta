@@ -693,6 +693,7 @@
     @include('partials.dialog-a11y')
     @include('partials.bulk-print-script')
     @include('partials.page-skeleton-script')
+    @include('partials.password-gate')
     @livewireScripts
 </body>
 </html>

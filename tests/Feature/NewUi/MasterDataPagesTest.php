@@ -89,6 +89,8 @@ class MasterDataPagesTest extends TestCase
             'users_id' => $this->user->id,
         ]);
 
+        $this->confirmSensitivePassword();
+
         $html = Livewire::actingAs($this->user)
             ->test(MasterLocationsIndex::class)
             ->call('openEdit', $location->id)
@@ -129,6 +131,8 @@ class MasterDataPagesTest extends TestCase
         $this->assertSame('Kategori Uji', $category->name);
         $this->assertSame($this->user->id, $category->users_id);
 
+        $this->confirmSensitivePassword();
+
         Livewire::actingAs($this->user)
             ->test(MasterCategoriesIndex::class)
             ->call('openEdit', $category->id)
@@ -138,6 +142,8 @@ class MasterDataPagesTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertSame('Kategori Diubah', $category->fresh()->name);
+
+        $this->confirmSensitivePassword();
 
         Livewire::actingAs($this->user)
             ->test(MasterCategoriesIndex::class)
@@ -186,6 +192,8 @@ class MasterDataPagesTest extends TestCase
 
         $this->assertSame('Alpha', $records->first()->name);
 
+        $this->confirmSensitivePassword();
+
         $component
             ->call('toggleSelectPage')
             ->call('bulkDelete');
@@ -207,6 +215,8 @@ class MasterDataPagesTest extends TestCase
             'requires_attention' => true,
         ]);
 
+        $this->confirmSensitivePassword();
+
         Livewire::actingAs($this->user)
             ->test(MasterStatusesIndex::class)
             ->call('openEdit', $status->id)
@@ -216,6 +226,8 @@ class MasterDataPagesTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertTrue($status->fresh()->is_active);
+
+        $this->confirmSensitivePassword();
 
         Livewire::actingAs($this->user)
             ->test(MasterConditionsIndex::class)

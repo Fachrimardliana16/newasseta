@@ -93,6 +93,8 @@ class AgendaShareTest extends TestCase
     {
         $agenda = $this->makeAgenda();
 
+        $this->confirmSensitivePassword();
+
         Livewire::test(AgendaIndex::class)
             ->call('openShare', $agenda->getKey())
             ->call('revokeShare')

@@ -253,6 +253,8 @@ class FuelSpjTest extends TestCase
 
         $this->assertTrue($blocked);
 
+        $this->confirmSensitivePassword();
+
         $this->actingAs($this->user)
             ->get(route('app.fuel.transactions.edit', $transaction))
             ->assertForbidden();

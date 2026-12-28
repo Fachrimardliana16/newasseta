@@ -61,6 +61,7 @@ class AgendaPagesTest extends TestCase
 
         $this->get(route('app.agenda.index'))->assertOk()->assertSee('Agenda & Kegiatan');
         $this->get(route('app.agenda.create'))->assertOk()->assertSee('Tambah Agenda');
+        $this->confirmSensitivePassword();
         $this->get(route('app.agenda.edit', $agenda))->assertOk()->assertSee('Ubah Agenda');
     }
 
@@ -124,6 +125,8 @@ class AgendaPagesTest extends TestCase
 
         $staffB = $this->staffUser('staff_ob');
         $staffB->update(['firstname' => 'Budi', 'lastname' => 'Santoso']);
+
+        $this->confirmSensitivePassword();
 
         Livewire::test(AgendaForm::class)
             ->set('assigneeSearch', 'Andi')
@@ -326,6 +329,8 @@ class AgendaPagesTest extends TestCase
     {
         $agenda = $this->createAgenda();
 
+        $this->confirmSensitivePassword();
+
         Livewire::test(AgendaIndex::class)
             ->call('delete', $agenda->getKey())
             ->assertHasNoErrors();
@@ -390,6 +395,8 @@ class AgendaPagesTest extends TestCase
         $occurrences = Agenda::query()->where('recurrence_parent_id', $parent->getKey())->get();
 
         $this->assertCount(3, $occurrences);
+
+        $this->confirmSensitivePassword();
 
         Livewire::test(AgendaIndex::class)
             ->call('delete', $parent->getKey())

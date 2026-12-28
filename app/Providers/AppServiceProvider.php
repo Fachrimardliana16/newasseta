@@ -24,9 +24,11 @@ use App\Observers\AssetRequestItemObserver;
 use App\Observers\DeletionAuditObserver;
 use App\Observers\UserTrackingObserver;
 use App\Support\MasterOptions;
+use App\Support\PasswordConfirmation;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 use Illuminate\Support\Facades\Vite;
 
 class AppServiceProvider extends ServiceProvider
@@ -44,6 +46,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Livewire::listen('call', function ($component, $method): void {
+            if (! in_array($method, PasswordConfirmation::PROTECTED_LIVEWIRE_METHODS, true)) {
+                return;
+            }
+
+            if (! PasswordConfirmation::isFresh()) {
+                abort(403, 'Konfirmasi password diperlukan untuk melanjutkan.');
+            }
+        });
+
         $this->hardenNumericValidation();
 
         // Laravel emits a `<link rel="preload" as="style">` immediately before

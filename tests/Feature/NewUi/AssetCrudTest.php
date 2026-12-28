@@ -73,6 +73,7 @@ class AssetCrudTest extends TestCase
 
         $asset = $this->makeAsset();
 
+        $this->confirmSensitivePassword();
         $this->actingAs($this->user)->get(route('app.assets.edit', $asset))->assertOk();
     }
 

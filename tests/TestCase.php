@@ -20,4 +20,12 @@ abstract class TestCase extends BaseTestCase
 
         $this->withSession(['2fa_passed' => true]);
     }
+
+    protected function confirmSensitivePassword(): void
+    {
+        $now = now()->timestamp;
+
+        session([\App\Support\PasswordConfirmation::SESSION_KEY => $now]);
+        $this->withSession([\App\Support\PasswordConfirmation::SESSION_KEY => $now]);
+    }
 }

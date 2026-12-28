@@ -80,6 +80,8 @@ class OperationsPagesTest extends TestCase
         $this->assertSame($this->user->id, $report->users_id);
         $this->assertSame($this->user->name, $report->officer_name);
 
+        $this->confirmSensitivePassword();
+
         Livewire::test(ObReportsIndex::class)
             ->call('openEdit', $report->id)
             ->set('form.status', 'completed')
@@ -92,6 +94,8 @@ class OperationsPagesTest extends TestCase
             'status' => 'completed',
             'task' => 'Menyapu dan mengepel ruang server',
         ]);
+
+        $this->confirmSensitivePassword();
 
         Livewire::test(ObReportsIndex::class)
             ->call('delete', $report->id)
@@ -427,6 +431,8 @@ class OperationsPagesTest extends TestCase
             'users_id' => $this->user->id,
         ]);
 
+        $this->confirmSensitivePassword();
+
         Livewire::test(ObReportsIndex::class)
             ->set('selected', [$first->id, $second->id])
             ->call('bulkDelete')
@@ -455,6 +461,8 @@ class OperationsPagesTest extends TestCase
             'price' => 5000,
             'users_id' => $this->user->id,
         ]);
+
+        $this->confirmSensitivePassword();
 
         Livewire::test(AtkItemsIndex::class)
             ->set('selected', [$first->id, $second->id])

@@ -135,6 +135,7 @@ class FuelPagesTest extends TestCase
             route('app.fuel.transactions.create'),
             route('app.fuel.vehicles.create'),
         ] as $url) {
+            $this->confirmSensitivePassword();
             $this->actingAs($this->user)->get($url)->assertOk();
         }
     }
