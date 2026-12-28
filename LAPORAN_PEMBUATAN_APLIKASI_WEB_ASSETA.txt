@@ -1,0 +1,736 @@
+LAPORAN PEMBUATAN APLIKASI WEB
+ASSETA
+(Aplikasi Sistem Sumber Elektronik Tata Aset)
+Perumdam Tirta Perwira Kabupaten Purbalingga
+
+Disusun sebagai laporan pengembangan aplikasi web manajemen aset dan
+operasional terpadu.
+Tanggal penyusunan: 28 Desember 2026
+Versi aplikasi/manual: 1.5
+
+
+====================================================================
+1. RINGKASAN EKSEKUTIF
+====================================================================
+ASSETA adalah aplikasi web terpadu untuk mengelola aset dan kegiatan
+operasional Perumdam Tirta Perwira Kabupaten Purbalingga. Aplikasi ini
+mencakup siklus hidup aset dari permintaan barang, pembelian, pencatatan
+aset, mutasi, monitoring, pemeliharaan, penghapusan, hingga pajak aset.
+Selain itu, ASSETA mengintegrasikan agenda dan kegiatan, kas BBM, kas
+kecil, Facility Care, pengelolaan ATK, direktori pegawai, serta panel
+administrasi pengguna dan hak akses.
+
+Aplikasi dibangun dengan Laravel 12 sebagai backend, Blade dan Livewire 3
+sebagai antarmuka interaktif, Alpine.js dan Tailwind CSS untuk perilaku
+serta tampilan, serta MySQL sebagai database utama. Aplikasi mendukung
+tampilan responsif desktop dan mobile, mode terang/gelap, pemasangan PWA,
+pemindaian QR/barcode melalui kamera, ekspor PDF/Word, pencetakan label
+dan profil aset, serta pengamanan aksi sensitif dengan konfirmasi
+password dan verifikasi dua faktor.
+
+Hasil pengembangan mencakup dua panel utama (Panel Aplikasi dan Panel
+Admin), layanan formulir internal/publik, 101 migrasi database, 46 model,
+20 file controller, 94 komponen Livewire, 182 named route, dan 58 berkas
+pengujian otomatis. Aplikasi telah digunakan untuk mendukung administrasi
+aset dan operasional dengan jejak audit, pembatasan hak akses, dan
+pencatatan bukti digital.
+
+
+====================================================================
+2. IDENTITAS APLIKASI
+====================================================================
+Nama aplikasi        : ASSETA (Aplikasi Sistem Sumber Elektronik Tata Aset)
+Instansi             : Perumdam Tirta Perwira Kabupaten Purbalingga
+Jenis aplikasi      : Aplikasi web manajemen aset dan operasional terpadu
+Platform             : Web (desktop dan mobile), PWA
+Alamat produksi      : https://asseta.pdampurbalingga.co.id
+Bahasa antarmuka     : Indonesia
+Tahun pengembangan   : 2024-2026
+Status               : Digunakan dan dikembangkan secara bertahap
+
+Teknologi utama:
+- PHP ^8.2, Laravel Framework 12.77.0
+- Livewire 3.8.14, Blade, Alpine.js
+- Tailwind CSS 3.4, Vite 5
+- MySQL (SQLite didukung untuk pengembangan)
+- DomPDF 3.1.2, milon/barcode, html5-qrcode, Leaflet
+- Spatie Laravel Permission, Activitylog, Media Library, Settings
+- PHPUnit 11 untuk pengujian otomatis
+
+
+====================================================================
+3. LATAR BELAKANG
+====================================================================
+Pengelolaan aset dan kegiatan operasional di lingkungan perusahaan daerah
+membutuhkan pencatatan yang tertib, terpusat, dan dapat
+dipertanggungjawabkan. Sebelum adanya sistem terpadu, data aset,
+permintaan barang, mutasi, pemeliharaan, pajak, kas BBM, kas kecil, ATK,
+agenda, dan facility care berpotensi tersebar dalam berkas atau catatan
+terpisah. Kondisi tersebut menyulitkan pencarian data, penyusunan laporan,
+penelusuran riwayat, serta pengawasan bukti operasional.
+
+ASSETA dibuat untuk menjawab kebutuhan tersebut melalui satu aplikasi web
+yang menghubungkan seluruh data dan alur kerja. Setiap perubahan data
+dicatat, setiap aksi penting dilindungi hak akses, dan setiap transaksi
+operasional dapat dilengkapi bukti seperti foto, dokumen, atau tanda
+verifikasi. Dengan demikian, pimpinan dan pengelola dapat memperoleh
+informasi yang lebih cepat, akurat, dan dapat ditelusuri.
+
+
+====================================================================
+4. TUJUAN DAN MANFAAT
+====================================================================
+4.1 Tujuan
+1. Menyediakan satu basis data terpusat untuk aset dan kegiatan
+   operasional.
+2. Mendigitalisasi siklus hidup aset dari permintaan sampai penghapusan.
+3. Mempermudah pencatatan agenda, kas BBM, kas kecil, ATK, dan Facility
+   Care beserta bukti pendukungnya.
+4. Menyediakan laporan, rekap, dan dokumen cetak yang siap digunakan.
+5. Menerapkan pembagian hak akses yang jelas antara Super Admin, Admin,
+   dan Pengguna Biasa.
+6. Meningkatkan keamanan, akuntabilitas, dan jejak audit data.
+7. Menyediakan akses yang nyaman melalui komputer maupun ponsel.
+
+4.2 Manfaat
+- Efisiensi administrasi: pencatatan dan pencarian data lebih cepat.
+- Akurasi data: validasi, normalisasi, dan relasi antar data terjaga.
+- Transparansi: laporan dapat difilter dan dicetak dengan kop surat serta
+  kode verifikasi.
+- Pengendalian internal: role/permission, konfirmasi password, 2FA, dan
+  log aktivitas.
+- Kesiapan lapangan: pemindaian QR/barcode kamera, foto bukti, PWA, dan
+  tampilan mobile.
+- Skalabilitas pencetakan: cetak label dan profil massal bertahap dengan
+  progres, aman untuk jumlah data besar.
+
+
+====================================================================
+5. RUANG LINGKUP DAN PENGGUNA
+====================================================================
+5.1 Ruang lingkup panel
+- Panel Aplikasi: 8 grup menu dan 32 menu utama untuk kebutuhan aset dan
+  operasional.
+- Panel Admin: 9 grup menu dan 16 menu untuk administrasi sistem. Panel
+  ini hanya dapat diakses Super Admin.
+- Layanan Internal/Publik: 2 formulir internal bertoken (Pengaduan
+  Fasilitas dan Pengambilan ATK), halaman verifikasi laporan publik, dan
+  tautan publik agenda.
+- Halaman turunan: form tambah/edit, detail, peta aset, laporan
+  inventaris, cetak profil, cetak label, ekspor PDF/Word, profil, 2FA,
+  autentikasi, dan halaman cetak/dokumen.
+
+5.2 Pengguna aplikasi
+1. Super Admin
+   - Akses penuh seluruh modul dan Panel Admin.
+   - Mengelola pengguna, verifikasi akun, role, permission, dan Menu
+     Navigasi Role.
+   - Mengatur Pengaturan Umum, Tautan Internal, dan Pengaturan Mail.
+   - Melihat Log Aktivitas dan Exception.
+   - Satu-satunya role dengan hak hapus data sesuai kebijakan aplikasi.
+
+2. Admin
+   - Mengelola aset, operasional, master data di menu utama, verifikasi
+     SPJ, direktori pegawai (read-only), dan laporan.
+   - Tidak dapat membuka Panel Admin, mengubah role/menu, atau
+     menghapus data.
+
+3. Pengguna Biasa
+   - Staff, Staff Administrasi, Staff OB, dan role manajerial (Kasubag,
+     Kabag, Direksi, Kanit, Kacab, Kasie) bekerja sesuai izin.
+   - Dapat mencatat, mengajukan, memverifikasi bila berizin, dan melihat
+     data sesuai kewenangan.
+   - Menu yang tampil mengikuti role, permission, dan pengaturan Menu
+     Navigasi Role.
+
+
+====================================================================
+6. METODE DAN TAHAPAN PENGEMBANGAN
+====================================================================
+Pengembangan dilakukan secara iteratif dan bertahap sesuai kebutuhan
+operasional. Setiap iterasi mencakup analisis kebutuhan, perancangan,
+implementasi, pengujian, evaluasi, dan penyempurnaan.
+
+Tahapan pengembangan:
+1. Analisis kebutuhan
+   - Mengidentifikasi kebutuhan data aset, alur persetujuan, transaksi
+     operasional, laporan, dan kebutuhan pengguna.
+   - Menentukan role, kewenangan, dan aturan keamanan.
+
+2. Perancangan
+   - Merancang struktur database relasional dan relasi antar entitas.
+   - Merancang arsitektur aplikasi, alur kerja, hak akses, dan antarmuka.
+   - Menentukan format laporan, dokumen cetak, dan kode verifikasi.
+
+3. Implementasi
+   - Membangun migrasi database, model, controller, komponen Livewire,
+     layanan pendukung, dan tampilan Blade.
+   - Menerapkan validasi, keamanan, pencatatan audit, dan antarmuka
+     responsif.
+
+4. Pengujian
+   - Menguji fitur utama, hak akses, validasi, alur transaksi, laporan,
+     dan ekspor.
+   - Menyediakan pengujian otomatis dengan PHPUnit dan pengujian manual
+     pada alur pengguna.
+
+5. Deployment dan evaluasi
+   - Memasang aplikasi pada server produksi ber-HTTPS.
+   - Melakukan evaluasi berdasarkan masukan penggunaan dan memperbaiki
+     kendala performa, tampilan, serta alur kerja.
+
+Perbaikan yang pernah dilakukan meliputi:
+- Optimasi proses cetak massal label PNG/ZIP dan profil aset agar
+  bertahap, tidak timeout, dan ringan di server.
+- Penerapan FIFO stok ATK beserta peringatan batch lama.
+- Penambahan laporan stok, riwayat stok masuk, dan pengambilan ATK.
+- Penambahan pengaturan Menu Navigasi Role.
+- Penyempurnaan Peta Aset, popup aset, dan fitur Google Maps.
+- Pemindahan dialog konfirmasi password ke saat simpan/hapus.
+- Penyempurnaan tema gelap/terang dan tampilan Monitoring Form Internal.
+- Perbaikan pemindaian kamera QR/barcode pada perangkat mobile.
+- Pembaruan Manual Book berdasarkan role pengguna.
+
+
+====================================================================
+7. ANALISIS KEBUTUHAN
+====================================================================
+7.1 Kebutuhan fungsional
+1. Autentikasi dan akun
+   - Login menggunakan username dan password.
+   - Registrasi akun (dapat dinonaktifkan), verifikasi akun oleh Super
+     Admin, lupa/reset password, verifikasi email, dan 2FA.
+   - Profil pengguna, foto profil, ubah password, dan aktivitas pribadi.
+
+2. Dashboard
+   - Dashboard multi-tab: Ringkasan, Aset, BBM, Kas Kecil, dan ATK.
+   - Ringkasan aset, agenda, pajak, mutasi terbaru, saldo, stok ATK, dan
+     analitik.
+   - Peringatan stok/saldo menipis dan notifikasi.
+
+3. Manajemen aset
+   - Data aset, kategori, kondisi, status, lokasi, sub lokasi, dan jenis
+     pajak.
+   - Atribut tambahan per kategori aset, termasuk luas tanah otomatis
+     dari polygon.
+   - Permintaan barang multi-item dan alur persetujuan.
+   - Pembelian barang yang menghasilkan aset.
+   - Mutasi, monitoring, pemeliharaan, penghapusan, dan pajak aset.
+   - Foto privat, dokumen pendukung, peta titik/polygon, QR/barcode,
+     laporan inventaris, profil aset, dan label aset.
+
+4. Agenda dan kegiatan
+   - Kalender bulanan, penugasan multi-pegawai, pengulangan agenda.
+   - Pengingat, jadwal realisasi RKA, penyelesaian dengan bukti foto.
+   - Tautan publik agenda bertoken.
+   - Integrasi catatan dari modul operasional terkait.
+
+5. Kas BBM
+   - Saldo/deposit, transaksi BBM berstatus BON, kendaraan BBM, impor
+     kendaraan, jenis kendaraan, jenis BBM, dan produk BBM.
+   - Verifikasi SPJ dengan foto nota/struk dan dokumen.
+   - Pengaturan dokumen perusahaan, tanda tangan, laporan, dan surat
+     permintaan BBM.
+
+6. Kas Kecil
+   - Pengisian kas/deposit, pengeluaran kas, kategori, batas saldo, dan
+     peringatan saldo menipis.
+   - Verifikasi SPJ dan penguncian transaksi selesai.
+   - Laporan buku kas, deposit, pengeluaran, dan dokumen SPJ.
+
+7. Facility Care
+   - Laporan pekerjaan, pengaduan fasilitas, penugasan petugas, status,
+     foto, dan penyelesaian.
+   - Formulir pengaduan internal bertoken.
+   - Monitoring Form Internal di Dashboard Admin.
+
+8. ATK
+   - Daftar barang, kategori, satuan, stok minimum, harga, barcode/QR.
+   - Stok masuk, pengambilan via scan/manual, pengambil dari pegawai,
+     keperluan, foto bukti.
+   - Stok FIFO per batch, peringatan stok menipis/habis dan clear stock.
+   - Laporan stok, riwayat stok masuk, dan laporan pengambilan.
+
+9. Kepegawaian
+   - Direktori pegawai read-only di Panel Aplikasi.
+   - Riwayat aset, ATK, kas kecil, dan permintaan bahan bakar pegawai.
+   - Pengelolaan data induk pegawai, bagian, sub bagian, jabatan, serta
+     cabang dan unit di Panel Admin.
+
+10. Administrasi
+   - Pengguna, verifikasi akun, role, permission, dan Menu Navigasi Role.
+   - Pengaturan umum, tautan internal, dan mail.
+   - Log aktivitas, exception, manual book, dan technical documentation.
+
+11. Laporan dan ekspor
+   - Ekspor PDF modul aset, ATK, BBM, kas kecil, dan log aktivitas.
+   - Laporan inventaris Word, cetak profil aset, label PDF, dan ZIP PNG.
+   - Kode verifikasi dan halaman verifikasi laporan publik.
+
+7.2 Kebutuhan non-fungsional
+- Performa: proses pencetakan massal bertahap, indeks database,
+  eager loading, dan caching data master.
+- Keamanan: autentikasi, otorisasi, 2FA, password confirmation, CSRF,
+  security headers, penyimpanan file privat, dan audit log.
+- Usabilitas: antarmuka konsisten, navigasi mobile, tombol aksi jelas,
+  modal, loading state, dan pesan kesalahan.
+- Kompatibilitas: browser modern desktop/mobile, PWA, kamera perangkat.
+- Pemeliharaan: struktur MVC, komponen Livewire terpisah, layanan
+  pendukung, dan pengujian otomatis.
+- Ketersediaan: dukungan deployment di hosting LiteSpeed/PHP, antrean
+  ekspor berbasis file sementara dengan pembersihan otomatis.
+
+
+====================================================================
+8. PERANCANGAN SISTEM
+====================================================================
+8.1 Arsitektur aplikasi
+ASSETA menggunakan arsitektur monolit modular berbasis Laravel MVC:
+- Presentation Layer: Blade, Livewire 3, Alpine.js, Tailwind CSS.
+- Application Layer: Controller, komponen Livewire, Actions, Services.
+- Domain/Data Layer: Eloquent Model, relasi, observer, dan migrasi.
+- Infrastructure: MySQL, storage file privat/publik, scheduler, PWA
+  service worker, DomPDF, barcode/QR, dan Leaflet.
+
+Komponen pendukung utama:
+- Actions: ProcessPurchaseAction, RecordAssetDisposalAction,
+  RecordAssetMaintenanceAction, RecordAssetMutationAction,
+  RecordAtkStockMovementAction, SaveAssetRequestAction.
+- Services: AssetDocumentService, AssetNumberGenerator, FuelLedgerService,
+  PettyCashLedgerService, LowBalanceService, LowBalanceNotifier,
+  TaxPenaltyService, FuelVehicleImporter.
+- Support: AgendaAutoCreator, AgendaRecurrence, ExportProgress,
+  GeoBoundary, ImageUpload, InternalFormAccess, InternalFormMonitor,
+  NavigationMenu, PasswordConfirmation, PdfImage, PdfMerger,
+  ReportVerification, Terbilang, TextNormalizer, TwoFactorAuth, Wib.
+
+8.2 Basis data
+- 101 file migrasi database.
+- 46 model Eloquent.
+- Menggunakan UUID untuk entitas utama.
+- Relasi master-data dan transaksi terstruktur.
+- Kolom JSON untuk konfigurasi menu role, metadata atribut aset, dan
+  boundary polygon.
+- Soft delete dan kolom pelacak pengguna pada tabel penting.
+- Tabel activity_log, settings, notifications, media, report_verifications,
+  internal_form_events, dan tabel ledger BBM/kas kecil.
+- Batch FIFO ATK disimpan pada atk_stock_lots.
+
+8.3 Arsitektur modul dan alur utama
+- Permintaan -> persetujuan -> pembelian -> aset -> mutasi -> monitoring
+  -> pemeliharaan -> penghapusan -> pajak.
+- Stok ATK masuk -> batch FIFO -> pengambilan -> laporan stok/pengambilan.
+- Kas BBM/kas kecil -> transaksi/deposit -> verifikasi SPJ -> laporan.
+- Agenda -> penugasan -> pengerjaan -> bukti penyelesaian -> publikasi
+  tautan bila diperlukan.
+- Laporan -> generator PDF/Word -> kode verifikasi QR -> halaman
+  verifikasi publik.
+
+8.4 Hak akses dan navigasi
+- Menggunakan Spatie Permission untuk role dan permission.
+- EnsureAdminAccess membatasi Panel Admin hanya untuk super_admin.
+- NavigationMenu menjadi sumber definisi menu; preferensi per role
+  disimpan pada roles.menu_config (urutan dan visibilitas menu).
+- Menu yang tampil untuk pengguna disaring berdasarkan permission terlebih
+  dahulu, kemudian menerapkan preferensi role.
+
+
+====================================================================
+9. IMPLEMENTASI MODUL DAN FITUR
+====================================================================
+9.1 Autentikasi, profil, dan keamanan akun
+- Login berbasis username, registrasi opsional, verifikasi email,
+  reset password, dan pembatasan percobaan login.
+- Verifikasi akun baru oleh Super Admin.
+- 2FA dengan kode pemulihan, ubah password, dan unggah avatar.
+- Konfirmasi password untuk aksi sensitif: penyimpanan perubahan data dan
+  penghapusan data.
+- Halaman Log Aktivitas Saya dan Manual Book sesuai role.
+
+9.2 Dashboard
+- Lima tab: Ringkasan, Aset, BBM, Kas Kecil, ATK.
+- Kartu ringkasan, grafik, agenda hari ini/7 hari, peringatan pajak,
+  mutasi terbaru, saldo, stok ATK, dan analitik.
+- Dashboard ATK mencakup stok, arus enam bulan, pengambil terbanyak, dan
+  batch FIFO.
+- Skeleton loading, polling pembaruan, dan dukungan tema gelap/terang.
+
+9.3 Aset
+- CRUD aset dengan validasi, nomor aset unik, foto privat, dan dokumen
+  pendukung.
+- Kategori aset dengan atribut dinamis per kategori.
+- Peta aset: marker titik, polygon batas area, perhitungan luas, filter
+  daftar aset, pencarian, popup lengkap, Google Maps, rute, dan salin
+  koordinat.
+- Permintaan barang multi-item, persetujuan, pembelian, dan pembentukan
+  aset.
+- Mutasi, monitoring (termasuk scanner QR), pemeliharaan, penghapusan,
+  dan pajak aset.
+- Ekspor PDF per modul, laporan inventaris Word/PDF, cetak profil satuan
+  PDF, cetak profil massal siap-print, cetak label PDF/ZIP PNG 300 DPI.
+
+9.4 Agenda
+- Tampilan kalender bulanan, filter, detail agenda.
+- Penugasan ke beberapa pengguna, pencarian penerima tugas.
+- Pengulangan harian, mingguan, dua mingguan, bulanan, tahunan, dan
+  kustom.
+- Pengingat, prioritas, status, catatan penyelesaian, dan foto bukti.
+- Tautan publik agenda bertoken dan fitur bagikan/cabut tautan.
+- Agenda otomatis dari catatan modul operasional yang relevan.
+
+9.5 Kas BBM dan Kas Kecil
+- Pencatatan saldo/deposit, transaksi, kategori, dan kendaraan.
+- Ledger dan perhitungan saldo berjalan.
+- Status BON, verifikasi SPJ, foto bukti, dan dokumen persetujuan.
+- Penguncian transaksi yang sudah selesai.
+- Peringatan saldo menipis melalui dashboard/notifikasi dan scheduler.
+- Laporan buku kas, rekap saldo, transaksi kendaraan, surat permintaan,
+  laporan pengeluaran/deposit, dan cetak SPJ.
+
+9.6 Facility Care dan formulir internal
+- Laporan pekerjaan dan pengaduan fasilitas.
+- Penugasan petugas, filter, foto privat, dan penyelesaian pekerjaan.
+- Formulir internal Pengaduan Fasilitas dan Pengambilan ATK menggunakan
+  token, masa berlaku, serta pencatatan akses/pengiriman.
+- Monitoring Form Internal di Dashboard Admin dengan filter 1/6/12/24 jam.
+
+9.7 ATK
+- Daftar barang ATK dengan barcode/QR, kategori, satuan, harga, dan
+  stok minimum.
+- Cetak QR massal barang ATK.
+- Stok masuk dengan batch dan tanggal.
+- Pengambilan dengan scan kamera atau pilih manual, pengambil otomatis
+  dari pegawai, keperluan, dan foto bukti.
+- FIFO: batch lebih lama dipakai lebih dulu, peringatan stok menipis atau
+  habis, dan peringatan menghabiskan batch lama sebelum restock.
+- Laporan stok, laporan riwayat stok masuk, dan laporan pengambilan
+  dengan filter, ringkasan, serta PDF ber-kop dan kode verifikasi.
+
+9.8 Administrasi dan Panel Admin
+- Dashboard Admin dengan statistik, akses cepat, aktivitas terbaru,
+  sebaran role, exception, dan Monitoring Form Internal.
+- Manajemen pengguna: tambah, ubah, verifikasi, reset password, hapus.
+- Role & Permission serta Menu Navigasi Role per role.
+- Master pegawai, bagian, sub bagian, jabatan, cabang & unit.
+- Pengaturan Umum, Tautan Internal (token, masa berlaku, rotasi), dan
+  Pengaturan Mail (SMTP dan kirim email uji).
+- Log Aktivitas, Exception, Manual Book, dan tautan Technical
+  Documentation.
+- Manual Book memiliki panduan berbeda untuk Super Admin, Admin, dan
+  Pengguna Biasa.
+
+9.9 Layanan publik dan verifikasi
+- Formulir internal pengaduan dan pengambilan ATK.
+- Halaman verifikasi laporan publik berdasarkan kode atau tautan.
+- Tautan publik agenda.
+- Kode verifikasi QR pada dokumen/laporan tertentu.
+
+9.10 Dokumen dan pencetakan
+- PDF laporan aset, ATK, BBM, kas kecil, dan log aktivitas.
+- Word laporan inventaris per lokasi/sub lokasi.
+- Invoice pembelian, invoice pemeliharaan, serah terima mutasi, dan SK
+  penghapusan.
+- SPJ BBM/kas kecil, surat permintaan BBM, dan dokumen pendukung.
+- Label aset PDF (stiker A4) dan ZIP PNG 300 DPI 100 x 40 mm.
+- Profil aset satuan (PDF) dan profil massal (halaman cetak siap-print
+  satu aset per halaman A4 dengan auto-fit).
+
+
+====================================================================
+10. KEAMANAN SISTEM
+====================================================================
+1. Autentikasi dan sesi
+   - Login username/password, autentikasi sesi, logout, verifikasi email,
+     reset password, dan pembatasan percobaan login.
+
+2. Otorisasi
+   - Role dan permission granular untuk menu dan aksi.
+   - Pemeriksaan izin di level route, mount Livewire, dan method aksi.
+   - Panel Admin hanya untuk super_admin.
+   - Perlindungan agar non-Super Admin tidak dapat mengubah akun
+     Super Admin.
+
+3. Aksi sensitif
+   - Konfirmasi password saat menyimpan perubahan data dan menghapus.
+   - Konfirmasi berlaku singkat di server dan diverifikasi ulang.
+   - Aksi hapus dibatasi hanya Super Admin sesuai kebijakan.
+
+4. Verifikasi dua faktor (2FA)
+   - Secret dan kode pemulihan, challenge saat login, serta pengaturan
+     dari profil.
+
+5. Keamanan data dan file
+   - Foto aset, dokumen permintaan, dokumen aset, bukti pengaduan, dan
+     foto ATK disimpan privat dan disajikan melalui route berizin.
+   - Validasi unggahan gambar/dokumen dan optimasi gambar.
+   - CSRF token, sanitasi input, dan validasi ketat.
+   - Security headers: CSP, X-Frame-Options, X-Content-Type-Options,
+     HSTS, Referrer-Policy, Permissions-Policy, COOP/CORP, dan
+     Cache-Control no-store untuk pengguna terautentikasi.
+   - Produksi fail-closed: APP_KEY wajib, APP_DEBUG harus false, dan URL
+     dipaksa HTTPS.
+
+6. Audit dan pemulihan
+   - Activity log untuk pembuatan, perubahan, penghapusan, dan aksi
+     admin tertentu.
+   - Exception record dan halaman monitoring exception.
+   - Soft delete dan observer pencatatan penghapusan.
+   - Kode verifikasi QR dan halaman verifikasi publik untuk keaslian
+     dokumen.
+   - Pembersihan otomatis data InternalFormEvent lebih dari 30 hari.
+
+
+====================================================================
+11. ANTARMUKA, MOBILE, DAN PWA
+====================================================================
+- Desain responsif dengan sidebar desktop, bottom navigation mobile,
+  dan mobile bottom sheet.
+- Tombol tengah navigasi bawah langsung menuju Scan Aset.
+- Mode terang/gelap untuk seluruh halaman, termasuk Monitoring Form
+  Internal dan grafik dashboard.
+- Skeleton loading pada halaman/data yang membutuhkan waktu render.
+- Modal dialog, focus state, tombol dengan target sentuh memadai,
+  pencarian dan filter ringkas, serta pencarian pilihan (searchable
+  select).
+- PWA: manifest, service worker, tombol pasang aplikasi, panduan
+  pemasangan iPhone/iPad, dan halaman offline.
+- Pemindaian QR/barcode dengan kamera perangkat melalui html5-qrcode.
+- Peta interaktif Leaflet dengan popup aset modern dan tautan Google
+  Maps.
+- Halaman cetak khusus yang ramah printer A4.
+
+
+====================================================================
+12. PERFORMA DAN OPTIMASI
+====================================================================
+1. Indeks dan query
+   - Migrasi indeks performa dan fulltext search aset/permintaan.
+   - Eager loading relasi untuk mengurangi N+1 query.
+   - Pengujian budget query pada dashboard.
+   - Caching data master melalui MasterOptions.
+
+2. Ekspor dan pencetakan bertahap
+   - Label PNG/ZIP diproses dalam batch resumable dengan progress,
+     file sementara, TTL, dan pembersihan jobs.
+   - Profil aset massal diproses bertahap per batch: server hanya
+     merender fragmen HTML ringan, lalu membuka halaman cetak siap-print
+     di browser (tanpa render DomPDF massal di server).
+   - Profil satuan dan laporan tertentu menggunakan DomPDF dengan
+     kompresi gambar JPEG.
+   - Penggabungan PDF streaming dengan PdfMerger.
+   - Progress ekspor disimpan melalui ExportProgress dan dipantau klien.
+
+3. Gambar dan dokumen
+   - PdfImage mengecilkan dan mengompresi foto untuk PDF.
+   - ImageUpload mengoptimasi upload foto.
+   - Foto/dokumen privat disajikan melalui stream controller.
+
+4. Penjadwalan
+   - Scheduler harian memeriksa saldo kas/BBM menipis (07:15).
+   - Pembersihan InternalFormEvent lama (03:10).
+   - Tersedia command tax:send-reminders dan tax:update-penalties untuk
+     pengelolaan pengingat/denda pajak.
+
+
+====================================================================
+13. PENGUJIAN
+====================================================================
+Pengujian dilakukan secara otomatis dengan PHPUnit dan secara manual
+untuk alur pengguna utama.
+
+Statistik pengujian saat ini:
+- 58 berkas test: 56 Feature Test dan 2 Unit Test.
+- Database pengujian terpisah (default assets_test), bukan database
+  produksi.
+- Cakupan area pengujian antara lain:
+  - Autentikasi, registrasi, 2FA, profil, authorization, role access.
+  - Password gate pada simpan/hapus, security headers.
+  - Aset, dokumen aset, boundary polygon, peta, laporan inventaris,
+    ekspor PDF/Word.
+  - Permintaan, pembelian, mutasi, monitoring, pemeliharaan,
+    penghapusan, pajak.
+  - Agenda, tautan publik, agenda otomatis.
+  - Kas BBM, kas kecil, SPJ, ledger, impor kendaraan, low balance.
+  - Facility Care, ATK, FIFO, laporan ATK.
+  - Admin panel, role menu, manual book.
+  - PWA, notifikasi, skeleton loading, image upload, PDF image/merger,
+    verifikasi laporan, internal form.
+- Pengujian fitur baru dan regresi terkait dijalankan berulang sebelum
+  perubahan di-commit dan di-push.
+- Pengujian manual mencakup tampilan mobile/desktop, mode gelap, cetak
+  massal, unggah foto, scanner kamera, dan alur persetujuan/verifikasi.
+
+Catatan:
+- Beberapa test legacy masih memerlukan penyesuaian data/tulisan seiring
+  perubahan aturan normalisasi teks dan kebijakan hapus khusus Super
+  Admin. Pengujian fitur yang baru dikembangkan tetap menjadi fokus
+  validasi sebelum rilis.
+
+
+====================================================================
+14. DEPLOYMENT DAN OPERASIONAL
+====================================================================
+14.1 Kebutuhan server
+- PHP >= 8.2 dengan ekstensi umum Laravel (termasuk GD untuk gambar).
+- MySQL 5.7+/8.x atau SQLite untuk pengembangan.
+- Web server (produksi menggunakan LiteSpeed) dengan HTTPS.
+- Composer untuk instalasi dependensi PHP.
+- Node.js hanya diperlukan bila mengubah aset frontend; hasil build Vite
+  disimpan di public/build sehingga server tidak wajib memiliki Node.js.
+- Cron scheduler untuk command terjadwal.
+
+14.2 Langkah instalasi
+1. composer install
+2. Salin .env.example menjadi .env, lalu atur APP_KEY, database, mail,
+   dan variabel lain.
+3. php artisan key:generate
+4. php artisan storage:link
+5. npm install && npm run build (bila mengubah frontend)
+6. php artisan migrate --seed
+7. Atur document root ke folder public
+8. Atur cron: php artisan schedule:run setiap menit.
+9. Pastikan storage dan bootstrap/cache dapat ditulis.
+10. Pastikan APP_ENV=production, APP_DEBUG=false, dan HTTPS aktif.
+
+14.3 Pembaruan aplikasi
+- Perubahan kode dikelola dengan Git dan di-push ke branch main.
+- Untuk lingkungan dengan akses GitHub terbatas, disediakan bundle
+  offline asseta-main.bundle yang dapat ditarik dengan:
+  git pull ./asseta-main.bundle main
+- Setelah pembaruan:
+  php artisan optimize:clear
+  php artisan view:clear
+  php artisan migrate --force (bila ada migrasi baru)
+- Build frontend dijalankan jika ada perubahan CSS/JS, lalu public/build
+  diunggah.
+
+14.4 Backup dan pemeliharaan
+- Backup database dan file unggahan dilakukan berkala oleh pengelola
+  server.
+- Bersihkan job ekspor sementara secara berkala (tersedia pruning
+  otomatis berdasarkan TTL).
+- Pantau Log Aktivitas dan Exception di Panel Admin.
+- Perbarui password akun default setelah instalasi.
+- Periksa scheduler, storage, dan ruang disk secara berkala.
+
+
+====================================================================
+15. KENDALA DAN SOLUSI
+====================================================================
+1. Keterbatasan akses server/hosting
+   - Produksi tidak memiliki akses SSH/GitHub langsung.
+   - Solusi: pembaruan menggunakan git bundle offline, optimize:clear,
+     dan view:clear; build aset frontend disimpan di repositori.
+
+2. Cetak dokumen massal berat/timeout
+   - Permintaan 101-512+ data sempat gagal/berat karena render sekaligus.
+   - Solusi: job bertahap resumable, progress, timeout per batch, TTL
+     job, pembersihan otomatis, dan pemrosesan gambar/HTML lebih ringan.
+   - Cetak profil massal diubah ke halaman cetak HTML siap-print agar
+     tidak membebani server dengan DomPDF massal.
+
+3. Error 500 pada laporan ATK
+   - Query mencari kolom yang tidak ada pada relasi pengguna.
+   - Solusi: penyesuaian kolom firstname/lastname/username dan pengujian
+     laporan.
+
+4. Tombol edit tidak berfungsi pada tampilan responsif
+   - Modal/edit button terhalang wrapper tabel responsif.
+   - Solusi: perbaikan struktur modal dan pengujian DOM.
+
+5. Kamera scanner tidak memindai
+   - Rasio crop preview html5-qrcode bermasalah.
+   - Solusi: perbaikan CSS preview dan umpan balik pemindaian.
+
+6. Pengalaman password saat membuka edit
+   - Awalnya password diminta saat membuka halaman/modal edit dan
+     menimbulkan 403 pada navigasi.
+   - Solusi: halaman edit dapat dibuka langsung; password diminta saat
+     menyimpan perubahan atau menghapus data, dengan validasi server.
+
+7. Menu role yang dinamis
+   - Perubahan menu default dapat memengaruhi role tertentu.
+   - Solusi: konfigurasi menu per role disimpan terpisah, default
+     mengikuti menu berlaku, dan menu baru tampil di akhir untuk role
+     yang memiliki pengaturan khusus.
+
+8. Data teks tidak konsisten
+   - Perbedaan kapitalisasi/format input.
+   - Solusi: TextNormalizer, validasi, dan normalisasi pada input
+     tertentu (dengan catatan beberapa test legacy perlu penyesuaian).
+
+
+====================================================================
+16. KESIMPULAN DAN SARAN
+====================================================================
+16.1 Kesimpulan
+ASSETA telah dibangun sebagai aplikasi web manajemen aset dan operasional
+yang terintegrasi, mencakup siklus aset, agenda, BBM, kas kecil, ATK,
+Facility Care, kepegawaian, administrasi, pelaporan, dan layanan publik.
+Aplikasi menerapkan pembagian hak akses, konfirmasi password, 2FA, audit
+log, verifikasi dokumen, antarmuka mobile/PWA, serta mekanisme ekspor dan
+pencetakan bertahap yang ringan. Dengan struktur kode yang modular dan
+pengujian otomatis, aplikasi dapat dipelihara dan dikembangkan lebih
+lanjut sesuai kebutuhan organisasi.
+
+16.2 Saran pengembangan selanjutnya
+1. Penjadwalan otomatis command pengingat dan denda pajak melalui cron
+   produksi beserta pemantauan pengiriman.
+2. Backup otomatis berkala dan uji restore untuk database serta file
+   unggahan.
+3. Dashboard analitik pimpinan yang lebih ringkas dan ekspor rekap
+   periodik.
+4. Integrasi tambahan seperti tanda tangan digital, notifikasi push, atau
+   sinkronisasi data ke sistem keuangan bila dibutuhkan.
+5. Penambahan cakupan test dan penyelarasan test legacy secara
+   menyeluruh.
+6. Monitoring performa server dan pemantauan queue/log secara berkala.
+
+
+====================================================================
+17. LAMPIRAN
+====================================================================
+17.1 Statistik repositori (per 28 Desember 2026)
+- File migrasi database : 101
+- Model Eloquent         : 46
+- File controller       : 20 (termasuk base Controller)
+- Komponen/kelas Livewire: 94
+- Named route           : 182
+- Berkas test           : 58 (56 Feature, 2 Unit)
+- Total baris kode PHP/Blade (app, resources/views, routes,
+  database/migrations, tests): sekitar 82.000 baris
+- Total file PHP/Blade terkait: sekitar 590 file
+
+17.2 Struktur menu pokok
+- Panel Aplikasi: 8 grup, 32 menu
+  Utama, Kepegawaian, Aset, Kas BBM, Kas Kecil, Operasional, Master,
+  Master BBM.
+- Panel Admin: 9 grup, 16 menu
+  Ringkasan, Master Pegawai, Master, Access, Settings, Activities,
+  Exceptions, Dokumen Aplikasi, Aplikasi.
+- Layanan internal/publik: 4 layanan
+  Form Pengaduan Fasilitas, Form Pengambilan ATK, Verifikasi Laporan,
+  Tautan Publik Agenda.
+
+17.3 Perintah artisan penting
+- php artisan migrate --seed
+- php artisan storage:link
+- php artisan schedule:run
+- php artisan optimize:clear
+- php artisan view:clear
+- php artisan tax:send-reminders
+- php artisan tax:update-penalties
+- php artisan cash:check-low-balance
+- php artisan db:copy-sqlite (migrasi data SQLite ke MySQL)
+
+17.4 Berkas konfigurasi dan dokumentasi
+- README.md: ringkasan fitur dan instalasi.
+- Manual Book in-app: panduan per role.
+- .env.example: konfigurasi awal.
+- config/internal-forms.php: pengaturan formulir internal.
+- public/manifest.webmanifest dan public/sw.js: konfigurasi PWA.
+- public/build: hasil build Vite siap produksi.
+
+====================================================================
+AKHIR LAPORAN
+====================================================================
