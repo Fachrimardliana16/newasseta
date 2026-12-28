@@ -7,8 +7,8 @@
     <title>Print Stiker Aset Massal - {{ $assets->count() }} Aset</title>
     <style>
         @page {
-            size: A4;
-            margin: 5mm;
+            size: A4 portrait;
+            margin: 0;
         }
 
         * {
@@ -26,56 +26,88 @@
         }
 
         body {
-            font-family: Arial, sans-serif;
-            background: #f8f9fa;
-            padding: 20px;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #e2e8f0;
         }
 
-        #print-area {
+        .no-print {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .btn-print {
+            padding: 14px 34px;
+            font-size: 18px;
+            background: #1e40af;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-print:hover {
+            background: #1e3a8a;
+        }
+
+        .btn-zip {
+            background: #047857;
+            margin-left: 8px;
+        }
+
+        .btn-zip:hover {
+            background: #065f46;
+        }
+
+        /* Satu halaman = tepat A4 210 x 297 mm */
+        .label-page {
+            position: relative;
+            width: 210mm;
+            height: 297mm;
+            background: #fff;
+            overflow: hidden;
+            margin: 0 auto 8mm;
+            box-shadow: 0 3px 14px rgba(15, 23, 42, 0.18);
+        }
+
+        /* 2 kolom x 7 baris, tiap label tepat 100 x 40 mm, tanpa gap */
+        .label-grid {
+            position: absolute;
+            left: 5mm;
+            top: 8.5mm;
+            width: 200mm;
+            height: 280mm;
             display: grid;
             grid-template-columns: repeat(2, 100mm);
-            gap: 2mm;
-            justify-content: center;
-            max-width: 210mm;
-            margin: 0 auto;
+            grid-template-rows: repeat(7, 40mm);
+            gap: 0;
         }
 
         .sticker {
             width: 100mm;
             height: 40mm;
-            background: white;
+            background: #fff;
             display: flex;
             overflow: hidden;
-            border: none;
-            page-break-inside: avoid;
             position: relative;
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
 
-        /* Garis putus-putus vertikal di tengah antar kolom */
-        .sticker:nth-child(odd)::after {
+        .sticker::after {
             content: '';
             position: absolute;
-            right: -1mm;
-            top: 0;
-            bottom: 0;
-            width: 1px;
-            border-right: 1px dashed #999;
+            inset: 0;
+            border-right: 0.2mm dashed #cbd5e1;
+            border-bottom: 0.2mm dashed #cbd5e1;
+            pointer-events: none;
         }
 
-        /* Garis putus-putus horizontal di bawah setiap baris kecuali baris terakhir */
         .sticker:nth-child(2n)::after {
-            content: '';
-            position: absolute;
-            left: -101mm;
-            bottom: -1mm;
-            width: 202mm;
-            height: 1px;
-            border-bottom: 1px dashed #999;
+            border-right: none;
         }
 
-        /* Hilangkan garis bawah untuk 2 label terakhir di halaman */
-        .sticker:nth-child(14n)::after,
-        .sticker:nth-child(14n-1)::after {
+        .sticker:nth-child(n+13)::after {
             border-bottom: none;
         }
 
@@ -84,7 +116,6 @@
             width: 22mm;
             min-width: 22mm;
             height: 40mm;
-            max-height: 40mm;
             background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%) !important;
             background-color: #1e40af !important;
             color: white;
@@ -114,7 +145,8 @@
 
         .logo-container img {
             width: 10mm;
-            height: auto;
+            height: 10mm;
+            object-fit: contain;
         }
 
         .company-text {
@@ -129,7 +161,8 @@
         /* KONTEN UTAMA */
         .content-column {
             flex: 1;
-            padding: 1.5mm 2mm;
+            min-width: 0;
+            padding: 1.6mm 2mm;
             display: flex;
             flex-direction: column;
             height: 40mm;
@@ -148,6 +181,9 @@
             font-size: 7.5pt;
             font-weight: bold;
             color: #1e40af !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .company-subtitle {
@@ -158,15 +194,16 @@
         .main-content {
             display: flex;
             flex: 1;
-            gap: 2mm;
+            gap: 1.5mm;
             align-items: flex-start;
             overflow: hidden;
+            min-height: 0;
         }
 
         .info-section {
             flex: 1;
-            overflow: visible;
             min-width: 0;
+            overflow: hidden;
         }
 
         .asset-number {
@@ -175,6 +212,9 @@
             color: #1e3a8a !important;
             margin-bottom: 0.8mm;
             letter-spacing: 0.3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .asset-name {
@@ -190,63 +230,59 @@
 
         .asset-meta {
             display: flex;
-            gap: 1.5mm;
-            flex-wrap: wrap;
+            gap: 1.2mm;
+            flex-wrap: nowrap;
             align-items: center;
+            overflow: hidden;
+            height: 4.2mm;
         }
 
         .asset-category,
-        .asset-brand {
+        .asset-brand,
+        .asset-year {
             font-size: 6pt;
-            padding: 0.8mm 2.5mm;
+            padding: 0.8mm 2.2mm;
             border-radius: 2mm;
             font-weight: 500;
             white-space: nowrap;
             line-height: 1.2;
+            flex-shrink: 0;
+            max-width: 29mm;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .asset-category {
             background: #dbeafe !important;
             background-color: #dbeafe !important;
             color: #1e40af !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
         }
 
         .asset-brand {
             background: #f3f4f6 !important;
             background-color: #f3f4f6 !important;
             color: #444;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
         }
 
         .asset-year {
-            font-size: 6pt;
-            padding: 0.8mm 2.5mm;
-            border-radius: 2mm;
-            font-weight: 500;
-            white-space: nowrap;
-            line-height: 1.2;
             background: #fef3c7 !important;
             background-color: #fef3c7 !important;
             color: #92400e !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
         }
 
         /* QR CODE */
         .qr-section {
             flex-shrink: 0;
-            width: 22mm;
-            min-width: 22mm;
+            width: 21mm;
+            min-width: 21mm;
+            height: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
+            justify-content: center;
             border-left: 0.5px solid #e5e7eb;
-            padding: 3mm 1mm 1mm 1mm;
-            overflow: visible;
+            padding: 1mm 0.5mm;
+            overflow: hidden;
         }
 
         .qr-code {
@@ -257,17 +293,15 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            overflow: visible;
-            margin: 0;
-            padding: 0;
+            overflow: hidden;
         }
 
         .qr-code img {
             width: 100%;
             height: 100%;
-            display: block !important;
-            margin: 0 !important;
-            padding: 0 !important;
+            display: block;
+            margin: 0;
+            padding: 0;
             object-fit: contain;
             image-rendering: crisp-edges;
             image-rendering: pixelated;
@@ -276,95 +310,34 @@
         .qr-label {
             font-size: 4pt;
             color: #555;
-            margin-top: 2mm;
+            margin-top: 1mm;
             text-align: center;
             line-height: 1.1;
             flex-shrink: 0;
         }
 
-        .no-print {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .btn-print {
-            padding: 14px 36px;
-            font-size: 18px;
-            background: #1e40af;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        .btn-print:hover {
-            background: #1e3a8a;
-        }
-
-        /* PRINT STYLES */
         @media print {
             html, body {
                 width: 210mm;
                 margin: 0;
                 padding: 0;
-                background: white !important;
-            }
-
-            body {
-                padding: 5mm;
-            }
-
-            #print-area {
-                display: grid;
-                grid-template-columns: repeat(2, 100mm);
-                gap: 2mm;
-                justify-content: center;
-            }
-
-            .sticker {
-                width: 100mm;
-                height: 40mm;
-                border: none;
-                margin: 0;
-                page-break-inside: avoid;
-                overflow: hidden;
-            }
-
-            /* Garis putus-putus vertikal di tengah antar kolom saat print */
-            .sticker:nth-child(odd)::after {
-                content: '';
-                position: absolute;
-                right: -1mm;
-                top: 0;
-                bottom: 0;
-                width: 1px;
-                border-right: 1px dashed #999;
-            }
-
-            /* Garis putus-putus horizontal di bawah setiap baris */
-            .sticker:nth-child(2n)::after {
-                content: '';
-                position: absolute;
-                left: -101mm;
-                bottom: -1mm;
-                width: 202mm;
-                height: 1px;
-                border-bottom: 1px dashed #999;
-            }
-
-            /* Hilangkan garis bawah untuk 2 label terakhir di halaman */
-            .sticker:nth-child(14n)::after,
-            .sticker:nth-child(14n-1)::after {
-                border-bottom: none;
-            }
-
-            /* Setiap 14 label (2x7) pindah halaman */
-            .sticker:nth-child(14n) {
-                page-break-after: always;
+                background: #fff !important;
             }
 
             .no-print {
                 display: none !important;
+            }
+
+            .label-page {
+                margin: 0;
+                box-shadow: none;
+                page-break-after: always;
+                break-after: page;
+            }
+
+            .label-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
             }
 
             .logo-column {
@@ -373,34 +346,6 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
                 color-adjust: exact !important;
-                height: 40mm;
-                max-height: 40mm;
-            }
-
-            .content-column {
-                height: 40mm;
-                max-height: 40mm;
-            }
-
-            .asset-category {
-                background: #dbeafe !important;
-                background-color: #dbeafe !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
-
-            .asset-brand {
-                background: #f3f4f6 !important;
-                background-color: #f3f4f6 !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
-
-            .asset-year {
-                background: #fef3c7 !important;
-                background-color: #fef3c7 !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
             }
 
             .qr-code img {
@@ -418,71 +363,79 @@
     <div class="no-print">
         <h2>Preview Stiker Aset Massal — {{ $assets->count() }} Aset</h2>
         <button class="btn-print" onclick="window.print()">Print Semua Stiker (Ctrl + P)</button>
-        <p style="margin-top:10px; color:#666;">
-            Ukuran Label: 100 × 40 mm | Kertas: A4<br>
+        <form method="POST" action="{{ route('asset.print-barcode-png-zip') }}" style="display:inline-block" onsubmit="var b=this.querySelector('button');b.disabled=true;b.textContent='Menyiapkan PNG…';setTimeout(function(){b.disabled=false;b.textContent='Download PNG (ZIP)';},15000);">
+            @csrf
+            <input type="hidden" name="ids" value="{{ $assets->pluck('id')->implode(',') }}">
+            <button type="submit" class="btn-print btn-zip">Download PNG (ZIP)</button>
+        </form>
+        <p style="margin-top:10px; color:#475569;">
+            Ukuran Label: <strong>100 × 40 mm (10 × 4 cm)</strong> | Kertas: A4<br>
             Total: {{ $assets->count() }} label | Halaman: {{ ceil($assets->count() / 14) }} lembar<br>
-            Layout: 2 kolom × 7 baris per halaman (14 label/halaman)
+            Layout: 2 kolom × 7 baris per halaman (14 label/halaman), grid rapat tanpa gap<br>
+            Saat print ke PDF pilih <strong>Ukuran Aktual / Scale 100%</strong> dan margin <strong>None</strong>.
         </p>
     </div>
 
-    <div id="print-area">
-        @foreach($assets as $asset)
-        @php
-            $qrPng = DNS2D::getBarcodePNG(route('asset.scan', $asset->id), 'QRCODE', 8, 8);
-            if (! empty($progressKey)) {
-                \App\Support\ExportProgress::advance($progressKey, 1, 'Menyiapkan label '.$loop->iteration.'/'.$loop->count.'…');
-            }
-        @endphp
-        <div class="sticker">
-            <!-- LOGO -->
-            <div class="logo-column">
-                <div class="logo-container">
-                    @if(file_exists(public_path('images/logo.png')))
-                    <img src="{{ asset('images/logo.png') }}" alt="Logo">
-                    @else
-                    <span style="font-size:24pt;">Logo</span>
-                    @endif
-                </div>
-                <div class="company-text">
-                    PERUMDA<br>AIR MINUM<br>TIRTA PERWIRA
-                </div>
-            </div>
+    @php $labelIndex = 0; @endphp
+    @foreach ($assets->chunk(14) as $pageAssets)
+        <div class="label-page">
+            <div class="label-grid">
+                @foreach ($pageAssets as $asset)
+                    @php
+                        $labelIndex++;
+                        $qrPng = DNS2D::getBarcodePNG(route('asset.scan', $asset->id), 'QRCODE', 12, 12);
+                        if (! empty($progressKey)) {
+                            \App\Support\ExportProgress::advance($progressKey, 1, 'Menyiapkan label '.$labelIndex.'/'.$assets->count().'…');
+                        }
+                    @endphp
+                    <div class="sticker">
+                        <div class="logo-column">
+                            <div class="logo-container">
+                                @if (file_exists(public_path('images/logo.png')))
+                                    <img src="{{ asset('images/logo.png') }}" alt="Logo">
+                                @else
+                                    <span style="font-size:12pt;">A</span>
+                                @endif
+                            </div>
+                            <div class="company-text">
+                                PERUMDA<br>AIR MINUM<br>TIRTA PERWIRA
+                            </div>
+                        </div>
 
-            <!-- KONTEN -->
-            <div class="content-column">
-                <div class="header-row">
-                    <div class="company-name">Aset Perumda Air Minum Tirta Perwira</div>
-                    <div class="company-subtitle">Kabupaten Purbalingga</div>
-                </div>
+                        <div class="content-column">
+                            <div class="header-row">
+                                <div class="company-name">Aset Perumda Air Minum Tirta Perwira</div>
+                                <div class="company-subtitle">Kabupaten Purbalingga</div>
+                            </div>
 
-                <div class="main-content">
-                    <div class="info-section">
-                        <div class="asset-number">{{ $asset->assets_number }}</div>
-                        <div class="asset-name">{{ Str::limit($asset->name, 50) }}</div>
-                        <div class="asset-meta">
-                            <span class="asset-category">{{ $asset->categoryAsset->display_name ?? 'Umum' }}</span>
-                            @if($asset->brand)
-                            <span class="asset-brand">{{ $asset->brand }}</span>
-                            @endif
-                            @if($asset->purchase_date)
-                            <span class="asset-year">Tahun {{ $asset->purchase_date->format('Y') }}</span>
-                            @endif
+                            <div class="main-content">
+                                <div class="info-section">
+                                    <div class="asset-number">{{ $asset->assets_number }}</div>
+                                    <div class="asset-name" title="{{ $asset->name }}">{{ Str::limit($asset->name, 50) }}</div>
+                                    <div class="asset-meta">
+                                        <span class="asset-category">{{ $asset->categoryAsset->display_name ?? 'Umum' }}</span>
+                                        @if ($asset->brand)
+                                            <span class="asset-brand">{{ $asset->brand }}</span>
+                                        @endif
+                                        @if ($asset->purchase_date)
+                                            <span class="asset-year">Tahun {{ $asset->purchase_date->format('Y') }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <div class="qr-section">
+                                    <div class="qr-code">
+                                        <img src="data:image/png;base64,{{ $qrPng }}" alt="QR Code {{ $asset->assets_number }}">
+                                    </div>
+                                    <div class="qr-label">Scan untuk<br>Monitoring</div>
+                                </div>
+                            </div>
                         </div>
                     </div>
-
-                    <!-- QR CODE DINAMIS DARI DATABASE -->
-                    <div class="qr-section">
-                        <div class="qr-code">
-                            <img src="data:image/png;base64,{{ $qrPng }}"
-                                alt="QR Code {{ $asset->assets_number }}">
-                        </div>
-                        <div class="qr-label">Scan untuk<br>Monitoring</div>
-                    </div>
-                </div>
+                @endforeach
             </div>
         </div>
-        @endforeach
-    </div>
+    @endforeach
 
 </body>
 

@@ -448,12 +448,43 @@ class AssetPagesTest extends TestCase
 
         $response->assertOk()
             ->assertSee('Preview Stiker Aset Massal')
+            ->assertSee('100 × 40 mm (10 × 4 cm)')
+            ->assertSee('label-page', false)
+            ->assertSee('grid-template-columns: repeat(2, 100mm)')
             ->assertSee($this->laptop->assets_number)
             ->assertSee($this->printer->assets_number);
 
         $this->assertSame(100, ExportProgress::get($progressKey)['percent'] ?? null);
 
         ExportProgress::forget($progressKey);
+    }
+
+    public function test_asset_label_png_zip_can_be_downloaded(): void
+    {
+        $response = $this->actingAs($this->user)->post(route('asset.print-barcode-png-zip'), [
+            'ids' => $this->laptop->id.','.$this->printer->id,
+        ]);
+
+        $response->assertOk();
+        $this->assertStringContainsString('application/zip', (string) $response->headers->get('content-type'));
+
+        $zipPath = $response->baseResponse->getFile()->getPathname();
+        $zip = new \ZipArchive();
+
+        $this->assertTrue($zip->open($zipPath) === true);
+        $this->assertSame(2, $zip->numFiles);
+
+        $firstPng = $zip->getFromIndex(0);
+        $this->assertIsString($firstPng);
+        $this->assertStringStartsWith("\x89PNG", $firstPng);
+
+        $size = getimagesizefromstring($firstPng);
+        $this->assertIsArray($size);
+        $this->assertSame(1181, $size[0]);
+        $this->assertSame(472, $size[1]);
+        $this->assertStringContainsString('pHYs', $firstPng);
+
+        $zip->close();
     }
 
     public function test_bulk_asset_profile_pdf_can_be_printed_for_selected_assets(): void

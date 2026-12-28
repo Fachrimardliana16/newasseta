@@ -252,6 +252,16 @@
                     </form>
                 @endcan
                 @can('view_asset')
+                    <form method="POST" action="{{ route('asset.print-barcode-png-zip') }}" class="inline-flex" x-data="{ busy: false }" x-on:submit="busy = true; setTimeout(() => busy = false, 15000)">
+                        @csrf
+                        <input type="hidden" name="ids" value="{{ implode(',', $selected) }}">
+                        <button type="submit" :disabled="busy" class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-wait disabled:opacity-60">
+                            <span x-show="!busy">Unduh PNG (ZIP)</span>
+                            <span x-show="busy" x-cloak>Menyiapkan PNG…</span>
+                        </button>
+                    </form>
+                @endcan
+                @can('view_asset')
                     <form method="POST" action="{{ route('export.asset-profile-bulk') }}" target="_blank" data-print-mode="pdf" data-print-count="{{ count($selected) }}" data-progress-url="{{ route('export.progress') }}" data-print-label="Menyiapkan PDF profil {{ count($selected) }} aset…" data-filename="profil-aset-terpilih-{{ date('Y-m-d') }}.pdf" x-on:submit="submitBulkPrint($event)" class="inline-flex">
                         @csrf
                         <input type="hidden" name="ids" value="{{ implode(',', $selected) }}">

@@ -37,8 +37,8 @@
 
         .sticker {
             width: 100mm;
-            height: 38mm;
-            max-height: 38mm;
+            height: 40mm;
+            max-height: 40mm;
             background: white;
             display: flex;
             overflow: hidden;
@@ -51,8 +51,8 @@
         .logo-column {
             width: 22mm;
             min-width: 22mm;
-            height: 38mm;
-            max-height: 38mm;
+            height: 40mm;
+            max-height: 40mm;
             background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%) !important;
             background-color: #1e40af !important;
             color: white;
@@ -100,8 +100,8 @@
             padding: 1.5mm 2mm;
             display: flex;
             flex-direction: column;
-            height: 38mm;
-            max-height: 38mm;
+            height: 40mm;
+            max-height: 40mm;
             overflow: hidden;
         }
 
@@ -269,8 +269,8 @@
         @media print {
             html, body {
                 width: 100mm;
-                height: 38mm;
-                max-height: 38mm;
+                height: 40mm;
+                max-height: 40mm;
                 margin: 0;
                 padding: 0;
                 background: white !important;
@@ -283,15 +283,15 @@
 
             #print-area {
                 width: 100mm;
-                height: 38mm;
-                max-height: 38mm;
+                height: 40mm;
+                max-height: 40mm;
                 overflow: hidden;
             }
 
             .sticker {
                 width: 100mm;
-                height: 38mm;
-                max-height: 38mm;
+                height: 40mm;
+                max-height: 40mm;
                 border: none;
                 box-shadow: none;
                 margin: 0;
@@ -311,13 +311,13 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
                 color-adjust: exact !important;
-                height: 38mm;
-                max-height: 38mm;
+                height: 40mm;
+                max-height: 40mm;
             }
 
             .content-column {
-                height: 38mm;
-                max-height: 38mm;
+                height: 40mm;
+                max-height: 40mm;
             }
 
             .asset-category {

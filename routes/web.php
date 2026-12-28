@@ -188,6 +188,8 @@ Route::middleware(['auth'])->group(function () {
     // Print barcode massal
     Route::match(['get', 'post'], '/asset/print-barcode-bulk', [AssetBarcodeController::class, 'printBarcodeBulk'])
         ->name('asset.print-barcode-bulk');
+    Route::match(['get', 'post'], '/asset/print-barcode-png-zip', [AssetBarcodeController::class, 'downloadBarcodePngZip'])
+        ->name('asset.print-barcode-png-zip');
 
     // Print Purchase Invoice
     Route::get('/purchase/invoice/{record}', [PurchaseInvoiceController::class, 'printInvoice'])
