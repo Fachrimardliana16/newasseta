@@ -685,7 +685,7 @@
                 <div class="mt-4 space-y-4 text-sm leading-relaxed text-slate-600">
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">6.1 Laporan Aset</h3>
-                        <p class="mt-1">Gunakan <strong>Data Aset &gt; Laporan Inventaris</strong> untuk rekap aset. Profil aset dapat diekspor ke PDF dari halaman detail, satuan atau massal. Label QR/barcode aset dapat dicetak melalui satu tombol <strong>Cetak Label</strong> dengan pilihan <strong>PDF</strong> atau <strong>ZIP PNG</strong> (gambar 100×40 mm siap cetak). Setiap modul aset (permintaan, pembelian, mutasi, monitoring, pemeliharaan, penghapusan, pajak) memiliki tombol ekspor PDF sendiri.</p>
+                        <p class="mt-1">Gunakan <strong>Data Aset &gt; Laporan Inventaris</strong> untuk rekap aset. Profil aset dapat diekspor ke PDF dari halaman detail atau dicetak massal melalui <strong>Cetak Profil</strong> yang membuka halaman cetak siap-print (satu aset per halaman A4; gunakan Cetak / Simpan PDF pada dialog browser). Label QR/barcode aset dapat dicetak melalui satu tombol <strong>Cetak Label</strong> dengan pilihan <strong>PDF</strong> atau <strong>ZIP PNG</strong> (gambar 100×40 mm siap cetak). Setiap modul aset (permintaan, pembelian, mutasi, monitoring, pemeliharaan, penghapusan, pajak) memiliki tombol ekspor PDF sendiri.</p>
                     </div>
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">6.2 Laporan Pemeliharaan</h3>

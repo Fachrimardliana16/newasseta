@@ -927,7 +927,7 @@ class ExportPdfController extends Controller
             return $this->profileTextError('Gagal menyimpan sesi cetak profil.');
         }
 
-        ExportProgress::start($progressKey, $total, 'Menyiapkan PDF profil 0/'.$total.'…');
+        ExportProgress::start($progressKey, $total, 'Menyiapkan profil 0/'.$total.'…');
 
         return response()->json([
             'job' => $job,
@@ -964,15 +964,35 @@ class ExportPdfController extends Controller
         $nextFile = max(0, (int) ($meta['next_file'] ?? 0));
         $batchIds = array_slice($meta['ids'], $position, self::PROFILE_JOB_BATCH_SIZE);
 
+        $relations = ['categoryAsset.fields', 'assetsStatus', 'conditionAsset', 'AssetTransactionStatus'];
+
+        if (in_array('mutations', $sections, true)) {
+            $relations[] = 'AssetsMutation.AssetsMutationtransactionStatus';
+            $relations[] = 'AssetsMutation.AssetsMutationemployee';
+            $relations[] = 'AssetsMutation.AssetsMutationlocation';
+        }
+
+        if (in_array('monitoring', $sections, true)) {
+            $relations[] = 'assetMonitoring.MonitoringoldCondition';
+            $relations[] = 'assetMonitoring.MonitoringNewCondition';
+            $relations[] = 'assetMonitoring.user';
+        }
+
+        if (in_array('maintenance', $sections, true)) {
+            $relations[] = 'AssetMaintenance';
+        }
+
+        if (in_array('taxes', $sections, true)) {
+            $relations[] = 'taxes.taxType';
+        }
+
         $assets = Asset::query()
-            ->with(['categoryAsset.fields', 'assetsStatus', 'conditionAsset', 'AssetTransactionStatus'])
+            ->with($relations)
             ->whereIn('id', $batchIds)
             ->get()
             ->keyBy(fn (Asset $asset): string => (string) $asset->getKey());
 
         $style = '';
-        $chunkHtmls = [];
-        $chunkBodies = [];
 
         foreach ($batchIds as $id) {
             $asset = $assets->get((string) $id);
@@ -986,6 +1006,8 @@ class ExportPdfController extends Controller
                     'asset' => $asset,
                     'selectedSections' => $sections,
                     'qrCode' => null,
+                    'photoMaxDimension' => 400,
+                    'photoQuality' => 65,
                 ])->render();
             } catch (\Throwable $exception) {
                 report($exception);
@@ -997,28 +1019,32 @@ class ExportPdfController extends Controller
                 $style = $match[1];
             }
 
-            if (! preg_match('/<body>(.*?)<\/body>/s', $html, $match)) {
+            if (! preg_match('/<body[^>]*>(.*?)<\/body>/s', $html, $match)) {
                 continue;
             }
 
-            $chunkHtmls[] = $html;
-            $chunkBodies[] = $match[1];
+            try {
+                $path = $directory.'/'.sprintf('sheet-%05d.html', $nextFile++);
+
+                if (@file_put_contents($path, $match[1]) === false) {
+                    throw new \RuntimeException('Gagal menyimpan halaman profil sementara.');
+                }
+            } catch (\Throwable $exception) {
+                report($exception);
+
+                return $this->profileTextError('Gagal memproses halaman cetak profil. Silakan coba lagi.', 500);
+            }
         }
 
-        try {
-            foreach ($this->renderProfileBatchPdfs($chunkHtmls, $chunkBodies, $style) as $binary) {
-                $path = $directory.'/'.sprintf('part-%05d.pdf', $nextFile++);
-
-                if (@file_put_contents($path, $binary) === false) {
-                    throw new \RuntimeException('Gagal menyimpan PDF profil sementara.');
-                }
-
-                unset($binary);
+        if ($style !== '' && ! is_file($directory.'/style.css')) {
+            if (@file_put_contents($directory.'/style.css', $style) === false) {
+                return $this->profileTextError('Gagal menyimpan style halaman cetak profil.');
             }
-        } catch (\Throwable $exception) {
-            report($exception);
+        }
 
-            return $this->profileTextError('Gagal memproses PDF profil. Silakan coba lagi.', 500);
+        // Remove the old binary PDF parts if a job was resumed from a previous version.
+        foreach (glob($directory.'/part-*.pdf') ?: [] as $stalePart) {
+            @unlink($stalePart);
         }
 
         $position += count($batchIds);
@@ -1029,12 +1055,12 @@ class ExportPdfController extends Controller
             return $this->profileTextError('Gagal memperbarui sesi cetak profil.');
         }
 
-        ExportProgress::advance($progressKey, count($batchIds), 'Menyiapkan PDF profil '.min($position, $total).'/'.$total.'…');
+        ExportProgress::advance($progressKey, count($batchIds), 'Menyiapkan profil '.min($position, $total).'/'.$total.'…');
 
         $completed = $position >= $total;
 
         if ($completed) {
-            ExportProgress::finish($progressKey, 'Menyiapkan file PDF…');
+            ExportProgress::finish($progressKey, 'Menyiapkan halaman cetak…');
         }
 
         return response()->json([
@@ -1058,17 +1084,17 @@ class ExportPdfController extends Controller
         $done = (int) $meta['done'];
 
         if ($done < $total) {
-            return $this->profileTextError('PDF profil masih diproses. Silakan tunggu sebentar.', 409);
+            return $this->profileTextError('Halaman cetak profil masih diproses. Silakan tunggu sebentar.', 409);
         }
 
         $directory = $this->profileJobDirectory($job);
-        $files = glob($directory.'/part-*.pdf') ?: [];
+        $files = glob($directory.'/sheet-*.html') ?: [];
         sort($files, SORT_STRING);
 
         if ($files === []) {
             $this->deleteProfileJob($job);
 
-            return $this->profileTextError('Tidak ada halaman PDF profil yang berhasil dibuat. Silakan coba lagi.');
+            return $this->profileTextError('Tidak ada halaman profil yang berhasil dibuat. Silakan coba lagi.');
         }
 
         if (function_exists('set_time_limit')) {
@@ -1077,36 +1103,32 @@ class ExportPdfController extends Controller
 
         $this->raiseProfileMemoryLimit();
 
-        $tempDirectory = sys_get_temp_dir();
-
-        if (! is_writable($tempDirectory)) {
-            $tempDirectory = storage_path('app');
-        }
-
-        $targetPath = @tempnam($tempDirectory, 'asseta-profile-');
-
-        if ($targetPath === false) {
-            return $this->profileTextError('Gagal menyiapkan berkas PDF sementara.');
-        }
-
-        try {
-            PdfMerger::mergeFilesToPath($files, $targetPath);
-        } catch (\Throwable $exception) {
-            @unlink($targetPath);
-            report($exception);
-
-            return $this->profileTextError('Gagal menggabungkan PDF profil. Silakan coba lagi.', 500);
-        }
-
+        $stylePath = $directory.'/style.css';
+        $style = is_file($stylePath) ? (string) @file_get_contents($stylePath) : '';
         $progressKey = is_string($meta['progress_key'] ?? null) ? (string) $meta['progress_key'] : null;
-        ExportProgress::finish($progressKey, 'PDF profil siap.');
-        $this->deleteProfileJob($job);
+        ExportProgress::finish($progressKey, 'Halaman cetak profil siap.');
 
-        $filename = 'profil-aset-terpilih-'.date('Y-m-d').'.pdf';
+        $filename = 'profil-aset-terpilih-'.date('Y-m-d').'.html';
+        $head = $this->profilePrintDocumentHead($style, $total);
+        $tail = $this->profilePrintDocumentTail();
 
-        return response()
-            ->download($targetPath, $filename, ['Content-Type' => 'application/pdf'])
-            ->deleteFileAfterSend(true);
+        return response()->stream(function () use ($files, $head, $tail, $job): void {
+            echo $head;
+
+            foreach ($files as $file) {
+                echo '<section class="profile-print-page"><div class="profile-print-content">';
+                readfile($file);
+                echo '</div></section>';
+            }
+
+            echo $tail;
+            $this->deleteProfileJob($job);
+        }, 200, [
+            'Content-Type' => 'text/html; charset=UTF-8',
+            'Content-Disposition' => 'inline; filename="'.$filename.'"; filename*=UTF-8\'\''.rawurlencode($filename),
+            'Cache-Control' => 'no-store, no-cache, must-revalidate',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function assetProfile(Request $request, $id)
@@ -1190,40 +1212,76 @@ class ExportPdfController extends Controller
         }
     }
 
-    /**
-     * @param  array<int, string>  $chunkHtmls
-     * @param  array<int, string>  $chunkBodies
-     * @return array<int, string>
-     */
-    private function renderProfileBatchPdfs(array $chunkHtmls, array $chunkBodies, string $style): array
+    private function profilePrintDocumentHead(string $style, int $total): string
     {
-        if ($chunkHtmls === []) {
-            return [];
-        }
+        $count = number_format($total, 0, ',', '.');
 
-        $expectedPages = count($chunkHtmls);
-        $combined = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>'.$style.'</style></head><body>'
-            .implode('<div style="page-break-after: always;"></div>', $chunkBodies)
-            .'</body></html>';
+        return '<!DOCTYPE html>'
+            .'<html lang="id">'
+            .'<head>'
+            .'<meta charset="utf-8">'
+            .'<meta name="viewport" content="width=device-width, initial-scale=1">'
+            .'<title>Cetak Profil Aset - '.$count.' Aset</title>'
+            .'<style>'.$style.'</style>'
+            .'<style>'
+            .'@page{size:A4 portrait;margin:12mm 16mm 14mm 18mm;}'
+            .'html,body{margin:0;padding:0;}'
+            .'body.profile-print-body{background:#e2e8f0;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}'
+            .'.profile-print-toolbar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:12px 16px;background:#0f172a;color:#fff;font-family:Arial,Helvetica,sans-serif;box-shadow:0 2px 10px rgba(15,23,42,.25);}'
+            .'.profile-print-toolbar h1{margin:0;font-size:14px;font-weight:700;}'
+            .'.profile-print-toolbar p{margin:2px 0 0;font-size:11px;color:#cbd5e1;}'
+            .'.profile-print-toolbar button{padding:10px 22px;font-size:13px;font-weight:700;background:#1d4ed8;color:#fff;border:0;border-radius:8px;cursor:pointer;font-family:inherit;}'
+            .'.profile-print-toolbar button:hover{background:#1e3a8a;}'
+            .'.profile-print-page{width:210mm;height:297mm;padding:12mm 16mm 14mm 18mm;box-sizing:border-box;background:#fff;margin:8mm auto;box-shadow:0 3px 14px rgba(15,23,42,.18);overflow:hidden;page-break-after:always;break-after:page;}'
+            .'.profile-print-content{width:100%;height:100%;overflow:hidden;}'
+            .'.profile-print-page.compact-3{font-size:7px;line-height:1.12;}'
+            .'.profile-print-page.compact-3 .report-title{font-size:10px;margin-bottom:4px;}'
+            .'.profile-print-page.compact-3 .section{margin-bottom:4px;}'
+            .'.profile-print-page.compact-3 .section-title{font-size:9px;padding:3px 6px;margin-bottom:3px;}'
+            .'.profile-print-page.compact-3 .info-table td{padding:1.5px 4px;}'
+            .'.profile-print-page.compact-3 .asset-image{width:64px;height:48px;padding:2px;}'
+            .'.profile-print-page.compact-3 .report-verification{margin-top:4px;padding-top:3px;}'
+            .'@media print{body.profile-print-body{background:#fff !important;}.profile-print-toolbar{display:none !important;}.profile-print-page{width:auto;height:auto;min-height:0;margin:0;padding:0;box-shadow:none;overflow:visible;page-break-after:always;break-after:page;}.profile-print-page:last-of-type{page-break-after:auto;break-after:auto;}.profile-print-content{width:auto;height:auto;overflow:visible;}}'
+            .'</style>'
+            .'</head>'
+            .'<body class="profile-print-body">'
+            .'<div class="profile-print-toolbar">'
+            .'<div><h1>Profil Aset — '.$count.' aset</h1><p>Atur kertas A4 dan scale 100%, lalu klik Cetak / Simpan PDF. Setiap aset dicetak pada halaman terpisah.</p></div>'
+            .'<button type="button" onclick="window.print()">Cetak / Simpan PDF</button>'
+            .'</div>';
+    }
 
-        $pdf = Pdf::loadHTML($combined)->setPaper('a4', 'portrait');
-        $pdf->render();
-
-        if ($pdf->getDomPDF()->getCanvas()->get_page_count() <= $expectedPages) {
-            return [$pdf->output()];
-        }
-
-        $pdfs = [];
-
-        foreach ($chunkHtmls as $chunkHtml) {
-            try {
-                $pdfs[] = $this->renderProfilePdf($chunkHtml, 1)->output();
-            } catch (\Throwable $exception) {
-                report($exception);
-            }
-        }
-
-        return $pdfs;
+    private function profilePrintDocumentTail(): string
+    {
+        return '<script>'
+            .'(function(){'
+            .'function imagesReady(){'
+            .'return new Promise(function(resolve){'
+            .'var pending=Array.prototype.slice.call(document.images).filter(function(img){return !img.complete;});'
+            .'if(!pending.length){resolve();return;}'
+            .'var left=pending.length;var done=function(){if(--left<=0){resolve();}};'
+            .'pending.forEach(function(img){img.addEventListener("load",done,{once:true});img.addEventListener("error",done,{once:true});});'
+            .'setTimeout(resolve,5000);'
+            .'});'
+            .'}'
+            .'function fitPage(page){'
+            .'var content=page.querySelector(".profile-print-content");if(!content){return;}'
+            .'var classes=["compact-1","compact-2","compact-3"];'
+            .'for(var i=0;i<classes.length;i++){'
+            .'if(content.scrollHeight<=content.clientHeight+1){return;}'
+            .'page.classList.add(classes[i]);'
+            .'}'
+            .'}'
+            .'imagesReady().then(function(){'
+            .'requestAnimationFrame(function(){'
+            .'Array.prototype.forEach.call(document.querySelectorAll(".profile-print-page"),fitPage);'
+            .'window.setTimeout(function(){window.print();},300);'
+            .'});'
+            .'});'
+            .'})();'
+            .'</script>'
+            .'</body>'
+            .'</html>';
     }
 
     private function raiseProfileMemoryLimit(): void

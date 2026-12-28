@@ -410,7 +410,13 @@
         </div>
 
         <table class="info-table">
-            @php $assetPhoto = \App\Support\PdfImage::photoDataUri($asset); @endphp
+            @php
+                $assetPhoto = \App\Support\PdfImage::photoDataUri(
+                    $asset,
+                    (int) ($photoMaxDimension ?? 600),
+                    (int) ($photoQuality ?? 75),
+                );
+            @endphp
             @if($assetPhoto)
             <tr>
                 <td class="label">Gambar Aset</td>

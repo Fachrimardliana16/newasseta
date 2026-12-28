@@ -681,7 +681,7 @@ class AssetPagesTest extends TestCase
         ExportProgress::forget($progressKey);
     }
 
-    public function test_bulk_asset_profile_job_processes_batches_and_downloads_pdf(): void
+    public function test_bulk_asset_profile_job_processes_batches_and_downloads_printable_profiles(): void
     {
         $status = MasterAssetsStatus::findOrFail($this->laptop->status_id);
         $ids = [(string) $this->laptop->id, (string) $this->printer->id];
@@ -715,12 +715,17 @@ class AssetPagesTest extends TestCase
 
         $download = $this->actingAs($this->user)->get(route('export.asset-profile-bulk.download', ['job' => $job]));
         $download->assertOk();
-        $this->assertStringContainsString('application/pdf', (string) $download->headers->get('content-type'));
+        $this->assertStringContainsString('text/html', (string) $download->headers->get('content-type'));
 
-        $content = file_get_contents($download->baseResponse->getFile()->getPathname());
+        $content = $download->streamedContent();
         $this->assertIsString($content);
-        $this->assertStringStartsWith('%PDF', $content);
-        $this->assertSame(12, preg_match_all('/\/Type\s*\/Page\b/', $content));
+        $this->assertStringStartsWith('<!DOCTYPE html>', $content);
+        $this->assertStringContainsString('profile-print-toolbar', $content);
+        $this->assertStringContainsString('window.print()', $content);
+        $this->assertStringContainsString('AST-TEST-0001', $content);
+        $this->assertStringContainsString('AST-TEST-0002', $content);
+        $this->assertStringContainsString('AST-PROFILE-JOB-01', $content);
+        $this->assertSame(12, substr_count($content, 'class="profile-print-page"'));
 
         $this->assertSame(100, ExportProgress::get($progressKey)['percent'] ?? null);
         $this->assertDirectoryDoesNotExist(storage_path('app/export-profile-jobs/'.$job));
@@ -767,7 +772,7 @@ class AssetPagesTest extends TestCase
 
         $this->assertStringContainsString('data-print-mode="profile"', $html);
         $this->assertStringContainsString('Cetak Profil (1)', $html);
-        $this->assertStringContainsString('data-print-label="Menyiapkan PDF profil 1 aset', $html);
+        $this->assertStringContainsString('data-print-label="Menyiapkan profil 1 aset', $html);
     }
 
     public function test_the_asset_detail_page_renders(): void
