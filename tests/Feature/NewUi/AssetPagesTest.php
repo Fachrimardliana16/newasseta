@@ -125,8 +125,42 @@ class AssetPagesTest extends TestCase
             ->get('/app/assets/map')
             ->assertOk()
             ->assertSee('Peta Aset')
-            ->assertSee('Laptop Uji')
-            ->assertSee('Kantor Pusat');
+            ->assertSee('LAPTOP UJI')
+            ->assertSee('Kantor Pusat')
+            ->assertSee('Filter daftar aset')
+            ->assertSee('Cari aset di daftar')
+            ->assertSee('Google Maps')
+            ->assertSee('matches(', false);
+    }
+
+    public function test_asset_map_places_unmapped_notice_above_the_map_and_builds_rich_popup_links(): void
+    {
+        $this->laptop->update([
+            'latitude' => -7.388,
+            'longitude' => 109.363,
+            'map_address' => 'Kantor Pusat',
+        ]);
+
+        $response = $this->actingAs($this->user)
+            ->get('/app/assets/map')
+            ->assertOk();
+
+        $html = $response->getContent();
+        $noticePosition = strpos($html, 'belum memiliki koordinat maupun batas area');
+        $mapPosition = strpos($html, 'data-asset-map');
+
+        $this->assertNotFalse($noticePosition);
+        $this->assertNotFalse($mapPosition);
+        $this->assertLessThan($mapPosition, $noticePosition);
+
+        $component = Livewire::actingAs($this->user)->test(\App\Livewire\Assets\AssetMapIndex::class);
+        $laptop = collect($component->viewData('mapAssets'))->firstWhere('id', (string) $this->laptop->getKey());
+
+        $this->assertNotNull($laptop);
+        $this->assertTrue($laptop['has_point']);
+        $this->assertStringContainsString('google.com/maps', (string) $laptop['google_maps_url']);
+        $this->assertStringContainsString('google.com/maps/dir', (string) $laptop['google_maps_directions_url']);
+        $this->assertStringContainsString('/edit', (string) $laptop['edit_url']);
     }
 
     public function test_the_asset_list_shows_summary_cards(): void

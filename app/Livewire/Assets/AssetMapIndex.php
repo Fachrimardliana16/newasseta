@@ -40,6 +40,19 @@ class AssetMapIndex extends Component
                     ?? $mutation?->AssetsMutationlocation?->name
                     ?? 'Di Gudang';
                 $boundary = $asset->boundaryPoints();
+                $hasPoint = $asset->latitude !== null && $asset->longitude !== null;
+                $hasArea = count($boundary) >= 3;
+                $centerLat = $hasPoint ? (float) $asset->latitude : null;
+                $centerLng = $hasPoint ? (float) $asset->longitude : null;
+
+                if (! $hasPoint && $boundary !== []) {
+                    $centerLat = array_sum(array_column($boundary, 'lat')) / count($boundary);
+                    $centerLng = array_sum(array_column($boundary, 'lng')) / count($boundary);
+                }
+
+                $mapsQuery = $centerLat !== null && $centerLng !== null
+                    ? number_format($centerLat, 7, '.', '').','.number_format($centerLng, 7, '.', '')
+                    : null;
 
                 return [
                     'id' => (string) $asset->getKey(),
@@ -50,11 +63,19 @@ class AssetMapIndex extends Component
                     'status' => $asset->assetsStatus?->name,
                     'holder' => $holder,
                     'address' => $asset->map_address,
-                    'latitude' => $asset->latitude !== null && $asset->longitude !== null ? (float) $asset->latitude : null,
-                    'longitude' => $asset->latitude !== null && $asset->longitude !== null ? (float) $asset->longitude : null,
+                    'latitude' => $hasPoint ? (float) $asset->latitude : null,
+                    'longitude' => $hasPoint ? (float) $asset->longitude : null,
+                    'center_latitude' => $centerLat,
+                    'center_longitude' => $centerLng,
                     'boundary' => $boundary,
-                    'area' => count($boundary) >= 3 ? GeoBoundary::areaSquareMeters($boundary) : null,
+                    'area' => $hasArea ? GeoBoundary::areaSquareMeters($boundary) : null,
+                    'has_point' => $hasPoint,
+                    'has_area' => $hasArea,
+                    'photo_url' => $asset->photoUrl(),
                     'url' => route('app.assets.show', $asset),
+                    'edit_url' => route('app.assets.edit', $asset),
+                    'google_maps_url' => $mapsQuery !== null ? 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($mapsQuery) : null,
+                    'google_maps_directions_url' => $mapsQuery !== null ? 'https://www.google.com/maps/dir/?api=1&destination='.rawurlencode($mapsQuery) : null,
                 ];
             })
             ->values();

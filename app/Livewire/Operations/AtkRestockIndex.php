@@ -11,6 +11,7 @@ use App\Settings\GeneralSettings;
 use App\Support\ImageUpload;
 use App\Support\Wib;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -43,6 +44,30 @@ class AtkRestockIndex extends Component
 
     #[Url]
     public string $reportQ = '';
+
+    #[Url(as: 'stock_report')]
+    public bool $stockReportOpen = false;
+
+    #[Url]
+    public string $stockReportQ = '';
+
+    #[Url]
+    public string $stockReportCategory = '';
+
+    #[Url]
+    public string $stockReportStatus = '';
+
+    #[Url(as: 'in_report')]
+    public bool $inReportOpen = false;
+
+    #[Url]
+    public string $inReportFrom = '';
+
+    #[Url]
+    public string $inReportTo = '';
+
+    #[Url]
+    public string $inReportQ = '';
 
     /** @var array<string, mixed> */
     public array $form = [];
@@ -77,6 +102,10 @@ class AtkRestockIndex extends Component
         if ($this->reportOpen) {
             $this->initializeReportDates();
         }
+
+        if ($this->inReportOpen) {
+            $this->initializeInReportDates();
+        }
     }
 
     public function updated(string $property, $value = null): void
@@ -87,6 +116,14 @@ class AtkRestockIndex extends Component
 
         if (in_array($property, ['reportFrom', 'reportTo', 'reportQ'], true)) {
             $this->resetPage('reportPage');
+        }
+
+        if (in_array($property, ['stockReportQ', 'stockReportCategory', 'stockReportStatus'], true)) {
+            $this->resetPage('stockReportPage');
+        }
+
+        if (in_array($property, ['inReportFrom', 'inReportTo', 'inReportQ'], true)) {
+            $this->resetPage('inReportPage');
         }
 
         if ($property === 'usageForm.employee_id') {
@@ -114,6 +151,46 @@ class AtkRestockIndex extends Component
         $this->resetPage('reportPage');
     }
 
+    public function openStockReport(): void
+    {
+        $this->stockReportOpen = true;
+        $this->resetValidation();
+        $this->dispatch('atk-stock-report-opened');
+    }
+
+    public function closeStockReport(): void
+    {
+        $this->stockReportOpen = false;
+    }
+
+    public function resetStockReportFilters(): void
+    {
+        $this->stockReportQ = '';
+        $this->stockReportCategory = '';
+        $this->stockReportStatus = '';
+        $this->resetPage('stockReportPage');
+    }
+
+    public function openInReport(): void
+    {
+        $this->initializeInReportDates();
+        $this->inReportOpen = true;
+        $this->resetValidation();
+        $this->dispatch('atk-in-report-opened');
+    }
+
+    public function closeInReport(): void
+    {
+        $this->inReportOpen = false;
+    }
+
+    public function resetInReportFilters(): void
+    {
+        $this->initializeInReportDates();
+        $this->inReportQ = '';
+        $this->resetPage('inReportPage');
+    }
+
     public function selectItem(string $id): void
     {
         $this->form['atk_item_id'] = $id;
@@ -128,6 +205,17 @@ class AtkRestockIndex extends Component
 
         if ($this->reportTo === '') {
             $this->reportTo = Wib::now()->toDateString();
+        }
+    }
+
+    private function initializeInReportDates(): void
+    {
+        if ($this->inReportFrom === '') {
+            $this->inReportFrom = now()->startOfMonth()->toDateString();
+        }
+
+        if ($this->inReportTo === '') {
+            $this->inReportTo = Wib::now()->toDateString();
         }
     }
 
@@ -478,6 +566,46 @@ class AtkRestockIndex extends Component
         $this->resetPage('historyPage');
     }
 
+    private function stockReportQuery(int $threshold): Builder
+    {
+        return AtkItem::query()
+            ->when($this->stockReportQ !== '', function (Builder $query): void {
+                $term = '%'.$this->stockReportQ.'%';
+                $query->where(fn (Builder $query) => $query
+                    ->where('name', 'like', $term)
+                    ->orWhere('barcode', 'like', $term)
+                    ->orWhere('category', 'like', $term)
+                    ->orWhere('notes', 'like', $term));
+            })
+            ->when($this->stockReportCategory !== '', fn (Builder $query) => $query->where('category', $this->stockReportCategory))
+            ->when($this->stockReportStatus === 'out', fn (Builder $query) => $query->where('stock', '<=', 0))
+            ->when($this->stockReportStatus === 'low', fn (Builder $query) => $query->where('stock', '>', 0)->lowStock($threshold))
+            ->when($this->stockReportStatus === 'safe', fn (Builder $query) => $query
+                ->where('stock', '>', 0)
+                ->whereRaw('stock > case when min_stock > 0 then min_stock else ? end', [$threshold]));
+    }
+
+    private function inReportQuery(): Builder
+    {
+        return AtkStockMovement::query()
+            ->where('type', 'in')
+            ->when($this->inReportFrom !== '', fn (Builder $query) => $query->whereDate('movement_date', '>=', $this->inReportFrom))
+            ->when($this->inReportTo !== '', fn (Builder $query) => $query->whereDate('movement_date', '<=', $this->inReportTo))
+            ->when($this->inReportQ !== '', function (Builder $query): void {
+                $term = '%'.$this->inReportQ.'%';
+                $query->where(fn (Builder $query) => $query
+                    ->where('notes', 'like', $term)
+                    ->orWhereHas('item', fn (Builder $query) => $query
+                        ->where('name', 'like', $term)
+                        ->orWhere('barcode', 'like', $term)
+                        ->orWhere('category', 'like', $term))
+                    ->orWhereHas('user', fn (Builder $query) => $query->where(fn (Builder $query) => $query
+                        ->where('firstname', 'like', $term)
+                        ->orWhere('lastname', 'like', $term)
+                        ->orWhere('username', 'like', $term))));
+            });
+    }
+
     public function render()
     {
         abort_unless(auth()->user()?->can('view_any_atk'), 403);
@@ -608,6 +736,73 @@ class AtkRestockIndex extends Component
             ])
             ->all();
 
+        $stockReportCategories = AtkItem::query()
+            ->whereNotNull('category')
+            ->where('category', '!=', '')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category');
+
+        $stockReportItems = collect();
+        $stockReportStats = [
+            'items_total' => 0,
+            'stock_total' => 0,
+            'stock_value' => 0.0,
+            'out_count' => 0,
+            'low_count' => 0,
+        ];
+
+        if ($this->stockReportOpen) {
+            $stockBase = $this->stockReportQuery($lowStockThreshold);
+            $stockStatsRow = (clone $stockBase)
+                ->selectRaw(
+                    'count(*) as items_total,
+                    coalesce(sum(stock), 0) as stock_total,
+                    coalesce(sum(stock * price), 0) as stock_value,
+                    sum(case when stock <= 0 then 1 else 0 end) as out_count,
+                    sum(case when stock > 0 and stock <= case when min_stock > 0 then min_stock else ? end then 1 else 0 end) as low_count',
+                    [$lowStockThreshold],
+                )
+                ->first();
+
+            $stockReportStats = [
+                'items_total' => (int) ($stockStatsRow?->items_total ?? 0),
+                'stock_total' => (int) ($stockStatsRow?->stock_total ?? 0),
+                'stock_value' => (float) ($stockStatsRow?->stock_value ?? 0),
+                'out_count' => (int) ($stockStatsRow?->out_count ?? 0),
+                'low_count' => (int) ($stockStatsRow?->low_count ?? 0),
+            ];
+
+            $stockReportItems = $stockBase
+                ->orderBy('name')
+                ->paginate(10, ['*'], 'stockReportPage');
+        }
+
+        $inReportMovements = collect();
+        $inReportSummary = [
+            'transactions' => 0,
+            'units' => 0,
+            'items' => 0,
+            'active_lots' => 0,
+        ];
+
+        if ($this->inReportOpen) {
+            $inBase = $this->inReportQuery();
+
+            $inReportSummary = [
+                'transactions' => (clone $inBase)->count(),
+                'units' => (int) (clone $inBase)->sum('quantity'),
+                'items' => (clone $inBase)->distinct()->count('atk_item_id'),
+                'active_lots' => (clone $inBase)->whereHas('lot', fn (Builder $query) => $query->where('remaining', '>', 0))->count(),
+            ];
+
+            $inReportMovements = $inBase
+                ->with(['item', 'user', 'lot'])
+                ->orderByDesc('movement_date')
+                ->orderByDesc('created_at')
+                ->paginate(10, ['*'], 'inReportPage');
+        }
+
         return view('livewire.operations.atk-restock-index', [
             'itemOptions' => $itemOptions,
             'selectedItem' => $selectedItem,
@@ -624,6 +819,11 @@ class AtkRestockIndex extends Component
             'selectedItemLots' => $selectedItemLots,
             'usageLotInfo' => $usageLotInfo,
             'latestUsage' => $latestUsage,
+            'stockReportItems' => $stockReportItems,
+            'stockReportStats' => $stockReportStats,
+            'stockReportCategories' => $stockReportCategories,
+            'inReportMovements' => $inReportMovements,
+            'inReportSummary' => $inReportSummary,
         ]);
     }
 }

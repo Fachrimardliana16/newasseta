@@ -1,7 +1,7 @@
 <script>
     (function () {
         var leafletCss = @js(asset('vendor/leaflet/leaflet.css'));
-        var assetMapCss = @js(asset('vendor/leaflet/asset-maps.css'));
+        var assetMapCss = @js(asset('vendor/leaflet/asset-maps.css').'?v=2');
         var leafletJs = @js(asset('vendor/leaflet/leaflet.js'));
 
         function loadStylesheet(href, id) {
@@ -295,49 +295,185 @@
         window.initAssetMap = function (root, assets) {
             window.ensureLeaflet().then(function (L) {
                 var element = root.querySelector('[data-asset-map]');
-                if (!element || element._leaflet_id) return;
+                if (! element || element._leaflet_id) return;
 
                 var map = L.map(element, { scrollWheelZoom: true }).setView([-7.388, 109.363], 11);
                 addTileLayer(L, map);
                 L.control.scale({ imperial: false }).addTo(map);
 
                 var layers = {};
-                var group = L.featureGroup();
+                var group = L.featureGroup().addTo(map);
+                var fitTimer = null;
+                var lastVisibleKey = null;
+
+                function make(tag, className, text) {
+                    var node = document.createElement(tag);
+
+                    if (className) {
+                        node.className = className;
+                    }
+
+                    if (typeof text === 'string') {
+                        node.textContent = text;
+                    }
+
+                    return node;
+                }
+
+                function addIcon(node, path) {
+                    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    svg.setAttribute('viewBox', '0 0 24 24');
+                    svg.setAttribute('fill', 'none');
+                    svg.setAttribute('stroke', 'currentColor');
+                    svg.setAttribute('stroke-width', '1.8');
+                    svg.setAttribute('aria-hidden', 'true');
+                    svg.setAttribute('focusable', 'false');
+                    svg.classList.add('asset-map-popup__icon');
+
+                    var shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    shape.setAttribute('stroke-linecap', 'round');
+                    shape.setAttribute('stroke-linejoin', 'round');
+                    shape.setAttribute('d', path);
+                    svg.appendChild(shape);
+                    node.appendChild(svg);
+                }
+
+                function addRow(container, label, value) {
+                    if (! value) return;
+
+                    var row = make('div', 'asset-map-popup__row');
+                    row.appendChild(make('span', 'asset-map-popup__label', label));
+                    row.appendChild(make('span', 'asset-map-popup__value', value));
+                    container.appendChild(row);
+                }
+
+                function popupPhoto(asset) {
+                    if (! asset.photo_url) return null;
+
+                    var media = make('div', 'asset-map-popup__media');
+                    var image = document.createElement('img');
+                    image.src = asset.photo_url;
+                    image.alt = asset.name || 'Foto aset';
+                    image.loading = 'lazy';
+                    image.addEventListener('error', function () { media.remove(); });
+                    media.appendChild(image);
+
+                    return media;
+                }
+
+                function copyCoordinates(asset, button) {
+                    if (asset.center_latitude === null || asset.center_longitude === null) return;
+
+                    var text = Number(asset.center_latitude).toFixed(6) + ', ' + Number(asset.center_longitude).toFixed(6);
+                    var original = button.textContent;
+
+                    function markCopied() {
+                        button.textContent = 'Tersalin';
+                        window.setTimeout(function () { button.textContent = original; }, 1400);
+                    }
+
+                    if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(text).then(markCopied).catch(function () {});
+                        return;
+                    }
+
+                    var textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.setAttribute('readonly', '');
+                    textarea.style.position = 'fixed';
+                    textarea.style.opacity = '0';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+
+                    try {
+                        document.execCommand('copy');
+                        markCopied();
+                    } catch (error) {}
+
+                    textarea.remove();
+                }
 
                 function buildPopup(asset) {
-                    var popup = document.createElement('div');
-                    popup.className = 'asset-map-popup';
+                    var popup = make('div', 'asset-map-popup');
 
-                    var title = document.createElement('div');
-                    title.className = 'asset-map-popup__title';
-                    title.textContent = asset.name;
-                    popup.appendChild(title);
+                    var photo = popupPhoto(asset);
+                    if (photo) popup.appendChild(photo);
 
-                    var code = document.createElement('div');
-                    code.className = 'asset-map-popup__code';
-                    code.textContent = asset.assets_number;
-                    popup.appendChild(code);
+                    var body = make('div', 'asset-map-popup__body');
+                    popup.appendChild(body);
 
-                    [
-                        ['Kategori', asset.category],
-                        ['Kondisi', asset.condition],
-                        ['Penanggung jawab', asset.holder],
-                        ['Alamat', asset.address],
-                        ['Luas area', asset.area ? Math.round(asset.area).toLocaleString('id-ID') + ' m²' : null],
-                    ].forEach(function (row) {
-                        if (! row[1]) return;
+                    var eyebrow = make('div', 'asset-map-popup__eyebrow');
+                    if (asset.category) eyebrow.appendChild(make('span', 'asset-map-popup__category', asset.category));
+                    if (asset.status) eyebrow.appendChild(make('span', 'asset-map-popup__status', asset.status));
+                    if (asset.condition) eyebrow.appendChild(make('span', 'asset-map-popup__condition', asset.condition));
+                    body.appendChild(eyebrow);
 
-                        var line = document.createElement('div');
-                        line.className = 'asset-map-popup__row';
-                        line.textContent = row[0] + ': ' + row[1];
-                        popup.appendChild(line);
-                    });
+                    body.appendChild(make('h3', 'asset-map-popup__title', asset.name || 'Aset'));
+                    body.appendChild(make('p', 'asset-map-popup__code', asset.assets_number || ''));
 
-                    var link = document.createElement('a');
-                    link.className = 'asset-map-popup__link';
-                    link.href = asset.url;
-                    link.textContent = 'Lihat detail aset';
-                    popup.appendChild(link);
+                    var details = make('div', 'asset-map-popup__details');
+                    addRow(details, 'Kategori', asset.category);
+                    addRow(details, 'Kondisi', asset.condition);
+                    addRow(details, 'Status', asset.status);
+                    addRow(details, 'Penanggung jawab', asset.holder);
+                    addRow(details, 'Alamat', asset.address);
+                    if (asset.area) {
+                        addRow(details, 'Luas area', '± ' + Math.round(asset.area).toLocaleString('id-ID') + ' m²');
+                    }
+                    if (asset.latitude !== null && asset.longitude !== null) {
+                        addRow(details, 'Koordinat', Number(asset.latitude).toFixed(6) + ', ' + Number(asset.longitude).toFixed(6));
+                    }
+                    var locationType = [];
+                    if (asset.has_point) locationType.push('Titik koordinat');
+                    if (asset.has_area) locationType.push('Batas area');
+                    if (locationType.length) addRow(details, 'Jenis lokasi', locationType.join(' + '));
+                    body.appendChild(details);
+
+                    if (asset.latitude !== null && asset.longitude !== null) {
+                        var coordinateRow = make('div', 'asset-map-popup__coordinate');
+                        coordinateRow.appendChild(make('span', 'asset-map-popup__coordinate-value', Number(asset.latitude).toFixed(6) + ', ' + Number(asset.longitude).toFixed(6)));
+                        var copyButton = make('button', 'asset-map-popup__copy', 'Salin koordinat');
+                        copyButton.type = 'button';
+                        copyButton.addEventListener('click', function () { copyCoordinates(asset, copyButton); });
+                        coordinateRow.appendChild(copyButton);
+                        body.appendChild(coordinateRow);
+                    }
+
+                    var actions = make('div', 'asset-map-popup__actions');
+
+                    if (asset.url) {
+                        var detailLink = make('a', 'asset-map-popup__button asset-map-popup__button--primary', 'Detail Aset');
+                        detailLink.href = asset.url;
+                        actions.appendChild(detailLink);
+                    }
+
+                    if (asset.edit_url) {
+                        var editLink = make('a', 'asset-map-popup__button asset-map-popup__button--secondary', 'Edit Aset');
+                        editLink.href = asset.edit_url;
+                        actions.appendChild(editLink);
+                    }
+
+                    if (asset.google_maps_url) {
+                        var mapsLink = make('a', 'asset-map-popup__button asset-map-popup__button--maps');
+                        mapsLink.href = asset.google_maps_url;
+                        mapsLink.target = '_blank';
+                        mapsLink.rel = 'noopener noreferrer';
+                        addIcon(mapsLink, 'M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z');
+                        mapsLink.appendChild(document.createTextNode('Google Maps'));
+                        actions.appendChild(mapsLink);
+                    }
+
+                    if (asset.google_maps_directions_url) {
+                        var directionsLink = make('a', 'asset-map-popup__button asset-map-popup__button--ghost');
+                        directionsLink.href = asset.google_maps_directions_url;
+                        directionsLink.target = '_blank';
+                        directionsLink.rel = 'noopener noreferrer';
+                        addIcon(directionsLink, 'M3 12h18m0 0l-6-6m6 6l-6 6');
+                        directionsLink.appendChild(document.createTextNode('Rute'));
+                        actions.appendChild(directionsLink);
+                    }
+
+                    body.appendChild(actions);
 
                     return popup;
                 }
@@ -348,7 +484,7 @@
 
                     if (asset.latitude !== null && asset.longitude !== null) {
                         var marker = L.marker([asset.latitude, asset.longitude]);
-                        marker.bindPopup(popup, { maxWidth: 300 });
+                        marker.bindPopup(popup, { maxWidth: 340, minWidth: 280, autoPanPadding: [24, 24] });
                         marker.bindTooltip(asset.name, { direction: 'top', offset: [0, -28] });
                         marker.addTo(group);
                         layer = marker;
@@ -364,8 +500,8 @@
                             fillOpacity: 0.18,
                         });
 
-                        if (!layer) {
-                            polygon.bindPopup(popup, { maxWidth: 300 });
+                        if (! layer) {
+                            polygon.bindPopup(popup, { maxWidth: 340, minWidth: 280, autoPanPadding: [24, 24] });
                             layer = polygon;
                         }
 
@@ -378,22 +514,65 @@
                     }
                 });
 
-                group.addTo(map);
+                function fitVisibleLayers(animate) {
+                    var visibleLayers = group.getLayers();
 
-                var bounds = group.getBounds();
+                    if (visibleLayers.length === 0) {
+                        return;
+                    }
 
-                if (bounds.isValid()) {
-                    if (assets.length === 1 && layers[assets[0].id] && typeof layers[assets[0].id].getLatLng === 'function') {
-                        map.setView(layers[assets[0].id].getLatLng(), 16);
+                    var bounds = group.getBounds();
+
+                    if (! bounds.isValid()) {
+                        return;
+                    }
+
+                    if (visibleLayers.length === 1 && typeof visibleLayers[0].getLatLng === 'function') {
+                        map.setView(visibleLayers[0].getLatLng(), 16, { animate: Boolean(animate) });
                     } else {
-                        map.fitBounds(bounds.pad(0.18));
+                        map.fitBounds(bounds.pad(0.18), { animate: Boolean(animate) });
                     }
                 }
+
+                window.syncAssetMapVisibility = function (ids) {
+                    if (! Array.isArray(ids)) return;
+
+                    var visible = {};
+                    ids.forEach(function (id) { visible[String(id)] = true; });
+
+                    Object.keys(layers).forEach(function (id) {
+                        var layer = layers[id];
+
+                        if (visible[id]) {
+                            if (! group.hasLayer(layer)) group.addLayer(layer);
+                        } else if (group.hasLayer(layer)) {
+                            group.removeLayer(layer);
+                        }
+                    });
+
+                    var visibleKey = ids.map(String).sort().join('|');
+
+                    if (visibleKey === lastVisibleKey) {
+                        return;
+                    }
+
+                    lastVisibleKey = visibleKey;
+                    window.clearTimeout(fitTimer);
+                    fitTimer = window.setTimeout(function () {
+                        if (group.getLayers().length > 0) {
+                            map.closePopup();
+                            fitVisibleLayers(true);
+                        }
+                    }, 180);
+                };
+
+                lastVisibleKey = assets.map(function (asset) { return String(asset.id); }).sort().join('|');
+                fitVisibleLayers(false);
 
                 window.focusAssetMarker = function (id) {
                     var layer = layers[id];
 
-                    if (!layer) return;
+                    if (! layer) return;
 
                     if (typeof layer.getLatLng === 'function') {
                         map.setView(layer.getLatLng(), 16, { animate: true });
@@ -407,6 +586,7 @@
                 };
 
                 window.setTimeout(function () { map.invalidateSize(); }, 120);
+                window.dispatchEvent(new CustomEvent('asset-map-ready'));
             }).catch(function (error) {
                 console.warn(error);
             });

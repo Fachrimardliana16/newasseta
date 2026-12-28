@@ -81,8 +81,70 @@
             @endif
         </section>
 
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Menu Navigasi Role</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Atur menu yang tampil dan urutannya untuk role ini. Bila belum diubah, menu memakai pengaturan bawaan saat ini.</p>
+                </div>
+                <button type="button" wire:click="resetMenuConfig" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100">Reset ke default</button>
+            </div>
+
+            <div class="mt-4 grid gap-4 xl:grid-cols-2">
+                @foreach ($menuScopes as $scopeKey => $scope)
+                    @php
+                        $menuItems = $scope['items'];
+                        $menuIndexes = [];
+                        foreach ($menuItems as $flatIndex => $menuItem) {
+                            $menuIndexes[$menuItem['key']] = $flatIndex;
+                        }
+                        $groupedMenu = collect($menuItems)->groupBy('group');
+                    @endphp
+                    <div class="min-w-0 rounded-xl border border-slate-200 bg-slate-50/40 p-3">
+                        <div class="mb-3">
+                            <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-700">{{ $scope['title'] }}</h3>
+                            <p class="mt-0.5 text-xs text-slate-500">{{ $scope['description'] }}</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            @foreach ($groupedMenu as $groupLabel => $items)
+                                <details class="rounded-xl border border-slate-200 bg-white" open>
+                                    <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-slate-700">
+                                        <span>{{ $groupLabel }}</span>
+                                        <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">{{ $items->count() }}</span>
+                                    </summary>
+                                    <div class="space-y-1 border-t border-slate-100 p-2">
+                                        @foreach ($items as $item)
+                                            @php
+                                                $flatIndex = $menuIndexes[$item['key']] ?? 0;
+                                                $isFirst = $loop->first;
+                                                $isLast = $loop->last;
+                                            @endphp
+                                            <div wire:key="role-menu-{{ $scopeKey }}-{{ $item['key'] }}" class="flex items-center gap-2 rounded-lg border border-slate-100 px-2 py-1.5">
+                                                <label class="tap-target inline-flex cursor-pointer items-center justify-center">
+                                                    <input type="checkbox" wire:model="menuForm.{{ $scopeKey }}.{{ $flatIndex }}.visible" class="h-3.5 w-3.5 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
+                                                </label>
+                                                <span class="min-w-0 flex-1 truncate text-xs font-medium {{ $item['visible'] ? 'text-slate-800' : 'text-slate-400 line-through' }}">{{ $item['label'] }}</span>
+                                                <button type="button" wire:click="moveMenuItem('{{ $scopeKey }}', '{{ $item['key'] }}', -1)" @disabled($isFirst) class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-30" title="Naikkan" aria-label="Naikkan {{ $item['label'] }}">
+                                                    <svg aria-hidden="true" focusable="false" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5"/></svg>
+                                                </button>
+                                                <button type="button" wire:click="moveMenuItem('{{ $scopeKey }}', '{{ $item['key'] }}', 1)" @disabled($isLast) class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-30" title="Turunkan" aria-label="Turunkan {{ $item['label'] }}">
+                                                    <svg aria-hidden="true" focusable="false" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                                                </button>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </details>
+                            @endforeach
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            <p class="mt-3 text-xs text-slate-500">Menu hanya tampil bila role juga memiliki izin untuk membuka halaman tersebut. Menu baru yang ditambahkan di masa depan otomatis tampil kecuali Anda menyembunyikannya di sini.</p>
+        </section>
+
         <div class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-            <p class="text-xs leading-relaxed text-slate-500">Menyimpan perubahan nama, guard, atau permission role akan meminta konfirmasi password.</p>
+            <p class="text-xs leading-relaxed text-slate-500">Menyimpan perubahan nama, guard, permission, atau menu role akan meminta konfirmasi password.</p>
             <div class="flex flex-wrap items-center justify-end gap-2">
                 <a href="{{ route('app.admin.roles.index') }}" wire:navigate class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Batal</a>
                 <button type="submit" wire:loading.attr="disabled" wire:target="save" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60">

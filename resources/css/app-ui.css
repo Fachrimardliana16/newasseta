@@ -389,3 +389,17 @@ html[data-theme="dark"] .profile-status-dot { border-color: #020617; }
 #atk-pos-camera__dashboard {
     display: none !important;
 }
+
+/* Internal form monitoring chart (admin dashboard) */
+.internal-chart-grid { stroke: #e2e8f0; }
+.internal-chart-label { fill: #94a3b8; }
+.internal-chart-access-fill { fill: rgba(37, 99, 235, 0.10); }
+.internal-chart-submission-fill { fill: rgba(16, 185, 129, 0.10); }
+.internal-chart-access-line { stroke: #2563eb; }
+.internal-chart-submission-line { stroke: #059669; }
+html[data-theme="dark"] .internal-chart-grid { stroke: #1e293b; }
+html[data-theme="dark"] .internal-chart-label { fill: #64748b; }
+html[data-theme="dark"] .internal-chart-access-fill { fill: rgba(59, 130, 246, 0.16); }
+html[data-theme="dark"] .internal-chart-submission-fill { fill: rgba(16, 185, 129, 0.14); }
+html[data-theme="dark"] .internal-chart-access-line { stroke: #60a5fa; }
+html[data-theme="dark"] .internal-chart-submission-line { stroke: #34d399; }

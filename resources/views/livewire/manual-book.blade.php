@@ -1,6 +1,7 @@
 <div class="mx-auto max-w-6xl">
     @php
         $toc = [
+            ['id' => 'panduan-role', 'label' => 'Panduan Role'],
             ['id' => 'pendahuluan', 'label' => '1. Pendahuluan'],
             ['id' => 'kebutuhan-sistem', 'label' => '2. Kebutuhan Sistem'],
             ['id' => 'memulai', 'label' => '3. Memulai Aplikasi'],
@@ -31,14 +32,14 @@
         <div class="relative">
             <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-blue-100">
                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
-                Manual Book · Versi 1.3
+                Manual Book · Versi 1.4
             </span>
 
             <p class="mt-5 text-xs font-semibold uppercase tracking-[0.3em] text-blue-300">Manual Book</p>
             <h1 class="mt-2 max-w-3xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">ASSETA</h1>
             <p class="mt-2 max-w-2xl text-sm leading-relaxed text-blue-100/90 sm:text-base">Aplikasi Sistem Sumber Elektronik Tata Aset<br class="hidden sm:block"> Perumdam Tirta Perwira Kabupaten Purbalingga</p>
 
-            <p class="mt-4 max-w-2xl text-sm leading-relaxed text-blue-100/75">Panduan lengkap penggunaan aplikasi: mulai dari masuk, mengelola aset, mencatat pemeliharaan dan kegiatan operasional, sampai membuat laporan dan mengatur pengguna.</p>
+            <p class="mt-4 max-w-2xl text-sm leading-relaxed text-blue-100/75">Panduan lengkap penggunaan aplikasi dengan jalur terpisah untuk Super Admin, Admin, dan Pengguna Biasa: mulai dari masuk, mengelola aset dan peta, mencatat operasional, membuat laporan, sampai mengatur role, menu, pengguna, dan keamanan aplikasi.</p>
 
             <div class="manual-print-hide mt-6 flex flex-wrap items-center gap-2">
                 <a href="#pendahuluan" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-blue-900 transition hover:bg-blue-50">
@@ -56,8 +57,8 @@
     <div class="mt-4 grid gap-3 sm:grid-cols-3">
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Berlaku untuk</p>
-            <p class="mt-1 text-sm font-semibold text-slate-800">Seluruh pengguna aplikasi</p>
-            <p class="mt-0.5 text-xs text-slate-500">Menu tampil sesuai role dan izin.</p>
+            <p class="mt-1 text-sm font-semibold text-slate-800">Super Admin · Admin · Pengguna Biasa</p>
+            <p class="mt-0.5 text-xs text-slate-500">Panduan menyesuaikan role dan izin.</p>
         </div>
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Akses manual</p>
@@ -66,10 +67,36 @@
         </div>
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Terakhir diperbarui</p>
-            <p class="mt-1 text-sm font-semibold text-slate-800">Desember 2026</p>
-            <p class="mt-0.5 text-xs text-slate-500">Sesuaikan bila ada fitur baru.</p>
+            <p class="mt-1 text-sm font-semibold text-slate-800">Desember 2026 · Versi 1.4</p>
+            <p class="mt-0.5 text-xs text-slate-500">Termasuk peta aset, laporan ATK, menu per role, dan keamanan aksi.</p>
         </div>
     </div>
+
+    <section class="manual-print-hide mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="min-w-0">
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Panduan per role</p>
+                <h2 class="mt-1 text-base font-semibold text-slate-900">Pilih jalur panduan sesuai role</h2>
+                <p class="mt-0.5 text-xs leading-relaxed text-slate-500">Default mengikuti role akun yang sedang masuk. Pilih tab lain untuk melihat batas wewenang dan panduan role tersebut — berguna untuk Super Admin saat memberi pelatihan.</p>
+            </div>
+            <div class="grid w-full gap-2 sm:w-auto sm:grid-cols-3">
+                @foreach ($audiences as $key => $meta)
+                    <button
+                        type="button"
+                        wire:click="setAudience('{{ $key }}')"
+                        class="flex min-w-0 flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition {{ $audience === $key ? 'border-blue-300 bg-blue-50 ring-2 ring-blue-500/20' : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50' }}"
+                    >
+                        <span class="text-xs font-semibold {{ $audience === $key ? 'text-blue-900' : 'text-slate-800' }}">{{ $meta['label'] }}</span>
+                        <span class="mt-0.5 text-[11px] leading-tight text-slate-500">{{ $meta['short'] }}</span>
+                    </button>
+                @endforeach
+            </div>
+        </div>
+        <p class="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">
+            Panduan aktif: <strong class="text-slate-900">{{ $audienceMeta['label'] }}</strong> — {{ $audienceMeta['short'] }}.
+            Menu yang terlihat tetap mengikuti izin role dan pengaturan <strong>Menu Navigasi Role</strong>.
+        </p>
+    </section>
 
     <div class="manual-layout mt-6 grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside class="manual-print-hide hidden lg:block">
@@ -93,6 +120,129 @@
                 </div>
             </details>
 
+            {{-- PANDUAN ROLE --}}
+            <section id="panduan-role" class="manual-section scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Panduan Role</p>
+                        <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">{{ $audienceMeta['label'] }}</h2>
+                        <p class="mt-1 text-sm text-slate-500">{{ $audienceMeta['short'] }}</p>
+                    </div>
+                    <span class="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800 ring-1 ring-inset ring-blue-200">{{ $audienceMeta['badge'] }}</span>
+                </div>
+
+                @if ($audience === 'super_admin')
+                    <div class="mt-5 grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-xl border border-blue-200 bg-blue-50/60 p-4">
+                            <h3 class="text-sm font-semibold text-slate-900">Wewenang utama</h3>
+                            <ul class="mt-2 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-slate-600">
+                                <li>Membuka seluruh menu aplikasi dan Panel Admin tanpa terkecuali.</li>
+                                <li>Mengelola pengguna, verifikasi akun baru, pegawai, dan seluruh master data.</li>
+                                <li>Mengubah <strong>Role &amp; Permission</strong>, termasuk mengatur visibilitas dan urutan <strong>Menu Navigasi Role</strong> per role.</li>
+                                <li>Mengatur <strong>Pengaturan Umum</strong>, <strong>Tautan Internal</strong>, <strong>Pengaturan Mail</strong>, <strong>Log Aktivitas</strong>, dan <strong>Exception</strong>.</li>
+                                <li>Satu-satunya role yang dapat menghapus data sesuai kebijakan aplikasi (tetap dengan konfirmasi password).</li>
+                                <li>Mengelola dokumen aplikasi (Manual Book dan Technical Documentation) serta backup/keamanan server bersama Tim IT.</li>
+                            </ul>
+                        </div>
+                        <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+                            <h3 class="text-sm font-semibold text-slate-900">Batas &amp; kehati-hatian</h3>
+                            <ul class="mt-2 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-slate-700">
+                                <li>Role <strong>super_admin</strong> dilindungi dan tidak dapat diedit atau dihapus melalui form role.</li>
+                                <li>Akun sendiri tidak dapat dihapus; penghapusan terakhir selalu melalui kebijakan server/backup.</li>
+                                <li>Semua tombol edit dan hapus tetap meminta password akun, walaupun Anda Super Admin.</li>
+                                <li>Jangan membagikan izin hapus atau perubahan role kepada role lain tanpa persetujuan pimpinan.</li>
+                                <li>Perubahan menu role hanya memengaruhi tampilan; izin akses tetap ditentukan permission.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <h3 class="text-sm font-semibold text-slate-900">Rutinitas &amp; checklist Super Admin</h3>
+                        <ol class="mt-2 list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-slate-600">
+                            <li>Verifikasi akun pengguna baru di <strong>Panel Admin &gt; Pengguna</strong>, lalu tetapkan role yang tepat.</li>
+                            <li>Tinjau <strong>Role &amp; Permission</strong> dan atur <strong>Menu Navigasi Role</strong> bila struktur organisasi atau menu berubah.</li>
+                            <li>Periksa <strong>Exception</strong> dan <strong>Log Aktivitas</strong> secara berkala untuk mendeteksi error atau perubahan data sensitif.</li>
+                            <li>Periksa <strong>Tautan Internal</strong> dan <strong>Pengaturan Mail</strong>; rotasi token bila tautan internal bocor.</li>
+                            <li>Pastikan backup database dan file unggahan berjalan sebelum pembaruan aplikasi.</li>
+                            <li>Saat menambah fitur atau menu baru: perbarui izin, menu default, RoleForm, dan dokumentasi ini.</li>
+                        </ol>
+                    </div>
+                    <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs leading-relaxed text-emerald-900">
+                        <p class="font-semibold">Catatan pengembangan</p>
+                        <p class="mt-1">Menu aplikasi dan panel admin didefinisikan di <span class="rounded bg-white/70 px-1.5 py-0.5 font-mono text-[11px]">App\Support\NavigationMenu</span>. Pengaturan role disimpan pada kolom <span class="rounded bg-white/70 px-1.5 py-0.5 font-mono text-[11px]">roles.menu_config</span>. Bila menu default berubah, role tanpa pengaturan khusus otomatis mengikuti menu terbaru; role dengan pengaturan khusus tetap memakai urutan tersimpan dan menu baru tampil di akhir.</p>
+                    </div>
+                @elseif ($audience === 'admin')
+                    <div class="mt-5 grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-xl border border-blue-200 bg-blue-50/60 p-4">
+                            <h3 class="text-sm font-semibold text-slate-900">Wewenang utama</h3>
+                            <ul class="mt-2 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-slate-600">
+                                <li>Mengelola seluruh siklus aset: data aset, permintaan, pembelian, mutasi, monitoring, pemeliharaan, penghapusan, dan pajak (sesuai izin).</li>
+                                <li>Mengelola operasional: Agenda, Kas BBM, Kas Kecil, Facility Care, dan stok/pengambilan ATK.</li>
+                                <li>Memverifikasi SPJ BBM dan SPJ Kas Kecil serta menyelesaikan pekerjaan Facility Care.</li>
+                                <li>Mengelola master data yang tersedia di menu utama (kategori, kondisi, status, lokasi, sub lokasi, jenis pajak, master BBM) sesuai izin.</li>
+                                <li>Melihat direktori pegawai (read-only) beserta riwayat aset, ATK, kas kecil, dan BBM.</li>
+                                <li>Membuka laporan, analitik dashboard, dan ekspor PDF seluruh modul operasional.</li>
+                            </ul>
+                        </div>
+                        <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+                            <h3 class="text-sm font-semibold text-slate-900">Batas &amp; larangan</h3>
+                            <ul class="mt-2 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-slate-700">
+                                <li><strong>Tidak dapat membuka Panel Admin</strong> (pengguna, tambah/edit pegawai, role &amp; permission, pengaturan, log aktivitas, exception) — Panel Admin khusus Super Admin.</li>
+                                <li>Tidak dapat membuat/mengubah role, permission, atau <strong>Menu Navigasi Role</strong>; perubahan tersebut hanya melalui Super Admin.</li>
+                                <li>Tidak memiliki hak hapus data sesuai kebijakan aplikasi; tombol hapus tidak tersedia atau ditolak sistem.</li>
+                                <li>Semua aksi edit/hapus yang tersedia tetap meminta password akun.</li>
+                                <li>Menu yang tampil dapat disesuaikan Super Admin melalui pengaturan menu role; jumlah menu tidak menambah izin akses.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <h3 class="text-sm font-semibold text-slate-900">Rutinitas Admin</h3>
+                        <ol class="mt-2 list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-slate-600">
+                            <li>Periksa dashboard untuk agenda hari ini, stok ATK menipis, saldo kas/BBM, dan pengingat pajak.</li>
+                            <li>Proses permintaan &amp; pembelian, catat mutasi/monitoring/pemeliharaan, dan lengkapi pajak aset.</li>
+                            <li>Verifikasi SPJ BBM dan Kas Kecil secara berkala; selesaikan laporan Facility Care yang ditugaskan.</li>
+                            <li>Lihat direktori pegawai dan riwayatnya bila perlu; mintakan penambahan pengguna, perubahan role, atau pembaruan data induk pegawai kepada Super Admin.</li>
+                            <li>Buat laporan stok ATK, riwayat stok masuk, pengambilan ATK, dan laporan modul lain sesuai kebutuhan pimpinan.</li>
+                            <li>Laporkan error 500 atau kebutuhan perubahan menu/pengaturan kepada Super Admin.</li>
+                        </ol>
+                    </div>
+                @else
+                    <div class="mt-5 grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-xl border border-blue-200 bg-blue-50/60 p-4">
+                            <h3 class="text-sm font-semibold text-slate-900">Wewenang utama</h3>
+                            <ul class="mt-2 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-slate-600">
+                                <li>Membuka menu operasional sesuai izin: Agenda, Aset, ATK, Kas BBM, Kas Kecil, Facility Care, dan modul lain yang diberikan role Anda.</li>
+                                <li>Mencatat permintaan barang, pengambilan ATK, pengeluaran/pengisian kas, transaksi BBM, laporan fasilitas, dan monitoring/pemeliharaan sesuai izin.</li>
+                                <li>Melihat dashboard, notifikasi, manual book, profil, dan riwayat aktivitas pribadi.</li>
+                                <li>Melihat direktori pegawai (read-only) beserta riwayat aset, ATK, kas kecil, dan BBM bila memiliki izin Pegawai.</li>
+                                <li>Mengubah profil dan password sendiri melalui menu profil.</li>
+                            </ul>
+                        </div>
+                        <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+                            <h3 class="text-sm font-semibold text-slate-900">Batasan penting</h3>
+                            <ul class="mt-2 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-slate-700">
+                                <li>Tidak memiliki akses Panel Admin, pengaturan aplikasi, atau pengelolaan role.</li>
+                                <li>Tidak dapat menghapus data; fokus pada mencatat, mengajukan, dan memperbarui data sesuai izin.</li>
+                                <li>Agenda hanya menampilkan yang ditugaskan kepada Anda, kecuali memiliki izin manajer agenda.</li>
+                                <li>Staff OB diarahkan ke Facility Care dan agenda yang ditugaskan.</li>
+                                <li>Verifikasi SPJ BBM/Kas Kecil hanya untuk pengguna dengan izin verifikasi (manajemen/admin).</li>
+                                <li>Semua tombol edit/hapus yang muncul tetap meminta password akun; minta admin bila menu tidak sesuai tugas.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <h3 class="text-sm font-semibold text-slate-900">Rutinitas Pengguna Biasa</h3>
+                        <ol class="mt-2 list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-slate-600">
+                            <li>Buka dashboard dan periksa notifikasi di bawah navbar serta badge agenda.</li>
+                            <li>Selesaikan agenda yang ditugaskan, unggah catatan dan foto bukti, lalu tandai selesai.</li>
+                            <li>Catat pengambilan ATK melalui tombol <strong>Scan Aset</strong> di navigasi bawah ponsel atau menu <strong>Stok &amp; Pengambilan</strong>.</li>
+                            <li>Ajukan permintaan barang atau catat pengaduan/fasilitas sesuai izin; lengkapi foto dan data pendukung.</li>
+                            <li>Gunakan fitur pencarian dan filter; jangan mengubah data yang bukan tanggung jawab Anda.</li>
+                            <li>Ganti password secara berkala dan selalu keluar saat memakai perangkat bersama.</li>
+                        </ol>
+                    </div>
+                @endif
+            </section>
+
             {{-- 1. PENDAHULUAN --}}
             <section id="pendahuluan" class="manual-section scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
                 <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 1</p>
@@ -110,19 +260,19 @@
                         <div class="mt-2 grid gap-2 sm:grid-cols-2">
                             <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs">
                                 <p class="font-semibold text-slate-800">Aset</p>
-                                <p class="mt-0.5 text-slate-500">Data aset, permintaan barang, pembelian, mutasi, monitoring, pemeliharaan, penghapusan, dan pajak aset.</p>
+                                <p class="mt-0.5 text-slate-500">Data aset, peta aset, permintaan barang, pembelian, mutasi, monitoring, pemeliharaan, penghapusan, dan pajak aset.</p>
                             </div>
                             <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs">
                                 <p class="font-semibold text-slate-800">Operasional</p>
-                                <p class="mt-0.5 text-slate-500">Agenda &amp; kegiatan, kas BBM, kas kecil, Facility Care, dan pengelolaan ATK.</p>
+                                <p class="mt-0.5 text-slate-500">Agenda &amp; kegiatan, kas BBM, kas kecil, Facility Care, pengelolaan ATK, dan direktori pegawai.</p>
                             </div>
                             <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs">
                                 <p class="font-semibold text-slate-800">Administrasi</p>
-                                <p class="mt-0.5 text-slate-500">Pegawai, bagian dan jabatan, pengguna, role &amp; permission, pengaturan aplikasi, serta log aktivitas.</p>
+                                <p class="mt-0.5 text-slate-500">Pegawai, bagian dan jabatan, pengguna, role &amp; permission, menu per role, pengaturan aplikasi, serta log aktivitas.</p>
                             </div>
                             <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs">
                                 <p class="font-semibold text-slate-800">Pelaporan</p>
-                                <p class="mt-0.5 text-slate-500">Laporan aset, BBM, kas kecil, Facility Care, pemeliharaan, dan ekspor PDF.</p>
+                                <p class="mt-0.5 text-slate-500">Laporan aset, stok &amp; pengambilan ATK, stok masuk, BBM, kas kecil, Facility Care, pemeliharaan, dan ekspor PDF.</p>
                             </div>
                         </div>
                     </div>
@@ -138,26 +288,22 @@
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">
-                                    <tr>
-                                        <td class="px-3 py-2 font-medium text-slate-800">Admin Aplikasi</td>
-                                        <td class="px-3 py-2 text-slate-600">Mengatur pengguna, role, master data, pengaturan, dan memantau log aktivitas.</td>
+                                    <tr class="{{ $audience === 'super_admin' ? 'bg-blue-50/60' : '' }}">
+                                        <td class="px-3 py-2 font-medium text-slate-800">Super Admin</td>
+                                        <td class="px-3 py-2 text-slate-600">Akses penuh: seluruh modul, Panel Admin, Role &amp; Permission, Menu Navigasi Role, Pengaturan Umum/Mail/Tautan Internal, Log Aktivitas, Exception, verifikasi akun, dan satu-satunya role dengan hak hapus data.</td>
                                     </tr>
-                                    <tr>
-                                        <td class="px-3 py-2 font-medium text-slate-800">User Bidang / Unit Kerja</td>
-                                        <td class="px-3 py-2 text-slate-600">Mencatat permintaan, pembelian, mutasi, monitoring, pemeliharaan, penghapusan, pajak, dan transaksi operasional.</td>
+                                    <tr class="{{ $audience === 'admin' ? 'bg-blue-50/60' : '' }}">
+                                        <td class="px-3 py-2 font-medium text-slate-800">Admin</td>
+                                        <td class="px-3 py-2 text-slate-600">Mengelola aset, operasional, master data di menu utama, verifikasi SPJ, direktori pegawai (read-only), dan laporan. Tidak dapat membuka Panel Admin, tidak dapat mengubah role/menu/pengaturan, dan tidak memiliki hak hapus data.</td>
                                     </tr>
-                                    <tr>
-                                        <td class="px-3 py-2 font-medium text-slate-800">Tim Teknisi / Maintenance</td>
-                                        <td class="px-3 py-2 text-slate-600">Menindaklanjuti pengaduan fasilitas, laporan pekerjaan, dan pemeliharaan aset.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-3 py-2 font-medium text-slate-800">Manajemen</td>
-                                        <td class="px-3 py-2 text-slate-600">Melihat ringkasan aset, agenda, laporan, dan memantau pekerjaan unit.</td>
+                                    <tr class="{{ $audience === 'user' ? 'bg-blue-50/60' : '' }}">
+                                        <td class="px-3 py-2 font-medium text-slate-800">Pengguna Biasa</td>
+                                        <td class="px-3 py-2 text-slate-600">Staff, Staff Administrasi, Staff OB, dan role manajerial (Kasubag, Kabag, Direksi, Kanit, Kacab, Kasie) bekerja sesuai izin: mencatat, mengajukan, memverifikasi bila berizin, dan melihat data sesuai wewenang tanpa akses Panel Admin maupun hak hapus.</td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <p class="mt-2 text-xs text-slate-500">Menu yang muncul menyesuaikan role dan permission masing-masing pengguna.</p>
+                        <p class="mt-2 text-xs text-slate-500">Menu yang muncul menyesuaikan role, permission, dan pengaturan <strong>Menu Navigasi Role</strong>. Panduan lengkap tiap kelompok tersedia pada bagian <a href="#panduan-role" class="font-semibold text-blue-700 underline">Panduan Role</a> di atas.</p>
                     </div>
 
                     <div>
@@ -205,16 +351,16 @@
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">
                                     <tr>
-                                        <td class="px-3 py-2 font-medium text-slate-800">Super Admin / Admin</td>
-                                        <td class="px-3 py-2 text-slate-600">Seluruh modul aplikasi dan Panel Admin.</td>
+                                        <td class="px-3 py-2 font-medium text-slate-800">Super Admin</td>
+                                        <td class="px-3 py-2 text-slate-600">Seluruh modul, Panel Admin, pengelolaan role/menu/pengaturan, dan hak hapus data.</td>
                                     </tr>
                                     <tr>
-                                        <td class="px-3 py-2 font-medium text-slate-800">Kasubag, Kabag, Direksi, Kanit, Kacab, Kasie</td>
-                                        <td class="px-3 py-2 text-slate-600">Modul manajerial sesuai izin, melihat seluruh agenda, laporan, dan data unit.</td>
+                                        <td class="px-3 py-2 font-medium text-slate-800">Admin</td>
+                                        <td class="px-3 py-2 text-slate-600">Modul aset &amp; operasional sesuai izin, verifikasi SPJ, direktori pegawai read-only. Tanpa Panel Admin, tanpa ubah role/menu/pengaturan, tanpa hapus data.</td>
                                     </tr>
                                     <tr>
-                                        <td class="px-3 py-2 font-medium text-slate-800">Staff, Staff Administrasi, Staff OB</td>
-                                        <td class="px-3 py-2 text-slate-600">Modul operasional sesuai izin. Agenda hanya yang ditugaskan; Staff OB diarahkan ke Facility Care.</td>
+                                        <td class="px-3 py-2 font-medium text-slate-800">Pengguna Biasa</td>
+                                        <td class="px-3 py-2 text-slate-600">Modul operasional sesuai izin; role manajerial dapat memverifikasi SPJ/menyelesaikan fasilitas sesuai izin. Tanpa Panel Admin; Staff OB diarahkan ke Facility Care.</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -248,7 +394,7 @@
                         <h3 class="text-sm font-semibold text-slate-900">3.2 Ringkasan Dashboard</h3>
                         <p class="mt-1">Dashboard menampilkan tab <strong>Aset</strong>, <strong>BBM</strong>, dan <strong>Kas Kecil</strong> sesuai izin Anda. Elemen umumnya:</p>
                         <ul class="mt-1 list-disc space-y-1 pl-5">
-                            <li><strong>Ringkasan aset:</strong> total aset, aset aktif, dan aset yang perlu perhatian.</li>
+                            <li><strong>Ringkasan aset:</strong> total aset, aset aktif, dan aset yang perlu perhatian; tersedia tab Dashboard Aset, BBM, Kas Kecil, dan ATK sesuai izin.</li>
                             <li><strong>Agenda:</strong> agenda hari ini, 7 hari ke depan, agenda terlambat, dan jadwal realisasi RKA berikutnya.</li>
                             <li><strong>Pajak aset:</strong> jumlah pajak jatuh tempo dan total kewajiban yang belum dibayar.</li>
                             <li><strong>Mutasi terbaru, saldo BBM, kas kecil, dan stok ATK menipis</strong> sesuai modul yang dapat diakses.</li>
@@ -258,10 +404,13 @@
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">3.3 Navigasi, Tema, dan Profil</h3>
                         <ul class="mt-1 list-disc space-y-1 pl-5">
-                            <li>Menu utama berada di sidebar kiri; pada ponsel gunakan tombol menu di bagian bawah.</li>
-                            <li>Gunakan tombol <strong>Ganti Tema</strong> untuk beralih mode terang/gelap.</li>
+                            <li>Menu utama berada di sidebar kiri; pada ponsel gunakan tombol <strong>Menu</strong> di bagian bawah untuk membuka semua menu.</li>
+                            <li>Navigasi bawah ponsel berisi pintasan <strong>Dashboard</strong>, <strong>Aset</strong>, tombol tengah <strong>Scan Aset</strong>, <strong>Stok ATK</strong>, dan <strong>Menu</strong>.</li>
+                            <li>Tombol tengah <strong>Scan Aset</strong> langsung membuka halaman scanner monitoring untuk memindai QR/barcode aset. Halaman daftar <strong>Monitoring</strong> tetap tersedia di menu samping (<strong>Menu</strong>), tidak di navigasi bawah.</li>
+                            <li>Gunakan tombol <strong>Ganti Tema</strong> untuk beralih mode terang/gelap; seluruh halaman termasuk Monitoring Form Internal mengikuti tema.</li>
                             <li>Menu profil di pojok kanan atas berisi <strong>Manual Book</strong>, <strong>Ubah Profil</strong>, panel admin (bila berhak), dan <strong>Keluar</strong>.</li>
-                            <li>Manual Book ini juga dapat dibuka dari Panel Admin &gt; Dokumen Aplikasi.</li>
+                            <li>Manual Book ini juga dapat dibuka dari Panel Admin &gt; Dokumen Aplikasi dan memiliki <strong>Panduan per Role</strong> (Super Admin, Admin, Pengguna Biasa).</li>
+                            <li>Urutan dan visibilitas menu dapat diatur Super Admin per role melalui <strong>Panel Admin &gt; Role &amp; Permission</strong>; default-nya mengikuti menu yang berlaku saat ini.</li>
                         </ul>
                     </div>
                 </div>
@@ -319,6 +468,9 @@
                             <li>Filter berdasarkan kategori, kondisi, status, dan lokasi.</li>
                             <li>Klik baris aset untuk membuka detail: informasi aset, foto, data tambahan per kategori, batas area, dokumen pendukung, riwayat mutasi, pemeliharaan, dan pajak.</li>
                             <li>Gunakan <strong>Peta Aset</strong> untuk melihat sebaran aset bertitik maupun aset yang hanya memiliki batas area, atau <strong>Laporan Inventaris</strong> untuk rekap.</li>
+                            <li>Di halaman <strong>Peta Aset</strong>, panel <strong>Daftar Aset di Peta</strong> memiliki tombol kecil ikon <strong>cari</strong> dan <strong>filter</strong> (kategori, status, kondisi, jenis lokasi). Secara default semua aset di peta ditampilkan; buka panel filter hanya saat diperlukan. Filter juga menyaring marker/area di peta.</li>
+                            <li>Klik marker atau kartu daftar untuk membuka popup modern berisi foto, kategori, kondisi, status, penanggung jawab, alamat, luas area, koordinat, tombol <strong>Detail Aset</strong>, <strong>Edit Aset</strong> (tetap minta password), <strong>Google Maps</strong>, <strong>Rute</strong>, dan <strong>Salin koordinat</strong>.</li>
+                            <li>Jika ada peringatan jumlah aset belum bertitik/berarea, peringatan tampil di bagian atas halaman. Buka aset, edit, lalu tandai titik atau gambar batas area pada tab <strong>Peta &amp; Area</strong>.</li>
                             <li>Cetak QR/barcode aset dari halaman detail untuk mempermudah pemindaian.</li>
                         </ul>
                     </div>
@@ -326,7 +478,7 @@
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">4.4 Mengubah Informasi Aset</h3>
                         <ol class="mt-1 list-decimal space-y-1.5 pl-5">
-                            <li>Buka detail aset, lalu klik <strong>Edit</strong>.</li>
+                            <li>Buka detail aset, lalu klik <strong>Edit</strong>. Sistem meminta <strong>konfirmasi password akun</strong> terlebih dahulu sebelum halaman edit atau modal edit terbuka.</li>
                             <li>Perbarui data yang berubah. Nomor aset tetap harus unik.</li>
                             <li>Perbarui nomor akun, tanggal transaksi, atau bukti akuntansi bila terjadi perubahan pencatatan.</li>
                             <li>Tambahkan dokumen pendukung baru pada bagian <strong>Dokumen Pendukung</strong> bila diperlukan; hapus atau ganti judul dokumen melalui halaman detail aset.</li>
@@ -342,6 +494,7 @@
                             <li>Untuk aset yang dihapus dari daftar, gunakan menu <strong>Aset &gt; Penghapusan</strong>, lalu catat tanggal, alasan, dan dokumen pendukung.</li>
                             <li>Penghapusan akan menandai aset tidak aktif dan menyimpan riwayat penghapusan.</li>
                             <li>Data yang dihapus dari aplikasi tidak langsung hilang permanen; admin masih dapat menelusuri log dan arsip sesuai kewenangan.</li>
+                            <li>Kebijakan aplikasi: penghapusan data hanya dapat dilakukan <strong>Super Admin</strong>, selalu meminta konfirmasi password, dan tercatat pada log aktivitas. Admin/Pengguna Biasa dapat memperbarui status atau menonaktifkan data sesuai izin.</li>
                         </ul>
                     </div>
 
@@ -376,7 +529,7 @@
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">4.9 Monitoring Aset</h3>
                         <ol class="mt-1 list-decimal space-y-1.5 pl-5">
-                            <li>Buka <strong>Aset &gt; Monitoring</strong> atau pindai QR/barcode aset.</li>
+                            <li>Buka <strong>Aset &gt; Monitoring</strong> untuk daftar monitoring, atau tekan tombol tengah <strong>Scan Aset</strong> di navigasi bawah ponsel / buka <strong>Aset &gt; Monitoring</strong> lalu pilih pemindaian QR/barcode.</li>
                             <li>Catat kondisi terbaru, tanggal pemeriksaan, petugas, dan unggah foto bila diperlukan.</li>
                             <li>Simpan. Riwayat monitoring tampil pada detail aset.</li>
                         </ol>
@@ -505,8 +658,20 @@
                         <h3 class="text-sm font-semibold text-slate-900">5.9 Barang &amp; Stok ATK</h3>
                         <ul class="mt-1 list-disc space-y-1 pl-5">
                             <li><strong>Daftar Barang ATK:</strong> kelola data barang, kategori, satuan, stok minimum, harga, dan barcode. Gunakan tombol QR atau pilih barang lalu <em>Cetak QR</em> untuk mencetak label QR yang bisa di-scan saat pengambilan.</li>
-                            <li><strong>Stok &amp; Pengambilan:</strong> catat barang masuk, ambil ATK dengan scan kamera/QR atau pilih manual (pengambil, bagian otomatis dari pegawai, tanggal, keperluan, dan foto bukti), lalu lihat laporannya. Stok memakai FIFO: batch lama dipakai lebih dulu, dan saat restock masih ada stok lama akan muncul peringatan untuk menghabiskannya dulu.</li>
-                            <li>Barang dengan stok di bawah minimum ditandai dan tampil pada ringkasan dashboard.</li>
+                            <li><strong>Stok &amp; Pengambilan:</strong> catat barang masuk, ambil ATK dengan scan kamera/QR atau pilih manual (pengambil, bagian otomatis dari pegawai, tanggal, keperluan, dan foto bukti), lalu lihat riwayatnya. Stok memakai <strong>FIFO</strong>: batch lama dipakai lebih dulu, dan saat restock masih ada stok lama akan muncul peringatan untuk menghabiskannya dulu.</li>
+                            <li><strong>Laporan Stok ATK:</strong> klik tombol <strong>Laporan Stok</strong> di halaman Stok &amp; Pengambilan. Filter cari, kategori, dan status stok (Aman/Menipis/Habis), lihat ringkasan jenis barang, total unit, nilai persediaan, dan barang perlu perhatian, lalu klik <strong>Print</strong> untuk PDF ber-kop dan verifikasi.</li>
+                            <li><strong>Laporan Riwayat Stok Masuk:</strong> klik tombol <strong>Report</strong> pada panel Riwayat Stok Masuk (atau <strong>Laporan Riwayat Stok Masuk</strong>). Filter tanggal dan cari barang/catatan; ringkasan menampilkan transaksi, total unit masuk, jenis barang, batch aktif, dan sisa batch FIFO. Tersedia ekspor PDF.</li>
+                            <li><strong>Laporan Pengambilan:</strong> klik <strong>Laporan Pengambilan</strong> untuk analisa pengambilan per tanggal, barang, pengambil, keperluan, dan bukti foto; tersedia ekspor PDF.</li>
+                            <li>Barang dengan stok di bawah minimum ditandai dan tampil pada ringkasan dashboard serta halaman Laporan Stok.</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-900">5.10 Direktori Pegawai (Read-only)</h3>
+                        <ul class="mt-1 list-disc space-y-1 pl-5">
+                            <li>Menu <strong>Kepegawaian &gt; Pegawai</strong> di panel aplikasi hanya untuk melihat data pegawai; tidak ada tombol tambah, edit, atau hapus di halaman ini.</li>
+                            <li>Buka detail pegawai untuk melihat riwayat: <strong>kepunyaan aset</strong>, <strong>pengambilan ATK</strong>, <strong>kas kecil</strong>, dan <strong>permintaan bahan bakar</strong>.</li>
+                            <li>Pengelolaan data induk pegawai tetap dilakukan dari <strong>Panel Admin &gt; Pegawai</strong> oleh Super Admin.</li>
                         </ul>
                     </div>
                 </div>
@@ -520,7 +685,7 @@
                 <div class="mt-4 space-y-4 text-sm leading-relaxed text-slate-600">
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">6.1 Laporan Aset</h3>
-                        <p class="mt-1">Gunakan <strong>Data Aset &gt; Laporan Inventaris</strong> untuk rekap aset. Profil aset dapat diekspor ke PDF dari halaman detail. Setiap modul aset (permintaan, pembelian, mutasi, monitoring, pemeliharaan, penghapusan, pajak) memiliki tombol ekspor PDF sendiri.</p>
+                        <p class="mt-1">Gunakan <strong>Data Aset &gt; Laporan Inventaris</strong> untuk rekap aset. Profil aset dapat diekspor ke PDF dari halaman detail, satuan atau massal. Label QR/barcode aset dapat dicetak melalui satu tombol <strong>Cetak Label</strong> dengan pilihan <strong>PDF</strong> atau <strong>ZIP PNG</strong> (gambar 100×40 mm siap cetak). Setiap modul aset (permintaan, pembelian, mutasi, monitoring, pemeliharaan, penghapusan, pajak) memiliki tombol ekspor PDF sendiri.</p>
                     </div>
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">6.2 Laporan Pemeliharaan</h3>
@@ -539,16 +704,21 @@
                     </div>
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">6.5 Analitik Dashboard</h3>
-                        <p class="mt-1">Dashboard merangkum kondisi aset, kewajiban pajak, mutasi terbaru, saldo BBM, kas kecil, dan stok ATK. Data diperbarui secara berkala; muat ulang halaman bila perlu data terbaru.</p>
+                        <p class="mt-1">Dashboard merangkum kondisi aset, kewajiban pajak, mutasi terbaru, saldo BBM, kas kecil, dan stok ATK. Dashboard ATK berdiri sendiri dan mencakup analisa stok, arus 6 bulan, pengambil terbanyak, dan batch FIFO. Data diperbarui secara berkala; muat ulang halaman bila perlu data terbaru.</p>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-900">6.6 Laporan ATK</h3>
+                        <p class="mt-1">Halaman <strong>Stok &amp; Pengambilan ATK</strong> menyediakan tiga laporan: <strong>Laporan Stok</strong> (posisi stok, nilai persediaan, status aman/menipis/habis), <strong>Laporan Riwayat Stok Masuk</strong> (periode, barang, catatan, sisa batch FIFO), dan <strong>Laporan Pengambilan</strong> (pengambil, bagian, keperluan, bukti foto). Ketiganya dapat difilter dan dicetak ke PDF dengan kop surat dan kode verifikasi.</p>
                     </div>
                 </div>
             </section>
 
-            {{-- 7. PENGGUNA --}}
+            {{-- 7. PENGGUNA (khusus Super Admin) --}}
+            @if ($audience === 'super_admin')
             <section id="pengguna" class="manual-section scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
                 <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 7</p>
                 <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">Manajemen Pengguna</h2>
-                <p class="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">Bagian ini hanya dapat diakses pengguna dengan izin Panel Admin.</p>
+                <p class="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">Bagian ini khusus <strong>Super Admin</strong> melalui Panel Admin. Role Admin dan Pengguna Biasa tidak dapat membuka Panel Admin.</p>
 
                 <div class="mt-4 space-y-4 text-sm leading-relaxed text-slate-600">
                     <div>
@@ -568,12 +738,15 @@
                         </ol>
                     </div>
                     <div>
-                        <h3 class="text-sm font-semibold text-slate-900">7.3 Role &amp; Permission</h3>
+                        <h3 class="text-sm font-semibold text-slate-900">7.3 Role, Permission &amp; Menu Navigasi Role</h3>
                         <ul class="mt-1 list-disc space-y-1 pl-5">
                             <li>Buka <strong>Panel Admin &gt; Role &amp; Permission</strong>.</li>
-                            <li>Setiap role memiliki daftar izin yang menentukan menu dan aksi yang dapat dilakukan.</li>
-                            <li>Berikan izin seminimal mungkin sesuai tugas. Role super admin memiliki akses tertinggi.</li>
-                            <li>Perubahan role/izin langsung memengaruhi tampilan menu pengguna terkait.</li>
+                            <li>Setiap role memiliki daftar izin yang menentukan aksi dan menu yang dapat dibuka.</li>
+                            <li>Berikan izin seminimal mungkin sesuai tugas. Role super admin memiliki akses tertinggi dan tidak dapat diedit.</li>
+                            <li>Pada form role tersedia bagian <strong>Menu Navigasi Role</strong> untuk <strong>Menu Aplikasi</strong> dan <strong>Menu Panel Admin</strong>. Centang untuk menampilkan menu, gunakan panah naik/turun untuk mengubah urutan, dan klik <strong>Reset ke default</strong> untuk kembali ke menu bawaan.</li>
+                            <li>Default menu mengikuti menu yang berlaku saat ini. Role tanpa pengaturan khusus otomatis memakai default; menu baru yang ditambahkan di masa depan tampil otomatis di akhir urutan.</li>
+                            <li>Pengaturan menu hanya memengaruhi tampilan; menu tetap hanya muncul bila role memiliki izin membuka halamannya.</li>
+                            <li>Menyimpan perubahan role, permission, atau menu meminta password akun Anda.</li>
                         </ul>
                     </div>
                     <div>
@@ -581,7 +754,7 @@
                         <ul class="mt-1 list-disc space-y-1 pl-5">
                             <li>Hapus pengguna dari <strong>Panel Admin &gt; Pengguna</strong>. Sistem menolak penghapusan bila pengguna masih terhubung dengan data penting.</li>
                             <li>Sebelum menghapus, pindahkan atau selesaikan data yang masih menjadi tanggung jawab pengguna.</li>
-                            <li>Setiap penghapusan tercatat pada log aktivitas.</li>
+                            <li>Setiap penghapusan di sistem meminta konfirmasi password dan tercatat pada log aktivitas.</li>
                         </ul>
                     </div>
                     <div>
@@ -590,6 +763,8 @@
                     </div>
                 </div>
             </section>
+
+            @endif
 
             {{-- 8. NOTIFIKASI --}}
             <section id="notifikasi" class="manual-section scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
@@ -656,16 +831,21 @@
                             <li>Selalu klik <strong>Keluar</strong> setelah memakai perangkat bersama.</li>
                             <li>Login dibatasi untuk mencegah percobaan berulang.</li>
                             <li>Akses aplikasi sebaiknya melalui HTTPS.</li>
+                            <li><strong>Konfirmasi password aksi sensitif:</strong> semua tombol edit dan hapus di panel aplikasi meminta password akun sebelum melanjutkan. Konfirmasi berlaku singkat di server; setiap klik edit/hapus tetap menampilkan dialog password.</li>
+                            <li>Verifikasi dua faktor (2FA) dan kode pemulihan dapat diatur dari menu profil. Simpan kode pemulihan di tempat aman.</li>
                         </ul>
                     </div>
+                    @if ($audience === 'super_admin')
                     <div>
-                        <h3 class="text-sm font-semibold text-slate-900">9.3 Audit Log &amp; Pemantauan</h3>
+                        <h3 class="text-sm font-semibold text-slate-900">9.3 Audit Log, Exception &amp; Pengawasan Internal</h3>
                         <ul class="mt-1 list-disc space-y-1 pl-5">
                             <li><strong>Panel Admin &gt; Log Aktivitas</strong> mencatat pembuatan, perubahan, dan penghapusan data penting.</li>
                             <li><strong>Panel Admin &gt; Exception</strong> menampilkan error aplikasi untuk ditindaklanjuti admin.</li>
+                            <li><strong>Panel Admin &gt; Monitoring Form Internal</strong> memantau akses dan pengiriman formulir internal (Pengaduan Fasilitas &amp; Pengambilan ATK) secara langsung, mengikuti tema terang/gelap, dan dapat difilter 1/6/12/24 jam.</li>
                             <li>Gunakan log untuk menelusuri perubahan data bila terjadi selisih.</li>
                         </ul>
                     </div>
+                    @endif
                     <div>
                         <h3 class="text-sm font-semibold text-slate-900">9.4 Tautan Publik Agenda</h3>
                         <ul class="mt-1 list-disc space-y-1 pl-5">
@@ -691,6 +871,11 @@
                             ['title' => '10.4 Aplikasi Lambat atau Terputus', 'body' => 'Muat ulang halaman, periksa koneksi, dan coba browser lain. Bila memakai PWA, tutup lalu buka kembali aplikasi. Hindari membuka terlalu banyak tab aplikasi sekaligus.'],
                             ['title' => '10.5 Kode Error', 'body' => '403: akun tidak memiliki izin. 404: halaman/data tidak ditemukan atau tautan sudah tidak berlaku. 419: sesi kedaluwarsa, muat ulang lalu login kembali. 500: hubungi Admin Aplikasi dan sertakan waktu kejadian.'],
                             ['title' => '10.6 Tautan Agenda Tidak Bisa Dibuka', 'body' => 'Pastikan tautan disalin lengkap. Tautan menjadi tidak berlaku bila dicabut manajer atau agendanya dihapus. Minta manajer membuka kembali menu Bagikan untuk membuat tautan baru.'],
+                            ['title' => '10.7 Diminta Password Setiap Edit/Hapus', 'body' => 'Ini fitur keamanan. Masukkan password akun Anda pada dialog Konfirmasi Password; password salah akan ditolak. Setelah benar, aksi dilanjutkan otomatis. Bila Anda tidak memiliki izin edit/hapus, hubungi Admin/Super Admin.'],
+                            ['title' => '10.8 Aset Tidak Muncul di Peta Aset', 'body' => 'Buka aset, pilih Edit, lalu pada tab Peta & Area aktifkan Lokasi Peta dan pilih Titik atau tarik Polygon minimal 3 titik. Bila daftar di peta ter-filter, klik tombol ikon filter/cari untuk reset. Peringatan di atas halaman menampilkan jumlah aset yang belum bertitik/berarea.'],
+                            ['title' => '10.9 Menu Tidak Sesuai Role', 'body' => 'Menu mengikuti izin role dan pengaturan Menu Navigasi Role. Super Admin dapat mengatur visibilitas/urutan menu pada form Role & Permission. Bila menu yang dibutuhkan tidak ada, periksa permission role Anda.'],
+                            ['title' => '10.10 Scan Aset Tidak Membuka Kamera', 'body' => 'Pastikan membuka aplikasi melalui HTTPS, izin kamera browser aktif, dan perangkat memiliki kamera. Tombol tengah Scan Aset di navigasi bawah langsung menuju scanner monitoring; halaman daftar Monitoring tetap ada di menu samping.'],
+                            ['title' => '10.11 Tampilan Terang/Gelap Tidak Konsisten', 'body' => 'Gunakan tombol Ganti Tema lalu muat ulang halaman bila perlu. Monitoring Form Internal dan grafiknya sudah mengikuti tema; laporkan bagian lain yang masih terang/gelap tidak sesuai ke Admin Aplikasi.'],
                         ];
                     @endphp
 
@@ -737,6 +922,11 @@
                                     ['Facility Care', 'Pengelolaan kebersihan, kenyamanan, dan perbaikan fasilitas.'],
                                     ['Role', 'Peran pengguna yang menentukan sekelompok hak akses.'],
                                     ['Permission', 'Izin spesifik untuk membuka menu atau melakukan aksi.'],
+                                    ['Menu Navigasi Role', 'Pengaturan urutan dan visibilitas menu per role; default mengikuti menu berlaku saat ini.'],
+                                    ['Peta Aset', 'Halaman sebaran aset berdasarkan titik koordinat atau batas area (polygon) dengan filter, pencarian, dan tautan Google Maps.'],
+                                    ['FIFO', 'First In First Out; stok ATK yang lebih dulu masuk dipakai lebih dulu.'],
+                                    ['Konfirmasi Password', 'Dialog keamanan yang meminta password akun sebelum aksi edit atau hapus dijalankan.'],
+                                    ['Soft Delete', 'Penghapusan data yang ditandai terhapus namun masih tersimpan untuk audit/arsip.'],
                                 ];
                             @endphp
                             @foreach ($glossary as [$term, $meaning])
@@ -800,7 +990,7 @@
             </section>
 
             <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-500">
-                Manual Book ASSETA · Perumdam Tirta Perwira Kabupaten Purbalingga · Desember 2026
+                Manual Book ASSETA · Versi 1.4 · Perumdam Tirta Perwira Kabupaten Purbalingga · Desember 2026
             </div>
         </div>
     </div>

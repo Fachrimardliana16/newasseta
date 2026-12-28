@@ -284,6 +284,93 @@ class OperationsPagesTest extends TestCase
             ->assertSee('Map Plastik');
     }
 
+    public function test_atk_stock_and_stock_in_reports_render_in_modals_and_export_pdf(): void
+    {
+        $safe = AtkItem::query()->create([
+            'name' => 'Kertas Aman',
+            'barcode' => 'ATK-AMAN-01',
+            'category' => 'Kertas',
+            'unit' => 'rim',
+            'stock' => 10,
+            'min_stock' => 2,
+            'price' => 55000,
+            'users_id' => $this->user->id,
+        ]);
+
+        AtkItem::query()->create([
+            'name' => 'Pulpen Menipis',
+            'barcode' => 'ATK-MENIPIS-01',
+            'category' => 'Alat Tulis',
+            'unit' => 'pcs',
+            'stock' => 1,
+            'min_stock' => 2,
+            'price' => 3500,
+            'users_id' => $this->user->id,
+        ]);
+
+        RecordAtkStockMovementAction::run(
+            itemId: $safe->id,
+            type: 'in',
+            quantity: 5,
+            movementDate: now()->toDateString(),
+            notes: 'Pembelian rutin bulan ini',
+            userId: $this->user->id,
+        );
+
+        RecordAtkStockMovementAction::run(
+            itemId: $safe->id,
+            type: 'in',
+            quantity: 1,
+            movementDate: now()->subMonth()->toDateString(),
+            notes: 'Pembelian lama',
+            userId: $this->user->id,
+        );
+
+        $component = Livewire::test(AtkRestockIndex::class)
+            ->call('openStockReport')
+            ->assertSet('stockReportOpen', true)
+            ->assertSee('Laporan Stok ATK')
+            ->assertSee('Kertas Aman')
+            ->assertSee('Pulpen Menipis');
+
+        $component->set('stockReportStatus', 'low');
+        $html = $component->html();
+        $stockModal = substr($html, (int) strpos($html, 'Laporan Stok ATK'));
+
+        $this->assertStringContainsString('Pulpen Menipis', $stockModal);
+        $this->assertStringNotContainsString('Kertas Aman', $stockModal);
+
+        $inComponent = Livewire::test(AtkRestockIndex::class)
+            ->call('openInReport')
+            ->assertSet('inReportOpen', true)
+            ->assertSee('Laporan Riwayat Stok Masuk')
+            ->assertSee('Pembelian rutin bulan ini')
+            ->set('inReportFrom', now()->toDateString())
+            ->set('inReportTo', now()->toDateString());
+
+        $inHtml = $inComponent->html();
+        $inModal = substr($inHtml, (int) strpos($inHtml, 'Laporan Riwayat Stok Masuk'));
+
+        $this->assertStringContainsString('Pembelian rutin bulan ini', $inModal);
+        $this->assertStringNotContainsString('Pembelian lama', $inModal);
+
+        $stockPdf = $this->actingAs($this->user)->get(route('export.atk-stock', ['status' => 'low']));
+        $stockPdf->assertOk();
+        $this->assertStringContainsString('application/pdf', (string) $stockPdf->headers->get('content-type'));
+        $this->assertStringStartsWith('%PDF', $stockPdf->getContent());
+        $this->assertDatabaseHas('report_verifications', ['report' => 'Laporan Stok ATK']);
+
+        $stockInPdf = $this->actingAs($this->user)->get(route('export.atk-stock-in', [
+            'start_date' => now()->toDateString(),
+            'end_date' => now()->toDateString(),
+            'q' => 'Kertas',
+        ]));
+        $stockInPdf->assertOk();
+        $this->assertStringContainsString('application/pdf', (string) $stockInPdf->headers->get('content-type'));
+        $this->assertStringStartsWith('%PDF', $stockInPdf->getContent());
+        $this->assertDatabaseHas('report_verifications', ['report' => 'Laporan Riwayat Stok Masuk ATK']);
+    }
+
     public function test_atk_usage_verification_photo_is_served_to_authenticated_users(): void
     {
         Storage::fake('local');

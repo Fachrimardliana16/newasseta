@@ -10,8 +10,10 @@ use App\Models\AssetMutation;
 use App\Models\AssetPurchase;
 use App\Models\AssetRequestItem;
 use App\Models\AssetTax;
+use App\Models\AtkItem;
 use App\Models\AtkStockMovement;
 use App\Models\MasterTaxType;
+use App\Settings\GeneralSettings;
 use App\Support\ExportProgress;
 use App\Support\PdfMerger;
 use App\Support\Wib;
@@ -489,6 +491,131 @@ class ExportPdfController extends Controller
 
             return response()->json([
                 'error' => 'Gagal membuat laporan pengambilan ATK. Silakan coba lagi.',
+            ], 500);
+        }
+    }
+
+    public function atkStock(Request $request)
+    {
+        abort_unless($request->user()?->can('view_any_atk'), 403);
+
+        $q = trim((string) $request->query('q', ''));
+        $category = trim((string) $request->query('category', ''));
+        $status = (string) $request->query('status', '');
+        $threshold = (int) app(GeneralSettings::class)->atk_low_stock_threshold;
+
+        try {
+            $query = AtkItem::query()
+                ->when($q !== '', function (Builder $query) use ($q): void {
+                    $term = '%'.$q.'%';
+                    $query->where(fn (Builder $query) => $query
+                        ->where('name', 'like', $term)
+                        ->orWhere('barcode', 'like', $term)
+                        ->orWhere('category', 'like', $term)
+                        ->orWhere('notes', 'like', $term));
+                })
+                ->when($category !== '', fn (Builder $query) => $query->where('category', $category))
+                ->when($status === 'out', fn (Builder $query) => $query->where('stock', '<=', 0))
+                ->when($status === 'low', fn (Builder $query) => $query->where('stock', '>', 0)->lowStock($threshold))
+                ->when($status === 'safe', fn (Builder $query) => $query
+                    ->where('stock', '>', 0)
+                    ->whereRaw('stock > case when min_stock > 0 then min_stock else ? end', [$threshold]));
+
+            $summaryRow = (clone $query)
+                ->selectRaw(
+                    'count(*) as items_total,
+                    coalesce(sum(stock), 0) as stock_total,
+                    coalesce(sum(stock * price), 0) as stock_value,
+                    sum(case when stock <= 0 then 1 else 0 end) as out_count,
+                    sum(case when stock > 0 and stock <= case when min_stock > 0 then min_stock else ? end then 1 else 0 end) as low_count',
+                    [$threshold],
+                )
+                ->first();
+
+            $summary = [
+                'items_total' => (int) ($summaryRow?->items_total ?? 0),
+                'stock_total' => (int) ($summaryRow?->stock_total ?? 0),
+                'stock_value' => (float) ($summaryRow?->stock_value ?? 0),
+                'out_count' => (int) ($summaryRow?->out_count ?? 0),
+                'low_count' => (int) ($summaryRow?->low_count ?? 0),
+            ];
+
+            $items = $query->orderBy('name')->get();
+
+            $pdf = Pdf::loadView('exports.atk-stock', [
+                'items' => $items,
+                'summary' => $summary,
+                'q' => $q,
+                'category' => $category,
+                'status' => $status,
+                'threshold' => $threshold,
+            ])->setPaper('a4', 'landscape');
+
+            return $pdf->stream('laporan-stok-atk.pdf');
+        } catch (\Throwable $e) {
+            \Log::error('Export ATK Stock PDF Error: '.$e->getMessage());
+
+            return response()->json([
+                'error' => 'Gagal membuat laporan stok ATK. Silakan coba lagi.',
+            ], 500);
+        }
+    }
+
+    public function atkStockIn(Request $request)
+    {
+        abort_unless($request->user()?->can('view_any_atk'), 403);
+
+        $startDate = $request->filled('start_date') ? (string) $request->query('start_date') : null;
+        $endDate = $request->filled('end_date') ? (string) $request->query('end_date') : null;
+        $q = trim((string) $request->query('q', ''));
+
+        try {
+            $query = AtkStockMovement::query()
+                ->with(['item', 'user', 'lot'])
+                ->where('type', 'in')
+                ->when($startDate, fn (Builder $query) => $query->whereDate('movement_date', '>=', $startDate))
+                ->when($endDate, fn (Builder $query) => $query->whereDate('movement_date', '<=', $endDate))
+                ->when($q !== '', function (Builder $query) use ($q) {
+                    $term = '%'.$q.'%';
+                    $query->where(fn (Builder $query) => $query
+                        ->where('notes', 'like', $term)
+                        ->orWhereHas('item', fn (Builder $query) => $query
+                            ->where('name', 'like', $term)
+                            ->orWhere('barcode', 'like', $term)
+                            ->orWhere('category', 'like', $term))
+                        ->orWhereHas('user', fn (Builder $query) => $query->where(fn (Builder $query) => $query
+                        ->where('firstname', 'like', $term)
+                        ->orWhere('lastname', 'like', $term)
+                        ->orWhere('username', 'like', $term))));
+                });
+
+            $movements = $query
+                ->orderByDesc('movement_date')
+                ->orderByDesc('created_at')
+                ->get();
+
+            $summary = [
+                'transactions' => $movements->count(),
+                'units' => (int) $movements->sum('quantity'),
+                'items' => $movements->pluck('atk_item_id')->filter()->unique()->count(),
+                'active_lots' => $movements->filter(fn (AtkStockMovement $movement): bool => $movement->lot !== null && (int) $movement->lot->remaining > 0)->count(),
+                'remaining' => (int) $movements->sum(fn (AtkStockMovement $movement): int => (int) ($movement->lot?->remaining ?? 0)),
+            ];
+
+            $pdf = Pdf::loadView('exports.atk-stock-in', [
+                'movements' => $movements,
+                'startDate' => $startDate,
+                'endDate' => $endDate,
+                'q' => $q,
+                'summary' => $summary,
+            ])->setPaper('a4', 'landscape');
+
+            return $pdf->stream('laporan-riwayat-stok-masuk-atk.pdf');
+        } catch (\Throwable $e) {
+            \Log::error('Export ATK Stock In PDF Error: '.$e->getMessage());
+
+            return response()->json([
+                'error' => 'Gagal membuat laporan riwayat stok masuk ATK. Silakan coba lagi.',
             ], 500);
         }
     }

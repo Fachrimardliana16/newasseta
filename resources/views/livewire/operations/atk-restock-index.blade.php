@@ -10,7 +10,7 @@
                     Kembali ke Daftar Barang ATK
                 </a>
                 <h1 class="mt-1 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Stok &amp; Pengambilan ATK</h1>
-                <p class="hidden mt-0.5 text-sm text-slate-500 sm:block">Barang masuk, ambil ATK via scan barcode, dan laporan pengambilan.</p>
+                <p class="hidden mt-0.5 text-sm text-slate-500 sm:block">Barang masuk, ambil ATK via scan barcode, laporan stok, dan riwayat stok masuk.</p>
             </div>
         </div>
 
@@ -21,6 +21,10 @@
                     Ambil ATK
                 </button>
             @endif
+            <button type="button" wire:click="openStockReport" class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-semibold text-emerald-800 shadow-sm transition hover:bg-emerald-100">
+                <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m16.5 0l-1.006-3.018A2.25 2.25 0 0017.111 3H6.889a2.25 2.25 0 00-2.133 1.482L3.75 7.5m16.5 0H3.75m6 3h4.5"/></svg>
+                Laporan Stok
+            </button>
             <button type="button" wire:click="openReport" class="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-sm font-semibold text-blue-800 shadow-sm transition hover:bg-blue-100">
                 <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
                 Laporan Pengambilan
@@ -139,10 +143,16 @@
 
         <div class="grid min-w-0 gap-5 xl:grid-cols-2 xl:items-start">
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-                <div>
-                    <h2 class="text-sm font-semibold text-slate-900">Riwayat Stok Masuk</h2>
-                    <p class="mt-0.5 text-xs text-slate-500">Transaksi stok masuk terbaru.</p>
+            <div class="space-y-3 border-b border-slate-100 px-5 py-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900">Riwayat Stok Masuk</h2>
+                        <p class="mt-0.5 text-xs text-slate-500">Transaksi stok masuk terbaru.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-slate-500">{{ number_format($history->total(), 0, ',', '.') }} transaksi</span>
+                        <button type="button" wire:click="openInReport" class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100">Report</button>
+                    </div>
                 </div>
                 <div class="flex w-full gap-2">
                     <div class="relative min-w-0 flex-1">
@@ -541,6 +551,275 @@
                         Print
                     </a>
                     <button type="button" wire:click="closeReport" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Tutup</button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    @if ($stockReportOpen)
+        <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-0 backdrop-blur-sm sm:items-center sm:p-4" wire:click.self="closeStockReport" x-data @keydown.escape.window="$wire.closeStockReport()">
+            <div class="flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden sheet-safe-bottom rounded-t-3xl bg-white shadow-2xl sm:max-h-[92dvh] sm:rounded-2xl">
+                <div class="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.15em] text-emerald-700">Laporan</p>
+                        <h2 class="mt-0.5 text-lg font-semibold text-slate-900">Laporan Stok ATK</h2>
+                        <p class="mt-0.5 text-xs text-slate-500">Rekap persediaan barang, nilai stok, dan barang yang perlu perhatian.</p>
+                    </div>
+                    <button type="button" wire:click="closeStockReport" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup laporan stok">
+                        <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5">
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_180px_160px_auto] xl:items-end">
+                            <div>
+                                <label for="stock-report-q" class="mb-1.5 block text-xs font-semibold text-slate-600">Cari</label>
+                                <input id="stock-report-q" type="search" wire:model.live.debounce.300ms="stockReportQ" placeholder="Nama barang, barcode, kategori…" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none placeholder:text-slate-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                            </div>
+                            <div>
+                                <label for="stock-report-category" class="mb-1.5 block text-xs font-semibold text-slate-600">Kategori</label>
+                                <select id="stock-report-category" wire:model.live="stockReportCategory" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                                    <option value="">Semua kategori</option>
+                                    @foreach ($stockReportCategories as $categoryOption)
+                                        <option value="{{ $categoryOption }}">{{ $categoryOption }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label for="stock-report-status" class="mb-1.5 block text-xs font-semibold text-slate-600">Status Stok</label>
+                                <select id="stock-report-status" wire:model.live="stockReportStatus" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                                    <option value="">Semua status</option>
+                                    <option value="safe">Aman</option>
+                                    <option value="low">Menipis</option>
+                                    <option value="out">Habis</option>
+                                </select>
+                            </div>
+                            <button type="button" wire:click="resetStockReportFilters" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Reset</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                        <div class="rounded-xl border border-slate-200 bg-white p-3">
+                            <p class="text-xs uppercase tracking-wide text-slate-500">Jenis Barang</p>
+                            <p class="mt-1 text-xl font-semibold tabular-nums text-slate-900">{{ number_format($stockReportStats['items_total'], 0, ',', '.') }}</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-white p-3">
+                            <p class="text-xs uppercase tracking-wide text-slate-500">Total Unit</p>
+                            <p class="mt-1 text-xl font-semibold tabular-nums text-blue-700">{{ number_format($stockReportStats['stock_total'], 0, ',', '.') }}</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-white p-3">
+                            <p class="text-xs uppercase tracking-wide text-slate-500">Nilai Persediaan</p>
+                            <p class="mt-1 break-words text-lg font-semibold tabular-nums text-emerald-700 sm:text-xl">Rp {{ number_format($stockReportStats['stock_value'], 0, ',', '.') }}</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-white p-3">
+                            <p class="text-xs uppercase tracking-wide text-slate-500">Perlu Perhatian</p>
+                            <p class="mt-1 text-xl font-semibold tabular-nums {{ ($stockReportStats['low_count'] + $stockReportStats['out_count']) > 0 ? 'text-amber-700' : 'text-slate-900' }}">{{ number_format($stockReportStats['low_count'] + $stockReportStats['out_count'], 0, ',', '.') }}</p>
+                            <p class="text-[11px] text-slate-500">{{ $stockReportStats['low_count'] }} menipis · {{ $stockReportStats['out_count'] }} habis</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-hidden rounded-xl border border-slate-200">
+                        <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+                            <h3 class="text-sm font-semibold text-slate-900">Daftar Stok</h3>
+                            <span class="text-xs text-slate-500">{{ $stockReportItems->total() }} barang</span>
+                        </div>
+                        <div class="table-scroll hidden xl:block">
+                            <table class="w-full min-w-[900px] text-left text-sm">
+                                <thead class="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                    <tr>
+                                        <th class="px-4 py-2.5">Barang</th>
+                                        <th class="px-4 py-2.5">Kategori</th>
+                                        <th class="px-4 py-2.5 text-right">Stok</th>
+                                        <th class="px-4 py-2.5 text-right">Min.</th>
+                                        <th class="px-4 py-2.5">Status</th>
+                                        <th class="px-4 py-2.5 text-right">Harga</th>
+                                        <th class="px-4 py-2.5 text-right">Nilai Stok</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    @forelse ($stockReportItems as $item)
+                                        @php
+                                            $isOut = (int) $item->stock <= 0;
+                                            $isLow = ! $isOut && $item->isLowStock($lowStockThreshold);
+                                        @endphp
+                                        <tr class="hover:bg-slate-50/70">
+                                            <td class="px-4 py-2.5">
+                                                <p class="font-medium text-slate-900">{{ $item->name }}</p>
+                                                <p class="text-xs text-slate-500">{{ $item->barcode ?: 'Tanpa barcode' }}</p>
+                                            </td>
+                                            <td class="px-4 py-2.5 text-xs text-slate-600">{{ $item->category ?: '—' }}</td>
+                                            <td class="whitespace-nowrap px-4 py-2.5 text-right font-semibold tabular-nums {{ $isOut ? 'text-rose-600' : ($isLow ? 'text-amber-700' : 'text-slate-900') }}">{{ number_format((int) $item->stock, 0, ',', '.') }} {{ $item->unit }}</td>
+                                            <td class="whitespace-nowrap px-4 py-2.5 text-right text-xs tabular-nums text-slate-500">{{ number_format((int) $item->min_stock, 0, ',', '.') }}</td>
+                                            <td class="px-4 py-2.5"><span class="rounded-full px-2 py-0.5 text-[11px] font-semibold {{ $isOut ? 'bg-rose-50 text-rose-700' : ($isLow ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700') }}">{{ $isOut ? 'Habis' : ($isLow ? 'Menipis' : 'Aman') }}</span></td>
+                                            <td class="whitespace-nowrap px-4 py-2.5 text-right text-xs tabular-nums text-slate-600">Rp {{ number_format((float) $item->price, 0, ',', '.') }}</td>
+                                            <td class="whitespace-nowrap px-4 py-2.5 text-right text-xs font-semibold tabular-nums text-slate-800">Rp {{ number_format((float) $item->price * (int) $item->stock, 0, ',', '.') }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr><td colspan="7" class="px-4 py-10 text-center text-sm text-slate-500">Tidak ada barang sesuai filter.</td></tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="divide-y divide-slate-100 xl:hidden">
+                            @forelse ($stockReportItems as $item)
+                                @php
+                                    $isOut = (int) $item->stock <= 0;
+                                    $isLow = ! $isOut && $item->isLowStock($lowStockThreshold);
+                                @endphp
+                                <div class="space-y-1.5 px-4 py-3">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <p class="truncate text-sm font-semibold text-slate-900">{{ $item->name }}</p>
+                                            <p class="mt-0.5 text-xs text-slate-500">{{ $item->barcode ?: 'Tanpa barcode' }} · {{ $item->category ?: 'Tanpa kategori' }}</p>
+                                        </div>
+                                        <span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold {{ $isOut ? 'bg-rose-50 text-rose-700' : ($isLow ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700') }}">{{ $isOut ? 'Habis' : ($isLow ? 'Menipis' : 'Aman') }}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600">Stok {{ number_format((int) $item->stock, 0, ',', '.') }} {{ $item->unit }} · min. {{ number_format((int) $item->min_stock, 0, ',', '.') }}</p>
+                                    <p class="text-xs font-semibold text-slate-700">Nilai: Rp {{ number_format((float) $item->price * (int) $item->stock, 0, ',', '.') }}</p>
+                                </div>
+                            @empty
+                                <p class="px-4 py-10 text-center text-sm text-slate-500">Tidak ada barang sesuai filter.</p>
+                            @endforelse
+                        </div>
+                        @if ($stockReportItems->hasPages())
+                            <div class="border-t border-slate-100 px-4 py-3"><x-table-pagination :paginator="$stockReportItems" /></div>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 bg-slate-50/60 px-5 py-3">
+                    <a href="{{ route('export.atk-stock', array_filter(['q' => $stockReportQ, 'category' => $stockReportCategory, 'status' => $stockReportStatus])) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100">
+                        <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5z"/></svg>
+                        Print
+                    </a>
+                    <button type="button" wire:click="closeStockReport" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Tutup</button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    @if ($inReportOpen)
+        <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-0 backdrop-blur-sm sm:items-center sm:p-4" wire:click.self="closeInReport" x-data @keydown.escape.window="$wire.closeInReport()">
+            <div class="flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden sheet-safe-bottom rounded-t-3xl bg-white shadow-2xl sm:max-h-[92dvh] sm:rounded-2xl">
+                <div class="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.15em] text-emerald-700">Laporan</p>
+                        <h2 class="mt-0.5 text-lg font-semibold text-slate-900">Laporan Riwayat Stok Masuk</h2>
+                        <p class="mt-0.5 text-xs text-slate-500">Analisa transaksi barang masuk berdasarkan tanggal, barang, dan sisa batch FIFO.</p>
+                    </div>
+                    <button type="button" wire:click="closeInReport" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup laporan stok masuk">
+                        <svg aria-hidden="true" focusable="false" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5">
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[150px_150px_minmax(0,1fr)_auto] xl:items-end">
+                            <div>
+                                <label for="in-report-from" class="mb-1.5 block text-xs font-semibold text-slate-600">Dari Tanggal</label>
+                                <input id="in-report-from" type="date" wire:model.live.debounce.400ms="inReportFrom" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                            </div>
+                            <div>
+                                <label for="in-report-to" class="mb-1.5 block text-xs font-semibold text-slate-600">Sampai Tanggal</label>
+                                <input id="in-report-to" type="date" wire:model.live.debounce.400ms="inReportTo" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                            </div>
+                            <div>
+                                <label for="in-report-q" class="mb-1.5 block text-xs font-semibold text-slate-600">Cari</label>
+                                <input id="in-report-q" type="search" wire:model.live.debounce.300ms="inReportQ" placeholder="Barang, barcode, kategori, catatan…" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none placeholder:text-slate-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                            </div>
+                            <button type="button" wire:click="resetInReportFilters" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Reset</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                        <div class="rounded-xl border border-slate-200 bg-white p-3">
+                            <p class="text-xs uppercase tracking-wide text-slate-500">Transaksi</p>
+                            <p class="mt-1 text-xl font-semibold tabular-nums text-slate-900">{{ number_format($inReportSummary['transactions'], 0, ',', '.') }}</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-white p-3">
+                            <p class="text-xs uppercase tracking-wide text-slate-500">Total Unit Masuk</p>
+                            <p class="mt-1 text-xl font-semibold tabular-nums text-emerald-700">{{ number_format($inReportSummary['units'], 0, ',', '.') }}</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-white p-3">
+                            <p class="text-xs uppercase tracking-wide text-slate-500">Jenis Barang</p>
+                            <p class="mt-1 text-xl font-semibold tabular-nums text-blue-700">{{ number_format($inReportSummary['items'], 0, ',', '.') }}</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-white p-3">
+                            <p class="text-xs uppercase tracking-wide text-slate-500">Batch Masih Ada</p>
+                            <p class="mt-1 text-xl font-semibold tabular-nums text-amber-700">{{ number_format($inReportSummary['active_lots'], 0, ',', '.') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-hidden rounded-xl border border-slate-200">
+                        <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+                            <h3 class="text-sm font-semibold text-slate-900">Riwayat Stok Masuk</h3>
+                            <span class="text-xs text-slate-500">{{ $inReportMovements->total() }} transaksi</span>
+                        </div>
+                        <div class="table-scroll hidden xl:block">
+                            <table class="w-full min-w-[920px] text-left text-sm">
+                                <thead class="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                    <tr>
+                                        <th class="px-4 py-2.5">Tanggal</th>
+                                        <th class="px-4 py-2.5">Barang</th>
+                                        <th class="px-4 py-2.5 text-right">Masuk</th>
+                                        <th class="px-4 py-2.5 text-right">Sisa Batch</th>
+                                        <th class="px-4 py-2.5">Catatan</th>
+                                        <th class="px-4 py-2.5">Dicatat</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    @forelse ($inReportMovements as $movement)
+                                        <tr class="hover:bg-slate-50/70">
+                                            <td class="whitespace-nowrap px-4 py-2.5 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }}</td>
+                                            <td class="px-4 py-2.5">
+                                                <p class="font-medium text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p>
+                                                <p class="text-xs text-slate-500">{{ $movement->item?->category ?: 'Tanpa kategori' }}@if ($movement->item?->barcode) · {{ $movement->item->barcode }}@endif</p>
+                                            </td>
+                                            <td class="whitespace-nowrap px-4 py-2.5 text-right font-semibold tabular-nums text-emerald-700">+{{ number_format($movement->quantity, 0, ',', '.') }} {{ $movement->item?->unit }}</td>
+                                            <td class="whitespace-nowrap px-4 py-2.5 text-right text-xs tabular-nums {{ $movement->lot && (int) $movement->lot->remaining > 0 ? 'font-semibold text-amber-700' : 'text-slate-500' }}">{{ $movement->lot ? number_format((int) $movement->lot->remaining, 0, ',', '.') : '—' }}</td>
+                                            <td class="px-4 py-2.5 text-xs text-slate-600">{{ $movement->notes ?: '—' }}</td>
+                                            <td class="whitespace-nowrap px-4 py-2.5 text-xs text-slate-500">{{ $movement->user?->name ?? ($movement->source === \App\Models\AtkStockMovement::SOURCE_INTERNAL_FORM ? 'Internal' : 'Sistem') }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr><td colspan="6" class="px-4 py-10 text-center text-sm text-slate-500">Tidak ada stok masuk pada periode ini.</td></tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="divide-y divide-slate-100 xl:hidden">
+                            @forelse ($inReportMovements as $movement)
+                                <div class="space-y-1.5 px-4 py-3">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <p class="truncate text-sm font-semibold text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p>
+                                            <p class="mt-0.5 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }} · {{ $movement->item?->category ?: 'Tanpa kategori' }}</p>
+                                        </div>
+                                        <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">+{{ number_format($movement->quantity, 0, ',', '.') }}</span>
+                                    </div>
+                                    @if ($movement->lot)
+                                        <p class="text-xs text-amber-700">Sisa batch FIFO: {{ number_format((int) $movement->lot->remaining, 0, ',', '.') }}</p>
+                                    @endif
+                                    @if ($movement->notes)
+                                        <p class="text-xs text-slate-600">Catatan: {{ $movement->notes }}</p>
+                                    @endif
+                                </div>
+                            @empty
+                                <p class="px-4 py-10 text-center text-sm text-slate-500">Tidak ada stok masuk pada periode ini.</p>
+                            @endforelse
+                        </div>
+                        @if ($inReportMovements->hasPages())
+                            <div class="border-t border-slate-100 px-4 py-3"><x-table-pagination :paginator="$inReportMovements" /></div>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 bg-slate-50/60 px-5 py-3">
+                    <a href="{{ route('export.atk-stock-in', array_filter(['start_date' => $inReportFrom, 'end_date' => $inReportTo, 'q' => $inReportQ])) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100">
+                        <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5z"/></svg>
+                        Print
+                    </a>
+                    <button type="button" wire:click="closeInReport" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Tutup</button>
                 </div>
             </div>
         </div>

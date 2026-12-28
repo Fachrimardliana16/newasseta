@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Support\AdminActivity;
+use App\Support\NavigationMenu;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -27,6 +28,9 @@ class RoleForm extends Component
     public bool $showPasswordModal = false;
 
     public string $adminPassword = '';
+
+    /** @var array{app: array<int, array{key: string, label: string, group: string, visible: bool}>, admin: array<int, array{key: string, label: string, group: string, visible: bool}>} */
+    public array $menuForm = ['app' => [], 'admin' => []];
 
     public function closePasswordModal(): void
     {
@@ -60,6 +64,50 @@ class RoleForm extends Component
                 'permissions' => [],
             ];
         }
+
+        $this->menuForm = $this->defaultMenuForm();
+
+        if ($this->role?->exists) {
+            $this->loadRoleMenuForm();
+        }
+    }
+
+    public function moveMenuItem(string $scope, string $key, int $direction): void
+    {
+        if (! in_array($scope, ['app', 'admin'], true) || ! in_array($direction, [-1, 1], true)) {
+            return;
+        }
+
+        $items = $this->menuForm[$scope] ?? [];
+        $index = null;
+
+        foreach ($items as $candidateIndex => $item) {
+            if (($item['key'] ?? null) === $key) {
+                $index = $candidateIndex;
+                break;
+            }
+        }
+
+        if ($index === null) {
+            return;
+        }
+
+        $target = $index + $direction;
+
+        if (! isset($items[$target]) || ($items[$index]['group'] ?? null) !== ($items[$target]['group'] ?? null)) {
+            return;
+        }
+
+        $current = $items[$index];
+        $items[$index] = $items[$target];
+        $items[$target] = $current;
+
+        $this->menuForm[$scope] = array_values($items);
+    }
+
+    public function resetMenuConfig(): void
+    {
+        $this->menuForm = $this->defaultMenuForm();
     }
 
     public function selectAll(): void
@@ -122,6 +170,13 @@ class RoleForm extends Component
         ]);
         $role->save();
 
+        $menuConfig = [
+            'app' => $this->menuConfigFromForm('app'),
+            'admin' => $this->menuConfigFromForm('admin'),
+        ];
+
+        $role->forceFill(['menu_config' => json_encode($menuConfig)])->save();
+
         $permissions = Permission::query()
             ->where('guard_name', $guard)
             ->whereIn('name', $validated['form']['permissions'] ?? [])
@@ -135,6 +190,10 @@ class RoleForm extends Component
             'guard_name' => $role->guard_name,
             'permissions_added' => array_values(array_diff($permissions, $oldPermissions)),
             'permissions_removed' => array_values(array_diff($oldPermissions, $permissions)),
+            'menu_hidden' => [
+                'app' => count($menuConfig['app']['hidden']),
+                'admin' => count($menuConfig['admin']['hidden']),
+            ],
         ]);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
@@ -159,7 +218,123 @@ class RoleForm extends Component
             'selectedPermissions' => $this->form['permissions'] ?? [],
             'editing' => (bool) ($this->role?->exists),
             'isSystemRole' => $this->role?->name === config('app.super_admin_role', 'super_admin'),
+            'menuScopes' => $this->menuScopes(),
         ]);
+    }
+
+    /**
+     * @return array{app: array<int, array{key: string, label: string, group: string, visible: bool}>, admin: array<int, array{key: string, label: string, group: string, visible: bool}>}
+     */
+    private function defaultMenuForm(): array
+    {
+        return [
+            'app' => NavigationMenu::flatten(NavigationMenu::mainGroups(0, true)),
+            'admin' => NavigationMenu::flatten(NavigationMenu::adminGroups()),
+        ];
+    }
+
+    private function loadRoleMenuForm(): void
+    {
+        $config = NavigationMenu::decodeConfig($this->role?->getAttribute('menu_config'));
+
+        foreach (['app', 'admin'] as $scope) {
+            $default = $this->menuForm[$scope] ?? [];
+            $saved = is_array($config[$scope] ?? null) ? $config[$scope] : [];
+            $order = array_values(array_filter((array) ($saved['order'] ?? []), 'is_string'));
+            $hidden = array_values(array_filter((array) ($saved['hidden'] ?? []), 'is_string'));
+
+            if ($order === [] && $hidden === []) {
+                continue;
+            }
+
+            $byKey = collect($default)->keyBy('key');
+            $hiddenSet = array_flip($hidden);
+            $loaded = [];
+            $seen = [];
+
+            foreach ($order as $key) {
+                if (! $byKey->has($key) || isset($seen[$key])) {
+                    continue;
+                }
+
+                $item = $byKey->get($key);
+                $item['visible'] = ! isset($hiddenSet[$key]);
+                $loaded[] = $item;
+                $seen[$key] = true;
+            }
+
+            foreach ($default as $item) {
+                if (isset($seen[$item['key']])) {
+                    continue;
+                }
+
+                $item['visible'] = ! isset($hiddenSet[$item['key']]);
+                $loaded[] = $item;
+            }
+
+            $this->menuForm[$scope] = $loaded;
+        }
+    }
+
+    /**
+     * @return array{order: array<int, string>, hidden: array<int, string>}
+     */
+    private function menuConfigFromForm(string $scope): array
+    {
+        $defaults = collect($this->defaultMenuForm()[$scope] ?? [])->keyBy('key');
+        $order = [];
+        $hidden = [];
+        $entries = $this->menuForm[$scope] ?? [];
+
+        if (is_array($entries)) {
+            foreach ($entries as $entry) {
+                if (! is_array($entry)) {
+                    continue;
+                }
+
+                $key = $entry['key'] ?? null;
+
+                if (! is_string($key) || ! $defaults->has($key) || in_array($key, $order, true)) {
+                    continue;
+                }
+
+                $order[] = $key;
+
+                if (! filter_var($entry['visible'] ?? true, FILTER_VALIDATE_BOOLEAN)) {
+                    $hidden[] = $key;
+                }
+            }
+        }
+
+        foreach ($defaults->keys() as $key) {
+            if (is_string($key) && ! in_array($key, $order, true)) {
+                $order[] = $key;
+            }
+        }
+
+        return [
+            'order' => $order,
+            'hidden' => array_values($hidden),
+        ];
+    }
+
+    /**
+     * @return array<string, array{title: string, description: string, items: array<int, array{key: string, label: string, group: string, visible: bool}>}>
+     */
+    private function menuScopes(): array
+    {
+        return [
+            'app' => [
+                'title' => 'Menu Aplikasi',
+                'description' => 'Centang menu yang tampil di sidebar dan menu samping. Gunakan panah untuk mengubah urutan.',
+                'items' => array_values($this->menuForm['app'] ?? []),
+            ],
+            'admin' => [
+                'title' => 'Menu Panel Admin',
+                'description' => 'Centang menu yang tampil di sidebar panel admin untuk role ini.',
+                'items' => array_values($this->menuForm['admin'] ?? []),
+            ],
+        ];
     }
 
     /**

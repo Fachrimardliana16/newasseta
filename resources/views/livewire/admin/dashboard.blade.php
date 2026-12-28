@@ -86,7 +86,7 @@
     @endif
 
     <section wire:poll.10s class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-blue-50/60 px-5 py-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3.5">
             <div>
                 <h2 class="text-sm font-semibold text-slate-900">Monitoring Form Internal</h2>
                 <p class="mt-0.5 text-xs text-slate-500">Akses dan pengiriman hari ini (WIB). Akses dihitung unik per IP/menit, diperbarui tiap 10 detik.</p>
@@ -116,16 +116,16 @@
             <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
                 <svg viewBox="0 0 600 150" class="h-32 w-full min-w-0 sm:h-36" role="img" aria-label="Grafik tren akses dan pengiriman">
                     @foreach ([10, 69, 128] as $gridY)
-                        <line x1="8" y1="{{ $gridY }}" x2="592" y2="{{ $gridY }}" stroke="#e2e8f0" stroke-width="1" />
+                        <line x1="8" y1="{{ $gridY }}" x2="592" y2="{{ $gridY }}" class="internal-chart-grid" stroke-width="1" />
                     @endforeach
-                    <path d="{{ $internalChart['accessArea'] }}" fill="rgba(37, 99, 235, 0.10)" />
-                    <path d="{{ $internalChart['submissionArea'] }}" fill="rgba(16, 185, 129, 0.10)" />
-                    <polyline points="{{ $internalChart['accessPoints'] }}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                    <polyline points="{{ $internalChart['submissionPoints'] }}" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="{{ $internalChart['accessArea'] }}" class="internal-chart-access-fill" />
+                    <path d="{{ $internalChart['submissionArea'] }}" class="internal-chart-submission-fill" />
+                    <polyline points="{{ $internalChart['accessPoints'] }}" fill="none" class="internal-chart-access-line" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <polyline points="{{ $internalChart['submissionPoints'] }}" fill="none" class="internal-chart-submission-line" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
                     @foreach ($internalChart['labels'] as $chartLabel)
-                        <text x="{{ $chartLabel['x'] }}" y="147" text-anchor="middle" font-size="9" fill="#94a3b8">{{ $chartLabel['text'] }}</text>
+                        <text x="{{ $chartLabel['x'] }}" y="147" text-anchor="middle" font-size="9" class="internal-chart-label">{{ $chartLabel['text'] }}</text>
                     @endforeach
-                    <text x="8" y="9" font-size="9" fill="#94a3b8">{{ $internalChart['max'] }}</text>
+                    <text x="8" y="9" font-size="9" class="internal-chart-label">{{ $internalChart['max'] }}</text>
                 </svg>
                 <div class="flex items-center justify-center gap-3 text-[11px] text-slate-600 sm:flex-col sm:items-start sm:gap-1.5 sm:pb-5">
                     <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-blue-600"></span>Akses ({{ number_format($internalChart['accessTotal'], 0, ',', '.') }})</span>
