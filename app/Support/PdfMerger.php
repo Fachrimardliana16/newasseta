@@ -42,10 +42,7 @@ final class PdfMerger
      */
     public static function mergeFiles(array $paths): string
     {
-        $paths = array_values(array_filter(
-            $paths,
-            static fn (mixed $path): bool => is_string($path) && is_file($path) && is_readable($path),
-        ));
+        $paths = self::validPaths($paths);
 
         if ($paths === []) {
             throw new RuntimeException('Tidak ada dokumen PDF untuk digabung.');
@@ -62,14 +59,67 @@ final class PdfMerger
         }
 
         return self::assemble(static function () use ($paths): \Generator {
-            foreach ($paths as $path) {
-                $contents = file_get_contents($path);
-
-                if ($contents !== false && str_starts_with(ltrim($contents), '%PDF')) {
-                    yield $contents;
-                }
-            }
+            yield from self::readDocuments($paths);
         });
+    }
+
+    /**
+     * Merge PDF files into a destination file without holding the result in memory.
+     *
+     * @param  array<int, string>  $paths
+     */
+    public static function mergeFilesToPath(array $paths, string $targetPath): void
+    {
+        $paths = self::validPaths($paths);
+
+        if ($paths === []) {
+            throw new RuntimeException('Tidak ada dokumen PDF untuk digabung.');
+        }
+
+        $handle = fopen($targetPath, 'wb');
+
+        if ($handle === false) {
+            throw new RuntimeException('Tidak dapat membuat berkas PDF tujuan.');
+        }
+
+        try {
+            self::assembleToHandle(self::readDocuments($paths), $handle);
+
+            if (! fflush($handle)) {
+                throw new RuntimeException('Gagal menulis berkas PDF tujuan.');
+            }
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    /**
+     * @param  array<int, string>  $paths
+     * @return array<int, string>
+     */
+    private static function validPaths(array $paths): array
+    {
+        return array_values(array_filter(
+            $paths,
+            static fn (mixed $path): bool => is_string($path) && is_file($path) && is_readable($path),
+        ));
+    }
+
+    /**
+     * @param  array<int, string>  $paths
+     * @return \Generator<int, string>
+     */
+    private static function readDocuments(array $paths): \Generator
+    {
+        foreach ($paths as $path) {
+            $contents = @file_get_contents($path);
+
+            if ($contents !== false && str_starts_with(ltrim($contents), '%PDF')) {
+                yield $contents;
+            }
+
+            unset($contents);
+        }
     }
 
     /**
@@ -84,52 +134,7 @@ final class PdfMerger
         }
 
         try {
-            $offset = 0;
-            $offsets = [];
-            $kids = [];
-            $nextId = 3;
-            $catalogId = 1;
-            $pagesId = 2;
-
-            self::write($handle, self::HEADER, $offset);
-
-            foreach ($documents() as $pdf) {
-                $nextId = self::appendDocument($pdf, $handle, $offsets, $offset, $kids, $nextId, $pagesId);
-            }
-
-            self::writeObject($handle, $offsets, $offset, $catalogId, "<< /Type /Catalog\n/Pages {$pagesId} 0 R >>");
-            self::writeObject(
-                $handle,
-                $offsets,
-                $offset,
-                $pagesId,
-                "<< /Type /Pages\n/Kids [\n"
-                    .implode('', array_map(static fn (int $id): string => "{$id} 0 R\n", $kids))
-                    ."]\n/Count ".count($kids)."\n>>",
-            );
-
-            $xrefOffset = $offset;
-            $maxId = $nextId - 1;
-
-            self::write($handle, "xref\n0 ".($maxId + 1)."\n0000000000 65535 f \n", $offset);
-
-            for ($id = 1; $id <= $maxId; $id++) {
-                self::write(
-                    $handle,
-                    isset($offsets[$id])
-                        ? sprintf("%010d 00000 n \n", $offsets[$id])
-                        : "0000000000 00000 n \n",
-                    $offset,
-                );
-            }
-
-            self::write(
-                $handle,
-                "trailer\n<<\n/Size ".($maxId + 1)."\n/Root {$catalogId} 0 R\n>>\n"
-                    ."startxref\n{$xrefOffset}\n%%EOF\n",
-                $offset,
-            );
-
+            self::assembleToHandle($documents(), $handle);
             rewind($handle);
             $merged = stream_get_contents($handle);
 
@@ -141,6 +146,59 @@ final class PdfMerger
         } finally {
             fclose($handle);
         }
+    }
+
+    /**
+     * @param  iterable<int, string>  $documents
+     */
+    private static function assembleToHandle(iterable $documents, mixed $handle): void
+    {
+        $offset = 0;
+        $offsets = [];
+        $kids = [];
+        $nextId = 3;
+        $catalogId = 1;
+        $pagesId = 2;
+
+        self::write($handle, self::HEADER, $offset);
+
+        foreach ($documents as $pdf) {
+            $nextId = self::appendDocument($pdf, $handle, $offsets, $offset, $kids, $nextId, $pagesId);
+            unset($pdf);
+        }
+
+        self::writeObject($handle, $offsets, $offset, $catalogId, "<< /Type /Catalog\n/Pages {$pagesId} 0 R >>");
+        self::writeObject(
+            $handle,
+            $offsets,
+            $offset,
+            $pagesId,
+            "<< /Type /Pages\n/Kids [\n"
+                .implode('', array_map(static fn (int $id): string => "{$id} 0 R\n", $kids))
+                ."]\n/Count ".count($kids)."\n>>",
+        );
+
+        $xrefOffset = $offset;
+        $maxId = $nextId - 1;
+
+        self::write($handle, "xref\n0 ".($maxId + 1)."\n0000000000 65535 f \n", $offset);
+
+        for ($id = 1; $id <= $maxId; $id++) {
+            self::write(
+                $handle,
+                isset($offsets[$id])
+                    ? sprintf("%010d 00000 n \n", $offsets[$id])
+                    : "0000000000 00000 n \n",
+                $offset,
+            );
+        }
+
+        self::write(
+            $handle,
+            "trailer\n<<\n/Size ".($maxId + 1)."\n/Root {$catalogId} 0 R >>\n"
+                ."startxref\n{$xrefOffset}\n%%EOF\n",
+            $offset,
+        );
     }
 
     /**

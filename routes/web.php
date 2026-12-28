@@ -240,6 +240,14 @@ Route::middleware(['auth'])->group(function () {
         ->name('export.asset-profile');
     Route::match(['get', 'post'], '/export/asset-profile-bulk', [ExportPdfController::class, 'assetProfileBulk'])
         ->name('export.asset-profile-bulk');
+    Route::post('/export/asset-profile-bulk/start', [ExportPdfController::class, 'startAssetProfileBulkJob'])
+        ->name('export.asset-profile-bulk.start');
+    Route::post('/export/asset-profile-bulk/{job}/process', [ExportPdfController::class, 'processAssetProfileBulkJob'])
+        ->where('job', '[a-f0-9]{24}')
+        ->name('export.asset-profile-bulk.process');
+    Route::get('/export/asset-profile-bulk/{job}/download', [ExportPdfController::class, 'downloadAssetProfileBulkJob'])
+        ->where('job', '[a-f0-9]{24}')
+        ->name('export.asset-profile-bulk.download');
     Route::get('/export/progress', [ExportPdfController::class, 'progress'])
         ->name('export.progress');
 

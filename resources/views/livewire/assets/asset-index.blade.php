@@ -7,7 +7,7 @@
         startPrint(label) {
             this.printing = label;
             clearTimeout(this.printingTimer);
-            this.printingTimer = setTimeout(() => (this.printing = null), 180000);
+            this.printingTimer = setTimeout(() => (this.printing = null), 600000);
         },
         stopPrint() {
             clearTimeout(this.printingTimer);
@@ -280,7 +280,7 @@
                     </div>
                 @endcan
                 @can('view_asset')
-                    <form method="POST" action="{{ route('export.asset-profile-bulk') }}" target="_blank" data-print-mode="pdf" data-print-count="{{ count($selected) }}" data-progress-url="{{ route('export.progress') }}" data-print-label="Menyiapkan PDF profil {{ count($selected) }} aset…" data-filename="profil-aset-terpilih-{{ date('Y-m-d') }}.pdf" x-on:submit="submitBulkPrint($event)" class="inline-flex">
+                    <form method="POST" action="{{ route('export.asset-profile-bulk') }}" target="_blank" data-print-mode="profile" data-print-count="{{ count($selected) }}" data-progress-url="{{ route('export.progress') }}" data-print-label="Menyiapkan PDF profil {{ count($selected) }} aset…" data-filename="profil-aset-terpilih-{{ date('Y-m-d') }}.pdf" x-on:submit="submitBulkPrint($event)" class="inline-flex">
                         @csrf
                         <input type="hidden" name="ids" value="{{ implode(',', $selected) }}">
                         <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl border border-blue-900/20 bg-white px-3 py-1.5 text-xs font-semibold text-blue-900 transition hover:bg-blue-50">

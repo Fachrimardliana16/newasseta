@@ -27,4 +27,32 @@ class PdfMergerTest extends TestCase
 
         $this->assertSame($first, PdfMerger::merge([$first]));
     }
+
+    public function test_it_can_merge_pdf_files_to_a_target_path(): void
+    {
+        $paths = [];
+
+        foreach (['Satu', 'Dua', 'Tiga'] as $label) {
+            $path = tempnam(sys_get_temp_dir(), 'pdf-part-');
+            file_put_contents($path, Pdf::loadHTML('<!doctype html><html><body><h1>'.$label.'</h1></body></html>')->output());
+            $paths[] = $path;
+        }
+
+        $target = tempnam(sys_get_temp_dir(), 'pdf-merged-');
+
+        try {
+            PdfMerger::mergeFilesToPath($paths, $target);
+            $merged = file_get_contents($target);
+
+            $this->assertIsString($merged);
+            $this->assertStringStartsWith('%PDF', $merged);
+            $this->assertStringEndsWith("%%EOF\n", $merged);
+            $this->assertSame(3, preg_match_all('/\/Type\s*\/Page\b/', $merged));
+        } finally {
+            @unlink($target);
+            foreach ($paths as $path) {
+                @unlink($path);
+            }
+        }
+    }
 }

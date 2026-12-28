@@ -681,6 +681,95 @@ class AssetPagesTest extends TestCase
         ExportProgress::forget($progressKey);
     }
 
+    public function test_bulk_asset_profile_job_processes_batches_and_downloads_pdf(): void
+    {
+        $status = MasterAssetsStatus::findOrFail($this->laptop->status_id);
+        $ids = [(string) $this->laptop->id, (string) $this->printer->id];
+
+        for ($index = 1; $index <= 10; $index++) {
+            $asset = $this->makeAsset(
+                'AST-PROFILE-JOB-'.str_pad((string) $index, 2, '0', STR_PAD_LEFT),
+                'Aset Profil Job '.$index,
+                100000,
+                $status,
+            );
+            $ids[] = (string) $asset->id;
+        }
+
+        $progressKey = 'test-profile-job-'.uniqid();
+
+        $start = $this->actingAs($this->user)->post(route('export.asset-profile-bulk.start'), [
+            'ids' => implode(',', $ids),
+            'progress_key' => $progressKey,
+        ]);
+
+        $start->assertOk()->assertJson(['total' => 12]);
+        $job = (string) $start->json('job');
+        $this->assertMatchesRegularExpression('/^[a-f0-9]{24}$/', $job);
+
+        $first = $this->actingAs($this->user)->post(route('export.asset-profile-bulk.process', ['job' => $job]));
+        $first->assertOk()->assertJson(['done' => 10, 'total' => 12, 'completed' => false]);
+
+        $second = $this->actingAs($this->user)->post(route('export.asset-profile-bulk.process', ['job' => $job]));
+        $second->assertOk()->assertJson(['done' => 12, 'total' => 12, 'completed' => true]);
+
+        $download = $this->actingAs($this->user)->get(route('export.asset-profile-bulk.download', ['job' => $job]));
+        $download->assertOk();
+        $this->assertStringContainsString('application/pdf', (string) $download->headers->get('content-type'));
+
+        $content = file_get_contents($download->baseResponse->getFile()->getPathname());
+        $this->assertIsString($content);
+        $this->assertStringStartsWith('%PDF', $content);
+        $this->assertSame(12, preg_match_all('/\/Type\s*\/Page\b/', $content));
+
+        $this->assertSame(100, ExportProgress::get($progressKey)['percent'] ?? null);
+        $this->assertDirectoryDoesNotExist(storage_path('app/export-profile-jobs/'.$job));
+        ExportProgress::forget($progressKey);
+    }
+
+    public function test_bulk_profile_job_accepts_more_than_200_selected_assets(): void
+    {
+        $status = MasterAssetsStatus::findOrFail($this->laptop->status_id);
+        $ids = [];
+
+        for ($index = 1; $index <= 205; $index++) {
+            $asset = $this->makeAsset(
+                'AST-PROFILE-BIG-'.str_pad((string) $index, 3, '0', STR_PAD_LEFT),
+                'Aset Profil Besar '.$index,
+                1000,
+                $status,
+            );
+            $ids[] = (string) $asset->id;
+        }
+
+        $progressKey = 'test-profile-big-'.uniqid();
+        $start = $this->actingAs($this->user)->post(route('export.asset-profile-bulk.start'), [
+            'ids' => implode(',', $ids),
+            'progress_key' => $progressKey,
+        ]);
+
+        $start->assertOk()->assertJson(['total' => 205]);
+        $job = (string) $start->json('job');
+
+        $first = $this->actingAs($this->user)->post(route('export.asset-profile-bulk.process', ['job' => $job]));
+        $first->assertOk()->assertJson(['done' => 10, 'total' => 205, 'completed' => false]);
+
+        \Illuminate\Support\Facades\File::deleteDirectory(storage_path('app/export-profile-jobs/'.$job));
+        ExportProgress::forget($progressKey);
+    }
+
+    public function test_bulk_profile_button_uses_the_chunked_print_flow(): void
+    {
+        $html = Livewire::actingAs($this->user)
+            ->test(AssetIndex::class)
+            ->set('selected', [(string) $this->laptop->id])
+            ->html();
+
+        $this->assertStringContainsString('data-print-mode="profile"', $html);
+        $this->assertStringContainsString('Cetak Profil (1)', $html);
+        $this->assertStringContainsString('data-print-label="Menyiapkan PDF profil 1 aset', $html);
+    }
+
     public function test_the_asset_detail_page_renders(): void
     {
         $this->actingAs($this->user)

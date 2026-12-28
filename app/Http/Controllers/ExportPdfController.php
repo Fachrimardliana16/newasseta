@@ -676,6 +676,12 @@ class ExportPdfController extends Controller
 
     private const BULK_PROFILE_LIMIT = 200;
 
+    private const PROFILE_JOB_BATCH_SIZE = 10;
+
+    private const PROFILE_JOB_MAX_ASSETS = 2000;
+
+    private const PROFILE_JOB_TTL = 7200;
+
     public function assetProfileBulk(Request $request)
     {
         abort_unless($request->user()?->can('view_asset'), 403);
@@ -849,6 +855,260 @@ class ExportPdfController extends Controller
         }
     }
 
+    public function startAssetProfileBulkJob(Request $request)
+    {
+        abort_unless($request->user()?->can('view_asset'), 403);
+
+        $rawIds = collect(is_array($request->input('ids')) ? $request->input('ids') : explode(',', (string) $request->input('ids')))
+            ->map(fn ($id): string => trim((string) $id))
+            ->filter()
+            ->unique()
+            ->values();
+
+        if ($rawIds->isEmpty()) {
+            return $this->profileTextError('Tidak ada aset yang dipilih.', 422);
+        }
+
+        if ($rawIds->count() > self::PROFILE_JOB_MAX_ASSETS) {
+            return $this->profileTextError(
+                'Maksimal '.self::PROFILE_JOB_MAX_ASSETS.' aset untuk sekali cetak profil. Silakan pilih lebih sedikit aset.',
+                422,
+            );
+        }
+
+        $ids = $rawIds->all();
+        $existing = Asset::query()
+            ->whereIn('id', $ids)
+            ->pluck('id')
+            ->map(fn ($id): string => (string) $id)
+            ->flip();
+        $orderedIds = array_values(array_filter($ids, fn (string $id): bool => $existing->has($id)));
+
+        if ($orderedIds === []) {
+            return $this->profileTextError('Asset tidak ditemukan.', 404);
+        }
+
+        $this->pruneProfileJobs();
+
+        $job = bin2hex(random_bytes(12));
+        $directory = $this->profileJobDirectory($job);
+
+        if (! is_dir($directory) && ! @mkdir($directory, 0775, true) && ! is_dir($directory)) {
+            return $this->profileTextError('Gagal menyiapkan penyimpanan sementara untuk PDF profil.');
+        }
+
+        $sections = collect(explode(',', (string) $request->input('sections', 'asset_info')))
+            ->map(fn (string $section): string => trim($section))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($sections === []) {
+            $sections = ['asset_info'];
+        }
+
+        $progressKey = $this->profileProgressKeyFromRequest($request);
+        $total = count($orderedIds);
+        $meta = [
+            'user_id' => (string) $request->user()->getKey(),
+            'ids' => $orderedIds,
+            'total' => $total,
+            'done' => 0,
+            'next_file' => 0,
+            'sections' => $sections,
+            'progress_key' => $progressKey,
+            'created_at' => time(),
+        ];
+
+        if (@file_put_contents($directory.'/meta.json', json_encode($meta), LOCK_EX) === false) {
+            @rmdir($directory);
+
+            return $this->profileTextError('Gagal menyimpan sesi cetak profil.');
+        }
+
+        ExportProgress::start($progressKey, $total, 'Menyiapkan PDF profil 0/'.$total.'…');
+
+        return response()->json([
+            'job' => $job,
+            'total' => $total,
+        ]);
+    }
+
+    public function processAssetProfileBulkJob(Request $request, string $job)
+    {
+        abort_unless($request->user()?->can('view_asset'), 403);
+
+        $meta = $this->loadProfileJob($request, $job);
+
+        if ($meta === null) {
+            return $this->profileTextError('Sesi cetak profil tidak ditemukan atau sudah kedaluwarsa. Silakan ulangi cetak profil.', 404);
+        }
+
+        $total = (int) $meta['total'];
+        $position = (int) $meta['done'];
+
+        if ($position >= $total) {
+            return response()->json(['done' => $position, 'total' => $total, 'completed' => true]);
+        }
+
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(120);
+        }
+
+        $this->raiseProfileMemoryLimit();
+
+        $directory = $this->profileJobDirectory($job);
+        $progressKey = is_string($meta['progress_key'] ?? null) ? (string) $meta['progress_key'] : null;
+        $sections = is_array($meta['sections'] ?? null) && $meta['sections'] !== [] ? $meta['sections'] : ['asset_info'];
+        $nextFile = max(0, (int) ($meta['next_file'] ?? 0));
+        $batchIds = array_slice($meta['ids'], $position, self::PROFILE_JOB_BATCH_SIZE);
+
+        $assets = Asset::query()
+            ->with(['categoryAsset.fields', 'assetsStatus', 'conditionAsset', 'AssetTransactionStatus'])
+            ->whereIn('id', $batchIds)
+            ->get()
+            ->keyBy(fn (Asset $asset): string => (string) $asset->getKey());
+
+        $style = '';
+        $chunkHtmls = [];
+        $chunkBodies = [];
+
+        foreach ($batchIds as $id) {
+            $asset = $assets->get((string) $id);
+
+            if ($asset === null) {
+                continue;
+            }
+
+            try {
+                $html = view('exports.asset-profile', [
+                    'asset' => $asset,
+                    'selectedSections' => $sections,
+                    'qrCode' => null,
+                ])->render();
+            } catch (\Throwable $exception) {
+                report($exception);
+
+                continue;
+            }
+
+            if ($style === '' && preg_match('/<style>(.*?)<\/style>/s', $html, $match)) {
+                $style = $match[1];
+            }
+
+            if (! preg_match('/<body>(.*?)<\/body>/s', $html, $match)) {
+                continue;
+            }
+
+            $chunkHtmls[] = $html;
+            $chunkBodies[] = $match[1];
+        }
+
+        try {
+            foreach ($this->renderProfileBatchPdfs($chunkHtmls, $chunkBodies, $style) as $binary) {
+                $path = $directory.'/'.sprintf('part-%05d.pdf', $nextFile++);
+
+                if (@file_put_contents($path, $binary) === false) {
+                    throw new \RuntimeException('Gagal menyimpan PDF profil sementara.');
+                }
+
+                unset($binary);
+            }
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return $this->profileTextError('Gagal memproses PDF profil. Silakan coba lagi.', 500);
+        }
+
+        $position += count($batchIds);
+        $meta['done'] = $position;
+        $meta['next_file'] = $nextFile;
+
+        if (@file_put_contents($directory.'/meta.json', json_encode($meta), LOCK_EX) === false) {
+            return $this->profileTextError('Gagal memperbarui sesi cetak profil.');
+        }
+
+        ExportProgress::advance($progressKey, count($batchIds), 'Menyiapkan PDF profil '.min($position, $total).'/'.$total.'…');
+
+        $completed = $position >= $total;
+
+        if ($completed) {
+            ExportProgress::finish($progressKey, 'Menyiapkan file PDF…');
+        }
+
+        return response()->json([
+            'done' => $position,
+            'total' => $total,
+            'completed' => $completed,
+        ]);
+    }
+
+    public function downloadAssetProfileBulkJob(Request $request, string $job)
+    {
+        abort_unless($request->user()?->can('view_asset'), 403);
+
+        $meta = $this->loadProfileJob($request, $job);
+
+        if ($meta === null) {
+            return $this->profileTextError('Sesi cetak profil tidak ditemukan atau sudah kedaluwarsa. Silakan ulangi cetak profil.', 404);
+        }
+
+        $total = (int) $meta['total'];
+        $done = (int) $meta['done'];
+
+        if ($done < $total) {
+            return $this->profileTextError('PDF profil masih diproses. Silakan tunggu sebentar.', 409);
+        }
+
+        $directory = $this->profileJobDirectory($job);
+        $files = glob($directory.'/part-*.pdf') ?: [];
+        sort($files, SORT_STRING);
+
+        if ($files === []) {
+            $this->deleteProfileJob($job);
+
+            return $this->profileTextError('Tidak ada halaman PDF profil yang berhasil dibuat. Silakan coba lagi.');
+        }
+
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(300);
+        }
+
+        $this->raiseProfileMemoryLimit();
+
+        $tempDirectory = sys_get_temp_dir();
+
+        if (! is_writable($tempDirectory)) {
+            $tempDirectory = storage_path('app');
+        }
+
+        $targetPath = @tempnam($tempDirectory, 'asseta-profile-');
+
+        if ($targetPath === false) {
+            return $this->profileTextError('Gagal menyiapkan berkas PDF sementara.');
+        }
+
+        try {
+            PdfMerger::mergeFilesToPath($files, $targetPath);
+        } catch (\Throwable $exception) {
+            @unlink($targetPath);
+            report($exception);
+
+            return $this->profileTextError('Gagal menggabungkan PDF profil. Silakan coba lagi.', 500);
+        }
+
+        $progressKey = is_string($meta['progress_key'] ?? null) ? (string) $meta['progress_key'] : null;
+        ExportProgress::finish($progressKey, 'PDF profil siap.');
+        $this->deleteProfileJob($job);
+
+        $filename = 'profil-aset-terpilih-'.date('Y-m-d').'.pdf';
+
+        return response()
+            ->download($targetPath, $filename, ['Content-Type' => 'application/pdf'])
+            ->deleteFileAfterSend(true);
+    }
+
     public function assetProfile(Request $request, $id)
     {
         abort_unless($request->user()?->can('view_asset'), 403);
@@ -927,6 +1187,160 @@ class ExportPdfController extends Controller
             return response()->json([
                 'error' => 'Gagal mengekspor profil aset.',
             ], 500);
+        }
+    }
+
+    /**
+     * @param  array<int, string>  $chunkHtmls
+     * @param  array<int, string>  $chunkBodies
+     * @return array<int, string>
+     */
+    private function renderProfileBatchPdfs(array $chunkHtmls, array $chunkBodies, string $style): array
+    {
+        if ($chunkHtmls === []) {
+            return [];
+        }
+
+        $expectedPages = count($chunkHtmls);
+        $combined = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>'.$style.'</style></head><body>'
+            .implode('<div style="page-break-after: always;"></div>', $chunkBodies)
+            .'</body></html>';
+
+        $pdf = Pdf::loadHTML($combined)->setPaper('a4', 'portrait');
+        $pdf->render();
+
+        if ($pdf->getDomPDF()->getCanvas()->get_page_count() <= $expectedPages) {
+            return [$pdf->output()];
+        }
+
+        $pdfs = [];
+
+        foreach ($chunkHtmls as $chunkHtml) {
+            try {
+                $pdfs[] = $this->renderProfilePdf($chunkHtml, 1)->output();
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        return $pdfs;
+    }
+
+    private function raiseProfileMemoryLimit(): void
+    {
+        $memoryLimit = ini_get('memory_limit');
+
+        if ($memoryLimit === false || $memoryLimit === '-1') {
+            return;
+        }
+
+        $limitBytes = (int) $memoryLimit * match (strtolower(substr($memoryLimit, -1))) {
+            'g' => 1073741824,
+            'm' => 1048576,
+            'k' => 1024,
+            default => 1,
+        };
+
+        if ($limitBytes < 536870912) {
+            @ini_set('memory_limit', '512M');
+        }
+    }
+
+    private function profileProgressKeyFromRequest(Request $request): ?string
+    {
+        $key = $request->input('progress_key');
+
+        return is_string($key) && preg_match('/^[A-Za-z0-9_-]{8,80}$/', $key) === 1 ? $key : null;
+    }
+
+    private function profileTextError(string $message, int $status = 500)
+    {
+        return response($message, $status, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    private function profileJobsRoot(): string
+    {
+        return storage_path('app/export-profile-jobs');
+    }
+
+    private function profileJobDirectory(string $job): string
+    {
+        return $this->profileJobsRoot().'/'.$job;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function loadProfileJob(Request $request, string $job): ?array
+    {
+        if (preg_match('/^[a-f0-9]{24}$/', $job) !== 1) {
+            return null;
+        }
+
+        $metaPath = $this->profileJobDirectory($job).'/meta.json';
+
+        if (! is_file($metaPath)) {
+            return null;
+        }
+
+        if (time() - (int) @filemtime($metaPath) > self::PROFILE_JOB_TTL) {
+            $this->deleteProfileJob($job);
+
+            return null;
+        }
+
+        $meta = json_decode((string) @file_get_contents($metaPath), true);
+
+        if (! is_array($meta) || ! isset($meta['user_id'], $meta['ids'], $meta['total'], $meta['done']) || ! is_array($meta['ids'])) {
+            return null;
+        }
+
+        if ((string) $meta['user_id'] !== (string) $request->user()?->getKey()) {
+            return null;
+        }
+
+        return $meta;
+    }
+
+    private function deleteProfileJob(string $job): void
+    {
+        if (preg_match('/^[a-f0-9]{24}$/', $job) !== 1) {
+            return;
+        }
+
+        $directory = $this->profileJobDirectory($job);
+
+        if (! is_dir($directory)) {
+            return;
+        }
+
+        foreach (glob($directory.'/*') ?: [] as $file) {
+            if (is_file($file)) {
+                @unlink($file);
+            }
+        }
+
+        @rmdir($directory);
+    }
+
+    private function pruneProfileJobs(): void
+    {
+        $root = $this->profileJobsRoot();
+
+        if (! is_dir($root)) {
+            return;
+        }
+
+        foreach (glob($root.'/*', GLOB_ONLYDIR) ?: [] as $directory) {
+            $job = basename($directory);
+
+            if (preg_match('/^[a-f0-9]{24}$/', $job) !== 1) {
+                continue;
+            }
+
+            if (time() - (int) @filemtime($directory) > self::PROFILE_JOB_TTL) {
+                $this->deleteProfileJob($job);
+            }
         }
     }
 
