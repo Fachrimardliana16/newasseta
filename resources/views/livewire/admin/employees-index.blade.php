@@ -1,9 +1,10 @@
 <div class="space-y-5" x-data="{ filtersOpen: {{ $filtersActive > 0 ? 'true' : 'false' }} }">
+    @php $canBulkSelect = ! $readOnly && auth()->user()?->can('delete_employee'); @endphp
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
             <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Master Pegawai</p>
-            <h1 class="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Manajemen Pegawai</h1>
-            <p class="hidden mt-1 text-sm text-slate-500 sm:block">Data induk pegawai dan akun pengguna terkait.</p>
+            <h1 class="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{{ $readOnly ? 'Data Pegawai' : 'Manajemen Pegawai' }}</h1>
+            <p class="hidden mt-1 text-sm text-slate-500 sm:block">{{ $readOnly ? 'Lihat data pegawai dan riwayat kepemilikan aset, ATK, kas kecil, serta bahan bakar.' : 'Data induk pegawai dan akun pengguna terkait.' }}</p>
         </div>
         <div class="flex w-full items-center gap-2 sm:w-auto">
             <button type="button" @click="filtersOpen = !filtersOpen" class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 sm:flex-none">
@@ -13,12 +14,14 @@
                     <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-900 px-1.5 text-xs font-bold text-white">{{ $filtersActive }}</span>
                 @endif
             </button>
-            @can('create_employee')
-                <a href="{{ route('app.admin.employees.create') }}" wire:navigate class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-900 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 sm:flex-none">
-                    <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                    Pegawai
-                </a>
-            @endcan
+            @if (! $readOnly)
+                @can('create_employee')
+                    <a href="{{ route('app.admin.employees.create') }}" wire:navigate class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-900 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 sm:flex-none">
+                        <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                        Pegawai
+                    </a>
+                @endcan
+            @endif
         </div>
     </div>
 
@@ -26,7 +29,7 @@
         <div class="rounded-xl border px-4 py-3 text-sm {{ $flashType === 'error' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700' }}">{{ $flashMessage }}</div>
     @endif
 
-    @if (count($selected) > 0)
+    @if (! $readOnly && count($selected) > 0)
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
             <span><strong>{{ count($selected) }}</strong> pegawai dipilih</span>
             <div class="flex items-center gap-2">
@@ -96,9 +99,9 @@
             <table class="w-full min-w-[1160px] table-fixed text-left text-sm">
                 <thead class="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
                     <tr>
-                        @can('delete_employee')
+                        @if ($canBulkSelect)
                             <th class="w-10 px-4 py-3"><label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" wire:loading.attr="disabled" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua pegawai di halaman ini"></label></th>
-                        @endcan
+                        @endif
                         <th scope="col" class="w-[105px] px-4 py-3"><button type="button" wire:click="sortBy('nippam')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">NIPPAM @if ($sort === 'nippam')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                         <th scope="col" class="w-[170px] px-4 py-3"><button type="button" wire:click="sortBy('name')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Nama @if ($sort === 'name')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                         <th scope="col" class="w-[110px] px-4 py-3"><button type="button" wire:click="sortBy('work_location_type')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Lokasi @if ($sort === 'work_location_type')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
@@ -112,9 +115,9 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($employees as $employee)
                         <tr wire:key="admin-employee-{{ $employee->id }}" class="transition hover:bg-slate-50/70">
-                            @can('delete_employee')
+                            @if ($canBulkSelect)
                                 <td class="px-4 py-3 align-top"><input type="checkbox" wire:model="selected" value="{{ $employee->id }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih pegawai {{ $employee->name }}"></td>
-                            @endcan
+                            @endif
                             <td class="px-4 py-3 align-top font-mono text-xs text-slate-500">{{ $employee->nippam }}</td>
                             <td class="px-4 py-3 align-top">
                                 <p class="truncate font-medium text-slate-900" title="{{ $employee->name }}">{{ $employee->name }}</p>
@@ -149,21 +152,23 @@
                                     <button type="button" wire:click="openView('{{ $employee->id }}')" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700" title="Lihat pegawai" aria-label="Lihat {{ $employee->name }}">
                                         <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                     </button>
-                                    @can('update_employee')
-                                        <a href="{{ route('app.admin.employees.edit', $employee) }}" wire:navigate class="rounded-lg p-1.5 text-slate-500 transition hover:bg-blue-50 hover:text-blue-700" title="Ubah pegawai" aria-label="Ubah {{ $employee->name }}">
-                                            <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/></svg>
-                                        </a>
-                                    @endcan
-                                    @can('delete_employee')
-                                        <button type="button" wire:click="delete('{{ $employee->id }}')" wire:confirm="Hapus pegawai {{ $employee->name }}?" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus pegawai" aria-label="Hapus {{ $employee->name }}">
-                                            <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916"/></svg>
-                                        </button>
-                                    @endcan
+                                    @if (! $readOnly)
+                                        @can('update_employee')
+                                            <a href="{{ route('app.admin.employees.edit', $employee) }}" wire:navigate class="rounded-lg p-1.5 text-slate-500 transition hover:bg-blue-50 hover:text-blue-700" title="Ubah pegawai" aria-label="Ubah {{ $employee->name }}">
+                                                <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/></svg>
+                                            </a>
+                                        @endcan
+                                        @can('delete_employee')
+                                            <button type="button" wire:click="delete('{{ $employee->id }}')" wire:confirm="Hapus pegawai {{ $employee->name }}?" class="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus pegawai" aria-label="Hapus {{ $employee->name }}">
+                                                <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916"/></svg>
+                                            </button>
+                                        @endcan
+                                    @endif
                                 </div>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="{{ auth()->user()?->can('delete_employee') ? 9 : 8 }}" class="px-4 py-14 text-center text-sm text-slate-500">Tidak ada pegawai yang cocok.</td></tr>
+                        <tr><td colspan="{{ $canBulkSelect ? 9 : 8 }}" class="px-4 py-14 text-center text-sm text-slate-500">Tidak ada pegawai yang cocok.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -178,9 +183,9 @@
             <article wire:key="admin-employee-mobile-{{ $employee->id }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start justify-between gap-2">
                     <div class="flex min-w-0 items-start gap-2">
-                        @can('delete_employee')
+                        @if ($canBulkSelect)
                             <input type="checkbox" wire:model="selected" value="{{ $employee->id }}" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih pegawai {{ $employee->name }}">
-                        @endcan
+                        @endif
                         <div class="min-w-0">
                         <h2 class="truncate text-sm font-semibold text-slate-900">{{ $employee->name }}</h2>
                         <p class="mt-0.5 font-mono text-xs text-slate-500">{{ $employee->nippam }}</p>
@@ -200,12 +205,14 @@
                 </dl>
                 <div class="mt-3 flex items-center justify-end gap-1 border-t border-slate-100 pt-3">
                     <button type="button" wire:click="openView('{{ $employee->id }}')" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">Detail</button>
-                    @can('update_employee')
-                        <a href="{{ route('app.admin.employees.edit', $employee) }}" wire:navigate class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50">Ubah</a>
-                    @endcan
-                    @can('delete_employee')
-                        <button type="button" wire:click="delete('{{ $employee->id }}')" wire:confirm="Hapus pegawai {{ $employee->name }}?" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50">Hapus</button>
-                    @endcan
+                    @if (! $readOnly)
+                        @can('update_employee')
+                            <a href="{{ route('app.admin.employees.edit', $employee) }}" wire:navigate class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50">Ubah</a>
+                        @endcan
+                        @can('delete_employee')
+                            <button type="button" wire:click="delete('{{ $employee->id }}')" wire:confirm="Hapus pegawai {{ $employee->name }}?" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50">Hapus</button>
+                        @endcan
+                    @endif
                 </div>
             </article>
         @empty

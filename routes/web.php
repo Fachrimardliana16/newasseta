@@ -54,6 +54,7 @@ use App\Livewire\Auth\TwoFactorChallenge;
 use App\Livewire\Auth\TwoFactorSetup;
 use App\Livewire\Auth\VerifyEmailNotice;
 use App\Livewire\Dashboard;
+use App\Livewire\Employees\EmployeeDirectory;
 use App\Livewire\Fuel\ArchivedTransactionsIndex;
 use App\Livewire\Fuel\BalanceForm;
 use App\Livewire\Fuel\BalanceShow;
@@ -307,6 +308,8 @@ Route::prefix('app')->name('app.')->group(function () {
         Route::get('profile', Profile::class)->name('profile');
         Route::get('activity-log', UserActivityLog::class)->name('activity-log');
         Route::get('manual', ManualBook::class)->name('manual');
+
+        Route::get('employees', EmployeeDirectory::class)->middleware('can:view_any_employee')->name('employees.index');
 
         Route::get('agenda', AgendaIndex::class)->middleware('can:view_any_agenda')->name('agenda.index');
         Route::get('agenda/create', AgendaForm::class)->middleware('can:create_agenda')->name('agenda.create');

@@ -579,6 +579,8 @@ class AssetPagesTest extends TestCase
 
         $this->assertStringContainsString('wire:model.live="selectPage" wire:loading.attr="disabled"', $html);
         $this->assertStringContainsString('wire:model.live="selected" wire:loading.attr="disabled"', $html);
+        $this->assertSame(2, substr_count($html, 'wire:model.live="selectPage" wire:loading.attr="disabled"'));
+        $this->assertStringContainsString('Pilih semua di halaman ini', $html);
     }
 
     public function test_asset_selection_and_select_all_reset_when_filters_change(): void

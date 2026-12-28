@@ -325,6 +325,15 @@
         </div>
 
         <div wire:loading.remove.delay.grid wire:target="{{ $listLoadingTarget }}" class="grid gap-3 md:grid-cols-2">
+        @if ($assets->isNotEmpty())
+            <div class="col-span-full flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+                <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700">
+                    <input type="checkbox" wire:model.live="selectPage" wire:loading.attr="disabled" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua aset di halaman ini">
+                    <span>Pilih semua di halaman ini</span>
+                </label>
+                <span class="text-xs text-slate-500">{{ number_format($assets->count(), 0, ',', '.') }} aset di halaman ini{{ $selected !== [] ? ' · '.number_format(count($selected), 0, ',', '.').' dipilih' : '' }}</span>
+            </div>
+        @endif
         @forelse ($assets as $asset)
             @php
                 $mutation = $asset->latestMutation;

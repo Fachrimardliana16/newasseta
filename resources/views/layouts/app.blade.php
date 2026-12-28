@@ -28,6 +28,7 @@
         $permissionNames = $currentUser?->getAllPermissions()->pluck('name')->all() ?? [];
         $isAdminArea = request()->routeIs('app.admin.*');
         $pageSkeletonRoutes = [
+            'app.employees.index',
             'app.activity-log',
             'app.agenda.index',
             'app.assets.map',
@@ -96,6 +97,12 @@
                 'items' => [
                     ['label' => 'Dashboard', 'route' => 'app.dashboard', 'active' => 'app.dashboard', 'icon' => 'dashboard'],
                     ['label' => 'Agenda & Kegiatan', 'route' => 'app.agenda.index', 'active' => 'app.agenda.*', 'icon' => 'agenda', 'permission' => 'view_any_agenda', 'badge' => $todayAgendaCount],
+                ],
+            ],
+            [
+                'label' => 'Kepegawaian',
+                'items' => [
+                    ['label' => 'Pegawai', 'route' => 'app.employees.index', 'active' => 'app.employees.*', 'icon' => 'employee', 'permission' => 'view_any_employee'],
                 ],
             ],
             [

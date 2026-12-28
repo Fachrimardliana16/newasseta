@@ -3,6 +3,7 @@
 namespace Tests\Feature\NewUi;
 
 use App\Livewire\Admin\EmployeesIndex;
+use App\Livewire\Employees\EmployeeDirectory;
 use App\Models\Asset;
 use App\Models\AssetMutation;
 use App\Models\AtkItem;
@@ -65,6 +66,43 @@ class EmployeeHistoryTest extends TestCase
             'work_location_type' => 'pusat',
             'users_id' => $this->employeeUser->id,
         ]);
+    }
+
+    public function test_app_employee_menu_and_page_are_read_only(): void
+    {
+        foreach (['create_employee', 'update_employee', 'delete_employee'] as $permission) {
+            Permission::findOrCreate($permission, 'web');
+        }
+
+        $this->admin->givePermissionTo(['create_employee', 'update_employee', 'delete_employee']);
+
+        $this->actingAs($this->admin)
+            ->get('/app')
+            ->assertOk()
+            ->assertSee('Kepegawaian')
+            ->assertSee(route('app.employees.index'), false);
+
+        $this->actingAs($this->admin)
+            ->get(route('app.employees.index'))
+            ->assertOk()
+            ->assertSee('Data Pegawai')
+            ->assertSee($this->employee->name)
+            ->assertDontSee('Manajemen Pegawai')
+            ->assertDontSee(route('app.admin.employees.create'), false)
+            ->assertDontSee(route('app.admin.employees.edit', $this->employee), false)
+            ->assertDontSee('Hapus terpilih');
+
+        Livewire::actingAs($this->admin)
+            ->test(EmployeeDirectory::class)
+            ->assertSet('readOnly', true)
+            ->call('openView', $this->employee->id)
+            ->assertSee('Histori Pegawai')
+            ->assertSee($this->employee->name);
+
+        $plainUser = User::factory()->create();
+        $this->actingAs($plainUser)
+            ->get(route('app.employees.index'))
+            ->assertForbidden();
     }
 
     public function test_employee_detail_shows_asset_atk_petty_cash_and_fuel_history(): void

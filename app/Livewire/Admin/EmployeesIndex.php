@@ -62,6 +62,8 @@ class EmployeesIndex extends Component
     #[Locked]
     public ?Employee $viewing = null;
 
+    public bool $readOnly = false;
+
     public string $flashMessage = '';
 
     public string $flashType = 'success';
@@ -108,6 +110,7 @@ class EmployeesIndex extends Component
 
     public function bulkDelete(): void
     {
+        abort_if($this->readOnly, 403);
         abort_unless(auth()->user()?->can('delete_employee'), 403);
         abort_if($this->selected === [], 403);
 
@@ -145,6 +148,7 @@ class EmployeesIndex extends Component
 
     public function delete(string $id): void
     {
+        abort_if($this->readOnly, 403);
         abort_unless(auth()->user()?->can('delete_employee'), 403);
 
         try {
@@ -207,6 +211,7 @@ class EmployeesIndex extends Component
             'cabangs' => MasterCabangUnit::query()->orderBy('nama')->pluck('nama', 'id'),
             'sortable' => $this->sortableColumns(),
             'history' => $this->viewing ? $this->employeeHistory($this->viewing) : null,
+            'readOnly' => $this->readOnly,
         ]);
     }
 
