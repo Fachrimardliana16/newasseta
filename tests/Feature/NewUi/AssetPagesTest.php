@@ -497,6 +497,55 @@ class AssetPagesTest extends TestCase
         $zip->close();
     }
 
+    public function test_asset_png_zip_job_processes_multiple_batches_and_downloads_zip(): void
+    {
+        $status = MasterAssetsStatus::findOrFail($this->laptop->status_id);
+        $ids = [(string) $this->laptop->id, (string) $this->printer->id];
+
+        for ($index = 1; $index <= 12; $index++) {
+            $asset = $this->makeAsset(
+                'AST-JOB-'.str_pad((string) $index, 2, '0', STR_PAD_LEFT),
+                'Aset Job '.$index,
+                100000,
+                $status,
+            );
+            $ids[] = (string) $asset->id;
+        }
+
+        $progressKey = 'test-png-job-'.uniqid();
+
+        $start = $this->actingAs($this->user)->post(route('asset.print-barcode-png-zip.start'), [
+            'ids' => implode(',', $ids),
+            'progress_key' => $progressKey,
+        ]);
+
+        $start->assertOk()->assertJson(['total' => 14]);
+        $job = (string) $start->json('job');
+        $this->assertMatchesRegularExpression('/^[a-f0-9]{24}$/', $job);
+
+        $first = $this->actingAs($this->user)->post(route('asset.print-barcode-png-zip.process', ['job' => $job]));
+        $first->assertOk()->assertJson(['done' => 12, 'total' => 14, 'completed' => false]);
+
+        $second = $this->actingAs($this->user)->post(route('asset.print-barcode-png-zip.process', ['job' => $job]));
+        $second->assertOk()->assertJson(['done' => 14, 'total' => 14, 'completed' => true]);
+
+        $download = $this->actingAs($this->user)->get(route('asset.print-barcode-png-zip.download', ['job' => $job]));
+        $download->assertOk();
+        $this->assertStringContainsString('application/zip', (string) $download->headers->get('content-type'));
+
+        $zip = new \ZipArchive();
+        $this->assertTrue($zip->open($download->baseResponse->getFile()->getPathname()) === true);
+        $this->assertSame(14, $zip->numFiles);
+        $firstPng = $zip->getFromIndex(0);
+        $this->assertIsString($firstPng);
+        $this->assertStringStartsWith("\x89PNG", $firstPng);
+        $zip->close();
+
+        $this->assertSame(100, ExportProgress::get($progressKey)['percent'] ?? null);
+        ExportProgress::forget($progressKey);
+        $this->assertDirectoryDoesNotExist(storage_path('app/export-jobs/'.$job));
+    }
+
     public function test_asset_png_zip_button_uses_the_bulk_loading_flow(): void
     {
         $html = Livewire::actingAs($this->user)

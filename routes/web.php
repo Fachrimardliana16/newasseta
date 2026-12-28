@@ -190,6 +190,14 @@ Route::middleware(['auth'])->group(function () {
         ->name('asset.print-barcode-bulk');
     Route::match(['get', 'post'], '/asset/print-barcode-png-zip', [AssetBarcodeController::class, 'downloadBarcodePngZip'])
         ->name('asset.print-barcode-png-zip');
+    Route::post('/asset/print-barcode-png-zip/start', [AssetBarcodeController::class, 'startBarcodePngZipJob'])
+        ->name('asset.print-barcode-png-zip.start');
+    Route::post('/asset/print-barcode-png-zip/{job}/process', [AssetBarcodeController::class, 'processBarcodePngZipJob'])
+        ->where('job', '[a-f0-9]{24}')
+        ->name('asset.print-barcode-png-zip.process');
+    Route::get('/asset/print-barcode-png-zip/{job}/download', [AssetBarcodeController::class, 'downloadBarcodePngZipJob'])
+        ->where('job', '[a-f0-9]{24}')
+        ->name('asset.print-barcode-png-zip.download');
 
     // Print Purchase Invoice
     Route::get('/purchase/invoice/{record}', [PurchaseInvoiceController::class, 'printInvoice'])
