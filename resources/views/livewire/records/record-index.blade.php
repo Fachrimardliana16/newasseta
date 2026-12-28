@@ -236,7 +236,7 @@
                     <tr>
                         @if ($bulkAvailable)
                             <th scope="col" class="w-10 py-3 pl-5 pr-2">
-                                <label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua data di halaman ini"></label>
+                                <label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua data di halaman ini"></label>
                             </th>
                         @endif
                         <th scope="col" class="whitespace-nowrap py-3 {{ $bulkAvailable ? 'pl-2' : 'pl-5' }} pr-3">

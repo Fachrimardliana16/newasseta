@@ -67,7 +67,7 @@
                 <thead class="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
                     <tr>
                         @can('delete_exception')
-                            <th class="w-10 px-4 py-3"><label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua exception di halaman ini"></label></th>
+                            <th class="w-10 px-4 py-3"><label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua exception di halaman ini"></label></th>
                         @endcan
                         <th scope="col" class="w-[90px] px-4 py-3"><button type="button" wire:click="sortBy('method')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Method @if ($sort === 'method')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                         <th scope="col" class="w-[190px] px-4 py-3"><button type="button" wire:click="sortBy('path')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Path @if ($sort === 'path')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>

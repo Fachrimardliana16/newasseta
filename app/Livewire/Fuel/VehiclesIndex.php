@@ -8,6 +8,7 @@ use App\Models\FuelVehicleType;
 use App\Services\Fuel\FuelVehicleImporter;
 use App\Support\AdminActivity;
 use App\Support\VehicleSpreadsheetReader;
+use App\Livewire\Concerns\HandlesPageSelection;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -22,6 +23,7 @@ use Throwable;
 class VehiclesIndex extends Component
 {
     use WithFileUploads;
+    use HandlesPageSelection;
     use WithPagination;
 
     #[Url]

@@ -256,7 +256,7 @@
                     <tr>
                         <th class="w-10 py-3.5 pl-6 pr-2">
                             @can('delete_fuel::transaction')
-                            <label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua transaksi di halaman ini"></label>
+                            <label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua transaksi di halaman ini"></label>
                             @endcan
                         </th>
                         <th class="w-[150px] px-3 py-3.5">

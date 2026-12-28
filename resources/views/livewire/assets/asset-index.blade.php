@@ -252,12 +252,11 @@
                     </form>
                 @endcan
                 @can('view_asset')
-                    <form method="POST" action="{{ route('asset.print-barcode-png-zip') }}" class="inline-flex" x-data="{ busy: false }" x-on:submit="busy = true; setTimeout(() => busy = false, 15000)">
+                    <form method="POST" action="{{ route('asset.print-barcode-png-zip') }}" target="_blank" data-print-mode="zip" data-print-count="{{ count($selected) }}" data-progress-url="{{ route('export.progress') }}" data-print-label="Menyiapkan {{ count($selected) }} label PNG…" data-filename="label-aset-{{ date('Y-m-d') }}.zip" x-on:submit="submitBulkPrint($event)" class="inline-flex">
                         @csrf
                         <input type="hidden" name="ids" value="{{ implode(',', $selected) }}">
-                        <button type="submit" :disabled="busy" class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-wait disabled:opacity-60">
-                            <span x-show="!busy">Unduh PNG (ZIP)</span>
-                            <span x-show="busy" x-cloak>Menyiapkan PNG…</span>
+                        <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100">
+                            Unduh PNG (ZIP)
                         </button>
                     </form>
                 @endcan
@@ -440,7 +439,7 @@
                 </colgroup>
                 <thead class="bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
                     <tr>
-                        <th scope="col" class="py-3 pl-4 pr-2"><label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage && count($selected) === count($pageIds)) title="Pilih semua di halaman ini" aria-label="Pilih semua aset di halaman ini" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500"></label></th>
+                        <th scope="col" class="py-3 pl-4 pr-2"><label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" @checked($selectPage) title="Pilih semua di halaman ini" aria-label="Pilih semua aset di halaman ini" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500"></label></th>
                         <th scope="col" class="px-3 py-3">
                             <button type="button" wire:click="sortBy('name')" class="inline-flex items-center gap-1 transition hover:text-slate-800">
                                 Aset

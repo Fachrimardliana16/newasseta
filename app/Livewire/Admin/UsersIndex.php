@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\HandlesPageSelection;
 use App\Models\User;
 use App\Support\AdminActivity;
 use Illuminate\Support\Collection;
@@ -18,6 +19,7 @@ use Spatie\Permission\Models\Role;
 #[Title('Manajemen Pengguna')]
 class UsersIndex extends Component
 {
+    use HandlesPageSelection;
     use WithPagination;
 
     #[Url]

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\HandlesPageSelection;
 use App\Support\AdminActivity;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
@@ -15,6 +16,7 @@ use Spatie\Permission\Models\Role;
 #[Title('Role & Permission')]
 class RolesIndex extends Component
 {
+    use HandlesPageSelection;
     use WithPagination;
 
     #[Url]

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Records;
 
+use App\Livewire\Concerns\HandlesPageSelection;
 use App\Livewire\Concerns\DispatchesAppNotifications;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Url;
@@ -11,6 +12,7 @@ use Livewire\WithPagination;
 abstract class RecordIndex extends Component
 {
     use DispatchesAppNotifications;
+    use HandlesPageSelection;
     use WithPagination;
 
     #[Url]

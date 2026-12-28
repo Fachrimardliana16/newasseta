@@ -2,6 +2,7 @@
 
 namespace App\Livewire\MasterData;
 
+use App\Livewire\Concerns\HandlesPageSelection;
 use App\Support\AdminActivity;
 use App\Support\MasterOptions;
 use App\Support\TextNormalizer;
@@ -14,6 +15,7 @@ use Livewire\WithPagination;
 
 abstract class MasterDataIndex extends Component
 {
+    use HandlesPageSelection;
     use WithPagination;
 
     #[Url]

@@ -82,7 +82,7 @@
                 <thead class="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
                     <tr>
                         @can('delete_activity')
-                            <th class="w-10 px-4 py-3"><label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua log di halaman ini"></label></th>
+                            <th class="w-10 px-4 py-3"><label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua log di halaman ini"></label></th>
                         @endcan
                         <th scope="col" class="w-[110px] px-4 py-3"><button type="button" wire:click="sortBy('log_name')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Jenis @if ($sort === 'log_name')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>
                         <th scope="col" class="w-[100px] px-4 py-3"><button type="button" wire:click="sortBy('event')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Event @if ($sort === 'event')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>

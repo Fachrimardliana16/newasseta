@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\HandlesPageSelection;
 use App\Models\User;
 use App\Support\AdminActivity;
 use Livewire\Attributes\Layout;
@@ -16,6 +17,7 @@ use Spatie\Activitylog\Models\Activity;
 #[Title('Log Aktivitas')]
 class ActivityLogsIndex extends Component
 {
+    use HandlesPageSelection;
     use WithPagination;
 
     #[Url]

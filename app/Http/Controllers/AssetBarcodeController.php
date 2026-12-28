@@ -6,7 +6,6 @@ use App\Models\Asset;
 use App\Support\ExportProgress;
 use Illuminate\Http\Request;
 use Milon\Barcode\Facades\DNS2DFacade as DNS2D;
-use ZipArchive;
 
 class AssetBarcodeController extends Controller
 {
@@ -65,7 +64,12 @@ class AssetBarcodeController extends Controller
     public function downloadBarcodePngZip(Request $request)
     {
         abort_unless($request->user()?->can('view_asset'), 403);
-        abort_unless(extension_loaded('gd') && class_exists(ZipArchive::class), 500, 'Server tidak mendukung pembuatan PNG/ZIP.');
+
+        if (! extension_loaded('gd') || ! function_exists('imagecreatetruecolor')) {
+            return response('Server PHP belum mendukung ekstensi GD untuk membuat gambar PNG. Hubungi administrator hosting.', 500, [
+                'Content-Type' => 'text/plain; charset=UTF-8',
+            ]);
+        }
 
         $ids = $request->input('ids');
 
@@ -89,32 +93,124 @@ class AssetBarcodeController extends Controller
             return redirect()->back()->with('error', 'Asset tidak ditemukan');
         }
 
+        $progressKey = is_string($request->input('progress_key')) ? (string) $request->input('progress_key') : null;
+        $total = $assets->count();
+        ExportProgress::start($progressKey, $total, 'Menyiapkan label PNG…');
+
         if (function_exists('set_time_limit')) {
             @set_time_limit(300);
         }
 
-        $zipPath = tempnam(sys_get_temp_dir(), 'asseta-labels-');
-        $zip = new ZipArchive();
+        @ini_set('memory_limit', '512M');
 
-        if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-            @unlink($zipPath);
-            abort(500, 'Gagal membuat file ZIP.');
+        $tempDirectory = sys_get_temp_dir();
+
+        if (! is_writable($tempDirectory)) {
+            $tempDirectory = storage_path('app');
         }
 
-        foreach ($assets as $index => $asset) {
-            $png = $this->renderAssetLabelPng($asset);
+        $zipPath = @tempnam($tempDirectory, 'asseta-labels-');
 
-            if ($png === null) {
-                continue;
+        if ($zipPath === false) {
+            ExportProgress::finish($progressKey, 'Gagal menyiapkan file sementara.');
+
+            return response('Gagal menyiapkan file sementara untuk ZIP.', 500, [
+                'Content-Type' => 'text/plain; charset=UTF-8',
+            ]);
+        }
+
+        $handle = @fopen($zipPath, 'wb');
+
+        if ($handle === false) {
+            @unlink($zipPath);
+            ExportProgress::finish($progressKey, 'Gagal membuat file ZIP.');
+
+            return response('Gagal membuat file ZIP.', 500, [
+                'Content-Type' => 'text/plain; charset=UTF-8',
+            ]);
+        }
+
+        $now = getdate();
+        $dosTime = (($now['hours'] & 0x1F) << 11) | (($now['minutes'] & 0x3F) << 5) | ((int) floor($now['seconds'] / 2) & 0x1F);
+        $dosDate = ((($now['year'] - 1980) & 0x7F) << 9) | (($now['mon'] & 0x0F) << 5) | ($now['mday'] & 0x1F);
+        $flags = 0x0800;
+
+        $centralDirectory = '';
+        $offset = 0;
+        $entryCount = 0;
+
+        try {
+            foreach ($assets as $index => $asset) {
+                $png = $this->renderAssetLabelPng($asset);
+
+                if ($png !== null) {
+                    $safeNumber = preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $asset->assets_number) ?: ('aset-'.($index + 1));
+                    $fileName = sprintf('%03d-%s.png', $index + 1, trim((string) $safeNumber, '-'));
+                    $size = strlen($png);
+                    $crc = crc32($png);
+                    $nameLength = strlen($fileName);
+
+                    $localHeader = pack('VvvvvvVVVvv', 0x04034b50, 20, $flags, 0, $dosTime, $dosDate, $crc, $size, $size, $nameLength, 0);
+                    fwrite($handle, $localHeader.$fileName.$png);
+
+                    $centralDirectory .= pack(
+                        'VvvvvvvVVVvvvvvVV',
+                        0x02014b50,
+                        20,
+                        20,
+                        $flags,
+                        0,
+                        $dosTime,
+                        $dosDate,
+                        $crc,
+                        $size,
+                        $size,
+                        $nameLength,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        $offset,
+                    ).$fileName;
+
+                    $offset += strlen($localHeader) + $nameLength + $size;
+                    $entryCount++;
+                }
+
+                ExportProgress::advance($progressKey, 1, 'Menyiapkan label PNG '.($index + 1).'/'.$total.'…');
+                unset($png);
             }
 
-            $safeNumber = preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $asset->assets_number) ?: ('aset-'.($index + 1));
-            $fileName = sprintf('%03d-%s.png', $index + 1, trim((string) $safeNumber, '-'));
+            if ($entryCount === 0) {
+                throw new \RuntimeException('Tidak ada label PNG yang berhasil dibuat.');
+            }
 
-            $zip->addFromString($fileName, $png);
+            fwrite($handle, $centralDirectory);
+            $centralSize = strlen($centralDirectory);
+            fwrite($handle, pack('VvvvvVVv', 0x06054b50, 0, 0, $entryCount, $entryCount, $centralSize, $offset, 0));
+
+            if (! fclose($handle)) {
+                throw new \RuntimeException('Gagal menutup file ZIP.');
+            }
+        } catch (\Throwable $exception) {
+            if (is_resource($handle)) {
+                fclose($handle);
+            }
+
+            @unlink($zipPath);
+            report($exception);
+            ExportProgress::finish($progressKey, 'Gagal membuat label PNG.');
+            $message = config('app.debug')
+                ? 'Gagal membuat label PNG: '.$exception->getMessage()
+                : 'Gagal membuat label PNG. Detail kesalahan sudah dicatat di log server.';
+
+            return response($message, 500, [
+                'Content-Type' => 'text/plain; charset=UTF-8',
+            ]);
         }
 
-        $zip->close();
+        ExportProgress::finish($progressKey, 'Menyelesaikan ZIP…');
 
         return response()
             ->download($zipPath, 'label-aset-'.date('Y-m-d').'.zip', ['Content-Type' => 'application/zip'])
@@ -242,23 +338,27 @@ class AssetBarcodeController extends Controller
         $qrTop = 112;
         imagefilledrectangle($image, $qrLeft, $qrTop, $qrLeft + $qrSize, $qrTop + $qrSize, $white);
 
-        $qrPng = base64_decode((string) DNS2D::getBarcodePNG(route('asset.scan', $asset->id), 'QRCODE', 12, 12));
-        $qrImage = @imagecreatefromstring($qrPng);
+        try {
+            $qrPng = base64_decode((string) DNS2D::getBarcodePNG(route('asset.scan', $asset->id), 'QRCODE', 12, 12));
+            $qrImage = @imagecreatefromstring($qrPng);
 
-        if ($qrImage !== false) {
-            imagecopyresampled(
-                $image,
-                $qrImage,
-                $qrLeft,
-                $qrTop,
-                0,
-                0,
-                $qrSize,
-                $qrSize,
-                imagesx($qrImage),
-                imagesy($qrImage),
-            );
-            imagedestroy($qrImage);
+            if ($qrImage !== false) {
+                imagecopyresampled(
+                    $image,
+                    $qrImage,
+                    $qrLeft,
+                    $qrTop,
+                    0,
+                    0,
+                    $qrSize,
+                    $qrSize,
+                    imagesx($qrImage),
+                    imagesy($qrImage),
+                );
+                imagedestroy($qrImage);
+            }
+        } catch (\Throwable $exception) {
+            report($exception);
         }
 
         $qrCenter = $qrSectionX + 130;

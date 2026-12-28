@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Operations;
 
+use App\Livewire\Concerns\HandlesPageSelection;
 use App\Actions\RecordAtkStockMovementAction;
 use App\Models\AtkItem;
 use App\Models\AtkStockMovement;
@@ -20,6 +21,7 @@ use Livewire\WithPagination;
 #[Title('Daftar Barang ATK')]
 class AtkItemsIndex extends Component
 {
+    use HandlesPageSelection;
     use WithPagination;
 
     #[Url]

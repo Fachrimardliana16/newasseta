@@ -451,6 +451,9 @@ class AssetPagesTest extends TestCase
             ->assertSee('100 × 40 mm (10 × 4 cm)')
             ->assertSee('label-page', false)
             ->assertSee('grid-template-columns: repeat(2, 100mm)')
+            ->assertSee('png-zip-download-form', false)
+            ->assertSee('data-print-mode="zip"', false)
+            ->assertSee('assetaBulkPrint', false)
             ->assertSee($this->laptop->assets_number)
             ->assertSee($this->printer->assets_number);
 
@@ -461,12 +464,19 @@ class AssetPagesTest extends TestCase
 
     public function test_asset_label_png_zip_can_be_downloaded(): void
     {
+        $progressKey = 'test-png-zip-'.uniqid();
+
         $response = $this->actingAs($this->user)->post(route('asset.print-barcode-png-zip'), [
             'ids' => $this->laptop->id.','.$this->printer->id,
+            'progress_key' => $progressKey,
         ]);
 
         $response->assertOk();
         $this->assertStringContainsString('application/zip', (string) $response->headers->get('content-type'));
+        $this->assertStringContainsString('.zip', (string) $response->headers->get('content-disposition'));
+
+        $this->assertSame(100, ExportProgress::get($progressKey)['percent'] ?? null);
+        ExportProgress::forget($progressKey);
 
         $zipPath = $response->baseResponse->getFile()->getPathname();
         $zip = new \ZipArchive();
@@ -485,6 +495,51 @@ class AssetPagesTest extends TestCase
         $this->assertStringContainsString('pHYs', $firstPng);
 
         $zip->close();
+    }
+
+    public function test_asset_png_zip_button_uses_the_bulk_loading_flow(): void
+    {
+        $html = Livewire::actingAs($this->user)
+            ->test(AssetIndex::class)
+            ->set('selected', [(string) $this->laptop->id])
+            ->html();
+
+        $this->assertStringContainsString('data-print-mode="zip"', $html);
+        $this->assertStringContainsString('data-progress-url="'.route('export.progress').'"', $html);
+        $this->assertStringContainsString('x-on:submit="submitBulkPrint($event)"', $html);
+        $this->assertStringContainsString('data-print-label="Menyiapkan 1 label PNG', $html);
+    }
+
+    public function test_asset_selection_and_select_all_reset_when_filters_change(): void
+    {
+        $component = Livewire::actingAs($this->user)->test(AssetIndex::class);
+
+        $component->assertSeeHtml('wire:model.live="selectPage"');
+
+        $component->set('selected', [(string) $this->laptop->id])
+            ->assertSet('selected', [(string) $this->laptop->id])
+            ->assertSet('selectPage', false);
+
+        $component->set('q', 'Laptop')
+            ->assertSet('selected', [])
+            ->assertSet('selectPage', false);
+
+        $component = Livewire::actingAs($this->user)->test(AssetIndex::class);
+        $component->set('selectPage', true)
+            ->assertSet('selectPage', true);
+        $this->assertEqualsCanonicalizing(
+            [(string) $this->laptop->id, (string) $this->printer->id],
+            $component->get('selected'),
+        );
+
+        $component->set('selected', [(string) $this->laptop->id])
+            ->assertSet('selectPage', false);
+
+        $component = Livewire::actingAs($this->user)->test(AssetIndex::class);
+        $component->set('selectPage', true)
+            ->set('category', (string) $this->laptop->category_id)
+            ->assertSet('selected', [])
+            ->assertSet('selectPage', false);
     }
 
     public function test_bulk_asset_profile_pdf_can_be_printed_for_selected_assets(): void

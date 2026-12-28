@@ -11,6 +11,7 @@ use App\Support\AdminActivity;
 use App\Support\ImageUpload;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use App\Livewire\Concerns\HandlesPageSelection;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
@@ -26,6 +27,7 @@ class ExpensesIndex extends Component
 {
     use DispatchesAppNotifications;
     use WithFileUploads;
+    use HandlesPageSelection;
     use WithPagination;
 
     #[Url]

@@ -8,6 +8,7 @@ use App\Services\Fuel\FuelLedgerService;
 use App\Services\LowBalanceService;
 use App\Support\AdminActivity;
 use Illuminate\Validation\ValidationException;
+use App\Livewire\Concerns\HandlesPageSelection;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -18,6 +19,7 @@ use Livewire\WithPagination;
 #[Title('Saldo Bahan Bakar')]
 class BalancesIndex extends Component
 {
+    use HandlesPageSelection;
     use WithPagination;
 
     #[Url]

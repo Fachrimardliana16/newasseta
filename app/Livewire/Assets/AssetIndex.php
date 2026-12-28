@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Assets;
 
+use App\Livewire\Concerns\HandlesPageSelection;
 use App\Livewire\Concerns\DispatchesAppNotifications;
 use App\Models\Asset;
 use App\Models\MasterAssetsCondition;
@@ -19,6 +20,7 @@ use Livewire\WithPagination;
 class AssetIndex extends Component
 {
     use DispatchesAppNotifications;
+    use HandlesPageSelection;
     use WithPagination;
 
     #[Url]

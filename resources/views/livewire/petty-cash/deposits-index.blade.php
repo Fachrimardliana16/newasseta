@@ -136,7 +136,7 @@
             <table class="w-full min-w-[860px] table-fixed divide-y divide-slate-100 text-sm">
                 <thead class="bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
                     <tr>
-                        <th class="w-10 py-3.5 pl-6 pr-2"><label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700" aria-label="Pilih semua"></label></th>
+                        <th class="w-10 py-3.5 pl-6 pr-2"><label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700" aria-label="Pilih semua"></label></th>
                         <th class="w-[140px] px-3 py-3.5">Nomor</th>
                         <th class="w-[100px] px-3 py-3.5">Tanggal</th>
                         <th class="px-3 py-3.5">Keterangan</th>

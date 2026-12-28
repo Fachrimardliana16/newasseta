@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\HandlesPageSelection;
 use App\Models\ExceptionRecord as AppException;
 use App\Support\AdminActivity;
 use Livewire\Attributes\Layout;
@@ -15,6 +16,7 @@ use Livewire\WithPagination;
 #[Title('Exception')]
 class ExceptionsIndex extends Component
 {
+    use HandlesPageSelection;
     use WithPagination;
 
     #[Url]

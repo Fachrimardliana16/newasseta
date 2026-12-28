@@ -155,7 +155,7 @@
                     <tr>
                         @can('delete_fuel::vehicle')
                             <th class="w-10 py-3.5 pl-6 pr-2">
-                                <label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua kendaraan di halaman ini"></label>
+                                <label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" aria-label="Pilih semua kendaraan di halaman ini"></label>
                             </th>
                         @endcan
                         <th class="w-[130px] py-3.5 {{ auth()->user()?->can('delete_fuel::vehicle') ? 'pl-2' : 'pl-6' }} pr-3"><button type="button" wire:click="sortBy('license_plate')" class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide hover:text-blue-700">Kendaraan @if ($sort === 'license_plate')<span>{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</button></th>

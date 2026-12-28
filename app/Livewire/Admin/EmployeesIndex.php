@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\HandlesPageSelection;
 use App\Models\Employee;
 use App\Models\MasterCabangUnit;
 use App\Models\MasterDepartments;
@@ -20,6 +21,7 @@ use Livewire\WithPagination;
 #[Title('Manajemen Pegawai')]
 class EmployeesIndex extends Component
 {
+    use HandlesPageSelection;
     use WithPagination;
 
     #[Url]

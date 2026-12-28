@@ -134,7 +134,7 @@
             <table class="w-full min-w-[960px] table-fixed divide-y divide-slate-100 text-sm">
                 <thead class="bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
                     <tr>
-                        <th class="w-10 py-3.5 pl-6 pr-2">@can('delete_petty_cash::expense')<label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:click="toggleSelectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700" aria-label="Pilih semua"></label>@endcan</th>
+                        <th class="w-10 py-3.5 pl-6 pr-2">@can('delete_petty_cash::expense')<label class="tap-target inline-flex cursor-pointer items-center justify-center"><input type="checkbox" wire:model.live="selectPage" @checked($selectPage) class="h-4 w-4 rounded border-slate-300 text-blue-700" aria-label="Pilih semua"></label>@endcan</th>
                         <th class="w-[150px] px-3 py-3.5">Nomor</th><th class="w-[100px] px-3 py-3.5">Tanggal</th><th class="w-[120px] px-3 py-3.5">Kategori</th><th class="w-[140px] px-3 py-3.5">Penerima</th><th class="px-3 py-3.5">Keterangan</th><th class="w-[130px] px-3 py-3.5 text-right">Nominal</th><th class="w-[90px] py-3.5 pl-3 pr-6 text-right"><span class="sr-only">Aksi</span></th>
                     </tr>
                 </thead>

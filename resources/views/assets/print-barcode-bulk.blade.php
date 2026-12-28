@@ -363,7 +363,7 @@
     <div class="no-print">
         <h2>Preview Stiker Aset Massal — {{ $assets->count() }} Aset</h2>
         <button class="btn-print" onclick="window.print()">Print Semua Stiker (Ctrl + P)</button>
-        <form method="POST" action="{{ route('asset.print-barcode-png-zip') }}" style="display:inline-block" onsubmit="var b=this.querySelector('button');b.disabled=true;b.textContent='Menyiapkan PNG…';setTimeout(function(){b.disabled=false;b.textContent='Download PNG (ZIP)';},15000);">
+        <form id="png-zip-download-form" method="POST" action="{{ route('asset.print-barcode-png-zip') }}" style="display:inline-block" data-print-mode="zip" data-print-count="{{ $assets->count() }}" data-progress-url="{{ route('export.progress') }}" data-print-label="Menyiapkan {{ $assets->count() }} label PNG…" data-filename="label-aset-{{ date('Y-m-d') }}.zip">
             @csrf
             <input type="hidden" name="ids" value="{{ $assets->pluck('id')->implode(',') }}">
             <button type="submit" class="btn-print btn-zip">Download PNG (ZIP)</button>
@@ -436,6 +436,23 @@
             </div>
         </div>
     @endforeach
+
+    @include('partials.bulk-print-script')
+    <script>
+        (function () {
+            var zipForm = document.getElementById('png-zip-download-form');
+
+            if (! zipForm) {
+                return;
+            }
+
+            zipForm.addEventListener('submit', function (event) {
+                if (window.assetaBulkPrint && window.assetaBulkPrint(zipForm, 'zip')) {
+                    event.preventDefault();
+                }
+            });
+        })();
+    </script>
 
 </body>
 

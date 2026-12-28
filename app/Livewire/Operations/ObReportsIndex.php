@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Operations;
 
+use App\Livewire\Concerns\HandlesPageSelection;
 use App\Models\Agenda;
 use App\Models\ObWorkReport;
 use App\Models\User;
@@ -23,6 +24,7 @@ use Livewire\WithPagination;
 class ObReportsIndex extends Component
 {
     use WithFileUploads;
+    use HandlesPageSelection;
     use WithPagination;
 
     public const REPORT_TYPES = [
