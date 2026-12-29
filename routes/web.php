@@ -74,6 +74,7 @@ use App\Livewire\Fuel\VehiclesIndex;
 use App\Livewire\Internal\AtkUsageForm;
 use App\Livewire\Internal\FacilityComplaintForm;
 use App\Livewire\ManualBook;
+use App\Livewire\TechnicalDocumentation;
 use App\Livewire\MasterData\AssetCategoryFieldsIndex;
 use App\Livewire\MasterData\MasterCategoriesIndex;
 use App\Livewire\MasterData\MasterConditionsIndex;
@@ -325,6 +326,7 @@ Route::prefix('app')->name('app.')->group(function () {
         Route::get('profile', Profile::class)->name('profile');
         Route::get('activity-log', UserActivityLog::class)->name('activity-log');
         Route::get('manual', ManualBook::class)->name('manual');
+        Route::get('technical-documentation', TechnicalDocumentation::class)->name('technical-documentation');
 
         Route::get('employees', EmployeeDirectory::class)->middleware('can:view_any_employee')->name('employees.index');
 

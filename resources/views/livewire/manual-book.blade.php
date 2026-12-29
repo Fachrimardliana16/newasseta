@@ -63,7 +63,7 @@
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Akses manual</p>
             <p class="mt-1 text-sm font-semibold text-slate-800">Menu profil pojok kanan atas</p>
-            <p class="mt-0.5 text-xs text-slate-500">Juga tersedia di Panel Admin.</p>
+            <p class="mt-0.5 text-xs text-slate-500">Tersedia untuk seluruh pengguna aplikasi.</p>
         </div>
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Terakhir diperbarui</p>
@@ -141,7 +141,7 @@
                                 <li>Mengubah <strong>Role &amp; Permission</strong>, termasuk mengatur visibilitas dan urutan <strong>Menu Navigasi Role</strong> per role.</li>
                                 <li>Mengatur <strong>Pengaturan Umum</strong>, <strong>Tautan Internal</strong>, <strong>Pengaturan Mail</strong>, <strong>Log Aktivitas</strong>, dan <strong>Exception</strong>.</li>
                                 <li>Satu-satunya role yang dapat menghapus data sesuai kebijakan aplikasi (tetap dengan konfirmasi password).</li>
-                                <li>Mengelola dokumen aplikasi (Manual Book dan Technical Documentation) serta backup/keamanan server bersama Tim IT.</li>
+                                <li>Mengakses <strong>Manual Book</strong> dan <strong>Technical Documentation</strong> melalui menu profil serta menjaga backup/keamanan server bersama Tim IT.</li>
                             </ul>
                         </div>
                         <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
@@ -408,8 +408,8 @@
                             <li>Navigasi bawah ponsel berisi pintasan <strong>Dashboard</strong>, <strong>Aset</strong>, tombol tengah <strong>Scan Aset</strong>, <strong>Stok ATK</strong>, dan <strong>Menu</strong>.</li>
                             <li>Tombol tengah <strong>Scan Aset</strong> langsung membuka halaman scanner monitoring untuk memindai QR/barcode aset. Halaman daftar <strong>Monitoring</strong> tetap tersedia di menu samping (<strong>Menu</strong>), tidak di navigasi bawah.</li>
                             <li>Gunakan tombol <strong>Ganti Tema</strong> untuk beralih mode terang/gelap; seluruh halaman termasuk Monitoring Form Internal mengikuti tema.</li>
-                            <li>Menu profil di pojok kanan atas berisi <strong>Manual Book</strong>, <strong>Ubah Profil</strong>, panel admin (bila berhak), dan <strong>Keluar</strong>.</li>
-                            <li>Manual Book ini juga dapat dibuka dari Panel Admin &gt; Dokumen Aplikasi dan memiliki <strong>Panduan per Role</strong> (Super Admin, Admin, Pengguna Biasa).</li>
+                            <li>Menu profil di pojok kanan atas berisi <strong>Manual Book</strong>, <strong>Ubah Profil</strong>, panel admin (bila berhak), <strong>Technical Documentation</strong> (khusus Super Admin), dan <strong>Keluar</strong>.</li>
+                            <li>Manual Book ini dapat dibuka dari menu profil dan memiliki <strong>Panduan per Role</strong> (Super Admin, Admin, Pengguna Biasa). <strong>Technical Documentation</strong> khusus Super Admin juga tersedia melalui menu profil.</li>
                             <li>Urutan dan visibilitas menu dapat diatur Super Admin per role melalui <strong>Panel Admin &gt; Role &amp; Permission</strong>; default-nya mengikuti menu yang berlaku saat ini.</li>
                         </ul>
                     </div>

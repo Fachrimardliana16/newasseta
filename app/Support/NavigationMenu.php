@@ -154,13 +154,6 @@ final class NavigationMenu
                 ],
             ],
             [
-                'label' => 'Dokumen Aplikasi',
-                'items' => [
-                    ['label' => 'Manual Book', 'route' => 'app.manual', 'active' => 'app.manual', 'icon' => 'book'],
-                    ['label' => 'Technical Documentation', 'url' => 'https://docs.google.com/document/d/19wMNkz7oW29tYP5DRw1B4ab1ty61PpwxMdwotJeCRK0/edit?usp=sharing', 'external' => true, 'icon' => 'document', 'permission' => 'page_TechnicalDocumentation'],
-                ],
-            ],
-            [
                 'label' => 'Aplikasi',
                 'items' => [
                     ['label' => 'Kembali ke Aplikasi', 'route' => 'app.dashboard', 'active' => 'app.dashboard', 'icon' => 'back'],

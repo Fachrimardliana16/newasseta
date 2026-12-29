@@ -111,7 +111,7 @@ informasi yang lebih cepat, akurat, dan dapat ditelusuri.
 5.1 Ruang lingkup panel
 - Panel Aplikasi: 8 grup menu dan 32 menu utama untuk kebutuhan aset dan
   operasional.
-- Panel Admin: 9 grup menu dan 16 menu untuk administrasi sistem. Panel
+- Panel Admin: 8 grup menu dan 14 menu untuk administrasi sistem. Panel
   ini hanya dapat diakses Super Admin.
 - Layanan Internal/Publik: 2 formulir internal bertoken (Pengaduan
   Fasilitas dan Pengambilan ATK), halaman verifikasi laporan publik, dan
@@ -414,10 +414,10 @@ Komponen pendukung utama:
 - Master pegawai, bagian, sub bagian, jabatan, cabang & unit.
 - Pengaturan Umum, Tautan Internal (token, masa berlaku, rotasi), dan
   Pengaturan Mail (SMTP dan kirim email uji).
-- Log Aktivitas, Exception, Manual Book, dan tautan Technical
-  Documentation.
-- Manual Book memiliki panduan berbeda untuk Super Admin, Admin, dan
-  Pengguna Biasa.
+- Log Aktivitas dan Exception.
+- Manual Book diakses melalui menu profil dan memiliki panduan berbeda untuk
+  Super Admin, Admin, dan Pengguna Biasa. Technical Documentation khusus
+  Super Admin juga diakses melalui menu profil.
 
 9.9 Layanan publik dan verifikasi
 - Formulir internal pengaduan dan pengambilan ATK.
@@ -705,9 +705,9 @@ lanjut sesuai kebutuhan organisasi.
 - Panel Aplikasi: 8 grup, 32 menu
   Utama, Kepegawaian, Aset, Kas BBM, Kas Kecil, Operasional, Master,
   Master BBM.
-- Panel Admin: 9 grup, 16 menu
+- Panel Admin: 8 grup, 14 menu
   Ringkasan, Master Pegawai, Master, Access, Settings, Activities,
-  Exceptions, Dokumen Aplikasi, Aplikasi.
+  Exceptions, Aplikasi.
 - Layanan internal/publik: 4 layanan
   Form Pengaduan Fasilitas, Form Pengambilan ATK, Verifikasi Laporan,
   Tautan Publik Agenda.
@@ -725,7 +725,9 @@ lanjut sesuai kebutuhan organisasi.
 
 17.4 Berkas konfigurasi dan dokumentasi
 - README.md: ringkasan fitur dan instalasi.
-- Manual Book in-app: panduan per role.
+- Manual Book in-app: panduan per role (akses melalui menu profil).
+- Technical Documentation in-app: dokumen teknis khusus Super Admin (akses
+  melalui menu profil).
 - .env.example: konfigurasi awal.
 - config/internal-forms.php: pengaturan formulir internal.
 - public/manifest.webmanifest dan public/sw.js: konfigurasi PWA.
