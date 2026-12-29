@@ -2,7 +2,7 @@
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div class="min-w-0">
             <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Aktivitas Saya</h1>
-            <p class="mt-1 max-w-2xl text-sm text-slate-500">Jejak aktivitas akun {{ auth()->user()?->name }} — hanya menampilkan aktivitas milik Anda.</p>
+            <p class="mt-1 max-w-2xl text-sm text-slate-500">Jejak aktivitas akun {{ auth()->user()?->name }}. Hanya menampilkan aktivitas milik Anda.</p>
         </div>
         @if ($searched)
             <a href="{{ route('export.activity-log', ['start_date' => $start_date, 'end_date' => $end_date]) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">
@@ -42,35 +42,88 @@
         </div>
     @else
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div class="table-scroll relative w-full">
-                <table class="w-full min-w-[560px] table-fixed divide-y divide-slate-200 text-sm">
-                    <thead class="bg-slate-50/90 text-left text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-                        <tr>
-                            <th scope="col" class="w-[92px] py-3 pl-4 pr-2 sm:pl-5 sm:pr-3">Waktu</th>
-                            <th scope="col" class="w-[96px] px-2 py-3 sm:px-3">Event</th>
-                            <th scope="col" class="px-2 py-3 sm:px-3">Deskripsi</th>
-                            <th scope="col" class="w-[104px] px-2 py-3 pr-4 sm:px-3 sm:pr-5">Subjek</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @forelse ($activities as $activity)
-                            <tr wire:key="user-activity-{{ $activity->id }}" class="transition hover:bg-slate-50/70">
-                                <td class="py-3 pl-4 pr-2 text-xs tabular-nums text-slate-600 sm:pl-5 sm:pr-3">{{ $activity->created_at?->copy()->timezone(\App\Support\Wib::TIMEZONE)->format('d/m/Y H:i') ?? '-' }}</td>
-                                <td class="px-2 py-3 text-xs font-medium text-slate-700 sm:px-3">{{ \App\Livewire\UserActivityLog::eventLabel($activity->event) }}</td>
-                                <td class="px-2 py-3 text-slate-700 sm:px-3">{{ \App\Livewire\UserActivityLog::descriptionLabel($activity) }}</td>
-                                <td class="truncate px-2 py-3 pr-4 text-xs text-slate-500 sm:px-3 sm:pr-5">{{ $activity->subject_type ? class_basename($activity->subject_type) : '-' }}</td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" class="px-6 py-14 text-center">
-                                    <p class="text-sm font-medium text-slate-900">Tidak ada aktivitas</p>
-                                    <p class="mt-1 text-xs text-slate-500">Belum ada aktivitas pada rentang tanggal tersebut.</p>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-slate-100 px-4 py-3 sm:px-5">
+                <p class="text-sm font-semibold text-slate-900">Riwayat Aktivitas</p>
+                <p class="text-xs text-slate-500">
+                    {{ number_format($activities->total(), 0, ',', '.') }} aktivitas
+                    <span aria-hidden="true">·</span>
+                    {{ \Illuminate\Support\Carbon::parse($start_date)->format('d/m/Y') }} sampai {{ \Illuminate\Support\Carbon::parse($end_date)->format('d/m/Y') }}
+                </p>
             </div>
+
+            <div class="hidden md:block">
+                <div class="table-scroll relative w-full">
+                    <table class="w-full min-w-[720px] table-fixed text-left text-sm">
+                        <thead class="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <tr>
+                                <th scope="col" class="w-[150px] px-5 py-3">Waktu</th>
+                                <th scope="col" class="w-[132px] px-4 py-3">Event</th>
+                                <th scope="col" class="px-4 py-3">Deskripsi</th>
+                                <th scope="col" class="w-[170px] px-5 py-3">Subjek</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse ($activities as $activity)
+                                @php $activityTime = $activity->created_at?->copy()->timezone(\App\Support\Wib::TIMEZONE); @endphp
+                                <tr wire:key="user-activity-{{ $activity->id }}" class="align-top transition hover:bg-slate-50/70">
+                                    <td class="px-5 py-3.5">
+                                        <p class="whitespace-nowrap text-xs font-semibold tabular-nums text-slate-700">{{ $activityTime?->format('d/m/Y') ?? '-' }}</p>
+                                        <p class="mt-0.5 text-xs tabular-nums text-slate-500">{{ $activityTime?->format('H:i') ?? '-' }} WIB</p>
+                                    </td>
+                                    <td class="px-4 py-3.5">
+                                        <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold ring-1 ring-inset {{ \App\Livewire\UserActivityLog::eventTone($activity->event) }}">
+                                            {{ \App\Livewire\UserActivityLog::eventLabel($activity->event) }}
+                                        </span>
+                                    </td>
+                                    <td class="break-words px-4 py-3.5 text-sm leading-relaxed text-slate-800">{{ \App\Livewire\UserActivityLog::descriptionLabel($activity) }}</td>
+                                    <td class="px-5 py-3.5">
+                                        @if ($activity->subject_type)
+                                            <span class="inline-flex max-w-full truncate rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600" title="{{ $activity->subject_type }}">
+                                                {{ \Illuminate\Support\Str::headline(class_basename($activity->subject_type)) }}
+                                            </span>
+                                        @else
+                                            <span class="text-xs text-slate-400">-</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="px-6 py-14 text-center">
+                                        <p class="text-sm font-medium text-slate-900">Tidak ada aktivitas</p>
+                                        <p class="mt-1 text-xs text-slate-500">Coba perluas rentang tanggal untuk melihat aktivitas lainnya.</p>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="divide-y divide-slate-100 md:hidden">
+                @forelse ($activities as $activity)
+                    @php $activityTime = $activity->created_at?->copy()->timezone(\App\Support\Wib::TIMEZONE); @endphp
+                    <article wire:key="user-activity-mobile-{{ $activity->id }}" class="p-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold ring-1 ring-inset {{ \App\Livewire\UserActivityLog::eventTone($activity->event) }}">
+                                {{ \App\Livewire\UserActivityLog::eventLabel($activity->event) }}
+                            </span>
+                            <time class="shrink-0 whitespace-nowrap text-xs tabular-nums text-slate-500">{{ $activityTime?->format('d/m/Y H:i') ?? '-' }} WIB</time>
+                        </div>
+                        <p class="mt-2 break-words text-sm leading-relaxed text-slate-800">{{ \App\Livewire\UserActivityLog::descriptionLabel($activity) }}</p>
+                        @if ($activity->subject_type)
+                            <p class="mt-2">
+                                <span class="inline-flex max-w-full truncate rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">{{ \Illuminate\Support\Str::headline(class_basename($activity->subject_type)) }}</span>
+                            </p>
+                        @endif
+                    </article>
+                @empty
+                    <div class="px-6 py-14 text-center">
+                        <p class="text-sm font-medium text-slate-900">Tidak ada aktivitas</p>
+                        <p class="mt-1 text-xs text-slate-500">Coba perluas rentang tanggal untuk melihat aktivitas lainnya.</p>
+                    </div>
+                @endforelse
+            </div>
+
             @if ($activities->hasPages())
                 <x-table-pagination :paginator="$activities" />
             @endif

@@ -85,6 +85,17 @@ class UserActivityLog extends Component
         };
     }
 
+    public static function eventTone(?string $event): string
+    {
+        return match ($event) {
+            'created', 'completed' => 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+            'updated', 'verified', 'approved' => 'bg-blue-50 text-blue-700 ring-blue-200',
+            'deleted', 'rejected' => 'bg-rose-50 text-rose-700 ring-rose-200',
+            'restored' => 'bg-amber-50 text-amber-800 ring-amber-200',
+            default => 'bg-slate-100 text-slate-600 ring-slate-200',
+        };
+    }
+
     public static function descriptionLabel(Activity $activity): string
     {
         $description = trim((string) $activity->description);
