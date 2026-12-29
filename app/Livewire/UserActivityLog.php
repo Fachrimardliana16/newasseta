@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\User;
 use App\Support\Wib;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
@@ -17,11 +18,28 @@ class UserActivityLog extends Component
 {
     use WithPagination;
 
+    private const PER_PAGE_OPTIONS = [10, 25, 50, 100];
+
     #[Url]
     public string $start_date = '';
 
     #[Url]
     public string $end_date = '';
+
+    #[Url]
+    public string $q = '';
+
+    #[Url]
+    public string $log = '';
+
+    #[Url]
+    public string $event = '';
+
+    #[Url]
+    public string $subject = '';
+
+    #[Url]
+    public string $perPage = '10';
 
     public bool $searched = false;
 
@@ -29,6 +47,12 @@ class UserActivityLog extends Component
     {
         if (in_array($property, ['start_date', 'end_date'], true)) {
             $this->searched = false;
+
+            return;
+        }
+
+        if (in_array($property, ['q', 'log', 'event', 'subject', 'perPage'], true)) {
+            $this->resetPage();
         }
     }
 
@@ -50,23 +74,68 @@ class UserActivityLog extends Component
         $this->resetPage();
     }
 
+    public function resetFilters(): void
+    {
+        $this->reset(['q', 'log', 'event', 'subject']);
+        $this->resetPage();
+    }
+
     public function render()
     {
-        abort_unless(auth()->user() instanceof \App\Models\User, 403);
+        $user = auth()->user();
+        abort_unless($user instanceof User, 403);
+
+        $baseQuery = fn () => Activity::query()->causedBy($user);
+
+        $logNames = $baseQuery()
+            ->whereNotNull('log_name')
+            ->distinct()
+            ->orderBy('log_name')
+            ->pluck('log_name');
+
+        $events = $baseQuery()
+            ->whereNotNull('event')
+            ->distinct()
+            ->orderBy('event')
+            ->pluck('event');
+
+        $subjects = $baseQuery()
+            ->whereNotNull('subject_type')
+            ->distinct()
+            ->orderBy('subject_type')
+            ->pluck('subject_type');
 
         $activities = collect();
+        $perPage = in_array((int) $this->perPage, self::PER_PAGE_OPTIONS, true)
+            ? (int) $this->perPage
+            : 10;
 
         if ($this->searched) {
             [$start, $end] = $this->dateRange();
 
-            $activities = Activity::query()
-                ->causedBy(auth()->user())
+            $activities = $baseQuery()
                 ->whereBetween('created_at', [$start, $end])
+                ->when($this->q !== '', function ($query) {
+                    $term = '%'.$this->q.'%';
+                    $query->where(fn ($query) => $query
+                        ->where('description', 'like', $term)
+                        ->orWhere('subject_type', 'like', $term)
+                        ->orWhere('event', 'like', $term));
+                })
+                ->when($this->log !== '', fn ($query) => $query->where('log_name', $this->log))
+                ->when($this->event !== '', fn ($query) => $query->where('event', $this->event))
+                ->when($this->subject !== '', fn ($query) => $query->where('subject_type', $this->subject))
                 ->orderByDesc('created_at')
-                ->paginate(20);
+                ->paginate($perPage);
         }
 
-        return view('livewire.user-activity-log', ['activities' => $activities]);
+        return view('livewire.user-activity-log', [
+            'activities' => $activities,
+            'logNames' => $logNames,
+            'events' => $events,
+            'subjects' => $subjects,
+            'perPageOptions' => self::PER_PAGE_OPTIONS,
+        ]);
     }
 
     public static function eventLabel(?string $event): string

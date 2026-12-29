@@ -542,6 +542,63 @@ class AdminPanelTest extends TestCase
             ->assertDontSee('Aktivitas milik pengguna lain');
     }
 
+    public function test_profile_activity_log_supports_filters_and_pagination(): void
+    {
+        $now = now();
+
+        for ($i = 1; $i <= 12; $i++) {
+            Activity::query()->create([
+                'log_name' => 'admin',
+                'event' => 'updated',
+                'subject_type' => \App\Models\Asset::class,
+                'description' => 'Aktivitas halaman '.$i,
+                'causer_type' => User::class,
+                'causer_id' => $this->admin->id,
+                'created_at' => $now->copy()->subMinutes($i),
+                'updated_at' => $now->copy()->subMinutes($i),
+            ]);
+        }
+
+        Activity::query()->create([
+            'log_name' => 'default',
+            'event' => 'created',
+            'subject_type' => \App\Models\Employee::class,
+            'description' => 'Aktivitas khusus pegawai',
+            'causer_type' => User::class,
+            'causer_id' => $this->admin->id,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        Livewire::test(UserActivityLog::class)
+            ->set('start_date', Wib::now()->toDateString())
+            ->set('end_date', Wib::now()->toDateString())
+            ->call('search')
+            ->assertSee('Aktivitas khusus pegawai')
+            ->assertSee('Aktivitas halaman 1')
+            ->assertDontSee('Aktivitas halaman 12')
+            ->assertSeeHtml('aria-label="Halaman berikutnya"')
+            ->set('q', 'khusus pegawai')
+            ->assertSee('Aktivitas khusus pegawai')
+            ->assertDontSee('Aktivitas halaman 1')
+            ->set('q', '')
+            ->set('event', 'created')
+            ->assertSee('Aktivitas khusus pegawai')
+            ->assertDontSee('Aktivitas halaman 1')
+            ->set('event', '')
+            ->set('log', 'admin')
+            ->assertSee('Aktivitas halaman 1')
+            ->assertDontSee('Aktivitas khusus pegawai')
+            ->set('log', '')
+            ->set('subject', \App\Models\Asset::class)
+            ->assertSee('Aktivitas halaman 1')
+            ->assertDontSee('Aktivitas khusus pegawai')
+            ->call('resetFilters')
+            ->assertSet('subject', '')
+            ->set('perPage', '25')
+            ->assertSee('Aktivitas halaman 12');
+    }
+
     private function seedSettings(): void
     {
         $values = [

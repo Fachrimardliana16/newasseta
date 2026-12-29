@@ -12,24 +12,62 @@
         @endif
     </div>
 
-    <form wire:submit="search" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div class="flex flex-wrap items-end gap-3">
-            <div class="min-w-0 flex-1 sm:max-w-[11rem]">
+    <form wire:submit="search" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="min-w-0 sm:col-span-2">
+                <label for="activity-search" class="mb-1.5 block text-xs font-semibold text-slate-600">Cari</label>
+                <input id="activity-search" type="search" wire:model.live.debounce.300ms="q" placeholder="Deskripsi, subjek, atau event…" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+            </div>
+            <div class="min-w-0">
+                <label for="activity-log" class="mb-1.5 block text-xs font-semibold text-slate-600">Jenis Log</label>
+                <select id="activity-log" wire:model.live="log" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    <option value="">Semua</option>
+                    @foreach ($logNames as $name)
+                        <option value="{{ $name }}">{{ ucwords($name) }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="min-w-0">
+                <label for="activity-event" class="mb-1.5 block text-xs font-semibold text-slate-600">Event</label>
+                <select id="activity-event" wire:model.live="event" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    <option value="">Semua</option>
+                    @foreach ($events as $name)
+                        <option value="{{ $name }}">{{ ucwords($name) }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="min-w-0 sm:col-span-2">
+                <label for="activity-subject" class="mb-1.5 block text-xs font-semibold text-slate-600">Subjek</label>
+                <select id="activity-subject" wire:model.live="subject" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    <option value="">Semua subjek</option>
+                    @foreach ($subjects as $type)
+                        <option value="{{ $type }}">{{ \Illuminate\Support\Str::headline(class_basename($type)) }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="min-w-0">
                 <label for="activity-start-date" class="mb-1.5 block text-xs font-semibold text-slate-600">Dari Tanggal</label>
                 <input id="activity-start-date" type="date" wire:model="start_date" max="{{ \App\Support\Wib::now()->toDateString() }}" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                 @error('start_date') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
             </div>
-            <div class="min-w-0 flex-1 sm:max-w-[11rem]">
+            <div class="min-w-0">
                 <label for="activity-end-date" class="mb-1.5 block text-xs font-semibold text-slate-600">Sampai Tanggal</label>
                 <input id="activity-end-date" type="date" wire:model="end_date" max="{{ \App\Support\Wib::now()->toDateString() }}" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                 @error('end_date') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
             </div>
-            <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
-                Tampilkan
-            </button>
         </div>
-        <p class="mt-2 text-xs text-slate-500">Pilih rentang tanggal terlebih dahulu untuk menampilkan aktivitas Anda.</p>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
+            <p class="text-xs text-slate-500">Pilih rentang tanggal, lalu klik Tampilkan. Filter lain langsung diterapkan.</p>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" wire:click="resetFilters" class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50">
+                    Reset Filter
+                </button>
+                <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                    Tampilkan
+                </button>
+            </div>
+        </div>
     </form>
 
     @if (! $searched)
@@ -42,13 +80,23 @@
         </div>
     @else
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-slate-100 px-4 py-3 sm:px-5">
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-slate-100 px-4 py-3 sm:px-5">
                 <p class="text-sm font-semibold text-slate-900">Riwayat Aktivitas</p>
-                <p class="text-xs text-slate-500">
-                    {{ number_format($activities->total(), 0, ',', '.') }} aktivitas
-                    <span aria-hidden="true">·</span>
-                    {{ \Illuminate\Support\Carbon::parse($start_date)->format('d/m/Y') }} sampai {{ \Illuminate\Support\Carbon::parse($end_date)->format('d/m/Y') }}
-                </p>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <p class="text-xs text-slate-500">
+                        {{ number_format($activities->total(), 0, ',', '.') }} aktivitas
+                        <span aria-hidden="true">·</span>
+                        {{ \Illuminate\Support\Carbon::parse($start_date)->format('d/m/Y') }} sampai {{ \Illuminate\Support\Carbon::parse($end_date)->format('d/m/Y') }}
+                    </p>
+                    <label for="activity-per-page" class="flex items-center gap-1.5 text-xs text-slate-500">
+                        Baris
+                        <select id="activity-per-page" wire:model.live="perPage" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            @foreach ($perPageOptions as $option)
+                                <option value="{{ $option }}" @selected((int) $perPage === $option)>{{ $option }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                </div>
             </div>
 
             <div class="hidden md:block">
@@ -126,6 +174,10 @@
 
             @if ($activities->hasPages())
                 <x-table-pagination :paginator="$activities" />
+            @elseif ($activities->isNotEmpty())
+                <div class="border-t border-slate-100 px-4 py-3 text-xs text-slate-500 sm:px-5">
+                    Menampilkan <span class="font-semibold text-slate-700">{{ $activities->count() }}</span> dari <span class="font-semibold text-slate-700">{{ $activities->total() }}</span> aktivitas
+                </div>
             @endif
         </div>
     @endif
