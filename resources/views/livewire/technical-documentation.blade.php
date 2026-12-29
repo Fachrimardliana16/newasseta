@@ -13,6 +13,7 @@
             ['id' => 'pengujian', 'label' => '10. Pengujian & Pemeliharaan'],
             ['id' => 'troubleshooting', 'label' => '11. Troubleshooting Teknis'],
             ['id' => 'referensi', 'label' => '12. Referensi Berkas & Perintah'],
+            ['id' => 'faq', 'label' => '13. FAQ Lengkap'],
         ];
     @endphp
 
@@ -31,14 +32,14 @@
         <div class="relative">
             <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-blue-100">
                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
-                Technical Documentation · Versi 1.5
+                Technical Documentation · Versi 1.6
             </span>
 
             <p class="mt-5 text-xs font-semibold uppercase tracking-[0.3em] text-blue-300">Internal Engineering Reference</p>
             <h1 class="mt-2 max-w-3xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">ASSETA</h1>
             <p class="mt-2 max-w-2xl text-sm leading-relaxed text-blue-100/90 sm:text-base">Technical Documentation Aplikasi Sistem Sumber Elektronik Tata Aset<br class="hidden sm:block"> Perumdam Tirta Perwira Kabupaten Purbalingga</p>
 
-            <p class="mt-4 max-w-3xl text-sm leading-relaxed text-blue-100/75">Referensi teknis internal untuk Super Admin dan Tim IT: arsitektur aplikasi, struktur kode, basis data, autentikasi dan hak akses, alur modul, mekanisme ekspor bertahap, konfigurasi deployment, pengujian, pemeliharaan, serta troubleshooting teknis ASSETA.</p>
+            <p class="mt-4 max-w-3xl text-sm leading-relaxed text-blue-100/75">Referensi teknis internal untuk Super Admin dan Tim IT: arsitektur aplikasi, struktur kode, basis data, autentikasi dan hak akses, alur modul, mekanisme ekspor bertahap, konfigurasi deployment, pengujian, pemeliharaan, troubleshooting teknis, serta FAQ lengkap ASSETA.</p>
 
             <div class="technical-print-hide mt-6 flex flex-wrap items-center gap-2">
                 <a href="#ringkasan" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100">
@@ -66,7 +67,7 @@
         </div>
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Terakhir diperbarui</p>
-            <p class="mt-1 text-sm font-semibold text-slate-800">Desember 2026 · Versi 1.5</p>
+            <p class="mt-1 text-sm font-semibold text-slate-800">Desember 2026 · Versi 1.6</p>
             <p class="mt-0.5 text-xs text-slate-500">Selaras dengan rilis dan struktur kode terkini.</p>
         </div>
     </div>
@@ -499,8 +500,86 @@
                 </div>
             </section>
 
+            <section id="faq" class="technical-section scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+                @php $faqTotal = array_sum(array_map(fn ($group) => count($group['items']), $faqGroups)); @endphp
+                <style>
+                    .faq-answer code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; background: #f1f5f9; border-radius: 4px; padding: 1px 5px; color: #0f172a; word-break: break-word; }
+                    .faq-answer strong { color: #1e293b; font-weight: 600; }
+                    .faq-answer em { font-style: italic; }
+                    details.faq-item > summary::-webkit-details-marker { display: none; }
+                    details.faq-item[open] > summary .faq-chevron { transform: rotate(180deg); }
+                </style>
+
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Bagian 13</p>
+                <div class="mt-1 flex flex-wrap items-start justify-between gap-3">
+                    <h2 class="text-xl font-semibold tracking-tight text-slate-900">FAQ Lengkap Sistem ASSETA</h2>
+                    <div class="technical-print-hide flex items-center gap-2">
+                        <button type="button" data-faq-toggle="open" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Buka Semua</button>
+                        <button type="button" data-faq-toggle="close" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Tutup Semua</button>
+                    </div>
+                </div>
+                <p class="mt-3 text-sm leading-relaxed text-slate-600">
+                    {{ $faqTotal }} pertanyaan dan jawaban teknis dalam {{ count($faqGroups) }} kelompok, mencakup seluruh modul, aturan bisnis, keamanan, ekspor, database, deployment, dan troubleshooting. Gunakan tombol <strong>Buka Semua</strong> untuk membaca sekaligus atau klik salah satu kelompok untuk melompat langsung. Saat dicetak, seluruh jawaban otomatis dibuka.
+                </p>
+
+                <div class="technical-print-hide mt-4 flex flex-wrap gap-1.5">
+                    @foreach ($faqGroups as $group)
+                        <a href="#{{ $group['id'] }}" class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-800">{{ $group['title'] }}</a>
+                    @endforeach
+                </div>
+
+                <div class="mt-6 space-y-7">
+                    @foreach ($faqGroups as $group)
+                        <div id="{{ $group['id'] }}" class="scroll-mt-24">
+                            <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 pb-2">
+                                <h3 class="text-base font-semibold text-slate-900">{{ $group['title'] }}</h3>
+                                <p class="text-[11px] text-slate-500">{{ count($group['items']) }} pertanyaan</p>
+                            </div>
+                            <p class="mt-1.5 text-xs text-slate-500">{{ $group['description'] }}</p>
+
+                            <div class="mt-3 space-y-2">
+                                @foreach ($group['items'] as $item)
+                                    <details class="faq-item group rounded-xl border border-slate-200 bg-slate-50/70">
+                                        <summary class="flex cursor-pointer list-none items-start justify-between gap-3 px-4 py-3 text-sm font-semibold leading-snug text-slate-800 transition hover:text-blue-800">
+                                            <span>{{ $item['q'] }}</span>
+                                            <svg class="faq-chevron mt-0.5 h-4 w-4 shrink-0 text-slate-400 transition-transform" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+                                        </summary>
+                                        <div class="faq-answer border-t border-slate-200/70 bg-white px-4 py-3 text-xs leading-relaxed text-slate-600 sm:text-[13px]">{!! $item['a'] !!}</div>
+                                    </details>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <script>
+                    (function () {
+                        var section = document.getElementById('faq');
+                        if (! section) {
+                            return;
+                        }
+
+                        function setAllFaqOpen(open) {
+                            section.querySelectorAll('details.faq-item').forEach(function (item) {
+                                item.open = open;
+                            });
+                        }
+
+                        section.querySelectorAll('[data-faq-toggle]').forEach(function (button) {
+                            button.addEventListener('click', function () {
+                                setAllFaqOpen(button.getAttribute('data-faq-toggle') === 'open');
+                            });
+                        });
+
+                        window.addEventListener('beforeprint', function () {
+                            setAllFaqOpen(true);
+                        });
+                    })();
+                </script>
+            </section>
+
             <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-500">
-                Technical Documentation ASSETA · Versi 1.5 · Khusus Super Admin · Perumdam Tirta Perwira Kabupaten Purbalingga · Desember 2026
+                Technical Documentation ASSETA · Versi 1.6 · Khusus Super Admin · Perumdam Tirta Perwira Kabupaten Purbalingga · Desember 2026
             </div>
         </div>
     </div>

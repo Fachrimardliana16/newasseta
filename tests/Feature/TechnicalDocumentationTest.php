@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Support\NavigationMenu;
+use App\Support\TechnicalFaq;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\Concerns\GrantsAppPermissions;
@@ -42,7 +43,35 @@ class TechnicalDocumentationTest extends TestCase
             ->assertSee('PasswordConfirmation')
             ->assertSee('Deployment')
             ->assertSee('Troubleshooting Teknis')
-            ->assertSee('Laravel');
+            ->assertSee('Laravel')
+            ->assertSee('FAQ Lengkap Sistem ASSETA')
+            ->assertSee('Berapa lama konfirmasi password berlaku')
+            ->assertSee('Kenapa saldo bisa berbeda setelah edit atau delete')
+            ->assertSee('161 pertanyaan dan jawaban teknis');
+    }
+
+    public function test_faq_content_covers_all_groups_without_empty_entries(): void
+    {
+        $groups = TechnicalFaq::groups();
+
+        $this->assertGreaterThanOrEqual(15, count($groups));
+
+        $total = 0;
+
+        foreach ($groups as $group) {
+            $this->assertNotEmpty($group['id']);
+            $this->assertNotEmpty($group['title']);
+            $this->assertNotEmpty($group['description']);
+            $this->assertNotEmpty($group['items']);
+
+            foreach ($group['items'] as $item) {
+                $this->assertNotEmpty(trim($item['q']));
+                $this->assertNotEmpty(trim($item['a']));
+                $total++;
+            }
+        }
+
+        $this->assertGreaterThanOrEqual(150, $total);
     }
 
     public function test_non_super_admin_cannot_open_technical_documentation(): void
