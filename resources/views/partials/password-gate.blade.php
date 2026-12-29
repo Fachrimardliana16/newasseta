@@ -62,17 +62,18 @@
 
 <script>
 (function () {
-    if (window.assetaPasswordGateBound) {
-        return;
-    }
-
-    window.assetaPasswordGateBound = true;
-
     var modal = document.getElementById('password-gate-modal');
     var form = document.getElementById('password-gate-form');
 
     if (! modal || ! form) {
         return;
+    }
+
+    // Livewire's wire:navigate replaces the whole <body>, so a previous
+    // binding points at detached modal nodes. Tear it down and bind this
+    // script to the fresh markup before adding new document listeners.
+    if (typeof window.__assetaPasswordGateCleanup === 'function') {
+        window.__assetaPasswordGateCleanup();
     }
 
     var input = document.getElementById('password-gate-input');
@@ -236,11 +237,13 @@
         });
     });
 
-    document.addEventListener('keydown', function (event) {
+    function handleDocumentKeydown(event) {
         if (event.key === 'Escape' && gateOpen && ! submitting) {
             closeGate();
         }
-    });
+    }
+
+    document.addEventListener('keydown', handleDocumentKeydown);
 
     if (toggle) {
         toggle.addEventListener('click', function () {
@@ -324,7 +327,7 @@
         });
     });
 
-    document.addEventListener('click', function (event) {
+    function handleDocumentClick(event) {
         if (gateOpen || event.defaultPrevented || event.button !== 0) {
             return;
         }
@@ -364,9 +367,11 @@
                 actionElement.click();
             }
         );
-    }, true);
+    }
 
-    document.addEventListener('submit', function (event) {
+    document.addEventListener('click', handleDocumentClick, true);
+
+    function handleDocumentSubmit(event) {
         if (gateOpen || event.defaultPrevented) {
             return;
         }
@@ -425,6 +430,22 @@
                 }
             }
         );
-    }, true);
+    }
+
+    document.addEventListener('submit', handleDocumentSubmit, true);
+
+    window.__assetaPasswordGateCleanup = function () {
+        document.removeEventListener('keydown', handleDocumentKeydown);
+        document.removeEventListener('click', handleDocumentClick, true);
+        document.removeEventListener('submit', handleDocumentSubmit, true);
+
+        if (gateOpen) {
+            gateOpen = false;
+            document.documentElement.style.overflow = '';
+        }
+
+        pendingCallback = null;
+        window.__assetaPasswordGateBypass = null;
+    };
 })();
 </script>

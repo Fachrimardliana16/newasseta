@@ -44,6 +44,7 @@
 
     <form
         wire:submit="save"
+        @if ($this->asset) data-edit-password @endif
         class="space-y-5"
         x-data="{
             tab: 'utama',
