@@ -171,7 +171,14 @@
                                 <p class="truncate text-sm font-semibold text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p>
                                 <p class="mt-0.5 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }} · {{ $movement->item?->category ?: 'Tanpa kategori' }} · {{ $movement->user?->name ?? ($movement->source === \App\Models\AtkStockMovement::SOURCE_INTERNAL_FORM ? 'Internal' : 'Sistem') }}</p>
                             </div>
-                            <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">+{{ number_format($movement->quantity, 0, ',', '.') }} {{ $movement->item?->unit }}</span>
+                            <div class="flex shrink-0 items-center gap-1">
+                                <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">+{{ number_format($movement->quantity, 0, ',', '.') }} {{ $movement->item?->unit }}</span>
+                                @can('delete_atk')
+                                    <button type="button" wire:click="deleteMovement('{{ $movement->id }}')" wire:confirm="Hapus riwayat stok masuk ini? Stok akan dikurangi {{ number_format($movement->quantity, 0, ',', '.') }} {{ $movement->item?->unit }}." class="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus riwayat stok masuk" aria-label="Hapus riwayat stok masuk {{ $movement->item?->name ?? '' }}">
+                                        <svg aria-hidden="true" focusable="false" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                    </button>
+                                @endcan
+                            </div>
                         </div>
                         @if ($movement->notes)
                             <p class="text-xs text-slate-500">{{ $movement->notes }}</p>
@@ -215,7 +222,14 @@
                                 <p class="mt-0.5 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }} · {{ $movement->item?->category ?: 'Tanpa kategori' }}</p>
                                 <p class="mt-0.5 text-xs text-slate-600">{{ $movement->recipient_name ?: 'Tanpa nama' }}@if ($movement->department_name) · {{ $movement->department_name }}@endif</p>
                             </div>
-                            <span class="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">-{{ number_format($movement->quantity, 0, ',', '.') }} {{ $movement->item?->unit }}</span>
+                            <div class="flex shrink-0 items-center gap-1">
+                                <span class="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">-{{ number_format($movement->quantity, 0, ',', '.') }} {{ $movement->item?->unit }}</span>
+                                @can('delete_atk')
+                                    <button type="button" wire:click="deleteMovement('{{ $movement->id }}')" wire:confirm="Hapus riwayat pengambilan ini? Stok {{ number_format($movement->quantity, 0, ',', '.') }} {{ $movement->item?->unit }} akan dikembalikan." class="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus riwayat pengambilan" aria-label="Hapus riwayat pengambilan {{ $movement->item?->name ?? '' }}">
+                                        <svg aria-hidden="true" focusable="false" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                    </button>
+                                @endcan
+                            </div>
                         </div>
                         @if ($movement->purpose)
                             <p class="text-xs text-slate-600">Keperluan: {{ $movement->purpose }}</p>
@@ -501,6 +515,7 @@
                                         <th class="px-4 py-2.5">Keperluan</th>
                                         <th class="px-4 py-2.5">Dicatat</th>
                                         <th class="px-4 py-2.5">Bukti</th>
+                                        <th class="px-4 py-2.5 text-right">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">
@@ -518,9 +533,16 @@
                                             <td class="px-4 py-2.5 text-xs text-slate-600">{{ $movement->purpose ?: ($movement->notes ?: '—') }}</td>
                                             <td class="whitespace-nowrap px-4 py-2.5 text-xs text-slate-500">{{ $movement->user?->name ?? ($movement->source === \App\Models\AtkStockMovement::SOURCE_INTERNAL_FORM ? 'Internal' : 'Sistem') }}</td>
                                             <td class="px-4 py-2.5">@if ($movement->photo)<button type="button" @click="$dispatch('atk-photo-open', { url: '{{ route('app.atk.usage-photo', $movement) }}' })" class="text-xs font-semibold text-blue-700 hover:underline">Lihat Foto</button>@else<span class="text-xs text-slate-500">—</span>@endif</td>
+                                            <td class="px-4 py-2.5 text-right">
+                                                @can('delete_atk')
+                                                    <button type="button" wire:click="deleteMovement('{{ $movement->id }}')" wire:confirm="Hapus riwayat pengambilan ini? Stok {{ number_format($movement->quantity, 0, ',', '.') }} {{ $movement->item?->unit }} akan dikembalikan." class="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus riwayat pengambilan" aria-label="Hapus riwayat pengambilan {{ $movement->item?->name ?? '' }}">
+                                                        <svg aria-hidden="true" focusable="false" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                                    </button>
+                                                @endcan
+                                            </td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="7" class="px-4 py-10 text-center text-sm text-slate-500">Tidak ada pengambilan pada periode ini.</td></tr>
+                                        <tr><td colspan="8" class="px-4 py-10 text-center text-sm text-slate-500">Tidak ada pengambilan pada periode ini.</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>
@@ -530,7 +552,14 @@
                                 <div class="space-y-2 px-4 py-3">
                                     <div class="flex items-start justify-between gap-2">
                                         <div class="min-w-0"><p class="truncate text-sm font-semibold text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p><p class="mt-0.5 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }} · {{ $movement->recipient_name ?: 'Tanpa nama' }}</p>@if ($movement->department_name)<p class="mt-0.5 text-xs text-slate-500">{{ $movement->department_name }}</p>@endif</div>
-                                        <span class="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">-{{ number_format($movement->quantity, 0, ',', '.') }}</span>
+                                        <div class="flex shrink-0 items-center gap-1">
+                                            <span class="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">-{{ number_format($movement->quantity, 0, ',', '.') }}</span>
+                                            @can('delete_atk')
+                                                <button type="button" wire:click="deleteMovement('{{ $movement->id }}')" wire:confirm="Hapus riwayat pengambilan ini? Stok {{ number_format($movement->quantity, 0, ',', '.') }} akan dikembalikan." class="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus riwayat pengambilan" aria-label="Hapus riwayat pengambilan {{ $movement->item?->name ?? '' }}">
+                                                    <svg aria-hidden="true" focusable="false" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                                </button>
+                                            @endcan
+                                        </div>
                                     </div>
                                     @if ($movement->purpose)<p class="text-xs text-slate-600">Keperluan: {{ $movement->purpose }}</p>@endif
                                     @if ($movement->photo)<button type="button" @click="$dispatch('atk-photo-open', { url: '{{ route('app.atk.usage-photo', $movement) }}' })" class="text-xs font-semibold text-blue-700 hover:underline">Lihat bukti foto</button>@endif
@@ -766,6 +795,7 @@
                                         <th class="px-4 py-2.5 text-right">Sisa Batch</th>
                                         <th class="px-4 py-2.5">Catatan</th>
                                         <th class="px-4 py-2.5">Dicatat</th>
+                                        <th class="px-4 py-2.5 text-right">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">
@@ -780,9 +810,16 @@
                                             <td class="whitespace-nowrap px-4 py-2.5 text-right text-xs tabular-nums {{ $movement->lot && (int) $movement->lot->remaining > 0 ? 'font-semibold text-amber-700' : 'text-slate-500' }}">{{ $movement->lot ? number_format((int) $movement->lot->remaining, 0, ',', '.') : '—' }}</td>
                                             <td class="px-4 py-2.5 text-xs text-slate-600">{{ $movement->notes ?: '—' }}</td>
                                             <td class="whitespace-nowrap px-4 py-2.5 text-xs text-slate-500">{{ $movement->user?->name ?? ($movement->source === \App\Models\AtkStockMovement::SOURCE_INTERNAL_FORM ? 'Internal' : 'Sistem') }}</td>
+                                            <td class="px-4 py-2.5 text-right">
+                                                @can('delete_atk')
+                                                    <button type="button" wire:click="deleteMovement('{{ $movement->id }}')" wire:confirm="Hapus riwayat stok masuk ini? Stok akan dikurangi {{ number_format($movement->quantity, 0, ',', '.') }} {{ $movement->item?->unit }}." class="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus riwayat stok masuk" aria-label="Hapus riwayat stok masuk {{ $movement->item?->name ?? '' }}">
+                                                        <svg aria-hidden="true" focusable="false" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                                    </button>
+                                                @endcan
+                                            </td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="6" class="px-4 py-10 text-center text-sm text-slate-500">Tidak ada stok masuk pada periode ini.</td></tr>
+                                        <tr><td colspan="7" class="px-4 py-10 text-center text-sm text-slate-500">Tidak ada stok masuk pada periode ini.</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>
@@ -795,7 +832,14 @@
                                             <p class="truncate text-sm font-semibold text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p>
                                             <p class="mt-0.5 text-xs text-slate-500">{{ $movement->movement_date?->format('d/m/Y') }} · {{ $movement->item?->category ?: 'Tanpa kategori' }}</p>
                                         </div>
-                                        <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">+{{ number_format($movement->quantity, 0, ',', '.') }}</span>
+                                        <div class="flex shrink-0 items-center gap-1">
+                                            <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">+{{ number_format($movement->quantity, 0, ',', '.') }}</span>
+                                            @can('delete_atk')
+                                                <button type="button" wire:click="deleteMovement('{{ $movement->id }}')" wire:confirm="Hapus riwayat stok masuk ini? Stok akan dikurangi {{ number_format($movement->quantity, 0, ',', '.') }}." class="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" title="Hapus riwayat stok masuk" aria-label="Hapus riwayat stok masuk {{ $movement->item?->name ?? '' }}">
+                                                    <svg aria-hidden="true" focusable="false" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                                </button>
+                                            @endcan
+                                        </div>
                                     </div>
                                     @if ($movement->lot)
                                         <p class="text-xs text-amber-700">Sisa batch FIFO: {{ number_format((int) $movement->lot->remaining, 0, ',', '.') }}</p>

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Operations;
 
+use App\Actions\DeleteAtkStockMovementAction;
 use App\Actions\RecordAtkStockMovementAction;
 use App\Models\AtkItem;
 use App\Models\AtkStockLot;
@@ -275,6 +276,45 @@ class AtkRestockIndex extends Component
         }
 
         $this->resetForm();
+    }
+
+    public function deleteMovement(string $id): void
+    {
+        abort_unless(auth()->user()?->can('delete_atk'), 403);
+
+        $movement = AtkStockMovement::query()->with('item')->findOrFail($id);
+        $item = $movement->item;
+        $type = $movement->type;
+        $quantity = (int) $movement->quantity;
+        $photo = $movement->photo;
+
+        try {
+            DeleteAtkStockMovementAction::run($movement);
+        } catch (ValidationException $exception) {
+            $this->flashType = 'error';
+            $this->flashMessage = collect($exception->errors())->flatten()->first() ?? 'Riwayat stok gagal dihapus.';
+
+            return;
+        }
+
+        if ($photo) {
+            Storage::disk('local')->delete($photo);
+        }
+
+        $name = $item?->name ?? 'Barang ATK';
+        $unit = $item?->unit ?? 'unit';
+        $quantityLabel = number_format($quantity, 0, ',', '.').' '.$unit;
+        $remaining = (int) AtkItem::withTrashed()->whereKey($movement->atk_item_id)->value('stock');
+
+        $this->flashType = 'success';
+        $this->flashMessage = $type === 'out'
+            ? 'Riwayat pengambilan '.$name.' ('.$quantityLabel.') dihapus. Stok dikembalikan, sisa stok '.number_format($remaining, 0, ',', '.').' '.$unit.'.'
+            : 'Riwayat stok masuk '.$name.' ('.$quantityLabel.') dihapus. Stok dikurangi, sisa stok '.number_format($remaining, 0, ',', '.').' '.$unit.'.';
+
+        $this->resetPage('historyPage');
+        $this->resetPage('usagePage');
+        $this->resetPage('reportPage');
+        $this->resetPage('inReportPage');
     }
 
     public function openUsage(): void

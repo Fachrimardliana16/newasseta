@@ -26,6 +26,7 @@ final class PasswordConfirmation
 
     public const PROTECTED_LIVEWIRE_METHODS = [
         'delete',
+        'deleteMovement',
         'bulkDelete',
         'deleteUser',
         'deleteEmployee',
