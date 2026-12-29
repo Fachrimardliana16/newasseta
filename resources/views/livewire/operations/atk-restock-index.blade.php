@@ -149,7 +149,15 @@
                         <h2 class="text-sm font-semibold text-slate-900">Riwayat Stok Masuk</h2>
                         <p class="mt-0.5 text-xs text-slate-500">Transaksi stok masuk terbaru.</p>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        @can('delete_atk')
+                            @if ($history->total() > 0)
+                                <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-600">
+                                    <input type="checkbox" wire:model.live="selectHistoryPage" wire:loading.attr="disabled" @checked($selectHistoryPage) class="h-3.5 w-3.5 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
+                                    Pilih semua
+                                </label>
+                            @endif
+                        @endcan
                         <span class="text-xs text-slate-500">{{ number_format($history->total(), 0, ',', '.') }} transaksi</span>
                         <button type="button" wire:click="openInReport" class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100">Report</button>
                     </div>
@@ -163,9 +171,27 @@
                 </div>
             </div>
 
+            @can('delete_atk')
+                @if ($selectedHistory !== [])
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-100 bg-emerald-50/70 px-4 py-2.5">
+                        <p class="text-xs font-semibold text-emerald-900">{{ count($selectedHistory) }} transaksi stok masuk dipilih</p>
+                        <div class="flex items-center gap-2">
+                            <button type="button" wire:click="clearHistorySelection" wire:loading.attr="disabled" class="rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-50">Batal pilih</button>
+                            <button type="button" wire:click="bulkDeleteHistory" wire:loading.attr="disabled" wire:confirm="Hapus {{ count($selectedHistory) }} riwayat stok masuk terpilih? Stok akan dikurangi sesuai total jumlah masuk." class="rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:cursor-wait disabled:opacity-60">Hapus terpilih</button>
+                        </div>
+                    </div>
+                @endif
+            @endcan
+
             <div class="divide-y divide-slate-100">
                 @forelse ($history as $movement)
-                    <div class="space-y-2 px-4 py-3">
+                    <div class="flex items-start gap-2.5 px-4 py-3">
+                        @can('delete_atk')
+                            <label class="tap-target mt-0.5 inline-flex shrink-0 cursor-pointer items-center justify-center">
+                                <input type="checkbox" value="{{ $movement->id }}" wire:model.live="selectedHistory" wire:loading.attr="disabled" aria-label="Pilih riwayat stok masuk {{ $movement->item?->name ?? '' }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
+                            </label>
+                        @endcan
+                        <div class="min-w-0 flex-1 space-y-2">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-semibold text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p>
@@ -188,6 +214,7 @@
                                 {{ (int) $movement->lot->remaining > 0 ? 'Sisa batch FIFO: '.number_format((int) $movement->lot->remaining, 0, ',', '.') : 'Batch sudah habis' }}
                             </p>
                         @endif
+                        </div>
                     </div>
                 @empty
                     <p class="px-4 py-12 text-center text-sm text-slate-500">Belum ada riwayat stock.</p>
@@ -207,15 +234,41 @@
                     <h2 class="text-sm font-semibold text-slate-900">Riwayat Pengambilan</h2>
                     <p class="mt-0.5 text-xs text-slate-500">Transaksi pengambilan ATK terbaru.</p>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    @can('delete_atk')
+                        @if ($latestUsage->total() > 0)
+                            <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-600">
+                                <input type="checkbox" wire:model.live="selectUsagePage" wire:loading.attr="disabled" @checked($selectUsagePage) class="h-3.5 w-3.5 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
+                                Pilih semua
+                            </label>
+                        @endif
+                    @endcan
                     <span class="text-xs text-slate-500">{{ number_format($latestUsage->total(), 0, ',', '.') }} transaksi</span>
                     <button type="button" wire:click="openReport" class="rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800 transition hover:bg-blue-100">Report</button>
                 </div>
             </div>
 
+            @can('delete_atk')
+                @if ($selectedUsage !== [])
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-100 bg-blue-50/70 px-4 py-2.5">
+                        <p class="text-xs font-semibold text-blue-900">{{ count($selectedUsage) }} transaksi pengambilan dipilih</p>
+                        <div class="flex items-center gap-2">
+                            <button type="button" wire:click="clearUsageSelection" wire:loading.attr="disabled" class="rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-blue-800 transition hover:bg-blue-50">Batal pilih</button>
+                            <button type="button" wire:click="bulkDeleteUsage" wire:loading.attr="disabled" wire:confirm="Hapus {{ count($selectedUsage) }} riwayat pengambilan terpilih? Stok akan dikembalikan sesuai total jumlah diambil." class="rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:cursor-wait disabled:opacity-60">Hapus terpilih</button>
+                        </div>
+                    </div>
+                @endif
+            @endcan
+
             <div class="divide-y divide-slate-100">
                 @forelse ($latestUsage as $movement)
-                    <div class="space-y-1.5 px-4 py-3">
+                    <div class="flex items-start gap-2.5 px-4 py-3">
+                        @can('delete_atk')
+                            <label class="tap-target mt-0.5 inline-flex shrink-0 cursor-pointer items-center justify-center">
+                                <input type="checkbox" value="{{ $movement->id }}" wire:model.live="selectedUsage" wire:loading.attr="disabled" aria-label="Pilih riwayat pengambilan {{ $movement->item?->name ?? '' }}" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500">
+                            </label>
+                        @endcan
+                        <div class="min-w-0 flex-1 space-y-1.5">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-semibold text-slate-900">{{ $movement->item?->name ?? 'Barang dihapus' }}</p>
@@ -237,6 +290,7 @@
                         @if ($movement->photo)
                             <button type="button" @click="$dispatch('atk-photo-open', { url: '{{ route('app.atk.usage-photo', $movement) }}' })" class="inline-flex text-xs font-semibold text-blue-700 hover:underline">Lihat bukti foto</button>
                         @endif
+                        </div>
                     </div>
                 @empty
                     <p class="px-4 py-10 text-center text-sm text-slate-500">Belum ada pengambilan ATK.</p>

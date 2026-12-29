@@ -1278,4 +1278,201 @@ class OperationsPagesTest extends TestCase
         $this->assertSame(8, $item->fresh()->stock);
         $this->assertNotSoftDeleted('atk_stock_movements', ['id' => $pickup->id]);
     }
+
+    public function test_super_admin_can_bulk_delete_pickup_history_and_stock_is_restored(): void
+    {
+        Storage::fake('local');
+
+        $this->user->assignRole(Role::findOrCreate('super_admin', 'web'));
+
+        $item = AtkItem::query()->create([
+            'name' => 'Kertas HVS',
+            'unit' => 'rim',
+            'stock' => 0,
+            'min_stock' => 2,
+            'price' => 55000,
+            'users_id' => $this->user->id,
+        ]);
+
+        RecordAtkStockMovementAction::run(
+            itemId: $item->id,
+            type: 'in',
+            quantity: 10,
+            movementDate: '2026-01-01',
+            userId: $this->user->id,
+        );
+
+        Storage::disk('local')->put('atk-usage-photos/a.jpg', 'a');
+
+        $first = RecordAtkStockMovementAction::run(
+            itemId: $item->id,
+            type: 'out',
+            quantity: 2,
+            movementDate: '2026-01-02',
+            recipientName: 'Rina',
+            photo: 'atk-usage-photos/a.jpg',
+            userId: $this->user->id,
+        );
+
+        $second = RecordAtkStockMovementAction::run(
+            itemId: $item->id,
+            type: 'out',
+            quantity: 3,
+            movementDate: '2026-01-03',
+            recipientName: 'Budi',
+            userId: $this->user->id,
+        );
+
+        $this->assertSame(5, $item->fresh()->stock);
+
+        $this->confirmSensitivePassword();
+
+        Livewire::test(AtkRestockIndex::class)
+            ->set('selectUsagePage', true)
+            ->assertCount('selectedUsage', 2)
+            ->call('bulkDeleteUsage')
+            ->assertHasNoErrors()
+            ->assertSet('flashType', 'success')
+            ->assertSee('Stok sudah dikembalikan')
+            ->assertSet('selectedUsage', []);
+
+        $this->assertSame(10, $item->fresh()->stock);
+        $this->assertSoftDeleted('atk_stock_movements', ['id' => $first->id]);
+        $this->assertSoftDeleted('atk_stock_movements', ['id' => $second->id]);
+        $this->assertSame(10, (int) AtkStockLot::query()->where('atk_item_id', $item->id)->sum('remaining'));
+        Storage::disk('local')->assertMissing('atk-usage-photos/a.jpg');
+    }
+
+    public function test_super_admin_can_bulk_delete_stock_in_history_and_stock_is_reduced(): void
+    {
+        $this->user->assignRole(Role::findOrCreate('super_admin', 'web'));
+
+        $item = AtkItem::query()->create([
+            'name' => 'Map Arsip',
+            'unit' => 'pcs',
+            'stock' => 0,
+            'min_stock' => 2,
+            'price' => 3000,
+            'users_id' => $this->user->id,
+        ]);
+
+        $first = RecordAtkStockMovementAction::run(
+            itemId: $item->id,
+            type: 'in',
+            quantity: 5,
+            movementDate: '2026-01-01',
+            userId: $this->user->id,
+        );
+
+        $second = RecordAtkStockMovementAction::run(
+            itemId: $item->id,
+            type: 'in',
+            quantity: 7,
+            movementDate: '2026-01-02',
+            userId: $this->user->id,
+        );
+
+        $this->assertSame(12, $item->fresh()->stock);
+
+        $this->confirmSensitivePassword();
+
+        Livewire::test(AtkRestockIndex::class)
+            ->set('selectedHistory', [$first->id, $second->id])
+            ->call('bulkDeleteHistory')
+            ->assertHasNoErrors()
+            ->assertSet('flashType', 'success')
+            ->assertSee('Stok sudah dikurangi')
+            ->assertSet('selectedHistory', []);
+
+        $this->assertSame(0, $item->fresh()->stock);
+        $this->assertSoftDeleted('atk_stock_movements', ['id' => $first->id]);
+        $this->assertSoftDeleted('atk_stock_movements', ['id' => $second->id]);
+        $this->assertSame(0, AtkStockLot::query()->where('atk_item_id', $item->id)->count());
+    }
+
+    public function test_bulk_delete_stock_in_rolls_back_when_selected_stock_has_been_used(): void
+    {
+        $this->user->assignRole(Role::findOrCreate('super_admin', 'web'));
+
+        $item = AtkItem::query()->create([
+            'name' => 'Spidol Permanen',
+            'unit' => 'pcs',
+            'stock' => 0,
+            'min_stock' => 2,
+            'price' => 10000,
+            'users_id' => $this->user->id,
+        ]);
+
+        $first = RecordAtkStockMovementAction::run(
+            itemId: $item->id,
+            type: 'in',
+            quantity: 4,
+            movementDate: '2026-01-01',
+            userId: $this->user->id,
+        );
+
+        $second = RecordAtkStockMovementAction::run(
+            itemId: $item->id,
+            type: 'in',
+            quantity: 4,
+            movementDate: '2026-01-02',
+            userId: $this->user->id,
+        );
+
+        RecordAtkStockMovementAction::run(
+            itemId: $item->id,
+            type: 'out',
+            quantity: 5,
+            movementDate: '2026-01-03',
+            recipientName: 'Rina',
+            userId: $this->user->id,
+        );
+
+        $this->assertSame(3, $item->fresh()->stock);
+
+        $this->confirmSensitivePassword();
+
+        Livewire::test(AtkRestockIndex::class)
+            ->set('selectedHistory', [$first->id, $second->id])
+            ->call('bulkDeleteHistory')
+            ->assertHasNoErrors()
+            ->assertSet('flashType', 'error')
+            ->assertSee('sudah terpakai');
+
+        $this->assertSame(3, $item->fresh()->stock);
+        $this->assertNotSoftDeleted('atk_stock_movements', ['id' => $first->id]);
+        $this->assertNotSoftDeleted('atk_stock_movements', ['id' => $second->id]);
+        $this->assertSame(3, (int) AtkStockLot::query()->where('atk_item_id', $item->id)->sum('remaining'));
+    }
+
+    public function test_bulk_delete_stock_history_requires_super_admin(): void
+    {
+        $item = AtkItem::query()->create([
+            'name' => 'Amplop Coklat',
+            'unit' => 'pack',
+            'stock' => 8,
+            'min_stock' => 2,
+            'price' => 7000,
+            'users_id' => $this->user->id,
+        ]);
+
+        $pickup = AtkStockMovement::query()->create([
+            'atk_item_id' => $item->id,
+            'type' => 'out',
+            'quantity' => 2,
+            'movement_date' => now()->toDateString(),
+            'recipient_name' => 'Rina',
+            'users_id' => $this->user->id,
+        ]);
+
+        $this->confirmSensitivePassword();
+
+        Livewire::test(AtkRestockIndex::class)
+            ->set('selectedUsage', [$pickup->id])
+            ->call('bulkDeleteUsage')
+            ->assertForbidden();
+
+        $this->assertSame(8, $item->fresh()->stock);
+        $this->assertNotSoftDeleted('atk_stock_movements', ['id' => $pickup->id]);
+    }
 }

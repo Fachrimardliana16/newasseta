@@ -77,6 +77,22 @@ class AtkRestockIndex extends Component
 
     public string $flashType = 'success';
 
+    /** @var array<int, string> */
+    public array $selectedHistory = [];
+
+    public bool $selectHistoryPage = false;
+
+    /** @var array<int, string> */
+    public array $historyPageIds = [];
+
+    /** @var array<int, string> */
+    public array $selectedUsage = [];
+
+    public bool $selectUsagePage = false;
+
+    /** @var array<int, string> */
+    public array $usagePageIds = [];
+
     public bool $usageOpen = false;
 
     public string $scanCode = '';
@@ -112,6 +128,7 @@ class AtkRestockIndex extends Component
     public function updated(string $property, $value = null): void
     {
         if ($property === 'q') {
+            $this->clearHistorySelection();
             $this->resetPage('historyPage');
         }
 
@@ -130,6 +147,136 @@ class AtkRestockIndex extends Component
         if ($property === 'usageForm.employee_id') {
             $this->syncEmployeeSelection();
         }
+    }
+
+    public function updatedSelectHistoryPage($value = null): void
+    {
+        $checked = $value === null ? (bool) $this->selectHistoryPage : (bool) $value;
+        $this->selectHistoryPage = $checked;
+        $this->selectedHistory = $checked ? array_values(array_map('strval', $this->historyPageIds)) : [];
+    }
+
+    public function updatedSelectedHistory($value = null): void
+    {
+        $selected = array_map('strval', is_array($this->selectedHistory) ? $this->selectedHistory : []);
+        $pageIds = array_map('strval', $this->historyPageIds);
+
+        $this->selectHistoryPage = $pageIds !== [] && array_diff($pageIds, $selected) === [];
+    }
+
+    public function updatedSelectUsagePage($value = null): void
+    {
+        $checked = $value === null ? (bool) $this->selectUsagePage : (bool) $value;
+        $this->selectUsagePage = $checked;
+        $this->selectedUsage = $checked ? array_values(array_map('strval', $this->usagePageIds)) : [];
+    }
+
+    public function updatedSelectedUsage($value = null): void
+    {
+        $selected = array_map('strval', is_array($this->selectedUsage) ? $this->selectedUsage : []);
+        $pageIds = array_map('strval', $this->usagePageIds);
+
+        $this->selectUsagePage = $pageIds !== [] && array_diff($pageIds, $selected) === [];
+    }
+
+    public function updatedHistoryPage($page = null, $pageName = null): void
+    {
+        $this->clearHistorySelection();
+    }
+
+    public function updatedUsagePage($page = null, $pageName = null): void
+    {
+        $this->clearUsageSelection();
+    }
+
+    public function clearHistorySelection(): void
+    {
+        $this->selectedHistory = [];
+        $this->selectHistoryPage = false;
+    }
+
+    public function clearUsageSelection(): void
+    {
+        $this->selectedUsage = [];
+        $this->selectUsagePage = false;
+    }
+
+    public function bulkDeleteHistory(): void
+    {
+        $this->bulkDeleteMovements('in', $this->selectedHistory);
+    }
+
+    public function bulkDeleteUsage(): void
+    {
+        $this->bulkDeleteMovements('out', $this->selectedUsage);
+    }
+
+    /**
+     * @param  array<int, string>  $ids
+     */
+    private function bulkDeleteMovements(string $type, array $ids): void
+    {
+        abort_unless(auth()->user()?->can('delete_atk'), 403);
+
+        $ids = array_values(array_unique(array_filter(
+            array_map('strval', $ids),
+            fn (string $id): bool => $id !== '',
+        )));
+
+        if ($ids === []) {
+            return;
+        }
+
+        $movements = AtkStockMovement::query()
+            ->with('item')
+            ->whereIn('id', $ids)
+            ->where('type', $type)
+            ->orderBy('movement_date')
+            ->orderBy('created_at')
+            ->get();
+
+        if ($movements->isEmpty()) {
+            $type === 'out' ? $this->clearUsageSelection() : $this->clearHistorySelection();
+
+            return;
+        }
+
+        $photos = $movements->pluck('photo')->filter()->values();
+
+        try {
+            DB::transaction(function () use ($movements): void {
+                foreach ($movements as $movement) {
+                    DeleteAtkStockMovementAction::run($movement);
+                }
+            });
+        } catch (ValidationException $exception) {
+            $this->flashType = 'error';
+            $this->flashMessage = collect($exception->errors())->flatten()->first() ?? 'Riwayat stok gagal dihapus.';
+
+            return;
+        }
+
+        foreach ($photos as $photo) {
+            Storage::disk('local')->delete($photo);
+        }
+
+        $count = $movements->count();
+        $quantityLabel = number_format((int) $movements->sum('quantity'), 0, ',', '.');
+
+        $this->flashType = 'success';
+
+        if ($type === 'out') {
+            $this->clearUsageSelection();
+            $this->flashMessage = 'Riwayat pengambilan '.$count.' transaksi ('.$quantityLabel.' unit) dihapus. Stok sudah dikembalikan.';
+        } else {
+            $this->clearHistorySelection();
+            $this->flashMessage = 'Riwayat stok masuk '.$count.' transaksi ('.$quantityLabel.' unit) dihapus. Stok sudah dikurangi.';
+        }
+
+        $this->resetPage('historyPage');
+        $this->resetPage('usagePage');
+        $this->resetPage('reportPage');
+        $this->resetPage('inReportPage');
     }
 
     public function openReport(): void
@@ -310,6 +457,12 @@ class AtkRestockIndex extends Component
         $this->flashMessage = $type === 'out'
             ? 'Riwayat pengambilan '.$name.' ('.$quantityLabel.') dihapus. Stok dikembalikan, sisa stok '.number_format($remaining, 0, ',', '.').' '.$unit.'.'
             : 'Riwayat stok masuk '.$name.' ('.$quantityLabel.') dihapus. Stok dikurangi, sisa stok '.number_format($remaining, 0, ',', '.').' '.$unit.'.';
+
+        if ($type === 'out') {
+            $this->clearUsageSelection();
+        } else {
+            $this->clearHistorySelection();
+        }
 
         $this->resetPage('historyPage');
         $this->resetPage('usagePage');
@@ -666,6 +819,10 @@ class AtkRestockIndex extends Component
             ->orderByDesc('created_at')
             ->paginate(10, ['*'], 'historyPage');
 
+        $this->historyPageIds = $history->getCollection()
+            ->map(fn (AtkStockMovement $movement): string => (string) $movement->id)
+            ->all();
+
         $selectedItemLots = $selectedItem
             ? AtkStockLot::query()
                 ->where('atk_item_id', $selectedItem->id)
@@ -704,6 +861,10 @@ class AtkRestockIndex extends Component
             ->orderByDesc('movement_date')
             ->orderByDesc('created_at')
             ->paginate(5, ['*'], 'usagePage');
+
+        $this->usagePageIds = $latestUsage->getCollection()
+            ->map(fn (AtkStockMovement $movement): string => (string) $movement->id)
+            ->all();
 
         $usageMovements = collect();
         $usageTransactions = 0;

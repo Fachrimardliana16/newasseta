@@ -28,6 +28,8 @@ final class PasswordConfirmation
         'delete',
         'deleteMovement',
         'bulkDelete',
+        'bulkDeleteHistory',
+        'bulkDeleteUsage',
         'deleteUser',
         'deleteEmployee',
         'revokeShare',

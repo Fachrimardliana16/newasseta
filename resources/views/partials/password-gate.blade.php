@@ -90,6 +90,8 @@
         delete: true,
         deleteMovement: true,
         bulkDelete: true,
+        bulkDeleteHistory: true,
+        bulkDeleteUsage: true,
         deleteUser: true,
         deleteEmployee: true,
         revokeShare: true,
