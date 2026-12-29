@@ -1,8 +1,8 @@
 <div class="space-y-5">
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div class="min-w-0">
-            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Laporan Pekerjaan Pengguna</h1>
-            <p class="mt-1 max-w-2xl text-sm text-slate-500">Jejak pekerjaan akun {{ auth()->user()?->name }}.</p>
+            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Aktivitas Saya</h1>
+            <p class="mt-1 max-w-2xl text-sm text-slate-500">Jejak aktivitas akun {{ auth()->user()?->name }} — hanya menampilkan aktivitas milik Anda.</p>
         </div>
         @if ($searched)
             <a href="{{ route('export.activity-log', ['start_date' => $start_date, 'end_date' => $end_date]) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">
@@ -29,7 +29,7 @@
                 Tampilkan
             </button>
         </div>
-        <p class="mt-2 text-xs text-slate-500">Pilih rentang tanggal terlebih dahulu untuk menampilkan laporan pekerjaan Anda.</p>
+        <p class="mt-2 text-xs text-slate-500">Pilih rentang tanggal terlebih dahulu untuk menampilkan aktivitas Anda.</p>
     </form>
 
     @if (! $searched)
@@ -38,7 +38,7 @@
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </div>
             <p class="mt-3 text-sm font-medium text-slate-900">Pilih rentang tanggal</p>
-            <p class="mt-1 text-xs text-slate-500">Laporan pekerjaan akan muncul setelah Anda memilih rentang tanggal dan menekan Tampilkan.</p>
+            <p class="mt-1 text-xs text-slate-500">Aktivitas Anda akan muncul setelah memilih rentang tanggal dan menekan Tampilkan.</p>
         </div>
     @else
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

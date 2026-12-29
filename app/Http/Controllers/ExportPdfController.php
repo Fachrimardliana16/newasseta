@@ -651,7 +651,7 @@ class ExportPdfController extends Controller
             ])->setPaper('a4', 'portrait');
 
             return $pdf->download(
-                'laporan-pekerjaan-'.($request->user()?->username ?? 'pengguna').'-'.$startDate.'-'.$endDate.'.pdf',
+                'aktivitas-saya-'.($request->user()?->username ?? 'pengguna').'-'.$startDate.'-'.$endDate.'.pdf',
             );
         } catch (\Exception $e) {
             \Log::error('Export Activity Log PDF Error: '.$e->getMessage());

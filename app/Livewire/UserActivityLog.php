@@ -12,7 +12,7 @@ use Livewire\WithPagination;
 use Spatie\Activitylog\Models\Activity;
 
 #[Layout('layouts.app')]
-#[Title('Laporan Pekerjaan Pengguna')]
+#[Title('Aktivitas Saya')]
 class UserActivityLog extends Component
 {
     use WithPagination;

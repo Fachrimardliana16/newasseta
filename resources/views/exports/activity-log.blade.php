@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8">
-    <title>Laporan Pekerjaan Pengguna</title>
+    <title>Aktivitas Saya</title>
 
     <style>
         @page { margin: 2cm 2.5cm; }
@@ -70,7 +70,7 @@
 
     @include('pdf.partials.letterhead')
 
-    <p class="report-title">Laporan Pekerjaan Pengguna</p>
+    <p class="report-title">Aktivitas Saya</p>
 
     <div class="filter-info">
         <strong>Nama:</strong> {{ auth()->user()?->name }} |

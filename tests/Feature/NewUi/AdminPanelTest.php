@@ -9,11 +9,13 @@ use App\Livewire\Admin\ExceptionsIndex;
 use App\Livewire\Admin\GeneralSettingsPage;
 use App\Livewire\Admin\RoleForm;
 use App\Livewire\Admin\UserForm;
+use App\Livewire\UserActivityLog;
 use App\Models\ExceptionRecord as AppException;
 use App\Models\MasterDepartments;
 use App\Models\MasterEmployeePosition;
 use App\Models\User;
 use App\Settings\GeneralSettings;
+use App\Support\Wib;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -473,6 +475,71 @@ class AdminPanelTest extends TestCase
             ->call('openView', $activity->id)
             ->assertSee('Detail Log Aktivitas')
             ->assertSee('Aktivitas uji');
+    }
+
+    public function test_admin_activity_log_shows_activities_from_all_users(): void
+    {
+        $other = User::factory()->create(['username' => 'staf-lain']);
+
+        Activity::query()->create([
+            'log_name' => 'admin',
+            'event' => 'updated',
+            'description' => 'Aktivitas admin uji',
+            'causer_type' => User::class,
+            'causer_id' => $this->admin->id,
+        ]);
+
+        Activity::query()->create([
+            'log_name' => 'default',
+            'event' => 'created',
+            'description' => 'Aktivitas staf uji',
+            'causer_type' => User::class,
+            'causer_id' => $other->id,
+        ]);
+
+        Livewire::test(ActivityLogsIndex::class)
+            ->set('date', Wib::now()->toDateString())
+            ->call('search')
+            ->assertSee('Aktivitas admin uji')
+            ->assertSee('Aktivitas staf uji')
+            ->assertSee($other->name);
+    }
+
+    public function test_profile_activity_log_is_labeled_aktivitas_saya_and_only_shows_current_user(): void
+    {
+        $other = User::factory()->create(['username' => 'staf-lain']);
+
+        Activity::query()->create([
+            'log_name' => 'admin',
+            'event' => 'updated',
+            'description' => 'Aktivitas milik admin',
+            'causer_type' => User::class,
+            'causer_id' => $this->admin->id,
+        ]);
+
+        Activity::query()->create([
+            'log_name' => 'default',
+            'event' => 'created',
+            'description' => 'Aktivitas milik pengguna lain',
+            'causer_type' => User::class,
+            'causer_id' => $other->id,
+        ]);
+
+        $this->get('/app')
+            ->assertOk()
+            ->assertSee('Aktivitas Saya');
+
+        $this->get('/app/activity-log')
+            ->assertOk()
+            ->assertSee('Aktivitas Saya')
+            ->assertDontSee('Laporan Pekerjaan Pengguna');
+
+        Livewire::test(UserActivityLog::class)
+            ->set('start_date', Wib::now()->toDateString())
+            ->set('end_date', Wib::now()->toDateString())
+            ->call('search')
+            ->assertSee('Aktivitas milik admin')
+            ->assertDontSee('Aktivitas milik pengguna lain');
     }
 
     private function seedSettings(): void

@@ -328,7 +328,7 @@
                                 @endif
                                 <a href="{{ route('app.activity-log') }}" wire:navigate class="flex items-center gap-2 border-b border-slate-100 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
                                     <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                    Log Aktivitas
+                                    Aktivitas Saya
                                 </a>
                                 <button type="button" onclick="window.AssetaPwa && window.AssetaPwa.showInstall()" class="flex w-full items-center gap-2 border-b border-slate-100 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50">
                                     <svg aria-hidden="true" focusable="false" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M9 8.25H7.5A2.25 2.25 0 005.25 10.5v9A2.25 2.25 0 007.5 21.75h9A2.25 2.25 0 0018.75 19.5v-9A2.25 2.25 0 0016.5 8.25H15m-6 0V6.75A2.25 2.25 0 0111.25 4.5h1.5A2.25 2.25 0 0115 6.75v1.5m-6 0h6M12 12v5.25m0-5.25l-2.25 2.25M12 12l2.25 2.25"/></svg>
